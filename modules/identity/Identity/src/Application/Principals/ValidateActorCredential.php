@@ -58,7 +58,7 @@ final class ValidateActorCredential
         ];
         // Preserve the existing response shape for context-free legacy consumers.
         if ($schoolId !== null) {
-            $facts['credential_type'] = $authorization === null ? 'legacy_session' : ($audience === 'ai' ? 'delegated_ai' : 'school_source');
+            $facts['credential_type'] = $authorization === null ? 'legacy_session' : ($row->source_credential_id === null ? 'school_source' : 'delegated_ai');
         }
 
         return $authorization === null ? $facts : [...$facts, 'school_id' => $schoolId, 'operation' => $operation];
@@ -176,12 +176,13 @@ final class ValidateActorCredential
             || ! SchoolCredentialPolicy::validPermissions($scope['permissions'] ?? null)) {
             return false;
         }
-        if ($row->audience === 'school') {
-            if ($row->source_credential_id !== null || $scope['operations'] !== [] || $operation !== null) {
+        if ($row->source_credential_id === null) {
+            if (! SchoolCredentialPolicy::allowsAudience($row->audience, $scope['permissions'])
+                || $scope['operations'] !== [] || $operation !== null) {
                 return false;
             }
         } elseif ($row->audience === 'ai') {
-            if ($row->source_credential_id === null || $operation === null || ! in_array($operation, $scope['operations'], true)) {
+            if ($operation === null || ! in_array($operation, $scope['operations'], true)) {
                 return false;
             }
             $allowedOperations = ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'];

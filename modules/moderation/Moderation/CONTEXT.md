@@ -42,6 +42,7 @@ and `mod_sanction_snapshots` for the owner sanction projection ledger.
 - `moderation.held_message_reports.open`
 - `moderation.held_prescreen_queue.enqueue`
 - `moderation.prescreen.request`
+- `moderation.queue.resolve`
 - `moderation.reports.submit`
 - `moderation.verdicts.revoke`
 
@@ -50,6 +51,7 @@ and `mod_sanction_snapshots` for the owner sanction projection ledger.
 - `moderation.case_status.read`
 - `moderation.prescreen.status`
 - `moderation.prescreen_gate.resolve_held`
+- `moderation.queue.list`
 - `moderation.sanctions.check`
 
 ## Published events

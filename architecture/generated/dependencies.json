@@ -1,6 +1,48 @@
 {
   "edges": [
     {
+      "count": 5,
+      "from": "admin",
+      "kind": "http",
+      "to": "ai"
+    },
+    {
+      "count": 19,
+      "from": "admin",
+      "kind": "http",
+      "to": "commerce"
+    },
+    {
+      "count": 3,
+      "from": "admin",
+      "kind": "http",
+      "to": "community"
+    },
+    {
+      "count": 6,
+      "from": "admin",
+      "kind": "http",
+      "to": "files"
+    },
+    {
+      "count": 1,
+      "from": "admin",
+      "kind": "http",
+      "to": "government"
+    },
+    {
+      "count": 3,
+      "from": "admin",
+      "kind": "http",
+      "to": "identity"
+    },
+    {
+      "count": 6,
+      "from": "admin",
+      "kind": "http",
+      "to": "moderation"
+    },
+    {
       "count": 17,
       "from": "ai",
       "kind": "http",
@@ -2006,7 +2048,65 @@
     "admin": {
       "consumes": {
         "events": {},
-        "http": {}
+        "http": {
+          "ai": [
+            "ai.controllm.rate_cards.list",
+            "ai.controllm.rate_cards.upsert",
+            "ai.controllm.reconciliations.list",
+            "ai.controllm.reconciliations.resolve",
+            "ai.controllm.spend.read"
+          ],
+          "commerce": [
+            "commerce.b2b.quotes.approve",
+            "commerce.b2b.quotes.convert",
+            "commerce.b2b.quotes.request",
+            "commerce.billing_profiles.read",
+            "commerce.billing_profiles.upsert",
+            "commerce.credit_policies.manage",
+            "commerce.documents.list",
+            "commerce.entitlements.check_many",
+            "commerce.ledger.read",
+            "commerce.overage_consents.manage",
+            "commerce.payments.reconcile",
+            "commerce.quota.delegations.assign",
+            "commerce.quota.delegations.sublimit",
+            "commerce.quota.delegations.transfer",
+            "commerce.storefront.cart",
+            "commerce.storefront.catalog",
+            "commerce.storefront.checkout",
+            "commerce.storefront.orders",
+            "commerce.tariffs.manage"
+          ],
+          "community": [
+            "community.public_posts.read",
+            "community.realtime.authorize_channel",
+            "community.visibility.check"
+          ],
+          "files": [
+            "files.crm_vault.ensure_folder",
+            "files.documents.apply_legal_hold",
+            "files.documents.issue_read_grant",
+            "files.documents.store_immutable",
+            "files.documents.verify_integrity",
+            "files.drive.nodes.list"
+          ],
+          "government": [
+            "government.jurisdictions.read"
+          ],
+          "identity": [
+            "identity.global_grants.evaluate",
+            "identity.principals.exchange",
+            "identity.principals.validate"
+          ],
+          "moderation": [
+            "moderation.case_status.read",
+            "moderation.prescreen.status",
+            "moderation.prescreen_gate.resolve_held",
+            "moderation.queue.list",
+            "moderation.queue.resolve",
+            "moderation.verdicts.revoke"
+          ]
+        }
       },
       "modules": [],
       "provides": {
@@ -2568,6 +2668,8 @@
           "moderation.prescreen.request",
           "moderation.prescreen.status",
           "moderation.prescreen_gate.resolve_held",
+          "moderation.queue.list",
+          "moderation.queue.resolve",
           "moderation.reports.submit",
           "moderation.sanctions.changes",
           "moderation.sanctions.check",

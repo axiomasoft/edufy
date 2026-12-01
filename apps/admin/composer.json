@@ -5,14 +5,16 @@
     "license": "proprietary",
     "require": {
         "php": "~8.6.0",
+        "axiomasoft/packman-panels": "0.1.2",
+        "axiomasoft/packman-schema": "0.1.2",
         "edufy/kernel": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/wire": "dev-main",
         "laravel/framework": "^13.8"
     },
     "require-dev": {
         "edufy/outbox": "dev-main",
         "edufy/testing": "dev-main",
-        "edufy/wire": "dev-main",
         "fakerphp/faker": "^1.24",
         "mockery/mockery": "^1.6",
         "phpunit/phpunit": "^13.2.6"
@@ -44,6 +46,26 @@
                 "reference": "config",
                 "versions": {
                     "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/panels",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-panels": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/schema",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-schema": "0.1.2"
                 }
             }
         },
@@ -87,5 +109,10 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
 }

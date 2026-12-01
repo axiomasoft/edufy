@@ -19,6 +19,18 @@ final class SchoolAdminRole extends BaseRole
             'app.contingent.transfer.notify',
             'app.ai.lesson.use',
             'app.vaulter.ai.use',
+            'app.admin.billing.read',
+            'app.admin.billing.manage',
+            'app.admin.tariffs.read',
+            'app.admin.tariffs.manage',
+            'app.admin.ai.read',
+            'app.admin.ai.reconcile',
+            'app.admin.documents.read',
+            'app.admin.documents.manage',
+            'app.admin.storefront.manage',
+            'app.admin.moderation.manage',
+            'app.admin.crm.read',
+            'app.admin.crm.manage',
         ];
     }
 }

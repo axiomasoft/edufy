@@ -114,12 +114,9 @@ function pinnedSubpackages(): array
 }
 
 /** Follow Composer require edges from the app's chassis and modules, including private-to-private edges. */
-function servicePrivateClosure(string $id, array $service, array $modules, array $chassis, array $pins): array
+function servicePrivateClosure(string $id, array $service, array $modules, array $chassis, array $pins, array $appRequirements): array
 {
-    $pending = ['edufy/kernel', 'edufy/runtime', 'edufy/testing'];
-    if ($service['kind'] === 'owner' && is_string($service['db']['schema'] ?? null)) {
-        $pending[] = 'edufy/outbox';
-    }
+    $pending = array_keys($appRequirements);
     foreach ($service['modules'] as $module) {
         $composer = $modules[$module]['composer'] ?? [];
         // Module production requirements and their external test dependencies are promoted to the app root.
@@ -347,6 +344,12 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     $require += $thirdParty;
     $require['edufy/kernel'] = INTERNAL_VERSION;
     $require['edufy/runtime'] = INTERNAL_VERSION;
+    if ($id === 'admin' && $appProviders !== []) {
+        $require['edufy/wire'] = INTERNAL_VERSION;
+        foreach (['axiomasoft/packman-panels', 'axiomasoft/packman-schema'] as $package) {
+            $require[$package] = $private[$package]['version'] ?? fail("new-service: missing pin for {$package}");
+        }
+    }
     // Every owner service with its own schema owns its carriers (edufy/outbox; ported from mirror main 9dc18af4).
     $ownsSchema = $service['kind'] === 'owner' && is_string($service['db']['schema'] ?? null);
     if ($ownsSchema) {
@@ -391,7 +394,7 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         $repositories[] = ['type' => 'path', 'url' => '../../modules/'.$id.'/*', 'options' => ['reference' => 'config', 'versions' => $moduleVersions]];
     }
     try {
-        $privateUsed = servicePrivateClosure($id, $service, $modules, $chassis, $private);
+        $privateUsed = servicePrivateClosure($id, $service, $modules, $chassis, $private, $require + $requireDev);
     } catch (\RuntimeException|\JsonException $exception) {
         fail('new-service: '.$exception->getMessage());
     }
@@ -426,7 +429,10 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     if ($ownsSchema) {
         $providers[] = 'Edufy\\Outbox\\OutboxServiceProvider';
     }
-    foreach ($privateUsed as $package) {
+    foreach ($privateUsed as $name => $package) {
+        if ($id === 'admin' && in_array($name, ['axiomasoft/packman-panels', 'axiomasoft/packman-schema'], true)) {
+            continue;
+        }
         if (isset($package['providers_deferred'][$id])) {
             continue; // architecture/manifests/private-packages.json providers_deferred: the package is required, its provider is not registered yet
         }

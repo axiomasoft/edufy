@@ -30,8 +30,8 @@ final class ExchangeActorCredential
         $principalRevision = $user->principal_revision;
         $authorization = null;
         if ($schoolId !== null || $permissions !== null) {
-            // Only source provenance is issuable. No School-to-AI mapping exists yet.
-            if ($audience !== 'school' || $schoolId === null || ! $this->school->allows($user->id, $schoolId, $permissions)) {
+            if ($schoolId === null || ! SchoolCredentialPolicy::allowsAudience($audience, $permissions)
+                || ! $this->school->allows($user->id, $schoolId, $permissions)) {
                 return null;
             }
             $authorization = ['school_id' => $schoolId, 'permissions' => $permissions, 'operations' => []];

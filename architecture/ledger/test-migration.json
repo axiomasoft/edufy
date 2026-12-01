@@ -18797,6 +18797,41 @@
     },
     "files": [
       {
+        "file": "apps/admin/tests/Boot/AdminNoDevBootTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "apps/admin/tests/Component/AdminBffAuthorizationAndRelayTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/AdminDelegatedAudienceExchangeTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/ModerationQueueHandlersTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/AdminRolePermissionsCatalogTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/community/Messenger/tests/Feature/ReverbRealtimeAndChannelAuthTest.php",
         "status": "moved",
         "runner_results": [],

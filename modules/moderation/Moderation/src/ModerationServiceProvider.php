@@ -51,6 +51,7 @@ use Moderation\Application\Ports\School\TeachingSanctionReader;
 use Moderation\Application\Ports\TeachingSanctionReaderAdapter;
 use Moderation\Application\Prescreen\PrescreenAdapter;
 use Moderation\Application\Queue\ModerationQueueService;
+use Moderation\Application\Queue\ResolveHeldContent;
 use Moderation\Contracts\ActiveComplaintReader;
 use Moderation\Contracts\ModerationQueue;
 use Moderation\Contracts\PrescreenGate;
@@ -90,6 +91,8 @@ use Moderation\Infrastructure\Unavailable\Domain\OwnerHeldReviewPostApprovalRevo
 use Moderation\Presentation\Console\ReconcileOrphansCommand;
 use Moderation\Presentation\Internal\CaseStatusHandlers;
 use Moderation\Presentation\Internal\ModerationHandlers;
+use Moderation\Presentation\Internal\ModerationQueryScope;
+use Moderation\Presentation\Internal\ModerationQueueHandlers;
 use Moderation\Presentation\Internal\SanctionProjectionHandlers;
 use Moderation\Presentation\Internal\SanctionsHandlers;
 
@@ -227,6 +230,12 @@ final class ModerationServiceProvider extends ServiceProvider
     private function registerWire(): void
     {
         $this->app->singleton(ModerationHandlers::class);
+        $this->app->scoped(ModerationQueueHandlers::class, fn (): ModerationQueueHandlers => new ModerationQueueHandlers(
+            $this->app->make(ModerationQueryScope::class),
+            $this->identityClient(),
+            $this->app->make(SchoolPermissionReader::class),
+            $this->app->make(ResolveHeldContent::class),
+        ));
         $this->app->singleton(IdempotencyRegistry::class, fn () => new PostgresIdempotencyRegistry(
             query: static fn (string $sql, array $bindings): array => DB::select($sql, $bindings),
             inTransaction: static fn (): bool => DB::transactionLevel() > 0,
@@ -250,6 +259,10 @@ final class ModerationServiceProvider extends ServiceProvider
                 $handlers->bind('moderation.sanctions.'.$operation, fn (OperationRequest $r): HandlerResult => $this->app->make(SanctionProjectionHandlers::class)->changes($r));
             }
             $handlers->bind('moderation.prescreen.request', fn (OperationRequest $r): HandlerResult => $handler->prescreenRequest($r), $authorize, $prepare, $revalidate);
+            $queue = fn (): ModerationQueueHandlers => $this->app->make(ModerationQueueHandlers::class);
+            $handlers->bind('moderation.queue.list', fn (OperationRequest $r): HandlerResult => $queue()->list($r));
+            $handlers->bind('moderation.queue.resolve', fn (OperationRequest $r): HandlerResult => $queue()->resolve($r),
+                fn (OperationRequest $r): string => $queue()->authorize($r));
             $handlers->bind('moderation.prescreen.status', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->prescreenStatus($r));
             $handlers->bind('moderation.verdicts.revoke', fn (OperationRequest $r): HandlerResult => $handler->verdictRevoke($r), $authorize, $prepare, $revalidate);
             $handlers->bind('moderation.prescreen_gate.resolve_held', fn (OperationRequest $r): HandlerResult => $this->app->make(ModerationHandlers::class)->resolveHeld($r));

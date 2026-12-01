@@ -41,6 +41,8 @@
       "moderation.prescreen.request",
       "moderation.prescreen.status",
       "moderation.prescreen_gate.resolve_held",
+      "moderation.queue.list",
+      "moderation.queue.resolve",
       "moderation.reports.submit",
       "moderation.sanctions.changes",
       "moderation.sanctions.check",

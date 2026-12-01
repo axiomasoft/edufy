@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "2c17d0d973ae9d7192082c82495bd5f1481d45918241bc66beaa46b1099ba8f7",
+    "sha256": "d09e867f41a9637fbc83fb2049db9666d83ef97d0d51053a07cb89c73cb380ff",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,

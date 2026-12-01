@@ -854,6 +854,113 @@
           "adapter": "Contingent\\Infrastructure\\Clients\\Moderation\\HttpSanctionProjectionSource"
         }
       ]
+    },
+    {
+      "id": "moderation.queue.list",
+      "method": "POST",
+      "path": "/internal/v1/queue/list",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "queue.list.request.schema.json",
+      "responses": {
+        "200": "queue.list.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:moderation.queue.list",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "example-opaque-actor-credential",
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "queue.list"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "limit": 50
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "items": [
+                {
+                  "case_id": "01920000-0000-7000-8000-00000000b001",
+                  "school_id": "01920000-0000-7000-8000-000000000001",
+                  "surface": "community.post",
+                  "queued_at": "2026-11-30T00:00:00Z"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "moderation.queue.resolve",
+      "method": "POST",
+      "path": "/internal/v1/queue/resolve",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "queue.resolve.request.schema.json",
+      "responses": {
+        "200": "queue.resolve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "catalog",
+      "status": "draft",
+      "implemented_in": "contract:moderation.queue.resolve",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "example-opaque-actor-credential",
+          "scope": {
+            "type": "school",
+            "owner": "moderation",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "queue.resolve"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "case_id": "01920000-0000-7000-8000-00000000b001",
+            "verdict": "reject",
+            "reason": "Content violates school policy"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "case_id": "01920000-0000-7000-8000-00000000b001",
+              "verdict": "reject",
+              "resolved_at": "2026-11-30T00:00:00Z"
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [
