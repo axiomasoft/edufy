@@ -184,6 +184,10 @@ final class SchoolCrmDocumentBridgeAndVaulterSuiteTest extends ServiceTestCase
             $folder = $provision->ensureProcessFolder($school, $object, $folderOperation, self::ACTOR);
             self::assertSame($folder, $provision->ensureProcessFolder($school, $object, $folderOperation, self::ACTOR));
             self::assertSame($folder, $workspace->provision($school, $object, $folderOperation, self::ACTOR));
+            $nextProcess = CallContext::uuid();
+            $nextOperation = CallContext::uuid();
+            $interactiveFolder = $workspace->provision($school, $nextProcess, $nextOperation, self::OTHER_ACTOR);
+            self::assertSame($interactiveFolder, $provision->ensureProcessFolder($school, $nextProcess, $nextOperation, self::OTHER_ACTOR));
             self::assertNull($workspace->authorizeAttachment($school, $folder, self::ACTOR));
             self::assertNull($workspace->authorizeAttachment($school, $file, self::OTHER_ACTOR));
             $receipt = $workspace->authorizeAttachment($school, $file, self::ACTOR);
@@ -333,7 +337,7 @@ final class SchoolCrmDocumentBridgeAndVaulterSuiteTest extends ServiceTestCase
             'VAULTER_AI_RATE_CARD_PUBLIC_KEY' => $keyEnv['CONTROLLM_ED25519_PUBLIC_CREDENTIAL'],
         ];
         $run = fn (string $school, string $profile) => $owners->run('files', self::FILES_FIXTURE, [
-            'action' => 'office_ai', 'school' => $school, 'actor' => self::ACTOR, 'profile' => $profile,
+            'action' => 'office_ai', 'school' => $school, 'actor' => self::ACTOR, 'profile' => $profile, 'model' => $model,
         ], $filesEnv);
         foreach (['documents', 'sheets'] as $profile) {
             self::assertSame(['dispatch' => 'queued', 'state' => 'completed', 'executor' => 'edufy-controllm', 'verified_tokens' => 15],
@@ -453,6 +457,9 @@ final class SchoolCrmDocumentBridgeAndVaulterSuiteTest extends ServiceTestCase
             'properties' => ['crm_entity_type' => 'process_instance', 'crm_entity_id' => $process, 'school_id' => $school],
         ], $this->filesContext($school, 'crm_vault.ensure_folder', $actorCredential));
         self::assertTrue($folder->ok(), json_encode($folder->details, JSON_THROW_ON_ERROR));
+        $owners->run('files', self::FILES_FIXTURE, [
+            'action' => 'grant_office_owner', 'school' => $school, 'actor' => self::ACTOR, 'drive' => $folder->data['result']['drive_id'],
+        ]);
 
         return [$owners, $wire, $school, $actorCredential, $folder->data['result']];
     }

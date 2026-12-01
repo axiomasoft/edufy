@@ -56,26 +56,30 @@ final class ApproveRequest
             }
         }
 
-        $arguments = $studentId === null ? null : compact('requestId', 'studentId', 'educationForm', 'enrolledAt', 'actorId', 'classId', 'entryOrderId');
         $request = EnrollmentRequest::query()->whereKey($requestId)->sole();
-        if ($studentId !== null && $request->student_user_id !== null && $studentId !== $request->student_user_id) {
-            throw new InvalidArgumentException('Activation must use the student linked to the enrollment request.');
-        }
         $schoolId = $request->school_id;
         $membership = ($this->memberships)()->inSchool($actorId, $schoolId);
         $allowed = array_intersect($membership->positions, ['admin', 'secretary', 'director']) !== [];
+        $arguments = compact('requestId', 'studentId', 'educationForm', 'enrolledAt', 'actorId', 'classId', 'entryOrderId');
         $this->authorization = ['request_id' => $requestId, 'school_id' => $schoolId, 'actor_id' => $actorId, 'allowed' => $allowed];
 
         try {
-            DB::transaction(function () use ($requestId, $schoolId, $actorId, $paidServiceRef, $arguments): void {
+            DB::transaction(function () use ($request, $requestId, $schoolId, $actorId, $paidServiceRef, $arguments): void {
                 $this->writer->approve(requestId: $requestId, actorId: $actorId);
+                $linkedStudent = $request->refresh()->student_user_id;
+                $activateAfterCommit = $arguments['studentId'] !== null;
+                if ($activateAfterCommit && $linkedStudent !== null && $arguments['studentId'] !== $linkedStudent) {
+                    throw new InvalidArgumentException('Activation must use the student linked to the enrollment request.');
+                }
+                $arguments['studentId'] ??= $linkedStudent ?? throw new InvalidArgumentException('Approval requires a linked student or explicit activation input.');
+                $arguments['educationForm'] ??= 'full_time';
+                $arguments['enrolledAt'] ??= now()->toDateString();
                 DB::table('shw_enrollment_order_sagas')->where(['enrollment_request_id' => $requestId, 'scope_id' => $schoolId])
                     ->update([
                         'paid_service_ref' => $paidServiceRef,
-                        // The separate activation entry point supplies and pins the input for a two-argument approval.
-                        'activation_input' => $arguments === null ? null : json_encode($arguments, JSON_THROW_ON_ERROR),
+                        'activation_input' => json_encode($arguments, JSON_THROW_ON_ERROR),
                     ]);
-                if ($arguments !== null) {
+                if ($activateAfterCommit) {
                     DB::afterCommit(static fn () => app(TenantContext::class)->runFor(
                         new TenantKey('school', $schoolId), static fn () => app(ActivateRequest::class)->execute(...$arguments),
                     ));

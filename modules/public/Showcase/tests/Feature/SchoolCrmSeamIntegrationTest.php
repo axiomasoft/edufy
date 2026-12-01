@@ -85,6 +85,7 @@ beforeEach(function (): void {
 });
 
 it('retries Files and School 503 responses with the approval-pinned operation IDs and emits one activation', function (bool $twoArguments): void {
+    $this->travelTo(now()->setDate(2026, 12, 1)->startOfDay());
     $this->beforeApplicationDestroyed(admitCrmApproval());
     $calls = ['files' => [], 'school' => []];
     $validator = $this->catalog->validator();
@@ -129,7 +130,8 @@ it('retries Files and School 503 responses with the approval-pinned operation ID
         if ($twoArguments) {
             app(ApproveRequest::class)->execute($this->requestId, $this->actor);
             expect($calls['files'])->toBeEmpty();
-            expect(fn () => app(ActivateRequest::class)->execute(...$args))->toThrow(CapabilityUnavailable::class);
+            $this->travel(1)->day();
+            app(ActivateRequest::class)->resumePending();
         } else {
             expect(fn () => app(ApproveRequest::class)->execute($this->requestId, $this->actor, $paidService,
                 $this->student, 'full_time', '2026-12-01'))->toThrow(CapabilityUnavailable::class);
@@ -140,14 +142,14 @@ it('retries Files and School 503 responses with the approval-pinned operation ID
             ->and(EnrollmentRequest::query()->findOrFail($this->requestId)->status)->toBe(EnrollmentRequestStatus::Approved)
             ->and($calls['school'])->toBe([]);
 
-        expect(fn () => app(ActivateRequest::class)->execute(...$args))->toThrow(CapabilityUnavailable::class);
+        app(ActivateRequest::class)->resumePending();
         expect($sagas->value('vault_folder_node_id'))->toBe($this->folder);
         app(ActivateRequest::class)->resumePending();
+        expect($sagas->value('status'))->toBe('activated');
         app(ActivateRequest::class)->execute(...$args);
 
         expect(array_column($calls['files'], 'operation_id'))->toBe(array_fill(0, 2, $saga->folder_operation_id))
-            ->and(array_column($calls['school'], 'operation_id'))->toBe(array_fill(0, 2, $saga->activation_operation_id))
-            ->and($sagas->value('status'))->toBe('activated');
+            ->and(array_column($calls['school'], 'operation_id'))->toBe(array_fill(0, 2, $saga->activation_operation_id));
 
         $event = DB::table('carrier_outbox')->where('name', ActivateRequest::EVENT)->sole();
         $payload = json_decode($event->payload, true, flags: JSON_THROW_ON_ERROR);
@@ -164,7 +166,21 @@ it('retries Files and School 503 responses with the approval-pinned operation ID
             ->and(app(EventRegistry::class)->definition(ActivateRequest::EVENT, 1)['subscribers'])
             ->toBe(['school.crm_document_bridge', 'commerce.crm_enrollment_orders']);
     });
-})->with(['activation supplied separately' => [true], 'activation supplied at approval' => [false]]);
+})->with(['two-argument approval' => [true], 'activation supplied at approval' => [false]]);
+
+it('keeps an unlinked request in review when approval lacks an explicit student', function (): void {
+    $this->beforeApplicationDestroyed(admitCrmApproval());
+    ($this->withinSchool)(function (): void {
+        $request = EnrollmentRequest::factory()->create([
+            'site_id' => EnrollmentRequest::query()->findOrFail($this->requestId)->site_id, 'school_id' => $this->school,
+            'status' => EnrollmentRequestStatus::Contacted, 'child_grade' => 6, 'student_user_id' => null,
+        ]);
+        expect(fn () => app(ApproveRequest::class)->execute($request->id, $this->actor))
+            ->toThrow(InvalidArgumentException::class, 'Approval requires a linked student or explicit activation input.');
+        expect($request->refresh()->status)->toBe(EnrollmentRequestStatus::Contacted)
+            ->and(DB::table('shw_enrollment_order_sagas')->where('enrollment_request_id', $request->id)->exists())->toBeFalse();
+    });
+});
 
 it('rejects approval in a caller transaction before resolving the School membership port', function (): void {
     $this->app->bind(SchoolMembershipReader::class, static fn () => throw new RuntimeException('Unexpected membership lookup'));

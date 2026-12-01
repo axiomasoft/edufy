@@ -105,6 +105,13 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
     if ($input['action'] === 'office_ai') {
         return runOfficeAiFixture($input, $school);
     }
+    if ($input['action'] === 'grant_office_owner') {
+        $drive = $vaulterTx(fn () => Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']));
+        app(Vaulter::class)->drive($drive)->asSystem('CRM office fixture')->access()
+            ->grant($drive->root_node_id, new GrantInput(Subject::make('user', $input['actor']), RoleRegistry::OWNER));
+
+        return [];
+    }
     if ($input['action'] === 'prepare_attachment') {
         $upload = app(CreateUpload::class)->execute('school', 'document', 'text/plain', strlen($input['bytes']),
             hash('sha256', $input['bytes']), 'school', $school);

@@ -123,10 +123,8 @@ final class DocumentVaultHandlers
                 && ($properties['school_id'] ?? null) === $tenant->id && Str::isUuid($entityId)
                 && ($properties['crm_entity_type'] ?? null) === $kind
                 && $request->payload['folder_path'] === '/'.$path.'/'.$entityId) {
-                // The folder operation can be replayed by the same service after the interactive session is gone.
-                $this->authorized[$request] = $request->actorCredential === null
-                    ? Actor::system('CRM folder provisioning by '.$caller)
-                    : $this->actor($request->actorCredential);
+                // Use the same principal for folder ACL checks and service-bound replays.
+                $this->authorized[$request] = Actor::system('CRM folder provisioning by '.$caller);
 
                 return 'service:'.$caller.':'.$tenant->type.':'.$tenant->id.':'.$env;
             }
