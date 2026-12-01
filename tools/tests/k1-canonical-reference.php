@@ -329,6 +329,32 @@ $check(in_array($race, ['40P01', '55P03'], true), 'opposite account order deadlo
 $sorted = k1Race($root, 'sorted', $raceLow, $raceHigh);
 $check($sorted === 'OK', 'sorted account order commits ('.$sorted.')');
 
+$receiptOut = getenv('K1_RECEIPT_OUT');
+if ($receiptOut !== false && $receiptOut !== '' && $failed === 0) {
+    $directory = dirname($receiptOut);
+    if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
+        throw new RuntimeException("Cannot create receipt directory {$directory}");
+    }
+    $row = $admin->query(<<<'SQL'
+        SELECT current_database() AS database, current_setting('server_version_num')::int AS server_version_num,
+               coalesce(shobj_description(d.oid, 'pg_database'), '') AS comment,
+               c.system_identifier::text AS system_identifier
+        FROM pg_database d CROSS JOIN pg_control_system() c
+        WHERE d.datname = current_database()
+        SQL)->fetch(PDO::FETCH_ASSOC);
+    if ($row === false) {
+        throw new RuntimeException('Could not inspect the proof database');
+    }
+    $row['server_version_num'] = (int) $row['server_version_num'];
+    $receipt = json_encode(['step' => 'k1-canonical-reference'] + $row + [
+        'test_run_id' => getenv('TEST_RUN_ID'),
+        'ok' => true,
+    ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n";
+    if (file_put_contents($receiptOut, $receipt, LOCK_EX) !== strlen($receipt)) {
+        throw new RuntimeException("Cannot write receipt {$receiptOut}");
+    }
+}
+
 echo "k1-canonical-reference: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
 

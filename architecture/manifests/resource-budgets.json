@@ -2,7 +2,7 @@
   "schema_version": 1,
   "status": "proposed_test_budget_unmeasured",
   "basis": "synthetic representative validation dataset; no production capacity claim",
-  "postgresql_major": 16,
+  "postgresql_major": 19,
   "postgres_max_connections": 150,
   "total_budgeted_connections": 121,
   "unallocated_connections": 29,
@@ -532,6 +532,12 @@
   "additional_allocations": [
     {
       "kind": "relay",
+      "included_processes": [
+        "billium:outbox:relay",
+        "commerz:outbox:relay",
+        "sockit:relay",
+        "vaulter:relay"
+      ],
       "instances": 13,
       "connections_per_instance": 1
     },
