@@ -6,8 +6,8 @@ namespace AiCore\Tests\Feature\Voice;
 
 use AiCore\Application\Voice\CoordinateLiveVoiceContinuity;
 use AiCore\Contracts\Voice\LiveVoiceContinuityPort;
+use AiCore\Infrastructure\Voice\DatabaseLiveVoiceContinuity;
 use AiCore\Tests\Support\SyntheticP12VoiceWitnesses;
-use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
@@ -19,29 +19,12 @@ final class LiveVoiceContinuityTest extends ServiceTestCase
 {
     use CommittedDatabase;
 
-    public function test_aicore_container_fails_closed_by_default_and_qualifies_live_voice_continuity_on_pg16(): void
+    public function test_aicore_container_uses_database_continuity_by_default_and_qualifies_live_voice_continuity_on_pg16(): void
     {
         $pgVersion = (string) (DB::selectOne('SHOW server_version')->server_version ?? '');
         self::assertStringStartsWith('16.', $pgVersion);
 
-        $defaultService = $this->app->make(CoordinateLiveVoiceContinuity::class);
-        try {
-            $defaultService->admitUtterance(
-                schoolId: (string) Str::uuid(),
-                sessionId: (string) Str::uuid(),
-                learnerId: (string) Str::uuid(),
-                assistantBindingId: 'asst-tutor-1',
-                inputKey: 'in-1',
-                inputItemId: 'item-1',
-                audioHash: 'sha-256:'.str_repeat('a', 64),
-                authRevision: 1,
-                contextRevision: 1,
-                consentRef: 'consent-1',
-            );
-            self::fail('Expected default UnavailableLiveVoiceContinuity to fail closed');
-        } catch (CapabilityUnavailable $e) {
-            self::assertStringContainsString('ai.voice.loqum_continuity', $e->getMessage());
-        }
+        self::assertInstanceOf(DatabaseLiveVoiceContinuity::class, $this->app->make(LiveVoiceContinuityPort::class));
 
         $witness = new SyntheticP12VoiceWitnesses;
         $this->app->instance(LiveVoiceContinuityPort::class, $witness);

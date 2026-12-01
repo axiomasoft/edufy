@@ -41,6 +41,19 @@
               "minLength": 1,
               "maxLength": 256
             },
+            "binding_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "generation_epoch": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "closure_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
             "state": {
               "type": "string",
               "minLength": 1,

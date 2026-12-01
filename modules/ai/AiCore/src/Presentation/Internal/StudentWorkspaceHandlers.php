@@ -465,6 +465,7 @@ final readonly class StudentWorkspaceHandlers
             $input['final_segments'], $input['auth_revision'], $input['context_revision']);
 
         return ['session_id' => $session->id, 'turn_id' => $receipt->turnId, 'utterance_id' => $receipt->utteranceId,
+            'binding_key' => $receipt->bindingKey, 'generation_epoch' => $receipt->generationEpoch, 'closure_revision' => $receipt->closureRevision,
             'state' => $receipt->status, 'heard_text' => null, 'heard_certainty' => 'unknown'];
     }
 

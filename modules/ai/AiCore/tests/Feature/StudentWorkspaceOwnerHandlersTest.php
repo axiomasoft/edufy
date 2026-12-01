@@ -6,7 +6,6 @@ namespace AiCore\Tests\Feature;
 
 use AiCore\Application\Lessons\SessionLearningContext;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
-use AiCore\Application\Voice\CoordinateLiveVoiceContinuity;
 use AiCore\Contracts\Voice\LiveVoiceContinuityPort;
 use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
@@ -74,51 +73,51 @@ final class StudentWorkspaceOwnerHandlersTest extends ServiceTestCase
     public function test_session_and_turn_reads_are_bound_to_the_current_student_and_school(): void
     {
         $session = $this->seededSession();
-        $this->call('ai.learning_sessions.list', ['school_id' => $this->school])
+        $this->callOwner('ai.learning_sessions.list', ['school_id' => $this->school])
             ->assertOk()->assertJsonPath('data.result.sessions.0.session_id', $session);
-        $this->call('ai.learning_sessions.read', ['session_id' => $session])
+        $this->callOwner('ai.learning_sessions.read', ['session_id' => $session])
             ->assertOk()->assertJsonPath('data.result.state', 'ready');
-        $this->call('ai.turns.list', ['session_id' => $session])->assertOk()->assertJsonPath('data.result.turns', []);
-        $this->call('ai.voice.transcript', ['session_id' => $session])->assertOk()
+        $this->callOwner('ai.turns.list', ['session_id' => $session])->assertOk()->assertJsonPath('data.result.turns', []);
+        $this->callOwner('ai.voice.transcript', ['session_id' => $session])->assertOk()
             ->assertJsonPath('data.result.heard_text', null)->assertJsonPath('data.result.heard_certainty', 'unknown');
-        $this->call('ai.learning_sessions.list', ['school_id' => CallContext::uuid()])->assertForbidden();
+        $this->callOwner('ai.learning_sessions.list', ['school_id' => CallContext::uuid()])->assertForbidden();
         $this->principal->actor = CallContext::uuid();
         InteractiveWorld::world()->enroll($this->school, $this->principal->actor);
         InteractiveWorld::world()->consent($this->principal->actor, $this->principal->actor, $this->school, 'personal_data');
-        $this->call('ai.learning_sessions.read', ['session_id' => $session])->assertNotFound();
+        $this->callOwner('ai.learning_sessions.read', ['session_id' => $session])->assertNotFound();
     }
 
     public function test_run_requests_handler_accepts_the_serialized_student_tutor_turn_and_status_reconciles_it(): void
     {
         $session = $this->seededSession();
         $op = CallContext::uuid();
-        $revision = $this->call('ai.learning_sessions.read', ['session_id' => $session])->json('data.result.selection_revision');
+        $revision = $this->callOwner('ai.learning_sessions.read', ['session_id' => $session])->json('data.result.selection_revision');
         $payload = ['request' => [
             'agent_code' => AgentCode::StudentTutorTurn->value, 'school_id' => $this->school, 'service_context' => 'school_lesson',
             'external_session_id' => $session, 'initiated_by' => $this->actor,
             'input' => ['session_id' => $session, 'message_text' => 'Why?', 'turn_sequence' => 1,
                 'selection_revision' => $revision, 'body_digest' => hash('sha256', 'Why?')],
         ]];
-        $task = $this->call('ai.runs.request', $payload, $op)->assertAccepted()->json('data.result.task_id');
-        $this->call('ai.turns.status', ['session_id' => $session, 'target_operation_id' => $op])->assertOk()
+        $task = $this->callOwner('ai.runs.request', $payload, $op)->assertAccepted()->json('data.result.task_id');
+        $this->callOwner('ai.turns.status', ['session_id' => $session, 'target_operation_id' => $op])->assertOk()
             ->assertJsonPath('data.result.task_id', $task)->assertJsonPath('data.result.turn_sequence', 1);
         $payload['request']['service_context'] = 'tutor_workspace';
-        $this->call('ai.runs.request', $payload)->assertForbidden();
+        $this->callOwner('ai.runs.request', $payload)->assertForbidden();
         $this->principal->actor = CallContext::uuid();
         $payload['request']['initiated_by'] = $this->principal->actor;
         $payload['request']['service_context'] = 'home_homework';
-        $this->call('ai.runs.request', $payload)->assertForbidden();
+        $this->callOwner('ai.runs.request', $payload)->assertForbidden();
     }
 
     public function test_runtime_continuation_checks_the_revision_and_replays_its_receipt(): void
     {
         $session = $this->seededSession();
         $op = CallContext::uuid();
-        $revision = $this->call('ai.learning_sessions.read', ['session_id' => $session])->json('data.result.selection_revision');
+        $revision = $this->callOwner('ai.learning_sessions.read', ['session_id' => $session])->json('data.result.selection_revision');
         $payload = ['session_id' => $session, 'selection_revision' => $revision, 'expected_turn_sequence' => 1];
-        $this->call('ai.turns.continue', $payload, $op)->assertOk()->assertJsonPath('data.result.writable', true);
-        $this->call('ai.turns.continue', $payload, $op)->assertOk()->assertHeader('Edufy-Idempotent-Replay', 'true');
-        $this->call('ai.turns.continue', [...$payload, 'expected_turn_sequence' => 9])->assertConflict();
+        $this->callOwner('ai.turns.continue', $payload, $op)->assertOk()->assertJsonPath('data.result.writable', true);
+        $this->callOwner('ai.turns.continue', $payload, $op)->assertOk()->assertHeader('Edufy-Idempotent-Replay', 'true');
+        $this->callOwner('ai.turns.continue', [...$payload, 'expected_turn_sequence' => 9])->assertConflict();
     }
 
     public function test_create_retries_context_initialization_on_the_original_session(): void
@@ -126,19 +125,19 @@ final class StudentWorkspaceOwnerHandlersTest extends ServiceTestCase
         $operation = CallContext::uuid();
         $payload = $this->sessionPayload();
         $this->contextIdentityUnavailable = true;
-        $this->call('ai.learning_sessions.create', $payload, $operation)->assertServiceUnavailable();
+        $this->callOwner('ai.learning_sessions.create', $payload, $operation)->assertServiceUnavailable();
         $sessions = fn () => AiSession::query()->where('ai_sessions.school_id', $this->school)->where('student_id', $this->actor);
         $first = $this->scope(fn () => $sessions()->sole());
         self::assertSame(0, $first->learning_context_revision);
 
         $this->contextIdentityUnavailable = false;
-        $this->call('ai.learning_sessions.create', [...$payload,
+        $this->callOwner('ai.learning_sessions.create', [...$payload,
             'context_payload' => [...$payload['context_payload'], 'goal' => 'Changed goal'],
         ], $operation)->assertConflict();
-        $this->call('ai.learning_sessions.create', $payload, $operation)->assertOk()
+        $this->callOwner('ai.learning_sessions.create', $payload, $operation)->assertOk()
             ->assertJsonPath('data.result.session_id', $first->id)
             ->assertJsonPath('data.result.learning_context_revision', 1);
-        $this->call('ai.learning_sessions.create', $payload, $operation)->assertOk()
+        $this->callOwner('ai.learning_sessions.create', $payload, $operation)->assertOk()
             ->assertHeader('Edufy-Idempotent-Replay', 'true');
         self::assertSame(1, $this->scope(fn () => $sessions()->count()));
     }
@@ -148,7 +147,7 @@ final class StudentWorkspaceOwnerHandlersTest extends ServiceTestCase
         $session = $this->seededSession();
         InteractiveWorld::world()->consent($this->actor, $this->actor, null, 'voice_processing');
         $external = $this->mock(VoiceSessionPort::class);
-        $external->shouldReceive('open')->once()->withArgs(
+        $external->shouldReceive('open')->twice()->withArgs(
             fn (VoiceSessionRequest $request): bool => $request->sessionId === $session && $request->serviceContext === 'home_homework',
         )->andReturnUsing(fn (VoiceSessionRequest $request): VoiceSessionHandle => new VoiceSessionHandle('loqum-voice-test', $request->hostContext()));
         $external->shouldReceive('close')->once()->withArgs(
@@ -161,34 +160,32 @@ final class StudentWorkspaceOwnerHandlersTest extends ServiceTestCase
             'utterance_payload' => ['input_key' => 'input-1', 'input_item_id' => 'audio-1',
                 'audio_hash' => 'sha-256:'.hash('sha256', 'audio'), 'auth_revision' => 1, 'context_revision' => 1,
                 'final_segments' => [['event_id' => 'stt-1', 'position' => 0, 'text' => 'Why?']]]];
-        $result = $this->call('ai.voice.utterance', $payload, $operation)->assertOk()
+        $result = $this->callOwner('ai.voice.utterance', $payload, $operation)->assertOk()
             ->assertJsonPath('data.result.state', 'finalized')->assertJsonPath('data.result.heard_text', null)->json('data.result');
         self::assertNotNull($result['turn_id']);
-        $this->call('ai.voice.utterance', $payload, $operation)->assertOk()
-            ->assertHeader('Edufy-Idempotent-Replay', 'true')->assertJsonPath('data.result.turn_id', $result['turn_id']);
-        $binding = $this->scope(fn () => app(CoordinateLiveVoiceContinuity::class)->bindPlayoutBeforeTts(
-            $this->school, $session, $result['utterance_id'], 'media-binding', 'response-1', 1, 'sha-256:'.hash('sha256', 'response'),
-            'output-1', 800, 1, 'A', 1, 1,
-        ));
         $playout = ['session_id' => $session, 'body_digest' => hash('sha256', 'playout'), 'playout_event' => [
-            'utterance_id' => $result['utterance_id'], 'binding_key' => $binding->bindingKey, 'receipt_key' => 'receipt-1',
-            'kind' => 'played', 'portions' => [['start' => 0, 'end' => 400]], 'generation_epoch' => $binding->generationEpoch,
-            'closure_revision' => 0, 'revision' => 1,
+            'utterance_id' => $result['utterance_id'], 'binding_key' => $result['binding_key'], 'receipt_key' => 'receipt-1',
+            'kind' => 'played', 'portions' => [['start' => 0, 'end' => 400]], 'generation_epoch' => $result['generation_epoch'],
+            'closure_revision' => $result['closure_revision'], 'revision' => 1,
         ]];
-        $this->call('ai.voice.playout', $playout)->assertOk()->assertJsonPath('data.result.acknowledged', true);
-        $this->call('ai.voice.transcript', ['session_id' => $session])->assertOk()
+        $this->callOwner('ai.voice.playout', $playout)->assertOk()->assertJsonPath('data.result.acknowledged', true);
+        $this->callOwner('ai.voice.utterance', $payload, $operation)->assertOk()
+            ->assertHeader('Edufy-Idempotent-Replay', 'true')->assertJson(['data' => ['result' => $result]]);
+        $this->callOwner('ai.voice.utterance', $payload)->assertOk()
+            ->assertJson(['data' => ['result' => $result]]);
+        $this->callOwner('ai.voice.transcript', ['session_id' => $session])->assertOk()
             ->assertJsonPath('data.result.segments', [['kind' => 'playout', 'playout_kind' => 'played', 'offset_ms' => null, 'text' => null]])
             ->assertJsonPath('data.result.heard_certainty', 'unknown');
         InteractiveWorld::world()->consent($this->actor, $this->actor, null, 'voice_processing', granted: false);
-        $this->call('ai.voice.revoke', ['session_id' => $session, 'target_key' => $session,
+        $this->callOwner('ai.voice.revoke', ['session_id' => $session, 'target_key' => $session,
             'reason' => 'consent_withdrawn', 'expected_revision' => 0, 'body_digest' => hash('sha256', 'revoke'),
         ])->assertOk()->assertJsonPath('data.result.revoked', true);
-        $this->call('ai.voice.transcript', ['session_id' => $session])->assertOk()->assertJsonPath('data.result.segments', []);
+        $this->callOwner('ai.voice.transcript', ['session_id' => $session])->assertOk()->assertJsonPath('data.result.segments', []);
     }
 
     private function seededSession(): string
     {
-        $result = $this->call('ai.learning_sessions.create', $this->sessionPayload())->assertOk()->json('data.result.session_id');
+        $result = $this->callOwner('ai.learning_sessions.create', $this->sessionPayload())->assertOk()->json('data.result.session_id');
         self::assertTrue($this->scope(fn () => AiSession::query()->whereKey($result)->exists()));
 
         return $result;
@@ -204,7 +201,7 @@ final class StudentWorkspaceOwnerHandlersTest extends ServiceTestCase
         ];
     }
 
-    private function call(string $operation, array $payload, ?string $id = null): TestResponse
+    private function callOwner(string $operation, array $payload, ?string $id = null): TestResponse
     {
         $contract = app(ContractCatalog::class)->operation($operation);
         $context = new CallContext($id ?? CallContext::uuid(), CallContext::uuid(), [

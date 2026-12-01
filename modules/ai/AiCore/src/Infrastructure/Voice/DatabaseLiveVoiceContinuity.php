@@ -79,19 +79,31 @@ final readonly class DatabaseLiveVoiceContinuity implements LiveVoiceContinuityP
             $digest = $this->digest(array_map(static fn (array $event): array => [
                 $event['event_id'], $event['position'], $event['text'],
             ], $finalEventRoster));
-            if (isset($utterance['turn_id'])) {
+            $replayed = isset($utterance['turn_id']);
+            if ($replayed) {
                 if ($utterance['final_digest'] !== $digest) {
                     throw new WireException(ErrorCode::Conflict);
                 }
-
-                return $this->utteranceReceipt($session, $utterance, replayed: true);
+            } else {
+                $utterance['turn_id'] = (string) Str::uuid7();
+                $utterance['final_digest'] = $digest;
+                $utterance['text'] = implode(' ', array_map(static fn (array $event): string => trim($event['text']), $finalEventRoster));
+                $state['utterances'][$key] = $utterance;
             }
-            $utterance['turn_id'] = (string) Str::uuid7();
-            $utterance['final_digest'] = $digest;
-            $utterance['text'] = implode(' ', array_map(static fn (array $event): string => trim($event['text']), $finalEventRoster));
-            $state['utterances'][$key] = $utterance;
 
-            return $this->utteranceReceipt($session, $utterance);
+            // A retry can also encounter a turn finalized before initial bindings were persisted.
+            $binding = $replayed ? array_find(array_reverse($state['bindings']),
+                static fn (array $candidate): bool => $candidate['utterance_id'] === $utterance['id']) : null;
+            if ($binding === null) {
+                // Reserve the first media generation before its TTS output metadata is available.
+                $binding = $this->createBinding($state, $utterance, 'bind_'.$utterance['id'], [
+                    'response_ref' => $utterance['turn_id'], 'response_version' => 0, 'digest' => null,
+                    'duration_ms' => null, 'text_length' => null, 'planned_text' => null,
+                ]);
+            }
+            $this->current($binding, $authRevision, $contextRevision);
+
+            return $this->utteranceReceipt($session, $utterance, $replayed, $binding);
         });
     }
 
@@ -123,7 +135,8 @@ final readonly class DatabaseLiveVoiceContinuity implements LiveVoiceContinuityP
                 return $this->mediaReceipt($session, $binding, 'media_bound', replayed: true);
             }
             foreach ($state['bindings'] as $oldKey => $old) {
-                if ($old['response_ref'] !== $responseRef) {
+                $initial = $old['response_version'] === 0 && $old['utterance_id'] === $utteranceId;
+                if (! $initial && $old['response_ref'] !== $responseRef) {
                     continue;
                 }
                 if ($old['response_version'] >= $responseVersion) {
@@ -133,14 +146,10 @@ final readonly class DatabaseLiveVoiceContinuity implements LiveVoiceContinuityP
                     $state['bindings'][$oldKey] = $this->closeRecord($old, 'response_superseded');
                 }
             }
-            $state['epoch']++;
-            $binding = $state['bindings'][$key] = [
-                'key' => $bindingKey, 'utterance_id' => $utteranceId, 'turn_id' => $utterance['turn_id'], 'digest' => $digest,
-                'response_ref' => $responseRef, 'response_version' => $responseVersion, 'duration_ms' => $durationMs,
-                'text_length' => $textLengthCodepoints, 'planned_text' => $plannedText, 'epoch' => $state['epoch'],
-                'auth_revision' => $authRevision, 'context_revision' => $contextRevision, 'closure_revision' => 0,
-                'receipt_revision' => 0,
-            ];
+            $binding = $this->createBinding($state, $utterance, $bindingKey, [
+                'digest' => $digest, 'response_ref' => $responseRef, 'response_version' => $responseVersion,
+                'duration_ms' => $durationMs, 'text_length' => $textLengthCodepoints, 'planned_text' => $plannedText,
+            ]);
 
             return $this->mediaReceipt($session, $binding, 'media_bound');
         });
@@ -178,7 +187,8 @@ final readonly class DatabaseLiveVoiceContinuity implements LiveVoiceContinuityP
                 || $revision !== $binding['receipt_revision'] + 1 || isset($binding['interrupted_at_ms'])) {
                 throw new WireException(ErrorCode::StaleRevision);
             }
-            $bound = $kind === 'displayed' ? $binding['text_length'] : $binding['duration_ms'];
+            // Until TTS supplies exact bounds, limit client testimony to the protocol's media limits.
+            $bound = $kind === 'displayed' ? ($binding['text_length'] ?? 65_536) : ($binding['duration_ms'] ?? 3_600_000);
             if (($interruptedAtMs ?? 0) > $bound || array_any($portions, static fn (array $range): bool => $range['end'] > $bound)) {
                 throw new WireException(ErrorCode::Invalid);
             }
@@ -294,6 +304,16 @@ final readonly class DatabaseLiveVoiceContinuity implements LiveVoiceContinuityP
         }
     }
 
+    private function createBinding(array &$state, array $utterance, string $bindingKey, array $media): array
+    {
+        return $state['bindings'][hash('sha256', $bindingKey)] = [
+            'key' => $bindingKey, 'utterance_id' => $utterance['id'], 'turn_id' => $utterance['turn_id'],
+            'epoch' => ++$state['epoch'], 'auth_revision' => $utterance['auth_revision'],
+            'context_revision' => $utterance['context_revision'], 'closure_revision' => 0, 'receipt_revision' => 0,
+            ...$media,
+        ];
+    }
+
     private function closeRecord(array $record, string $reason): array
     {
         return [...$record, 'closed_reason' => $reason, 'closure_revision' => $record['closure_revision'] + 1];
@@ -304,10 +324,11 @@ final readonly class DatabaseLiveVoiceContinuity implements LiveVoiceContinuityP
         return hash('sha256', json_encode($fields, JSON_THROW_ON_ERROR));
     }
 
-    private function utteranceReceipt(AiSession $session, array $utterance, bool $replayed = false): VoiceContinuityReceipt
+    private function utteranceReceipt(AiSession $session, array $utterance, bool $replayed = false, ?array $binding = null): VoiceContinuityReceipt
     {
         return new VoiceContinuityReceipt(isset($utterance['turn_id']) ? 'finalized' : 'admitted', $session->id, $utterance['id'],
-            $utterance['turn_id'] ?? null, null, 0, $utterance['closure_revision'], $utterance['text'] ?? null, null, 'unknown',
+            $utterance['turn_id'] ?? null, $binding['key'] ?? null, $binding['epoch'] ?? 0, $binding['closure_revision'] ?? $utterance['closure_revision'],
+            $utterance['text'] ?? null, null, 'unknown',
             replayed: $replayed);
     }
 
