@@ -25,7 +25,9 @@ final class BilliumPgFixture
 {
     private static array $env = [];
 
-    public static function install(): void
+    private static bool $migrated = false;
+
+    public static function install(bool $schemaInstalled = false): void
     {
         $db = DB::connection('pgsql');
         if (self::$env === []) {
@@ -63,11 +65,18 @@ final class BilliumPgFixture
                 }
             }
             self::command('provision');
+        }
+        if (!$schemaInstalled && !self::$migrated) {
             self::command('migrate', 'all');
+            self::$migrated = true;
         }
         foreach (['commerce' => 'runtime', 'commerce_maintenance' => 'maintenance'] as $name => $role) {
-            config(["database.connections.{$name}.password" => self::$env['EDUFY_DB_PASSWORD_COMMERCE_'.strtoupper($role)]]);
-            DB::purge($name);
+            $key = "database.connections.{$name}.password";
+            $password = self::$env['EDUFY_DB_PASSWORD_COMMERCE_'.strtoupper($role)];
+            if (config($key) !== $password) {
+                config([$key => $password]);
+                DB::purge($name);
+            }
         }
     }
 

@@ -34,8 +34,10 @@ final readonly class EdufyResumableOfficeExecutor implements ResumableOfficeExec
 
     private const int DEFAULT_LEASE_SAFETY_MARGIN_SECONDS = 10;
 
+    private Closure $portFactory;
+
     /**
-     * @param  Closure(AiCallContext, TurnAttemptIdentity): LlmPort  $portFactory
+     * @param  callable(AiCallContext, TurnAttemptIdentity): LlmPort  $portFactory
      * @param  (Closure(): int)|null  $nowEpochProvider
      */
     public function __construct(
@@ -44,7 +46,7 @@ final readonly class EdufyResumableOfficeExecutor implements ResumableOfficeExec
         private RunStateReducer $stateReducer,
         private Office $office,
         private StepCommitCoordinator $commits,
-        private Closure $portFactory,
+        callable $portFactory,
         private VaulterAiTurnAttemptStore $turnAttempts,
         private RunDelegationRevoker $delegationRevoker,
         private OfficeRunDispatcher $dispatcher,
@@ -52,7 +54,9 @@ final readonly class EdufyResumableOfficeExecutor implements ResumableOfficeExec
         private ?Closure $nowEpochProvider = null,
         private int $leaseSeconds = self::DEFAULT_LEASE_SECONDS,
         private int $leaseSafetyMarginSeconds = self::DEFAULT_LEASE_SAFETY_MARGIN_SECONDS,
-    ) {}
+    ) {
+        $this->portFactory = $portFactory(...);
+    }
 
     public function key(): string
     {

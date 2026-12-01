@@ -111,7 +111,7 @@ final class RoomTenantMiddleware
 
     public static function remember(string $tenant, string $node): void
     {
-        $redis = \Illuminate\Support\Facades\Redis::connection();
+        $redis = \Illuminate\Support\Facades\Redis::connection(config('files.vaulter.room_redis_connection'));
         $redis->sadd(self::SCHOOLS, $tenant);
         $document = app(\Vaulter\Database\VaulterDatabase::class)->transaction(fn ($db) =>
             $db->table('v_documents')->where('tenant_id', $tenant)->where('node_id', $node)->value('id'));
@@ -156,7 +156,7 @@ final class RoomTenantMiddleware
             return \Vaulter\Collaboration\Http\Support\HubProtocol::mark(response()->json(['results' => $answers]));
         }
 
-        $redis = \Illuminate\Support\Facades\Redis::connection();
+        $redis = \Illuminate\Support\Facades\Redis::connection(config('files.vaulter.room_redis_connection'));
         $node = $request->input('document_id', $request->input('document'));
         if ($node !== null || $request->routeIs('*.commands.settle') || $request->routeIs('*.hub.checkpoint')) {
             $key = match (true) {

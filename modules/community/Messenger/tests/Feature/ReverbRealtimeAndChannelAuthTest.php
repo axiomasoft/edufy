@@ -96,7 +96,7 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
         [$default, $forum, $names] = app(TenantContext::class)->runFor(TenantKey::platform(), function (): array {
             $actor = ActorRef::of('account', $this->actor);
             $default = app(Channels::class)->create(new CreateChannel('edufy_group', $actor, SpaceId::from('default')))->id;
-            ChannelMeta::query()->create(['chatom_channel_ref' => $default->value, 'kind' => ChannelKind::Group]);
+            ChannelMeta::query()->create(['school_id' => null, 'chatom_channel_ref' => $default->value, 'kind' => ChannelKind::Group]);
             $forum = app(Channels::class)->create(new CreateChannel('forum_topic', $actor, SpaceId::from('forum')))->id;
             $namer = app(ChannelNamer::class);
 
@@ -156,7 +156,7 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
         $channel = app(TenantContext::class)->runFor(TenantKey::platform(), function (): string {
             $actor = ActorRef::of('account', $this->actor);
             $id = app(Channels::class)->create(new CreateChannel('edufy_group', $actor, SpaceId::from('default')))->id;
-            ChannelMeta::query()->create(['chatom_channel_ref' => $id->value, 'kind' => ChannelKind::Group]);
+            ChannelMeta::query()->create(['school_id' => null, 'chatom_channel_ref' => $id->value, 'kind' => ChannelKind::Group]);
 
             return $id->value;
         });
@@ -343,7 +343,8 @@ final class ReverbRealtimeFixture
         $redis = (new PhpRedisConnector)->connect($config['reverb.servers.reverb.scaling']['server'], []);
         $channel = $config['reverb.servers.reverb.scaling']['channel'];
         for ($i = 0; $i < 100 && $this->process->isRunning(); $i++) {
-            if (($redis->pubsub('numsub', [$channel])[$channel] ?? 0) > 0) {
+            [$subscribedChannel, $subscribers] = $redis->rawCommand('PUBSUB', 'NUMSUB', $channel);
+            if ($subscribedChannel === $channel && $subscribers > 0) {
                 return $this->address;
             }
             usleep(50_000);
@@ -381,7 +382,7 @@ final class ReverbRealtimeFixture
             'reverb.servers.reverb.scaling' => [
                 'enabled' => true,
                 'channel' => 'edufy.test.'.TestResourceGuard::runId().'.'.$this->address,
-                'server' => ['host' => $redis, 'port' => (int) (getenv('TEST_REVERB_REDIS_PORT') ?: 6379), 'timeout' => 2],
+                'server' => ['host' => gethostbyname($redis), 'port' => (int) (getenv('TEST_REVERB_REDIS_PORT') ?: 6379), 'timeout' => 2],
             ],
         ];
     }

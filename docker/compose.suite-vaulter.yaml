@@ -1,0 +1,14 @@
+services:
+  test-vaulter:
+    extends:
+      file: compose.tools.yaml
+      service: test
+    image: edufy/test-vaulter:local
+    build: !override
+      context: ../.private/vaulter-sheets
+      dockerfile: ../../docker/vaulter-suite.Dockerfile
+      additional_contexts:
+        editor: ../.private/vaulter-editor-pro
+        hub: ../.private/vaulter-collaboration/packages/hub
+    environment:
+      SHEETS_RUNTIME_URL: ''

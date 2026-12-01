@@ -231,7 +231,7 @@ final readonly class EncryptedDocumentStreamGrantService
         }
 
         if ($key->isPlatform() && $runtime->kind !== 'central') {
-            return $this->runtime->run(Selection::central(new ProfileRef('laravel-scoped', 1)), new Purpose('files.document_stream'), $operation);
+            return $this->runtime->run(Selection::central(new ProfileRef('laravel-scoped', 1)), new Purpose('files:document_stream'), $operation);
         }
 
         return $this->context->runFor($key, $operation);

@@ -35,21 +35,12 @@ trait BilliumCommerceScenario
     private string $directory;
     private string $fixtureOwner;
 
-    private function startFinancialSession(string $seller, ?string $runnerRuntimePassword = null): void
+    private function startFinancialSession(string $seller, bool $schemaInstalled = false): void
     {
-        if ($runnerRuntimePassword === null) {
-            BilliumPgFixture::install();
-        } else {
-            config(['database.connections.commerce.password' => $runnerRuntimePassword]);
-            DB::purge('commerce');
-        }
-        // The scenario may already have selected commerce_runtime for another fixture.
+        BilliumPgFixture::install($schemaInstalled);
         $this->fixtureOwner = 'pgsql';
-        DB::connection($this->fixtureOwner)->transaction(function (): void {
-            DB::connection($this->fixtureOwner)->statement('SET LOCAL ROLE commerce_owner');
-            $exit = Artisan::call('billium:event-contracts:register', ['--database' => $this->fixtureOwner]);
-            self::assertSame(0, $exit, Artisan::output());
-        });
+        $exit = Artisan::call('billium:event-contracts:register', ['--database' => 'commerce_maintenance']);
+        self::assertSame(0, $exit, Artisan::output());
         DB::setDefaultConnection('commerce');
         $this->directory = sys_get_temp_dir().'/p54-'.Str::uuid();
         mkdir($this->directory, 0700);

@@ -116,11 +116,17 @@ function bootCommerce(string $root, string $run): void
 /** Run code in a separate process with no inherited PostgreSQL sessions. */
 function crashAfterEffect(Closure $work): int
 {
-    foreach (array_keys(DB::getConnections()) as $name) {
-        DB::purge($name);
+    $connections = array_keys(DB::getConnections());
+    foreach ($connections as $name) {
+        // Keep the connection object shared by Billium's runner and stores, but close its PDO before fork.
+        DB::disconnect($name);
     }
     $pid = pcntl_fork();
     demand($pid >= 0, 'Could not fork the crash worker');
+    // Restore a process-local PDO resolver even for SDKs that call getPdo() before their first query.
+    foreach ($connections as $name) {
+        DB::reconnect($name);
+    }
     if ($pid === 0) {
         try {
             $work();
@@ -473,8 +479,12 @@ function billiumEvidence(string $scratch): array
 
             return \Illuminate\Support\Facades\Http::response(json_decode(file_get_contents($remote), true, flags: JSON_THROW_ON_ERROR));
         });
-        $crashed = crashAfterEffect(static fn () => app(\Billium\Execution\Contracts\AttemptWorker::class)
-            ->dispatch($scope, $attempt->attemptRef, 'sender', new DateTimeImmutable('+1 minute'))->orThrow());
+        $crashed = crashAfterEffect(static fn () => app(\Tenant\Contracts\Runtime\TenantRuntime::class)->run(
+            \Billing\Infrastructure\Billium\Payments\EdufyExecutionReadiness::sellerSelection($scope->sellerRef),
+            new \Tenant\Data\Context\Purpose('billing:dispatch'),
+            static fn () => app(\Billium\Execution\Contracts\AttemptWorker::class)
+                ->dispatch($scope, $attempt->attemptRef, 'sender', new DateTimeImmutable('+1 minute'))->orThrow(),
+        ));
         $store = app(\Billium\Execution\Contracts\ExecutionStore::class);
         demand(is_file($remote) && $store->attempt($scope, $attempt->attemptRef)->state !== \Billium\Execution\Enums\AttemptState::Succeeded,
             'Billium completed locally before the injected crash');

@@ -178,6 +178,8 @@ use Billium\Core\Data\Runtime\FactualCommandBinding;
 use Billium\Core\Data\Runtime\FinancialScope;
 use Billium\Ledger\Contracts\QualifiedObservationApplier;
 use Billium\Ledger\Internal\Observation\ObservationIntake;
+use Billium\Ledger\Internal\Observation\ParkedDrainer;
+use Illuminate\Database\DatabaseManager;
 use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Context\Purpose;
 use LogicException;
@@ -619,10 +621,29 @@ final class BillingServiceProvider extends ServiceProvider
             $event->connection->selectOne("SELECT set_config('billium.routing_scope_key', ?, true)", [$scope->key()], false);
         });
 
+        // Ledger checks for legacy observations between its custody and economic roots. Scope
+        // those reads independently while preserving the runner's own connection inside a root.
+        $this->app->when(ParkedDrainer::class)->needs(DatabaseManager::class)->give(function ($app) {
+            $scopeRead = fn (Connection $connection) => $this->scopedConnection($connection, fn () => $app->make(CallerContext::class)->current());
+            return new class($app['db'], $app->make(BilliumOptions::class)->connectionName($app['db']->getDefaultConnection()), $scopeRead) extends DatabaseManager {
+                public function __construct(private DatabaseManager $manager, private string $runtimeName, private \Closure $scopeRead) {}
+
+                public function connection($name = null)
+                {
+                    $connection = $this->manager->connection($name);
+                    if ($connection->getName() === $this->runtimeName && $connection->transactionLevel() === 0) {
+                        return ($this->scopeRead)($connection);
+                    }
+
+                    return $connection;
+                }
+            };
+        });
+
         foreach ([OutboxRelay::class, CommandOutboxRelay::class] as $relay) {
             $this->app->extend($relay, function ($original, $app) use ($relay) {
                 $options = $app->make(BilliumOptions::class);
-                $connection = $this->relayConnection($app['db']->connection($options->connection));
+                $connection = $this->scopedConnection($app['db']->connection($options->connection), fn () => $app->make(CallerContext::class)->relayCaller());
                 $publisher = $relay === CommandOutboxRelay::class ? $app->make(BillingObservationTransport::class) : $app->make(EventPublisher::class);
                 return new $relay($connection, $publisher, $options->outbox->claimSeconds,
                     $options->outbox->deliveryBackoffSeconds, $options->outbox->deliveryBudget);
@@ -632,10 +653,14 @@ final class BillingServiceProvider extends ServiceProvider
 
     /** The upstream relay claims inside a transaction and acknowledges in autocommit. Give
      * each database step its own seller scope while leaving the intervening publish at Tx0. */
-    private function relayConnection(Connection $runtime): Connection
+    private function scopedConnection(Connection $runtime, \Closure $caller): Connection
     {
-        return new class($runtime, fn () => $this->app->make(CallerContext::class)->relayCaller()) extends Connection {
-            public function __construct(private Connection $runtime, private \Closure $caller) {}
+        return new class($runtime, $caller) extends Connection {
+            public function __construct(private Connection $runtime, private \Closure $caller)
+            {
+                $this->setQueryGrammar($runtime->getQueryGrammar());
+                $this->setPostProcessor($runtime->getPostProcessor());
+            }
 
             public function getPdo()
             {
@@ -658,6 +683,9 @@ final class BillingServiceProvider extends ServiceProvider
 
             public function select($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
             {
+                if ($this->transactionLevel() === 0) {
+                    return $this->transaction(fn () => $this->runtime->select($query, $bindings, false, $fetchUsing));
+                }
                 return $this->runtime->select($query, $bindings, false, $fetchUsing);
             }
 
@@ -909,16 +937,17 @@ final class BillingObservationTransport implements QualifiedFactualCommandPublis
         $tenant = EdufyExecutionReadiness::sellerSelection($scope->sellerRef);
         $this->tenants->run($tenant, new Purpose('billing:observation'), function () use ($message, $scope, $digest, $grant): void {
             $caller = app(CallerContext::class)->current();
-            if ($this->delivery !== null || !$scope->permits($caller, $scope->intentOwnerNamespace, $scope->sourceAuthority)
+            $receiver = app(self::class);
+            if ($receiver->delivery !== null || !$scope->permits($caller, $scope->intentOwnerNamespace, $scope->sourceAuthority)
                 || $caller->sourceAuthorities !== [$scope->sourceAuthority] || $caller->intentOwnerNamespaces !== [$scope->intentOwnerNamespace]) {
                 throw new LogicException('Observation requires its isolated financial caller');
             }
-            $this->delivery = ['caller' => $caller, 'scope' => $scope, 'proof' => $digest, 'expiresAt' => $grant['expiresAt'],
+            $receiver->delivery = ['caller' => $caller, 'scope' => $scope, 'proof' => $digest, 'expiresAt' => $grant['expiresAt'],
                 'command' => $message['commandRef'], 'payloadDigest' => $message['payloadDigest']];
             try {
                 app(QualifiedObservationApplier::class)->applyQualified((new Codec)->canonicalize($message['payload']), $scope, $digest);
             } finally {
-                $this->delivery = null;
+                $receiver->delivery = null;
             }
         });
     }

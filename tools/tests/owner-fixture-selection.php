@@ -117,8 +117,8 @@ PHP);
     $expect($select('^(?!.*OwnerBoundaryTest)') === ['Fixture\\Consumer\\OtherOwnerTest'], 'negative lookahead excludes only the named owner class');
     $expect($select('does_not_exist') === [], 'valid empty selection has no fixtures');
     $expect($select(null) === array_column($manifest['tests'], 'class'), 'unfiltered discovery selects all declared owners');
-    $storages = [];
-    $expect(ownerBoundaryFixtures($manifest, [], [], [], 'school', $storages) === [] && $storages === [],
+    $storages = $owners = [];
+    $expect(ownerBoundaryFixtures($manifest, [], [], [], 'school', $storages, $owners) === [] && $storages === [] && $owners === [],
         'empty fixture selection returns before any database or storage access');
 
     // Failed discovery must not fall back to the successful XML left by the preceding selection.

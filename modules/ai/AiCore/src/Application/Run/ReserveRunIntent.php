@@ -50,7 +50,8 @@ final readonly class ReserveRunIntent
         $school = $request->schoolId ?? throw new LogicException('A paid run requires a school.');
         $actor = $request->initiatedBy ?? throw new LogicException('A paid run requires an authorized actor.');
         $op = $request->operationId ?? (string) Str::uuid7();
-        $existing = AiRunIntent::query()->where('school_id', $school)->where('operation_id', $op)->first();
+        $scoped = AiRunIntent::query()->where('ai_run_intents.school_id', $school);
+        $existing = (clone $scoped)->where('operation_id', $op)->first();
         if ($existing === null) {
             $driver = config('aicore.llm.driver');
             $model = config('aicore.providers.'.$driver.'.model');
@@ -96,7 +97,7 @@ final readonly class ReserveRunIntent
             }
             $plan = ['scope' => $scope, 'signed' => $signed, 'max_output' => $limit->maxOutputTokens, 'max_reasoning' => $limit->maxReasoningTokens,
                 'bounds' => $limit->upperBoundUsage->toArray(), 'modalities' => array_column($proven, 'value'), 'physical_call_id' => (string) Str::uuid7()];
-            $existing = AiRunIntent::query()->firstOrCreate(['school_id' => $school, 'operation_id' => $op], [
+            $existing = $scoped->firstOrCreate(['school_id' => $school, 'operation_id' => $op], [
                 'agent_code' => $request->agentCode, 'account_ref' => $scope['account_ref'], 'amount_minor' => $limit->estimatedCreditsMinor,
                 'data_ref' => $request->requestHash(), 'consent_ref' => $consent, 'state' => AiRunIntent::PENDING,
                 'controllm_plan' => json_encode($plan, JSON_THROW_ON_ERROR),

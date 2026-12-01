@@ -157,12 +157,18 @@ try {
         'caller' => 'commerce', 'sha256' => hash('sha256', $callerSecret), 'testing' => true, 'operations' => $operations,
     ]]]);
     $wire = static function (string $id, array $payload) use ($tenant, $actorSecret, $callerSecret): array {
-        $op = app(ContractCatalog::class)->operation($id);
+        $catalog = app(ContractCatalog::class);
+        $op = $catalog->operation($id);
         $ctx = new CallContext(CallContext::uuid(), CallContext::uuid(),
             ['type' => 'school', 'owner' => 'files', 'id' => $tenant, 'purpose' => substr($id, 6).'.test'], $actorSecret);
-        $response = app(WireKernel::class)->handle($op->method, $op->path, ['authorization' => 'Bearer '.$callerSecret],
-            json_encode($ctx->envelope($payload, $op->isCommand()), JSON_THROW_ON_ERROR));
-        requireProof($response->status === 200, "{$id} failed with HTTP {$response->status}");
+        $body = json_encode($ctx->envelope($payload, $op->isCommand()), JSON_THROW_ON_ERROR);
+        $violations = $catalog->validator()->validate(json_decode($body, flags: JSON_THROW_ON_ERROR), $op->requestSchemaId);
+        requireProof($violations === [], "{$id} request failed schema validation: ".json_encode($violations, JSON_THROW_ON_ERROR));
+        $response = app(WireKernel::class)->handle($op->method, $op->path, ['authorization' => 'Bearer '.$callerSecret], $body);
+        if ($response->status !== 200) {
+            $details = json_encode([$response->body['code'], $response->body['details'] ?? []], JSON_THROW_ON_ERROR);
+            throw new RuntimeException("{$id} failed with HTTP {$response->status} ({$details})");
+        }
 
         return json_decode($response->json(), true, flags: JSON_THROW_ON_ERROR)['data']['result'];
     };

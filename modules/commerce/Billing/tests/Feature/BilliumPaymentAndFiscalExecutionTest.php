@@ -65,7 +65,8 @@ final class BilliumPaymentAndFiscalExecutionTest extends TestCase
         foreach (['authority','dispatch','absence','evidence','atol-callback'] as $name) {
             file_put_contents($this->directory.'/billing.'.$name.'.key', str_repeat($name, 32));
         }
-        $this->scope = new ExecutionScope('p53-'.bin2hex(random_bytes(4)), 'seller:p53-'.bin2hex(random_bytes(5)), 'test', 'p53-checkout');
+        $installation = 'p53-'.bin2hex(random_bytes(8));
+        $this->scope = new ExecutionScope($installation, 'seller:'.$installation, 'test', $installation.'-checkout');
         config(['billium.installation_ref' => $this->scope->installationRef,
             'edufy-billing-host.default_seller_ref' => $this->scope->sellerRef,
             'edufy-billing-host.environment' => 'test',

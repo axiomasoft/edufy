@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Commerz\Outbox;
 
+use Marketplace\Infrastructure\Commerz\SchoolPortalChannelOwner;
 use Commerz\Outbox\Data\IntegrationEvent;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -42,7 +43,7 @@ final class SubscriptionEventPublisher
 
     public function publish(string $name, string $key, array $payload, DateTimeImmutable $at, string $channel): void
     {
-        $school = DB::table('mkt_school_portals')->where('channel_id', $channel)->value('school_id');
+        $school = SchoolPortalChannelOwner::forChannel($channel);
         $scope = $school === null ? TenantKey::platform() : new TenantKey('school', $school);
         DB::table('carrier_outbox')->insertOrIgnore(CarrierScope::columns($scope) + [
             'id' => Uuid::uuid5(Uuid::NAMESPACE_URL, $name.'/'.$key)->toString(),

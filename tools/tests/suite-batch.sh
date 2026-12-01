@@ -6,12 +6,12 @@ mkdir -p "$ROOT/storage/hybrid"
 TMP="$(mktemp -d "$ROOT/storage/hybrid/suite-batch.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/repo/tools/bin/lib" "$TMP/repo/tools/tests" "$TMP/repo/apps/school" \
-  "$TMP/repo/apps/identity" "$TMP/repo/modules/school/Journal" "$TMP/repo/modules/identity/Identity" "$TMP/mock"
+  "$TMP/repo/apps/identity" "$TMP/repo/modules/school/Journal" "$TMP/repo/modules/school/SchoolOrg" "$TMP/repo/modules/identity/Identity" "$TMP/mock"
 cp "$ROOT/tools/bin/suite" "$TMP/repo/tools/bin/suite"
 for library in heavy-run.sh timing.php timing.sh suite-batch.php suite-network.py; do
   cp "$ROOT/tools/bin/lib/$library" "$TMP/repo/tools/bin/lib/$library"
 done
-printf '%s\n' '{"modules":["Journal"]}' > "$TMP/repo/apps/school/service.json"
+printf '%s\n' '{"modules":["Journal","SchoolOrg"]}' > "$TMP/repo/apps/school/service.json"
 printf '%s\n' '{"modules":["Identity"]}' > "$TMP/repo/apps/identity/service.json"
 cat > "$TMP/repo/tools/bin/lib/vendor-sync.php" <<'PHP'
 <?php
@@ -36,6 +36,8 @@ if (($args[0] ?? '') === 'network') {
     passthru('python3 '.escapeshellarg(getenv('MOCK_NETWORK_HELPER')).' docker '.implode(' ', array_map('escapeshellarg', $args)), $exit);
     exit($exit);
 }
+$vaulter = array_slice($args, 5, 2) === ['-f', 'docker/compose.suite-vaulter.yaml'];
+if ($vaulter) array_splice($args, 5, 2);
 if (array_slice($args, 5, 2) !== ['-f', 'docker/compose.suite-network.yaml']) exit(96);
 array_splice($args, 5, 2);
 if (array_slice($args, 5) === ['config', '--quiet']) exit(0);
@@ -48,6 +50,7 @@ if (array_slice($args, 0, 4) !== ['compose', '-f', 'docker/compose.tools.yaml', 
     exit(99);
 }
 if (in_array('down', $args, true)) exit((int) getenv('MOCK_DOWN_EXIT'));
+if (in_array('build', $args, true)) exit($vaulter && array_slice($args, 5) === ['--profile', 'db', 'build', 'test-vaulter'] ? 0 : 98);
 if (in_array('up', $args, true)) exit((int) getenv('MOCK_UP_EXIT'));
 $moduleAt = array_search('module', $args, true);
 if ($moduleAt === false) exit(98);
@@ -67,7 +70,7 @@ if ($mode === 'signal') {
     exit(0);
 }
 $result = ['exit' => 0, 'runner_exit' => 0, 'status' => 'passed', 'kind' => 'module', 'target' => $module,
-    'service' => $module === 'Journal' ? 'school' : 'identity', 'suite' => $suite, 'run_id' => $run,
+    'service' => $module === 'Identity' ? 'identity' : 'school', 'suite' => $suite, 'run_id' => $run,
     'tests' => 2, 'passed' => 2, 'failed' => 0, 'errors' => 0, 'skipped' => 0, 'assertions' => 5];
 $rc = 0;
 if ($mode === 'fail-first') {
@@ -122,6 +125,10 @@ make_plan() {
     $unit = $argv[1] === "unit";
     $tuples = [["service"=>"school", "module"=>"Journal", "suite"=>$unit ? "unit" : "application", "filter"=>getenv("MOCK_FILTER")],
       ["service"=>"identity", "module"=>"Identity", "suite"=>"unit"]];
+    if ($argv[1] === "vaulter") {
+        $tuples[0]["module"] = "SchoolOrg";
+        $tuples[0]["suite"] = $tuples[1]["suite"] = "integration";
+    }
     file_put_contents(getenv("MOCK_PLAN"), json_encode($tuples));
   ' "$1"
 }
@@ -145,7 +152,7 @@ run_case() {
     $up = 0; $down = 0; $children = []; $project = $commands[0][4];
     foreach ($commands as $command) {
       need(array_slice($command,0,5) === ["compose","-f","docker/compose.tools.yaml","-p",$project], "one run-owned project");
-      if (in_array("up",$command,true)) { $up++; need(array_slice($command,5) === ["--profile","db","up","-d","--wait","pgsql"], "exact PG startup"); }
+      if (in_array("up",$command,true)) { $up++; need(array_slice($command,5) === ["--profile","db","up","-d","--wait","pgsql","redis"], "exact PG and Redis startup"); }
       if (in_array("down",$command,true)) { $down++; need(array_slice($command,5) === array_merge((int)$argv[2] ? ["--profile","db"] : [], ["down","-v","--remove-orphans"]), "exact run cleanup"); }
       if (in_array("module",$command,true)) $children[]=$command;
     }
@@ -156,12 +163,13 @@ run_case() {
     $batch = json_decode(file_get_contents($paths[0]),true,512,JSON_THROW_ON_ERROR);
     need($batch["status"] === $argv[4] && $batch["exit"] === (int)$argv[1], "persisted final status/exit");
     need(count($batch["tuples"]) === 2 && $batch["tuples"][0]["filter"] === getenv("MOCK_FILTER"), "complete plan and exact multiline filter");
+    need(count(array_filter($commands,fn($cmd)=>in_array("build",$cmd,true))) === ($batch["tuples"][0]["module"] === "SchoolOrg" ? 1 : 0), "build Vaulter runtime once when needed");
     $base = substr($project, strlen("edufy-suite-"));
     foreach ($children as $index=>$command) {
       $tuple = $batch["tuples"][$index]; $id=$base."_".($index+1); $unit=$tuple["suite"] === "unit";
       need($tuple["run_id"] === $id, "unique tuple run IDs");
       $expected=array_merge($unit ? [] : ["--profile","db"], ["run","--rm","--no-deps","-T","-e","TEST_RUN_ID=".$id],
-        $unit ? ["tools","tools/bin/test"] : ["test"], ["module",$tuple["module"],"--suite",$tuple["suite"]],
+        $unit ? ["tools","tools/bin/test"] : [$tuple["module"] === "SchoolOrg" ? "test-vaulter" : "test"], ["module",$tuple["module"],"--suite",$tuple["suite"]],
         $tuple["filter"] === null ? [] : ["--filter=".$tuple["filter"]], ["--out=storage/hybrid/suite/".$base."/tuple-".($index+1).".json"]);
       need(array_slice($command,5) === $expected, "fresh canonical child and exact tuple arguments");
     }
@@ -180,6 +188,7 @@ run_case() {
   printf 'PASS %s (exit %s)\n' "$name" "$rc"
 }
 run_case 'mixed batch shares PG/setup and preserves exact multiline filters' 0 pass mixed 1 2 passed
+run_case 'Vaulter and Identity integration select their own test images' 0 pass vaulter 1 2 passed
 run_case 'unit-only batch skips PostgreSQL and owner preparation' 0 pass unit 0 2 passed
 for mode in fail-first missing invalid mismatch-status mismatch-exit summary-exit runner-exit target service suite run-id kind zero skipped counts; do
   run_case "fail-closed tuple $mode, next tuple still runs" 1 "$mode" mixed 1 2 failed

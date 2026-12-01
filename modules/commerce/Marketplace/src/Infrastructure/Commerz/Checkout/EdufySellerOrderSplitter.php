@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Commerz\Checkout;
 
+use Marketplace\Infrastructure\Commerz\SchoolPortalChannelOwner;
 use Commerz\Quotes\Data\QuoteResult;
 use Commerz\Sales\Checkout\Contracts\OrderSplitterPort;
 
@@ -23,7 +24,7 @@ final class EdufySellerOrderSplitter implements OrderSplitterPort
             public function resolve(array $refs, \Commerz\Context\CommerceContext $context): array
             {
                 $items = $this->inner->resolve($refs, $context);
-                $school = \Illuminate\Support\Facades\DB::table('mkt_school_portals')->where('channel_id', $context->channel->value)->value('school_id');
+                $school = SchoolPortalChannelOwner::forChannel($context->channel->value);
                 $seller = \Commerz\Identity\SellerRef::of('seller', $school === null ? 'edufy_platform' : 'school_'.$school);
                 foreach ($items as $key => $snapshot) {
                     if ($snapshot->sellerRef === null) {

@@ -283,6 +283,8 @@ final class FilesServiceProvider extends ServiceProvider
             || config('packman.schema.auto_load_migrations') !== false) {
             throw new \LogicException('Files satellites require one host-managed Vaulter connection.');
         }
+        // Vault ACLs persist the canonical account subject as (user, UUID).
+        \Illuminate\Database\Eloquent\Relations\Relation::morphMap(['user' => \Illuminate\Foundation\Auth\User::class]);
         $this->app['queue']->addConnector('files-sheets-recovery', fn () => new Ai\SheetsRecoveryConnector($this->app['db']));
         $this->app['router']->post(trim(config('vaulter-ai.route_prefix'), '/').'/runs', Ai\OfficeRunHttpController::class)
             ->middleware(config('vaulter-ai.middleware'))->name('files.vaulter-ai.runs.dispatch');
@@ -349,6 +351,7 @@ final class FilesServiceProvider extends ServiceProvider
 
         $this->loadMigrationsFrom($modulePath.'/database/migrations');
         $this->loadRoutesFrom($modulePath.'/routes.php');
+        $this->app['router']->getRoutes()->refreshNameLookups();
     }
 
     private function contractsDir(): string

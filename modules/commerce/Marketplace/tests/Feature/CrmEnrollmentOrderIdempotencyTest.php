@@ -145,7 +145,7 @@ final class CrmEnrollmentOrderIdempotencyTest extends ServiceTestCase
             self::assertNull($local->invoice_ref);
             $reference = 'legal:'.$payload['invoice_operation_id'];
             $scope = new DocumentScope($this->caller->sellerRef, 'test');
-            $ledgerInvoices = DB::connection('pgsql')->table('billium_invoice')->where('seller_ref', $scope->sellerRef)
+            $ledgerInvoices = DB::connection('commerce_maintenance')->table('billium_invoice')->where('seller_ref', $scope->sellerRef)
                 ->where('billing_account_ref', 'acct:school:'.$school);
             $invoice = app(LegalDocumentQueries::class)->find($scope, $reference);
             $ledgerInvoice = $ledgerInvoices->sole();
@@ -171,7 +171,7 @@ final class CrmEnrollmentOrderIdempotencyTest extends ServiceTestCase
 
     private function seedFinancialSession(string $school): string
     {
-        $this->startFinancialSession('seller:school:'.$school, (string) getenv('EDUFY_TEST_OWNER_PASSWORD'));
+        $this->startFinancialSession('seller:school:'.$school, schemaInstalled: true);
         $actor = $this->canonicalActor();
         config([
             'edufy-billing-host.execution.callback_seller' => $this->caller->sellerRef,

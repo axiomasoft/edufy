@@ -106,11 +106,13 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
         return runOfficeAiFixture($input, $school);
     }
     if ($input['action'] === 'grant_office_owner') {
-        $drive = $vaulterTx(fn () => Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']));
-        app(Vaulter::class)->drive($drive)->asSystem('CRM office fixture')->access()
-            ->grant($drive->root_node_id, new GrantInput(Subject::make('user', $input['actor']), RoleRegistry::OWNER));
+        return $vaulterTx(static function () use ($school, $input): array {
+            $drive = Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']);
+            app(Vaulter::class)->drive($drive)->asSystem('CRM office fixture')->access()
+                ->grant($drive->root_node_id, new GrantInput(Subject::make('user', $input['actor']), RoleRegistry::OWNER));
 
-        return [];
+            return [];
+        });
     }
     if ($input['action'] === 'prepare_attachment') {
         $upload = app(CreateUpload::class)->execute('school', 'document', 'text/plain', strlen($input['bytes']),
@@ -144,20 +146,22 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
         });
     }
     if ($input['action'] === 'inspect_docx_hold') {
-        $hold = (array) DB::table('att_legal_holds')->where(['tenant_id' => $school, 'drive_id' => $input['drive'],
-            'target_kind' => 'revision', 'target_id' => $input['revision']])->sole(['id', 'status', 'hold_until']);
-        $drive = $vaulterTx(fn () => Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']));
-        $nodes = app(Vaulter::class)->drive($drive)->asSystem('CRM legal-hold probe')->nodes();
-        $blocked = [];
-        foreach (['file' => $input['node'], 'folder' => $input['folder']] as $target => $node) {
-            try {
-                $nodes->trash($node);
-            } catch (NodeDeletionBlockedException $failure) {
-                $blocked[$target] = $failure->reason;
+        return $vaulterTx(static function () use ($school, $input): array {
+            $hold = (array) DB::table('att_legal_holds')->where(['tenant_id' => $school, 'drive_id' => $input['drive'],
+                'target_kind' => 'revision', 'target_id' => $input['revision']])->sole(['id', 'status', 'hold_until']);
+            $drive = Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']);
+            $nodes = app(Vaulter::class)->drive($drive)->asSystem('CRM legal-hold probe')->nodes();
+            $blocked = [];
+            foreach (['file' => $input['node'], 'folder' => $input['folder']] as $target => $node) {
+                try {
+                    $nodes->trash($node);
+                } catch (NodeDeletionBlockedException $failure) {
+                    $blocked[$target] = $failure->reason;
+                }
             }
-        }
 
-        return $hold + ['blocked' => $blocked];
+            return $hold + ['blocked' => $blocked];
+        });
     }
     if ($input['action'] === 'node_exists') {
         return $vaulterTx(fn () => ['exists' => DB::table('v_nodes')->where('tenant_id', $school)
@@ -166,11 +170,11 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
     if ($input['action'] === 'editor') {
         $runtime = app(DocxExchangeRuntime::class);
         $fixture = dirname(__DIR__, 5).'/.private/vaulter-editor-pro/tests/corpus/docx/d4-revisions.docx';
-        $import = $runtime->importDocx(file_get_contents($fixture), 'revisions');
+        $import = $runtime->importDocx(file_get_contents($fixture), 'revisions', options: ['stripSectionAndReviewMetadata' => false]);
         if ($import->blocked || $import->revisions === []) {
             throw new LogicException('The contract redline fixture did not import its tracked changes.');
         }
-        $export = $runtime->exportDocx($import->document, 'revisions', revisions: $import->revisions);
+        $export = $runtime->exportDocx($import->document, 'revisions', options: ['projection' => 'review'], revisions: $import->revisions);
         if ($export->blocked || $export->docxBytes === null) {
             throw new LogicException('The tracked contract did not export to DOCX.');
         }
@@ -180,7 +184,7 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
             $drive = Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']);
             $context = DriveContext::for($drive, $subject($input['actor']), CallContext::uuid());
             $docs = app(DocumentsManager::class)->forContext($context);
-            $doc = $docs->create('Redlined enrollment agreement', 'vaulter/rich-text', $import->document, parent: $input['folder']);
+            $doc = $docs->create('Redlined enrollment agreement', 'vaulter/rich-text', $again->document, parent: $input['folder']);
             $revision = $docs->snapshot($doc);
             $pins = app(RevisionPinRepository::class);
             $pins->upsert($revision->id, $revision->documentId, $school, PinReason::ReviewBase, 1, 1, 'user:'.$input['actor']);
@@ -200,23 +204,25 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
             $row->{(string) $column}->v = $formulaLikeText;
         }
         $export = $exchange('export', CanonicalJson::encode($data));
-        $drive = $vaulterTx(fn () => Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']));
-        $context = DriveContext::for($drive, $subject($input['actor']), CallContext::uuid());
-        $docs = app(DocumentsManager::class)->forContext($context);
-        $sheet = $docs->create('Tuition budget and grade sheet', 'vaulter/spreadsheet', parent: $input['folder']);
-        $ops = app(WorkbookOperations::class);
-        $before = $ops->catalog($context, $sheet->id);
-        $command = new WorkbookCommand(CallContext::uuid(), 'exact_base', $before['marker']->generation, $before['etag'], [
-            (object) ['kind' => 'set_number', 'sheet_id' => $before['workbook']->native->sheetOrder[0],
-                'row' => 1, 'column' => 1, 'expected' => null, 'value' => 42],
-        ]);
-        $state = $ops->commit($context, $sheet->id, $command)['state'];
-        $custody = $vaulterTx(fn () => DB::table('v_sheets_commands')->where('tenant_id', $school)
-            ->where('command_id', $command->id)->sole(['tenant_id', 'subject_id']));
+        return $vaulterTx(static function () use ($input, $school, $subject, $imported, $export): array {
+            $drive = Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']);
+            $context = DriveContext::for($drive, $subject($input['actor']), CallContext::uuid());
+            $docs = app(DocumentsManager::class)->forContext($context);
+            $sheet = $docs->create('Tuition budget and grade sheet', 'vaulter/spreadsheet', parent: $input['folder']);
+            $ops = app(WorkbookOperations::class);
+            $before = $ops->catalog($context, $sheet->id);
+            $command = new WorkbookCommand(CallContext::uuid(), 'exact_base', $before['marker']->generation, $before['etag'], [
+                (object) ['kind' => 'set_number', 'sheet_id' => $before['workbook']->native->sheetOrder[0],
+                    'row' => 1, 'column' => 1, 'expected' => null, 'value' => 42],
+            ]);
+            $state = $ops->commit($context, $sheet->id, $command)['state'];
+            $custody = DB::table('v_sheets_commands')->where('tenant_id', $school)
+                ->where('command_id', $command->id)->sole(['tenant_id', 'subject_id']);
 
-        return ['imported' => $imported,
-            'exported' => str_getcsv(trim($export), escape: ''), 'state' => $state,
-            'workbook' => $sheet->id, 'command' => $command->id, 'custody' => $custody];
+            return ['imported' => $imported,
+                'exported' => str_getcsv(trim($export), escape: ''), 'state' => $state,
+                'workbook' => $sheet->id, 'command' => $command->id, 'custody' => $custody];
+        });
     }
     if ($input['action'] === 'sheets_other_school') {
         return $vaulterTx(fn () => [
@@ -226,50 +232,62 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
         ]);
     }
     if ($input['action'] === 'collaboration') {
-        $drive = $vaulterTx(fn () => Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']));
-        $owner = DriveContext::for($drive, $subject($input['actor']), CallContext::uuid());
-        $guest = DriveContext::for($drive, $subject($input['guest']), CallContext::uuid());
-        $documents = app(DocumentsManager::class);
-        $docs = $documents->forContext($owner);
-        $nodes = [
-            'yjs' => $docs->create('Agreement room', 'vaulter/rich-text', parent: $input['folder']),
-            'univer-sheets' => $docs->create('Budget room', 'vaulter/spreadsheet', parent: $input['folder']),
-        ];
-        $sheets = app(WorkbookRoomSession::class);
-        $sheet = $nodes['univer-sheets'];
-        $catalog = app(WorkbookOperations::class)->catalog($owner, $sheet->id);
-        $sheets->switchProfile($owner, $sheet->id, DocumentWriteMode::Journal, $catalog['etag']);
-        $access = app(Vaulter::class)->drive($drive)->asSystem('CRM test ACL administration')->access();
-        $tokens = app(RoomTokens::class);
-        $policy = app(CollaborationAccessPolicy::class);
-        $result = [];
-        foreach ($nodes as $protocol => $node) {
-            $grant = $access->grant($node->id, new GrantInput(Subject::make('user', $input['guest']), RoleRegistry::WRITER));
-            $session = $protocol === 'yjs'
-                ? $documents->forContext($guest)->collaborationSession($node, clientBuild: 'edufy-p93')
-                : $sheets->issue($guest, $node->id);
-            $call = $tokens->verify($session->token, $session->version);
-            if ($call === null) {
-                throw new LogicException('The issued room token failed owner verification.');
+        require __DIR__.'/room-redis.php';
+        $request = Request::create('/crm/rooms');
+        $request->attributes->set('edufy_actor_ref', $input['guest']);
+        app()->instance('request', $request);
+        $gate = app(\Files\Infrastructure\Vaulter\Gating\RequireTenantVaulterFeatureMiddleware::class);
+        $response = $gate->handle($request, static function () use ($input, $school, $subject, $vaulterTx) {
+            $drive = $vaulterTx(fn () => Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']));
+            $owner = DriveContext::for($drive, $subject($input['actor']), CallContext::uuid());
+            $guest = DriveContext::for($drive, $subject($input['guest']), CallContext::uuid());
+            $documents = app(DocumentsManager::class);
+            $docs = $documents->forContext($owner);
+            $nodes = [
+                'yjs' => $docs->create('Agreement room', 'vaulter/rich-text', parent: $input['folder']),
+                'univer-sheets' => $docs->create('Budget room', 'vaulter/spreadsheet', parent: $input['folder']),
+            ];
+            $sheets = app(WorkbookRoomSession::class);
+            $sheet = $nodes['univer-sheets'];
+            $catalog = app(WorkbookOperations::class)->catalog($owner, $sheet->id);
+            $sheets->switchProfile($owner, $sheet->id, DocumentWriteMode::Journal, $catalog['etag']);
+            $access = app(Vaulter::class)->drive($drive)->asSystem('CRM test ACL administration')->access();
+            $tokens = app(RoomTokens::class);
+            $policy = app(CollaborationAccessPolicy::class);
+            $result = [];
+            foreach ($nodes as $protocol => $node) {
+                $grant = $access->grant($node->id, new GrantInput(Subject::make('user', $input['guest']), RoleRegistry::WRITER));
+                $session = $protocol === 'yjs'
+                    ? $documents->forContext($guest)->collaborationSession($node, clientBuild: 'edufy-p93')
+                    : $sheets->issue($guest, $node->id);
+                $call = $tokens->verify($session->token, $session->version);
+                if ($call === null) {
+                    throw new LogicException('The issued room token failed owner verification.');
+                }
+                $strict = $protocol === 'yjs'
+                    ? ($session->options['writer_binding'] ?? false) && Str::isUuid($call->sessionId ?? '') && $call->clientBuild === 'edufy-p93'
+                    : $call->profile === 'strict';
+                $before = $vaulterTx(fn () => $tokens->isCurrent($call));
+                $access->revoke($node->id, $grant);
+                $after = $vaulterTx(fn () => [
+                    'current' => $tokens->isCurrent($call),
+                    'authorized' => $policy->evaluateAuthenticationReference(
+                        $guest->actor, $drive->id, $node->id, $school, CallContext::uuid(),
+                    ) !== null,
+                ]);
+                $result[$protocol] = ['protocol' => $session->protocol, 'strict' => $strict,
+                    'tenant_id' => $call->tenant, 'subject_id' => $call->principal->id, 'writable' => $call->mayStore(),
+                    'current_before_revoke' => $before, 'current_after_revoke' => $after['current'],
+                    'authorized_after_revoke' => $after['authorized']];
             }
-            $strict = $protocol === 'yjs'
-                ? ($session->options['writer_binding'] ?? false) && Str::isUuid($call->sessionId ?? '') && $call->clientBuild === 'edufy-p93'
-                : $call->profile === 'strict';
-            $before = $vaulterTx(fn () => $tokens->isCurrent($call));
-            $access->revoke($node->id, $grant);
-            $after = $vaulterTx(fn () => [
-                'current' => $tokens->isCurrent($call),
-                'authorized' => $policy->evaluateAuthenticationReference(
-                    $guest->actor, $drive->id, $node->id, $school, CallContext::uuid(),
-                ) !== null,
-            ]);
-            $result[$protocol] = ['protocol' => $session->protocol, 'strict' => $strict,
-                'tenant_id' => $call->tenant, 'subject_id' => $call->principal->id, 'writable' => $call->mayStore(),
-                'current_before_revoke' => $before, 'current_after_revoke' => $after['current'],
-                'authorized_after_revoke' => $after['authorized']];
+
+            return response()->json($result);
+        }, 'vaulter.collab.realtime', 'vaulter.sheets.realtime');
+        if (!$response->isSuccessful()) {
+            throw new LogicException('The CRM guest could not enter the collaboration route: '.$response->getStatusCode());
         }
 
-        return $result;
+        return json_decode($response->getContent(), true, flags: JSON_THROW_ON_ERROR);
     }
 
     throw new LogicException('Unknown Files CRM fixture action.');

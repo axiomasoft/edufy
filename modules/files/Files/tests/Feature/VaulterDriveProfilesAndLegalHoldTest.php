@@ -72,6 +72,13 @@ use Vaulter\Media\Content\ScanResult;
 use Vaulter\Media\Contracts\Cas\ContentScanner;
 use Vaulter\ValueObjects\Access\Actor;
 
+final class VaulterFixtureOwner extends User
+{
+    protected $table = 'p33_vaulter_owners';
+    protected $keyType = 'string';
+    public $incrementing = false;
+}
+
 /** Shared fixtures keep the guard and the concurrency tests on the same real entry points. */
 abstract class VaulterDrivePostgresCase extends ServiceTestCase
 {
@@ -118,7 +125,7 @@ abstract class VaulterDrivePostgresCase extends ServiceTestCase
             DB::statement('CREATE TEMPORARY TABLE IF NOT EXISTS p33_vaulter_owners (id uuid PRIMARY KEY, tenant_id uuid NOT NULL)');
             $ownerId = (string) Str::uuid7();
             DB::table('p33_vaulter_owners')->insert(['id' => $ownerId, 'tenant_id' => $tenant]);
-            $owner = self::user()->setTable('p33_vaulter_owners')->newQuery()->findOrFail($ownerId);
+            $owner = VaulterFixtureOwner::query()->findOrFail($ownerId);
             $system = app(Vaulter::class)->drive($owner, $profile)->asSystem('P3.3 fixture');
             $system->access()->grant($system->root()->id, new GrantInput(new Subject('user', FixedActor::ACCOUNT), RoleRegistry::OWNER));
             $drive = $system->actingAs(self::user());
@@ -234,17 +241,17 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
         self::assertEqualsCanonicalizing(['billing-legal-docs', 'crm-school-vault', 'school-materials'], array_keys($profiles->all()));
         self::assertSame('school-materials', $profiles->default()->getKey());
         self::assertSame(365, $profiles->get('billing-legal-docs')->getTrashRetentionDays());
-        self::assertSame(['vaulter/rich-text', 'vaulter/markdown'], $profiles->default()->getDocumentTypes());
+        self::assertSame(['vaulter/rich-text', 'vaulter/markdown', 'vaulter/spreadsheet'], $profiles->default()->getDocumentTypes());
 
         $ownership = json_decode(file_get_contents(dirname(__DIR__, 5).'/architecture/manifests/data-ownership.json'), true, flags: JSON_THROW_ON_ERROR);
-        $tracked = array_column(array_filter($ownership['objects'], static fn (array $row): bool => $row['owner_service'] === 'files'
+        $tracked = array_column(array_filter($ownership['objects'], static fn (array $row): bool => $row['owner_service'] === 'files' && $row['kind'] === 'table'
             && (str_starts_with($row['name'], 'v_') || in_array($row['name'], ['att_legal_holds', 'att_document_stream_grants'], true))), 'name');
         $actual = array_column(DB::select(<<<'SQL'
             SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'files'
             AND (starts_with(tablename, 'v_') OR tablename IN ('att_legal_holds', 'att_document_stream_grants'))
             SQL), 'tablename');
         $policies = array_keys(app(TenantSqlCarrierPolicies::class)->snapshot()['rules']);
-        self::assertCount(33, $tracked);
+        self::assertCount(77, $tracked);
         self::assertEqualsCanonicalizing($tracked, $actual);
         self::assertEqualsCanonicalizing($tracked, array_intersect($policies, $tracked));
         self::assertNotContains('v_webhook_endpoints', $actual);
@@ -266,7 +273,7 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
         $this->assertThrows(fn () => DB::table('v_drives')->count(), LogicException::class);
         $this->assertThrows(fn () => $this->database()->transaction(fn () => DB::table('v_drives')->count()), ScopeRequired::class);
 
-        app(TenantRuntime::class)->run(Selection::central(new ProfileRef('laravel-scoped', 1)), new Purpose('files.test'), function () use ($fixture): void {
+        app(TenantRuntime::class)->run(Selection::central(new ProfileRef('laravel-scoped', 1)), new Purpose('files:test'), function () use ($fixture): void {
             $this->database()->transaction(function () use ($fixture): void {
                 DB::statement('SET LOCAL ROLE pg_read_all_data');
                 self::assertFalse(DB::table('v_drives')->where('id', $fixture['drive'])->exists());

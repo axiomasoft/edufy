@@ -437,6 +437,8 @@ final class MarketplaceServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->app->make(\Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions::class)
+            ->register(new Infrastructure\Commerz\SchoolPortalChannelOwner);
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('edufy:outbox:sweep')->everyMinute()->withoutOverlapping();
             $schedule->call(static fn () => app(CreateDraftOrderFromEnrollment::class)->resumePending())

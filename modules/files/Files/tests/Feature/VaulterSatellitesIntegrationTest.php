@@ -55,6 +55,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         'vaulter.editor_pro.review', 'vaulter.sheets.realtime'];
     private string $fixtureRoot;
     private ContractCatalog $fixture;
+    private ?Process $roomServices = null;
 
     protected function setUp(): void
     {
@@ -81,6 +82,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
 
     protected function tearDown(): void
     {
+        $this->roomServices?->stop();
         if (isset($this->fixtureRoot)) {
             File::deleteDirectory($this->fixtureRoot);
         }
@@ -178,17 +180,17 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         $dir = dirname(__DIR__, 5).'/.private/vaulter-editor-pro/tests/corpus/docx';
         $drive = $this->materialsDrive();
         foreach (['discussions' => 'd3-discussions', 'revisions' => 'd4-revisions'] as $profile => $file) {
-            $import = $runtime->importDocx(File::get($dir.'/'.$file.'.docx'), $profile);
+            $import = $runtime->importDocx(File::get($dir.'/'.$file.'.docx'), $profile, options: ['stripSectionAndReviewMetadata' => false]);
             self::assertFalse($import->blocked);
             self::assertNotEmpty($import->{$profile});
             $export = $runtime->exportDocx($import->document, $profile, discussions: $import->discussions,
-                sections: $import->sections, revisions: $import->revisions);
+                options: ['projection' => 'review'], sections: $import->sections, revisions: $import->revisions);
             self::assertFalse($export->blocked);
             $again = $runtime->importDocx($export->docxBytes, $profile);
             self::assertCount(count($import->{$profile}), $again->{$profile});
-            $this->within(function () use ($drive, $profile, $import) {
+            $this->within(function () use ($drive, $profile, $again) {
                 $docs = app(DocumentsManager::class)->forContext(DriveContext::system(Drive::findOrFail($drive), 'files.satellite-integration'));
-                $doc = $docs->create($profile, 'vaulter/rich-text', $import->document);
+                $doc = $docs->create($profile, 'vaulter/rich-text', $again->document);
                 $revision = $docs->snapshot($doc);
                 $pins = app(RevisionPinRepository::class);
                 $pins->upsert($revision->id, $revision->documentId, $this->school, PinReason::ReviewBase, 1, 1, 'user:'.FixedActor::ACCOUNT);
@@ -376,16 +378,59 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         self::assertSame('succeeded', $exchanges->status($context, $node, $id)['state']);
     }
 
+    private function startRoomServices(): string
+    {
+        require dirname(__DIR__).'/Fixtures/room-redis.php';
+        $dir = $this->fixtureRoot;
+        $token = $dir.'/sheets-owner';
+        file_put_contents($token, bin2hex(random_bytes(32)));
+        $jwt = 'suite:'.bin2hex(random_bytes(32));
+        $webhook = bin2hex(random_bytes(32));
+        $hub = 'wss://127.0.0.1:9034';
+        $sheets = 'wss://127.0.0.1:9035';
+        $issuer = 'http://127.0.0.1:9030';
+        config([
+            'vaulter-collaboration.hub.url' => $hub, 'vaulter-collaboration.hub.issuer' => $issuer,
+            'vaulter-collaboration.hub.jwt_keys' => $jwt, 'vaulter-collaboration.hub.jwt_active_kid' => 'suite',
+            'vaulter-collaboration.hub.webhook_secret' => $webhook,
+            'vaulter-sheets.realtime.url' => $sheets, 'vaulter-sheets.realtime.owner_token_file' => $token,
+        ]);
+        $server = new Process(['bash', dirname(__DIR__).'/Fixtures/room-services.sh', $dir, PHP_BINARY], env: [
+            'DB_USERNAME' => getenv('EDUFY_TEST_OWNER_RUNTIME'), 'DB_PASSWORD' => getenv('EDUFY_TEST_OWNER_PASSWORD'),
+            'EDUFY_TEST_DB_OWNER' => getenv('DB_USERNAME'), 'VAULTER_COLLAB_URL' => $hub, 'VAULTER_COLLAB_ISSUER' => $issuer,
+            'VAULTER_COLLAB_JWT_KEYS' => $jwt, 'VAULTER_COLLAB_JWT_ACTIVE_KID' => 'suite',
+            'VAULTER_COLLAB_WEBHOOK_SECRET' => $webhook, 'SHEETS_REALTIME_PUBLIC_URL' => $sheets,
+            'SHEETS_REALTIME_OWNER_TOKEN_FILE' => $token,
+        ]);
+        $server->setTimeout(null);
+        $this->roomServices = $server;
+        $server->start();
+        $deadline = microtime(true) + 20;
+        foreach ([9030, 9031, 9032, 9033, 9034, 9035] as $port) {
+            while (!($socket = @stream_socket_client("tcp://127.0.0.1:$port", timeout: 0.2))) {
+                if (!$server->isRunning() || microtime(true) >= $deadline) {
+                    self::fail('Room fixture failed to start on port '.$port.': '.$server->getErrorOutput());
+                }
+                usleep(50_000);
+            }
+            fclose($socket);
+        }
+
+        return $dir.'/ca.pem';
+    }
+
     public function test_e2e22_e2e23_live_room_sessions_and_redis_revocation(): void
     {
+        $ca = $this->startRoomServices();
         $drive = $this->materialsDrive();
         $gates = $this->entitlementPort();
         $this->app->instance(Gating\TenantFeatureEntitlementPort::class, $gates);
-        $this->inSchool(function () use ($drive, $gates) {
+        $this->inSchool(function () use ($drive, $gates, $ca) {
             $request = Request::create('/satellite-session');
             $request->attributes->set('edufy_actor_ref', FixedActor::ACCOUNT);
+            $this->app->instance('request', $request);
             $middleware = new Gating\RequireTenantVaulterFeatureMiddleware($gates);
-            $response = $middleware->handle($request, function () use ($drive, $request) {
+            $response = $middleware->handle($request, function () use ($drive, $ca) {
                 $user = new \Illuminate\Foundation\Auth\User;
                 $user->setKeyType('string');
                 $user->setIncrementing(false);
@@ -408,11 +453,10 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                     ws.onmessage = e => { if (JSON.parse(e.data).type === 'state') process.exit(0); };
                     ws.onerror = ws.onclose = () => process.exit(1);
                     setTimeout(() => process.exit(2), 15000);
-                    JS], env: ['P35_ENDPOINT' => $sheetSession->endpoint, 'P35_TOKEN' => $sheetSession->token]);
+                    JS], env: ['NODE_EXTRA_CA_CERTS' => $ca, 'P35_ENDPOINT' => $sheetSession->endpoint, 'P35_TOKEN' => $sheetSession->token]);
                 $sheetProbe->mustRun();
 
                 $node = $docs->create('Collaboration room', 'vaulter/rich-text');
-                $this->app->instance('request', $request);
                 $session = $docs->collaborationSession($node, clientBuild: 'edufy-integration');
                 self::assertSame('yjs', $session->protocol);
                 self::assertLessThanOrEqual(time() + 300, $session->expiresAt);
@@ -425,6 +469,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                     import {HocuspocusProvider} from '@hocuspocus/provider';
                     import {Doc} from 'yjs';
                     const url = new URL(process.env.P35_ENDPOINT);
+                    url.searchParams.set('protocol', '2');
                     url.searchParams.set('client_session_id', crypto.randomUUID());
                     const p = new HocuspocusProvider({url:url.href,name:process.env.P35_ROOM,
                         token:process.env.P35_TOKEN,document:new Doc()});
@@ -432,7 +477,8 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                     p.on('close', ({event}) => { if (event.code === 4403) process.exit(0); });
                     p.on('authenticationFailed', () => process.exit(1));
                     setTimeout(() => process.exit(2), 30000);
-                    JS], dirname(__DIR__, 5).'/.private/vaulter-collaboration/packages/hub', [
+                    JS], '/opt/vaulter-collaboration-hub', [
+                    'NODE_EXTRA_CA_CERTS' => $ca,
                     'P35_ENDPOINT' => $session->endpoint, 'P35_TOKEN' => $session->token, 'P35_ROOM' => $session->options['room'],
                 ]);
                 $probe->start();

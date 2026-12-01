@@ -4,6 +4,10 @@
     "FilesTest", "FilesDetectorsTest", "UploadProtocolTest", "FilesCommandMigrationTest", "ClubVisibilityBridgeTest"
   ],
   "tests": [
+    {"class": "DocumentVaultWireTest", "owners": ["files"]},
+    {"class": "DocumentVaultWireContractFixtureTest", "owners": ["files"]},
+    {"class": "CommerceAssetsIssueReadGrantTest", "owners": ["files"]},
+    {"class": "VaulterSatellitesIntegrationTest", "owners": ["files"]},
     {
       "class": "FilesCommandRuntimeTest",
       "owners": ["identity", "files"],

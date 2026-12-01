@@ -47,7 +47,7 @@ if [[ "$*" = '--profile db down -v --remove-orphans' || "$*" = 'down -v --remove
   exit "${MOCK_DOWN_EXIT:-0}"
 elif [[ "$1" = run && "$*" = *'--entrypoint composer'* ]]; then
   exit "${MOCK_INSTALL_EXIT:-0}"
-elif [[ "$*" = '--profile db up -d --wait pgsql' ]]; then
+elif [[ "$*" = '--profile db up -d --wait pgsql redis' ]]; then
   exit "${MOCK_UP_EXIT:-0}"
 elif [[ "$1 $2 $3" = '--profile db run' || "$1" = run ]]; then
   if [[ -n "${MOCK_SIGNAL:-}" ]]; then

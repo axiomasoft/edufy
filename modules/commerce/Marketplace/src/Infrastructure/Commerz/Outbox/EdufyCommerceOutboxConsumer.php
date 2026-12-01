@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Commerz\Outbox;
 
+use Marketplace\Infrastructure\Commerz\SchoolPortalChannelOwner;
 use Billing\Contracts\CommerceFulfillmentPort;
 use Billing\Contracts\Fulfillment\{CreditPackFulfillmentRequest, PlanFulfillmentRequest, RefundFinalizeRequest, TutorSecondsFulfillmentRequest};
 use Carbon\CarbonImmutable;
@@ -135,7 +136,7 @@ final readonly class EdufyCommerceOutboxConsumer implements OutboxConsumer
             ->join('cmz_b2b_business_units as s', 's.id', '=', 'q.business_unit_id')
             ->where('q.converted_order_ref', 'order:'.$order->id)->value('s.code');
         return str_starts_with($unit ?? '', 'school_') ? substr($unit, 7)
-            : DB::table('mkt_school_portals')->where('channel_id', $order->channel_id)->value('school_id');
+            : SchoolPortalChannelOwner::forChannel($order->channel_id);
     }
 
     private function refunded(array $payload, DateTimeImmutable $at): void
