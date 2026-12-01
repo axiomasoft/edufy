@@ -55,7 +55,7 @@ final class DocumentVaultHandlers
         'files.documents.apply_legal_hold' => ['commerce', 'school', 'admin'],
         'files.documents.verify_integrity' => ['commerce', 'school', 'admin'],
         'files.drive.nodes.list' => ['admin', 'school'],
-        'files.crm_vault.ensure_folder' => ['school', 'public', 'commerce'],
+        'files.crm_vault.ensure_folder' => ['school', 'public', 'commerce', 'admin'],
     ];
 
     /** @var WeakMap<OperationRequest, Actor> */

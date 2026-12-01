@@ -24,7 +24,7 @@ use WeakMap;
 
 final readonly class ControLlmHandlers
 {
-    public function __construct(private ?WireClient $identity) {}
+    public function __construct(private ?WireClient $identity, private ?WireClient $school = null) {}
 
     public function bind(HandlerRegistry $handlers): void
     {
@@ -52,17 +52,39 @@ final readonly class ControLlmHandlers
 
     private function authorize(OperationRequest $r): string
     {
-        $key = RunScope::key($r);
+        $operation = $r->operation->id;
+        $isSpend = $operation === 'ai.controllm.spend.read';
+        $isReconciliationsRead = $operation === 'ai.controllm.reconciliations.list';
+        $schoolId = $r->payload['school_id'] ?? null;
+        $ministrySpend = $isSpend && $r->scope['type'] === 'ministry'
+            && $r->scope['owner'] === 'ai' && $r->scope['purpose'] === 'controllm.spend.read'
+            && Str::isUuid($r->scope['id']) && Str::isUuid($schoolId);
+        $key = $ministrySpend ? null : RunScope::key($r);
         if (! $r->actorCredential || $this->identity === null || DB::transactionLevel() !== 0 || $r->caller->service !== 'admin'
-            || ($key->type === 'school' && ($r->payload['school_id'] ?? null) !== $key->id)) {
+            || ($key?->type === 'school' && $schoolId !== $key->id)) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $ctx = static fn (string $purpose) => new CallContext(CallContext::uuid(), CallContext::uuid(),
-            ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose], actorCredential: $r->actorCredential);
-        $principal = $this->identity->call('identity.principals.validate', ['audience' => 'ai'], $ctx('principals.validate'));
-        $actor = $principal->data['result']['account_id'] ?? null;
+        $ctx = static fn (string $purpose, ?string $credential = null) => new CallContext(CallContext::uuid(), $r->correlationId,
+            ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => $purpose], actorCredential: $credential);
+        $principal = $this->identity->call('identity.principals.validate', ['audience' => 'ai'], $ctx('principals.validate', $r->actorCredential));
+        $facts = $principal->data['result'] ?? [];
+        $actor = $facts['account_id'] ?? null;
         if (! $principal->ok() || ! Str::isUuid($actor)) {
             throw new WireException(ErrorCode::Forbidden);
+        }
+        if (isset($facts['school_id'])) {
+            if ((! $isSpend && ! $isReconciliationsRead) || $key?->type !== 'school'
+                || ($facts['credential_type'] ?? null) !== 'school_source' || $facts['school_id'] !== $schoolId
+                || ! $this->schoolAdministrator($r, $actor, $schoolId)) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+
+            return $actor;
+        }
+        if ($ministrySpend) {
+            // The authenticated Admin caller checks the staff grant and Government jurisdiction
+            // before relaying this school-level aggregate in the ministry scope.
+            return $actor;
         }
         $grant = $this->identity->call('identity.global_grants.evaluate', ['actor_id' => $actor, 'permission' => 'platform.administer'],
             $ctx('global_grants.evaluate'));
@@ -70,6 +92,20 @@ final readonly class ControLlmHandlers
             throw new WireException(ErrorCode::Forbidden);
         }
         return $actor;
+    }
+
+    private function schoolAdministrator(OperationRequest $request, string $actor, string $schoolId): bool
+    {
+        $permission = 'app.admin.ai.read';
+        $reply = $this->school?->call('school.actor_context.resolve', [
+            'actor_id' => $actor, 'school_id' => $schoolId, 'permissions' => [$permission], 'purpose' => 'authorization',
+        ], new CallContext(CallContext::uuid(), $request->correlationId,
+            ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => 'actor_context.resolve']));
+        $facts = $reply?->data['result'] ?? [];
+        $roles = array_column($facts['roles'] ?? [], 'role', 'permission');
+
+        return $reply?->ok() === true && ($facts['actor_id'] ?? null) === $actor
+            && in_array($roles[$permission] ?? null, ['director', 'school-admin'], true);
     }
 
     private function read(string $op, OperationRequest $r): array

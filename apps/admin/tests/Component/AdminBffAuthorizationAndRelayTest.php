@@ -44,9 +44,15 @@ final class AdminBffAuthorizationAndRelayTest extends ServiceTestCase
 
     private bool $schoolStaff = true;
 
+    private ?array $schoolPermissions = null;
+
     private bool $jurisdiction = true;
 
     private ?string $substituteCredential = null;
+
+    private bool $revokeBeforeOwner = false;
+
+    private array $ownerRequest = [];
 
     protected function setUp(): void
     {
@@ -144,15 +150,89 @@ final class AdminBffAuthorizationAndRelayTest extends ServiceTestCase
         $this->relay('POST', 'tariffs/sublimits', 'commerce.quota.delegations.sublimit', 'ministry', self::MINISTRY)->assertOk();
         $response = $this->relay('GET', 'controllm/spend-analytics', 'ai.controllm.spend.read', 'ministry', self::MINISTRY)->assertOk();
         self::assertSame(['school_id', 'settled_credits_minor'], array_keys($response->json('data.result')));
+        self::assertSame(['type' => 'ministry', 'owner' => 'ai', 'id' => self::MINISTRY, 'purpose' => 'controllm.spend.read'], $this->ownerRequest['scope']);
+        self::assertSame(self::SCHOOL, $this->ownerRequest['payload']['school_id']);
+        $this->relay('GET', 'controllm/spend-analytics', 'ai.controllm.spend.read', 'ministry', self::MINISTRY, ['school_id' => null])->assertUnprocessable();
         $this->relay('POST', 'tariffs/sublimits', 'commerce.quota.delegations.sublimit', 'ministry', self::FOREIGN)->assertForbidden();
         $this->relay('POST', 'controllm/rate-cards', 'ai.controllm.rate_cards.upsert', 'platform')->assertForbidden();
         $this->jurisdiction = false;
+        $this->relay('GET', 'controllm/spend-analytics', 'ai.controllm.spend.read', 'ministry', self::MINISTRY)->assertForbidden();
         $this->relay('POST', 'tariffs/sublimits', 'commerce.quota.delegations.sublimit', 'ministry', self::MINISTRY)->assertForbidden();
         config()->set('admin.ministry_grants', []);
         $this->relay('POST', 'tariffs/sublimits', 'commerce.quota.delegations.sublimit', 'ministry', self::MINISTRY)->assertForbidden();
     }
 
-    private function relay(string $method, string $path, string $operation, string $type = 'platform', ?string $id = null): TestResponse
+    public function test_school_ai_reconciliation_reads_bind_the_school_and_keep_commands_platform_only(): void
+    {
+        $this->platform = false;
+        foreach (['ai/reconciliations', 'controllm/reconciliations'] as $path) {
+            $this->relay('GET', $path, 'ai.controllm.reconciliations.list', 'school', self::SCHOOL, ['school_id' => null])->assertOk();
+            self::assertSame(self::SCHOOL, $this->ownerRequest['payload']['school_id']);
+            self::assertSame(['audience' => 'ai', 'school_id' => self::SCHOOL, 'permissions' => ['app.admin.ai.read']], end($this->exchanges)['payload']);
+            $this->relay('GET', $path, 'ai.controllm.reconciliations.list', 'school', self::SCHOOL, ['school_id' => self::FOREIGN])->assertForbidden();
+            $this->relay('POST', $path, 'ai.controllm.reconciliations.resolve', 'school', self::SCHOOL)->assertForbidden();
+        }
+    }
+
+    public function test_school_ledger_rejects_cross_audience_and_revoked_credentials_at_the_owner(): void
+    {
+        $this->relay('GET', 'vault/nodes', 'files.drive.nodes.list', 'school', self::SCHOOL)->assertOk();
+        $otherAudience = array_key_last($this->credentials);
+        $operation = 'commerce.ledger.read';
+        $this->relay('GET', 'billing/payments', $operation, 'school', self::SCHOOL)->assertOk();
+        self::assertSame(['audience' => 'commerce', 'school_id' => self::SCHOOL, 'permissions' => ['app.admin.billing.read']], end($this->exchanges)['payload']);
+        self::assertNotSame(self::ACTOR, $this->ownerRequest['payload']['account_id']);
+
+        $this->substituteCredential = $otherAudience;
+        $this->relay('GET', 'billing/payments', $operation, 'school', self::SCHOOL)->assertForbidden();
+        $this->substituteCredential = null;
+        $this->revokeBeforeOwner = true;
+        $this->relay('GET', 'billing/reconciliations', $operation, 'school', self::SCHOOL)->assertForbidden();
+        self::assertSame($operation, end($this->owners));
+    }
+
+    public function test_crm_vault_aliases_require_crm_read_and_use_the_canonical_wire_profile(): void
+    {
+        $operation = 'files.drive.nodes.list';
+        foreach (['crm-school-vault', 'crm_school_vault'] as $profile) {
+            $this->schoolPermissions = ['app.admin.documents.read'];
+            $this->relay('GET', 'vault/nodes', $operation, 'school', self::SCHOOL, ['drive_profile' => $profile])->assertForbidden();
+            $this->schoolPermissions = ['app.admin.crm.read'];
+            $this->relay('GET', 'vault/nodes', $operation, 'school', self::SCHOOL, ['drive_profile' => $profile])->assertOk();
+            self::assertSame(['app.admin.crm.read'], end($this->exchanges)['payload']['permissions']);
+            self::assertSame('crm-school-vault', $this->ownerRequest['payload']['drive_profile']);
+        }
+        $this->schoolPermissions = ['app.admin.crm.manage'];
+        $this->relay('POST', 'vault/crm-folder', 'files.crm_vault.ensure_folder', 'school', self::SCHOOL)->assertOk();
+        self::assertSame(['app.admin.crm.manage'], end($this->exchanges)['payload']['permissions']);
+    }
+
+    public function test_payment_reconciliation_relays_school_and_ministry_scope(): void
+    {
+        config()->set('admin.ministry_grants', [self::ACTOR => [self::MINISTRY]]);
+        $operation = 'commerce.payments.reconcile';
+        foreach (['school' => self::SCHOOL, 'ministry' => self::MINISTRY] as $scope => $id) {
+            $this->relay('POST', 'billing/reconciliations', $operation, $scope, $id)->assertOk();
+            self::assertSame(['type' => $scope, 'owner' => 'commerce', 'id' => $id, 'purpose' => 'payments.reconcile'], $this->ownerRequest['scope']);
+        }
+        $this->relay('POST', 'billing/reconciliations', $operation)->assertForbidden();
+    }
+
+    public function test_community_visibility_relays_the_authenticated_viewer_and_school_scope(): void
+    {
+        $operation = 'community.visibility.check';
+        foreach (['community/visibility', 'community/surfaces'] as $path) {
+            $this->relay('POST', $path, $operation, 'school', self::SCHOOL)->assertOk()->assertJsonPath('data.result.visible', true);
+            self::assertSame(['audience' => 'community', 'school_id' => self::SCHOOL, 'permissions' => ['app.admin.moderation.manage']], end($this->exchanges)['payload']);
+            self::assertSame(self::ACTOR, $this->ownerRequest['payload']['account_id']);
+            self::assertSame('visibility.check', $this->ownerRequest['scope']['purpose']);
+            $this->relay('POST', $path, $operation, 'school', self::SCHOOL, ['account_id' => self::FOREIGN])->assertForbidden();
+        }
+        $this->relay('POST', 'community/visibility', $operation)->assertOk();
+        self::assertSame(self::SCHOOL, $this->ownerRequest['scope']['id']);
+    }
+
+    private function relay(string $method, string $path, string $operation, string $type = 'platform', ?string $id = null, array $overrides = []): TestResponse
     {
         $example = $this->catalog->operation($operation)->examples['request'];
         $payload = (array) $example->payload;
@@ -168,7 +248,8 @@ final class AdminBffAuthorizationAndRelayTest extends ServiceTestCase
                 $payload['school_id'] = $type === 'school' ? $id : self::SCHOOL;
             }
         }
-        $targetSchool = $type === 'platform' && str_starts_with($operation, 'files.') ? self::SCHOOL : null;
+        $targetSchool = $type === 'platform' && (str_starts_with($operation, 'files.') || $operation === 'community.visibility.check') ? self::SCHOOL : null;
+        $payload = array_replace($payload, $overrides);
         $input = ['scope_type' => $type, 'scope_id' => $id, 'target_school_id' => $targetSchool,
             'payload' => $payload, 'expected_revision' => $example->expected_revision ?? null];
 
@@ -209,13 +290,17 @@ final class AdminBffAuthorizationAndRelayTest extends ServiceTestCase
             self::assertFalse($request->hasHeader('Cookie'));
             self::assertFalse($request->hasHeader('X-CSRF-TOKEN'));
             $this->owners[] = $operation->id;
+            $this->ownerRequest = $body;
             if ($owner === 'files') {
                 self::assertSame('school', $body['scope']['type']);
                 self::assertSame(self::SCHOOL, $body['scope']['id']);
             }
             $credential = $this->substituteCredential ?? $body['actor_credential'];
-            $facts = $this->credentials[$credential] ?? null;
-            if (($facts['audience'] ?? null) !== $owner) {
+            if ($this->revokeBeforeOwner) {
+                unset($this->credentials[$credential]);
+            }
+            $facts = $this->validateDouble(['payload' => ['audience' => $owner], 'actor_credential' => $credential]);
+            if ($facts === 403) {
                 return Create::promiseFor(new Response(403));
             }
         }
@@ -234,7 +319,8 @@ final class AdminBffAuthorizationAndRelayTest extends ServiceTestCase
         self::assertIsString($payload['audience']);
         self::assertNull($body['actor_credential']);
         self::assertSame('principals.exchange', $body['scope']['purpose']);
-        if (isset($payload['school_id']) && (! $this->schoolStaff || $payload['school_id'] !== self::SCHOOL)) {
+        if (isset($payload['school_id']) && (! $this->schoolStaff || $payload['school_id'] !== self::SCHOOL
+            || ($this->schoolPermissions !== null && array_diff($payload['permissions'], $this->schoolPermissions) !== []))) {
             return 403;
         }
         $this->exchanges[] = $body;
@@ -248,7 +334,8 @@ final class AdminBffAuthorizationAndRelayTest extends ServiceTestCase
     {
         $payload = $body['payload'];
         $issued = $this->credentials[$body['actor_credential']] ?? [];
-        if (($issued['audience'] ?? null) !== $payload['audience'] || ($issued['school_id'] ?? null) !== ($payload['school_id'] ?? null)) {
+        if (($issued['audience'] ?? null) !== $payload['audience']
+            || (isset($payload['school_id']) && ($issued['school_id'] ?? null) !== $payload['school_id'])) {
             return 403;
         }
         $result = ['account_id' => self::ACTOR, 'session_revision' => 1, 'principal_revision' => 1, 'expires_at' => '2030-01-01T00:00:00Z'];

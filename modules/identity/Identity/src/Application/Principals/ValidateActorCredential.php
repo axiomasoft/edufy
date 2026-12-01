@@ -34,6 +34,11 @@ final class ValidateActorCredential
             return null;
         }
         $authorization = $row->authorization;
+        if ($schoolId === null && $row->source_credential_id === null && is_array($authorization)
+            && is_string($authorization['school_id'] ?? null)
+            && SchoolCredentialPolicy::allowsAudience($audience, $authorization['permissions'] ?? null)) {
+            $schoolId = $authorization['school_id'];
+        }
         if ($authorization === null) {
             // Only an actual unscoped session record is legacy. JSON null or a child with
             // missing authorization must never fall back to session authentication.

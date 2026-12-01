@@ -33,7 +33,7 @@ Route::prefix('admin-api/v1')->middleware([AdminSessionAuthMiddleware::class, Ad
                 ['GET', 'billing/acts/verify', 'files.documents.verify_integrity', 'billing.read', $all],
                 ['GET', 'billing/payments', 'commerce.ledger.read', 'billing.read', $all],
                 ['GET', 'billing/reconciliations', 'commerce.ledger.read', 'billing.read', $all],
-                ['POST', 'billing/reconciliations', 'commerce.payments.reconcile', 'billing.manage', $platform],
+                ['POST', 'billing/reconciliations', 'commerce.payments.reconcile', 'billing.manage', $schoolMinistry],
             ],
             TariffAdminController::class => [
                 ['GET', 'tariffs/plans', 'commerce.tariffs.manage', 'tariffs.read', $all, ['action' => 'list']],

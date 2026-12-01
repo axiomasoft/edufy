@@ -495,7 +495,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->singleton(WireKernel::class, function () {
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'ai');
-            (new Presentation\Internal\ControLlmHandlers($this->identityClient($this->app)))->bind($handlers);
+            (new Presentation\Internal\ControLlmHandlers($this->identityClient($this->app), $this->schoolClient($this->app)))->bind($handlers);
             $handlers->bind('ai.runs.events.read', fn ($r) => $this->app->make(Presentation\Internal\RunEventsHandlers::class)->read($r));
             $runs = $this->app->make(Presentation\Internal\RunsHandlers::class);
             $requests = $this->app->make(Presentation\Internal\RunRequestsHandlers::class);

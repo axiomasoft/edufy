@@ -25,7 +25,7 @@ final readonly class AdminScopeAuthorizationMiddleware
         $platformSchool = $request->input('target_school_id');
         if ($platformSchool !== null) {
             abort_unless($type === 'platform' && (str_starts_with($operation, 'files.')
-                || in_array($operation, ['commerce.ledger.read', 'commerce.documents.list'], true)), 403);
+                || in_array($operation, ['commerce.ledger.read', 'commerce.documents.list', 'community.visibility.check'], true)), 403);
             abort_unless(is_string($platformSchool) && Str::isUuid($platformSchool), 422);
             $platformSchool = strtolower($platformSchool);
         }
@@ -53,8 +53,9 @@ final readonly class AdminScopeAuthorizationMiddleware
             $payload['school_id'] = $targetSchool;
         }
         [$owner] = explode('.', $operation, 2);
-        if ($operation === 'files.drive.nodes.list' && ($payload['drive_profile'] ?? null) === 'crm_school_vault') {
+        if ($operation === 'files.drive.nodes.list' && in_array($payload['drive_profile'] ?? null, ['crm-school-vault', 'crm_school_vault'], true)) {
             $permission = 'crm.read';
+            $payload['drive_profile'] = 'crm-school-vault';
         }
         $credential = $this->relay->credential($request, $owner, $type === 'school' ? $id : null, ['app.admin.'.$permission]);
         if ($type === 'school') {
@@ -64,8 +65,12 @@ final readonly class AdminScopeAuthorizationMiddleware
                 $subject = $payload['subject_type'] ?? null;
                 abort_if($subject === 'report' || ($subject === 'school' && ($payload['subject_id'] ?? null) !== $id), 403);
             }
+            if ($operation === 'ai.controllm.reconciliations.list') {
+                $payload['school_id'] = $id;
+            }
         } elseif ($type === 'ministry') {
             abort_unless($id !== null, 422);
+            abort_if($operation === 'ai.controllm.spend.read' && $targetSchool === null, 422);
             $this->authorizeMinistry($request, $account, $id, $targetSchool, $correlation);
         } else {
             $grant = $this->relay->facts($this->relay->call('identity.global_grants.evaluate', [
@@ -78,11 +83,6 @@ final readonly class AdminScopeAuthorizationMiddleware
             // The grant is platform-wide, while these owners operate inside the selected resource tenant.
             abort_if($targetSchool !== null && $targetSchool !== $platformSchool, 403);
             [$type, $id] = ['school', $platformSchool];
-        }
-        if ($type === 'ministry' && $operation === 'ai.controllm.spend.read') {
-            abort_if($targetSchool === null, 422);
-            // The AI operation's school filter also requires a school envelope.
-            [$type, $id] = ['school', $targetSchool];
         }
         $operationId = $request->header('Idempotency-Key');
         $revision = $request->input('expected_revision');
