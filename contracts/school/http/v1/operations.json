@@ -1008,6 +1008,188 @@
           }
         }
       }
+    },
+    {
+      "id": "school.assisted_processes.read",
+      "method": "POST",
+      "path": "/internal/v1/assisted-processes/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "assisted_processes.read.request.schema.json",
+      "responses": {
+        "200": "assisted_processes.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:school.assisted_processes.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "assisted_processes.read"
+          },
+          "reason": null,
+          "payload": {
+            "process_id": "01920000-0000-7000-8000-000000000010",
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "process_kind": "parent_meeting",
+            "audience": "parent",
+            "student_id": "01920000-0000-7000-8000-000000000002"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "process_id": "01920000-0000-7000-8000-000000000010",
+              "process_kind": "parent_meeting",
+              "audience": "parent",
+              "fact_revision": "1",
+              "state": "ready",
+              "confirmable": true,
+              "data_minimized": true,
+              "proposal": {
+                "action_id": "confirm_rsvp",
+                "proposal_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "action_payload": {
+                  "participant_rsvp": "confirmed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "school.assisted_processes.act",
+      "method": "POST",
+      "path": "/internal/v1/assisted-processes/act",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "assisted_processes.act.request.schema.json",
+      "responses": {
+        "200": "assisted_processes.act.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:school.assisted_processes.act",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "assisted_processes.act"
+          },
+          "reason": null,
+          "payload": {
+            "process_id": "01920000-0000-7000-8000-000000000010",
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "process_kind": "parent_meeting",
+            "audience": "parent",
+            "student_id": "01920000-0000-7000-8000-000000000002",
+            "action_id": "confirm_rsvp",
+            "fact_revision": "1",
+            "proposal_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "action_payload": {
+              "participant_rsvp": "confirmed"
+            },
+            "body_digest": "1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "process_id": "01920000-0000-7000-8000-000000000010",
+              "operation_id": "01920000-0000-7000-8000-00000000a001",
+              "action_id": "confirm_rsvp",
+              "state": "action_confirmed",
+              "fact_revision": "2",
+              "owner_effect_ref": "school-event-participant:01920000-0000-7000-8000-000000000002",
+              "official_grade_inferred": false,
+              "replayed": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "school.assisted_processes.action_status",
+      "method": "POST",
+      "path": "/internal/v1/assisted-processes/action-status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "assisted_processes.action_status.request.schema.json",
+      "responses": {
+        "200": "assisted_processes.action_status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:school.assisted_processes.action_status",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "school",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "assisted_processes.action_status"
+          },
+          "reason": null,
+          "payload": {
+            "process_id": "01920000-0000-7000-8000-000000000010",
+            "target_operation_id": "01920000-0000-7000-8000-000000000011"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "process_id": "01920000-0000-7000-8000-000000000010",
+              "operation_id": "01920000-0000-7000-8000-000000000011",
+              "action_id": "confirm_rsvp",
+              "state": "action_confirmed",
+              "fact_revision": "2",
+              "owner_effect_ref": "school-event-participant:01920000-0000-7000-8000-000000000002",
+              "official_grade_inferred": false,
+              "replayed": true
+            }
+          }
+        }
+      }
     }
   ],
   "breaking_changes": [

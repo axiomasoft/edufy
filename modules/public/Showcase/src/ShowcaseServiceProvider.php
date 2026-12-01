@@ -16,6 +16,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Showcase\Application\Ports\Commerce\SchoolStorefrontPort;
 use Showcase\Application\Ports\Community\NewsFeed;
 use Showcase\Application\Ports\Community\SocialPort;
 use Showcase\Application\Ports\Identity\ParentRelationshipReader;
@@ -29,6 +30,7 @@ use Showcase\Contracts\EnrollmentFunnelReader;
 use Showcase\Contracts\PublicSchoolCardOwnerPort;
 use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
 use Showcase\Domain\Models\EnrollmentRequest;
+use Showcase\Infrastructure\Clients\Commerce\HttpSchoolStorefrontClient;
 use Showcase\Infrastructure\Clients\Community\HttpPublicPosts;
 use Showcase\Infrastructure\Clients\Identity\HttpParentRelationshipReader;
 use Showcase\Infrastructure\Clients\School\HttpEnrollmentService;
@@ -63,6 +65,12 @@ final class ShowcaseServiceProvider extends ServiceProvider
                 $this->ownerClient('community'), $this->app->make(TenantContext::class),
             ));
         }
+        $this->app->bind(SchoolStorefrontPort::class, fn (): SchoolStorefrontPort => new HttpSchoolStorefrontClient(
+            fn (): WireClient => $this->ownerClient('commerce'),
+            $this->app->make(TenantContext::class),
+            getenv('PUBLIC_COMMERCE_ACTOR_ID') ?: null,
+            getenv('PUBLIC_COMMERCE_ACTOR_CREDENTIAL') ?: null,
+        ));
         $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolMembershipReader(
             $this->schoolClient(), $this->app->make(TenantContext::class),
         ));
@@ -143,7 +151,10 @@ final class ShowcaseServiceProvider extends ServiceProvider
         $credential = getenv('PUBLIC_'.strtoupper($owner).'_CREDENTIAL');
         if (! is_string($url) || $url === '' || ! is_string($credential) || strlen($credential) < 32) {
             throw new CapabilityUnavailable(match ($owner) {
-                'school' => 'public.school.school_membership_reader', 'identity' => 'public.identity.guardianship.read', default => 'public.community.public_posts'
+                'school' => 'public.school.school_membership_reader',
+                'identity' => 'public.identity.guardianship.read',
+                'commerce' => 'public.commerce.school_storefront',
+                default => 'public.community.public_posts',
             }, $owner, 'wire:unconfigured');
         }
 

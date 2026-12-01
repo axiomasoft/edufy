@@ -42,6 +42,8 @@
   },
   "consumes": {
     "http": [
+      "commerce.entitlements.check_many",
+      "commerce.storefront.catalog",
       "community.public_posts.read",
       "identity.guardianship.read",
       "school.actor_context.resolve",

@@ -18797,6 +18797,41 @@
     },
     "files": [
       {
+        "file": "apps/student/tests/Boot/StudentNoDevBootTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "apps/student/tests/Component/StudentBffCommerceAiAndRealtimeTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/StudentWorkspaceOwnerHandlersTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/SchoolAssistedProcessHandlersTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/public/Showcase/tests/Feature/SchoolPortalStorefrontAndSocialTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "apps/admin/tests/Boot/AdminNoDevBootTest.php",
         "status": "moved",
         "runner_results": [],

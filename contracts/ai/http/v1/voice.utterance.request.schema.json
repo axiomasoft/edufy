@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/voice.utterance.request.schema.json",
+  "title": "ai.voice.utterance request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "session_id",
+        "service_context",
+        "utterance_payload",
+        "body_digest"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "service_context": {
+          "type": "string",
+          "enum": [
+            "school_lesson",
+            "home_homework",
+            "tutor_workspace"
+          ]
+        },
+        "utterance_payload": {
+          "type": "object",
+          "required": [
+            "input_key",
+            "input_item_id",
+            "audio_hash",
+            "auth_revision",
+            "context_revision",
+            "final_segments"
+          ],
+          "properties": {
+            "input_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "input_item_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "audio_hash": {
+              "type": "string",
+              "pattern": "^sha-256:[0-9a-f]{64}$"
+            },
+            "auth_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "context_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "final_segments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "event_id",
+                  "position",
+                  "text"
+                ],
+                "properties": {
+                  "event_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "position": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 256
+            }
+          },
+          "additionalProperties": false
+        },
+        "body_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

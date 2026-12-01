@@ -344,8 +344,10 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     $require += $thirdParty;
     $require['edufy/kernel'] = INTERNAL_VERSION;
     $require['edufy/runtime'] = INTERNAL_VERSION;
-    if ($id === 'admin' && $appProviders !== []) {
+    if (in_array($id, ['admin', 'student'], true) && $appProviders !== []) {
         $require['edufy/wire'] = INTERNAL_VERSION;
+    }
+    if ($id === 'admin' && $appProviders !== []) {
         foreach (['axiomasoft/packman-panels', 'axiomasoft/packman-schema'] as $package) {
             $require[$package] = $private[$package]['version'] ?? fail("new-service: missing pin for {$package}");
         }
@@ -419,6 +421,9 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
 
     if ($appProviders !== []) {
         $composer['autoload'] = ['psr-4' => ['App\\' => 'src/']];
+        if ($id === 'student') {
+            $composer['autoload']['classmap'] = ['src/Workspace/'];
+        }
     }
 
     // Providers: chassis kernel (owner services) and outbox (owner services with a schema), third-party providers of pinned private packages, modules in service.json order.

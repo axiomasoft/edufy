@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/learning_sessions.handoff.response.schema.json",
+  "title": "ai.learning_sessions.handoff response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "session_id",
+            "operation_id",
+            "handoff_id",
+            "state",
+            "status",
+            "handoff_status",
+            "teacher_informed"
+          ],
+          "properties": {
+            "session_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "handoff_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "state": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "requested",
+                "receiver_persisted",
+                "human_acknowledged",
+                "withdrawn",
+                "rejected"
+              ]
+            },
+            "handoff_status": {
+              "type": "string",
+              "enum": [
+                "requested",
+                "receiver_persisted",
+                "human_acknowledged",
+                "withdrawn",
+                "rejected"
+              ]
+            },
+            "teacher_informed": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

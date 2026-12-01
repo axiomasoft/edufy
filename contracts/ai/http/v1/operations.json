@@ -1231,6 +1231,822 @@
           }
         }
       }
+    },
+    {
+      "id": "ai.learning_sessions.list",
+      "method": "POST",
+      "path": "/internal/v1/learning-sessions/list",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "learning_sessions.list.request.schema.json",
+      "responses": {
+        "200": "learning_sessions.list.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.learning_sessions.list",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "learning_sessions.list"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "state": "ready",
+              "sessions": [
+                {
+                  "session_id": "01920000-0000-7000-8000-000000000010",
+                  "state": "ready",
+                  "selection_revision": "1"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.learning_sessions.create",
+      "method": "POST",
+      "path": "/internal/v1/learning-sessions/create",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "learning_sessions.create.request.schema.json",
+      "responses": {
+        "200": "learning_sessions.create.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.learning_sessions.create",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "learning_sessions.create"
+          },
+          "reason": null,
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "service_context": "school_lesson",
+            "context_payload": {
+              "version": 1,
+              "goal": "Understand the problem",
+              "mode": "guide",
+              "checkpoint": null,
+              "next_step": null
+            },
+            "topic_id": "algebra"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "state": "ready",
+              "selection_revision": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.learning_sessions.read",
+      "method": "POST",
+      "path": "/internal/v1/learning-sessions/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "learning_sessions.read.request.schema.json",
+      "responses": {
+        "200": "learning_sessions.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.learning_sessions.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "learning_sessions.read"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "state": "ready",
+              "selection_revision": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.learning_sessions.update_context",
+      "method": "POST",
+      "path": "/internal/v1/learning-sessions/update-context",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "learning_sessions.update_context.request.schema.json",
+      "responses": {
+        "200": "learning_sessions.update_context.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.learning_sessions.update_context",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "learning_sessions.update_context"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "expected_revision": 0,
+            "context_payload": {
+              "version": 1,
+              "goal": "Understand the problem",
+              "mode": "guide",
+              "checkpoint": null,
+              "next_step": null
+            }
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "state": "ready",
+              "selection_revision": "1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.learning_sessions.reconcile",
+      "method": "POST",
+      "path": "/internal/v1/learning-sessions/reconcile",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "learning_sessions.reconcile.request.schema.json",
+      "responses": {
+        "200": "learning_sessions.reconcile.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.learning_sessions.reconcile",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "learning_sessions.reconcile"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "target_operation_id": "01920000-0000-7000-8000-000000000011"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "state": "ready",
+              "selection_revision": "1",
+              "operation_id": "01920000-0000-7000-8000-000000000011"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.learning_sessions.continue",
+      "method": "POST",
+      "path": "/internal/v1/learning-sessions/continue",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "learning_sessions.continue.request.schema.json",
+      "responses": {
+        "200": "learning_sessions.continue.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.learning_sessions.continue",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "learning_sessions.continue"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "selection_revision": "1"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "state": "ready",
+              "selection_revision": "1",
+              "predecessor_session_id": "01920000-0000-7000-8000-000000000011"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.learning_sessions.handoff",
+      "method": "POST",
+      "path": "/internal/v1/learning-sessions/handoff",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "learning_sessions.handoff.request.schema.json",
+      "responses": {
+        "200": "learning_sessions.handoff.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.learning_sessions.handoff",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "learning_sessions.handoff"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "reason": "I need help choosing the next step."
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "operation_id": "01920000-0000-7000-8000-00000000a001",
+              "handoff_id": "01920000-0000-7000-8000-00000000a001",
+              "state": "handoff_requested",
+              "status": "requested",
+              "handoff_status": "requested",
+              "teacher_informed": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.learning_sessions.handoff_status",
+      "method": "POST",
+      "path": "/internal/v1/learning-sessions/handoff-status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "learning_sessions.handoff_status.request.schema.json",
+      "responses": {
+        "200": "learning_sessions.handoff_status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.learning_sessions.handoff_status",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "learning_sessions.handoff_status"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "target_operation_id": "01920000-0000-7000-8000-000000000011"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "operation_id": "01920000-0000-7000-8000-000000000011",
+              "handoff_id": "01920000-0000-7000-8000-000000000011",
+              "state": "handoff_requested",
+              "status": "requested",
+              "handoff_status": "requested",
+              "teacher_informed": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.turns.list",
+      "method": "POST",
+      "path": "/internal/v1/turns/list",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "turns.list.request.schema.json",
+      "responses": {
+        "200": "turns.list.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.turns.list",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "turns.list"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "state": "ready",
+              "selection_revision": "1",
+              "turns": [
+                {
+                  "task_id": "01920000-0000-7000-8000-000000000011",
+                  "turn_sequence": 1,
+                  "status": "queued"
+                }
+              ],
+              "ai_availability": "available"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.turns.status",
+      "method": "POST",
+      "path": "/internal/v1/turns/status",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "turns.status.request.schema.json",
+      "responses": {
+        "200": "turns.status.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.turns.status",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "turns.status"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "target_operation_id": "01920000-0000-7000-8000-000000000011"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "task_id": "01920000-0000-7000-8000-000000000011",
+              "turn_sequence": 1,
+              "status": "queued",
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "operation_id": "01920000-0000-7000-8000-000000000011",
+              "state": "turn_queued"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.turns.continue",
+      "method": "POST",
+      "path": "/internal/v1/turns/continue",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "turns.continue.request.schema.json",
+      "responses": {
+        "200": "turns.continue.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.turns.continue",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "turns.continue"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "selection_revision": "1",
+            "expected_turn_sequence": 1
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "resumed_at_turn": 1,
+              "writable": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.voice.utterance",
+      "method": "POST",
+      "path": "/internal/v1/voice/utterance",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "voice.utterance.request.schema.json",
+      "responses": {
+        "200": "voice.utterance.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.voice.utterance",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "voice.utterance"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "service_context": "school_lesson",
+            "utterance_payload": {
+              "input_key": "key",
+              "input_item_id": "id",
+              "audio_hash": "sha-256:1111111111111111111111111111111111111111111111111111111111111111",
+              "auth_revision": 0,
+              "context_revision": 1,
+              "final_segments": [
+                {
+                  "event_id": "final-1",
+                  "position": 0,
+                  "text": "Explain the idea."
+                }
+              ]
+            },
+            "body_digest": "1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "turn_id": "01920000-0000-7000-8000-000000000011",
+              "utterance_id": "01920000-0000-7000-8000-000000000011",
+              "state": "finalized",
+              "heard_text": null,
+              "heard_certainty": "unknown"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.voice.playout",
+      "method": "POST",
+      "path": "/internal/v1/voice/playout",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "voice.playout.request.schema.json",
+      "responses": {
+        "200": "voice.playout.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.voice.playout",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "voice.playout"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "playout_event": {
+              "utterance_id": "1",
+              "binding_key": "binding",
+              "receipt_key": "receipt",
+              "kind": "interrupted",
+              "portions": [],
+              "generation_epoch": 1,
+              "closure_revision": 0,
+              "revision": 1
+            },
+            "offset_ms": 100,
+            "body_digest": "1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "acknowledged": true,
+              "state": "interrupt_recorded"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.voice.revoke",
+      "method": "POST",
+      "path": "/internal/v1/voice/revoke",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "voice.revoke.request.schema.json",
+      "responses": {
+        "200": "voice.revoke.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.voice.revoke",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "voice.revoke"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010",
+            "reason": "consent_withdrawn",
+            "body_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "target_key": "voice-target",
+            "expected_revision": 1
+          },
+          "expected_revision": null
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "revoked": true,
+              "state": "voice_revoked"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ai.voice.transcript",
+      "method": "POST",
+      "path": "/internal/v1/voice/transcript",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "voice.transcript.request.schema.json",
+      "responses": {
+        "200": "voice.transcript.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:ai.voice.transcript",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "ai",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "voice.transcript"
+          },
+          "reason": null,
+          "payload": {
+            "session_id": "01920000-0000-7000-8000-000000000010"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "session_id": "01920000-0000-7000-8000-000000000010",
+              "state": "ready",
+              "segments": [],
+              "heard_text": null,
+              "heard_certainty": "unknown"
+            }
+          }
+        }
+      }
     }
   ]
 }

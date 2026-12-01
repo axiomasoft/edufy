@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use App\Workspace\StudentActorProof;
 use Illuminate\Http\Client\Response;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use SensitiveParameter;
@@ -44,9 +47,75 @@ final class IdentityRelay
         return $this->send('POST', '/internal/v1/principals/validate', $this->envelope($audience, $credential), machine: true);
     }
 
+    public function handle(Request $request, \Closure $next): \Symfony\Component\HttpFoundation\Response
+    {
+        $response = $next($request);
+        $cookie = $request->attributes->get('student.identity_cookie');
+        if ($cookie instanceof Cookie) {
+            $response->headers->setCookie($cookie);
+        }
+
+        return $response;
+    }
+
+    /** Obtain an audience-specific proof from the current browser session. */
+    public function principal(Request $request, string $audience): StudentActorProof
+    {
+        $cached = $request->attributes->get('student.principal.'.$audience);
+        if ($cached instanceof StudentActorProof) {
+            return $cached;
+        }
+        $cookie = $request->attributes->get('student.identity_session', $request->cookies->get('identity_session'));
+        if (! is_string($cookie) || $cookie === '') {
+            throw new HttpException(401);
+        }
+
+        $issued = $this->exchange($audience, $cookie, $request->header('X-CSRF-TOKEN'));
+        $credential = $issued?->json('data.result.actor_credential');
+        if ($issued?->status() !== 200 || $issued->json('status') !== 'done'
+            || ! is_string($credential) || preg_match('/^[A-Za-z0-9_-]{43}$/D', $credential) !== 1) {
+            throw new HttpException(self::principalFailure($issued));
+        }
+        $raw = $this->cookie($issued);
+        if ($raw === null) {
+            throw new HttpException(503);
+        }
+        $rotated = Cookie::fromString($raw, true);
+        $cookieHash = hash('sha256', (string) $rotated->getValue());
+        $request->attributes->set('student.identity_session', $rotated->getValue());
+        $request->attributes->set('student.identity_cookie', $rotated);
+        $workspaceProof = $request->session()->get('identity_proof');
+        if (is_array($workspaceProof) && ($workspaceProof['cookie_hash'] ?? null) === hash('sha256', $cookie)) {
+            $request->session()->put('identity_proof', [...$workspaceProof, 'cookie_hash' => $cookieHash]);
+        }
+
+        $validated = $this->validate($audience, $credential);
+        $facts = $validated?->json('data.result');
+        if ($validated?->status() !== 200 || $validated->json('status') !== 'done'
+            || ! is_array($facts) || ! is_string($facts['account_id'] ?? null) || ! Str::isUuid($facts['account_id'])
+            || ! is_int($facts['session_revision'] ?? null) || $facts['session_revision'] < 1
+            || ! is_int($facts['principal_revision'] ?? null) || $facts['principal_revision'] < 1
+            || ! is_string($facts['expires_at'] ?? null) || $facts['expires_at'] !== $issued->json('data.result.expires_at')
+            || strtotime($facts['expires_at']) <= now()->getTimestamp()) {
+            throw new HttpException(self::principalFailure($validated));
+        }
+
+        $proof = new StudentActorProof($audience, $credential, $facts['expires_at'], $cookieHash, $facts['account_id']);
+        $request->attributes->set('student.principal.'.$audience, $proof);
+
+        return $proof;
+    }
+
+    private static function principalFailure(?Response $response): int
+    {
+        $status = $response?->status();
+
+        return in_array($status, [401, 403, 419, 422], true) ? $status : 503;
+    }
+
     private function envelope(string $audience, #[SensitiveParameter] ?string $credential = null): array
     {
-        if (! in_array($audience, ['community', 'ai'], true)) {
+        if (! in_array($audience, ['community', 'ai', 'commerce', 'school', 'identity'], true)) {
             throw new \InvalidArgumentException('Unsupported student audience.');
         }
 

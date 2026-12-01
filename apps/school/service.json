@@ -46,6 +46,9 @@
     "http": [
       "school.actor_context.resolve",
       "school.aggregates.read",
+      "school.assisted_processes.act",
+      "school.assisted_processes.action_status",
+      "school.assisted_processes.read",
       "school.audience.resolve",
       "school.billing_profile.read",
       "school.club_membership.change",

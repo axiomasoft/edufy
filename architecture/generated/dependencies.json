@@ -505,6 +505,12 @@
       "to": "school"
     },
     {
+      "count": 2,
+      "from": "public",
+      "kind": "http",
+      "to": "commerce"
+    },
+    {
       "count": 1,
       "from": "public",
       "kind": "http",
@@ -595,10 +601,34 @@
       "to": "public"
     },
     {
-      "count": 2,
+      "count": 16,
+      "from": "student",
+      "kind": "http",
+      "to": "ai"
+    },
+    {
+      "count": 6,
+      "from": "student",
+      "kind": "http",
+      "to": "commerce"
+    },
+    {
+      "count": 1,
+      "from": "student",
+      "kind": "http",
+      "to": "community"
+    },
+    {
+      "count": 3,
       "from": "student",
       "kind": "http",
       "to": "identity"
+    },
+    {
+      "count": 5,
+      "from": "student",
+      "kind": "http",
+      "to": "school"
     }
   ],
   "modules": {
@@ -2205,11 +2235,26 @@
           "ai.controllm.spend.read",
           "ai.crisis_detection_parser.parse",
           "ai.crisis_reporter.report",
+          "ai.learning_sessions.continue",
+          "ai.learning_sessions.create",
+          "ai.learning_sessions.handoff",
+          "ai.learning_sessions.handoff_status",
+          "ai.learning_sessions.list",
+          "ai.learning_sessions.read",
+          "ai.learning_sessions.reconcile",
+          "ai.learning_sessions.update_context",
           "ai.parent_digest_artifact_reader.for_task",
           "ai.runs.decide",
           "ai.runs.events.read",
           "ai.runs.read",
-          "ai.runs.request"
+          "ai.runs.request",
+          "ai.turns.continue",
+          "ai.turns.list",
+          "ai.turns.status",
+          "ai.voice.playout",
+          "ai.voice.revoke",
+          "ai.voice.transcript",
+          "ai.voice.utterance"
         ]
       }
     },
@@ -2841,6 +2886,10 @@
       "consumes": {
         "events": {},
         "http": {
+          "commerce": [
+            "commerce.entitlements.check_many",
+            "commerce.storefront.catalog"
+          ],
           "community": [
             "community.public_posts.read"
           ],
@@ -2975,6 +3024,9 @@
         "http": [
           "school.actor_context.resolve",
           "school.aggregates.read",
+          "school.assisted_processes.act",
+          "school.assisted_processes.action_status",
+          "school.assisted_processes.read",
           "school.audience.resolve",
           "school.billing_profile.read",
           "school.club_membership.change",
@@ -2994,9 +3046,46 @@
       "consumes": {
         "events": {},
         "http": {
+          "ai": [
+            "ai.learning_sessions.continue",
+            "ai.learning_sessions.create",
+            "ai.learning_sessions.handoff",
+            "ai.learning_sessions.handoff_status",
+            "ai.learning_sessions.list",
+            "ai.learning_sessions.read",
+            "ai.learning_sessions.reconcile",
+            "ai.learning_sessions.update_context",
+            "ai.runs.request",
+            "ai.turns.continue",
+            "ai.turns.list",
+            "ai.turns.status",
+            "ai.voice.playout",
+            "ai.voice.revoke",
+            "ai.voice.transcript",
+            "ai.voice.utterance"
+          ],
+          "commerce": [
+            "commerce.credit_accounts.resolve",
+            "commerce.entitlements.check_many",
+            "commerce.storefront.cart",
+            "commerce.storefront.catalog",
+            "commerce.storefront.checkout",
+            "commerce.storefront.orders"
+          ],
+          "community": [
+            "community.realtime.authorize_channel"
+          ],
           "identity": [
+            "identity.consent.revoke",
             "identity.principals.exchange",
             "identity.principals.validate"
+          ],
+          "school": [
+            "school.actor_context.resolve",
+            "school.assisted_processes.act",
+            "school.assisted_processes.action_status",
+            "school.assisted_processes.read",
+            "school.structure.read"
           ]
         }
       },

@@ -60,7 +60,7 @@
   },
   "service": "public",
   "tests": {
-    "Feature": 6,
+    "Feature": 7,
     "Integration": 0,
     "Unit": 4
   }

@@ -4,16 +4,12 @@ declare(strict_types=1);
 
 use App\Auth\AuthController;
 use App\Auth\AuthResponses;
+use App\Auth\IdentityRelay;
+use App\Http\Controllers\EntitlementsController;
+use App\Http\Controllers\RealtimeAuthController;
+use App\Http\Controllers\StorefrontBffController;
 use App\Workspace\AssistedProcessController;
-use App\Workspace\StudentAssistedProcessRelayPort;
-use App\Workspace\StudentTextJourneyRelayPort;
-use App\Workspace\StudentVoiceContinuityRelayPort;
-use App\Workspace\StudentWorkspaceRelayPort;
 use App\Workspace\TextJourneyController;
-use App\Workspace\UnavailableStudentAssistedProcessRelay;
-use App\Workspace\UnavailableStudentTextJourneyRelay;
-use App\Workspace\UnavailableStudentVoiceContinuityRelay;
-use App\Workspace\UnavailableStudentWorkspaceRelay;
 use App\Workspace\VoiceContinuityController;
 use App\Workspace\WorkspaceController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -21,26 +17,11 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 
-require_once dirname(__DIR__).'/app/Workspace/bootstrap.php';
-
-if (! app()->bound(StudentWorkspaceRelayPort::class)) {
-    app()->singleton(StudentWorkspaceRelayPort::class, UnavailableStudentWorkspaceRelay::class);
-}
-if (! app()->bound(StudentTextJourneyRelayPort::class)) {
-    app()->singleton(StudentTextJourneyRelayPort::class, UnavailableStudentTextJourneyRelay::class);
-}
-if (! app()->bound(StudentVoiceContinuityRelayPort::class)) {
-    app()->singleton(StudentVoiceContinuityRelayPort::class, UnavailableStudentVoiceContinuityRelay::class);
-}
-if (! app()->bound(StudentAssistedProcessRelayPort::class)) {
-    app()->singleton(StudentAssistedProcessRelayPort::class, UnavailableStudentAssistedProcessRelay::class);
-}
-
 Route::middleware(AuthResponses::class)->group(function (): void {
     Route::get('/', static fn () => view('student::auth'));
     Route::get('/workspace', static fn () => view('student::workspace'));
     // Deliberately no Laravel CSRF substitution: Identity checks its own token, also in test environments.
-    Route::middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class])->group(function (): void {
+    Route::middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, IdentityRelay::class])->group(function (): void {
         Route::get('/identity/csrf', [AuthController::class, 'csrf']);
         Route::post('/identity/login', [AuthController::class, 'login']);
         Route::get('/identity/session', [AuthController::class, 'session']);
@@ -49,6 +30,14 @@ Route::middleware(AuthResponses::class)->group(function (): void {
             ->whereIn('audience', ['community', 'ai']);
         Route::get('/student-api/v1/auth/{audience}', [AuthController::class, 'current'])
             ->whereIn('audience', ['community', 'ai']);
+
+        Route::get('/student-api/v1/entitlements', [EntitlementsController::class, 'show']);
+        Route::post('/student-api/v1/ai/runs', [EntitlementsController::class, 'requestRun']);
+        Route::get('/student-api/v1/store/catalog', [StorefrontBffController::class, 'catalog']);
+        Route::match(['GET', 'POST'], '/student-api/v1/store/cart', [StorefrontBffController::class, 'cart']);
+        Route::post('/student-api/v1/store/checkout', [StorefrontBffController::class, 'checkout']);
+        Route::get('/student-api/v1/store/orders', [StorefrontBffController::class, 'orders']);
+        Route::post('/student-api/v1/realtime/auth', RealtimeAuthController::class);
 
         // I26 Student BFF workspace and session continuation surface over audience-bound 'ai' proof.
         Route::get('/student-api/v1/context', [WorkspaceController::class, 'context']);

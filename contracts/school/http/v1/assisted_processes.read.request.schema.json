@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/assisted_processes.read.request.schema.json",
+  "title": "school.assisted_processes.read request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "process_id",
+        "school_id",
+        "process_kind",
+        "audience"
+      ],
+      "properties": {
+        "process_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "process_kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "parent",
+            "school_staff",
+            "student"
+          ]
+        },
+        "student_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "fact_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}
