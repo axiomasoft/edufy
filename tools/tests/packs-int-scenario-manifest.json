@@ -471,7 +471,7 @@
         "direct_wire_client_in_transaction_zero_http": {
           "service": "public",
           "module": "Showcase",
-          "test": "S13 rejects a transaction in both the CRM adapter and Wire before transport"
+          "test": "it S13 rejects a transaction in both the CRM adapter and Wire before transport"
         }
       },
       "targets": [

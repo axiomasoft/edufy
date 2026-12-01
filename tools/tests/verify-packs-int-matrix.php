@@ -159,7 +159,7 @@ try {
         $scenario = $scenarios[$id] ?? null;
         $matches = $checks = $additional = [];
         if ($scenario !== null) {
-            $number = (int) preg_replace('/\D/', '', $id);
+            $number = (int) substr($id, $kind === 'e2e' ? strlen('E2E-') : strlen('S'));
             $alias = $kind === 'e2e' ? 'E2E[ _-]?0?'.$number : 'S0?'.$number;
             $pattern = '/(?<![a-z0-9])(?:'.preg_quote($scenario['junit_pattern'], '/').'|'.$alias.')(?![0-9])/i';
             foreach ($runs as $run) {

@@ -41,7 +41,7 @@ final class LegalHoldConcurrencyPostgresTest extends VaulterDrivePostgresCase
                 $worker = $this->startContender($fixture, $deletion, $kind, $operation);
                 $this->assertWaitingForCurrentConnection($worker);
             });
-            self::assertSame(423, $this->result($worker));
+            self::assertSame(423, $this->workerStatus($worker));
             $this->within(function () use ($fixture): void {
                 self::assertTrue(DB::table('v_file_revisions')->where('id', $fixture['revision'])->exists());
                 self::assertTrue(DB::table('v_blobs')->where('id', $fixture['blob'])->exists());
@@ -72,7 +72,7 @@ final class LegalHoldConcurrencyPostgresTest extends VaulterDrivePostgresCase
                 $worker = $this->startContender($fixture, 'hold', $kind, $operation);
                 $this->assertWaitingForCurrentConnection($worker);
             });
-            self::assertSame($deletion === 'delete_drive' ? 409 : 404, $this->result($worker));
+            self::assertSame($deletion === 'delete_drive' ? 409 : 404, $this->workerStatus($worker));
             $this->within(fn () => self::assertFalse(DB::table('att_legal_holds')->where('operation_id', $operation)->exists()));
         } finally {
             $worker?->stop(0);
@@ -139,7 +139,7 @@ final class LegalHoldConcurrencyPostgresTest extends VaulterDrivePostgresCase
         self::fail('The second connection did not wait for the first: '.$worker->getErrorOutput().$worker->getOutput());
     }
 
-    private function result(Process $worker): int
+    private function workerStatus(Process $worker): int
     {
         self::assertSame(0, $worker->wait(), $worker->getErrorOutput());
         self::assertSame(1, preg_match('/status=(\d+)/', $worker->getOutput(), $match));

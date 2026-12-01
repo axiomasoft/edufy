@@ -92,11 +92,6 @@ JSON;
 
     private const string DIGEST = '3fa2f781d697d4d90cdd169254952993f557d8a2c7bd13240b42486cc3a33d03';
 
-    public function getConnection(): string
-    {
-        return 'community';
-    }
-
     public function up(): void
     {
         OwnerAdmission::require('community.migrations.execute');
@@ -106,7 +101,7 @@ JSON;
     public function down(): void
     {
         OwnerAdmission::require('community.migrations.execute');
-        $connection = DB::connection($this->getConnection());
+        $connection = DB::connection();
         $runId = getenv('TEST_RUN_ID');
         if (getenv('EDUFY_DB_DISPOSABLE') !== '1' || ! is_string($runId)
             || preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $runId) !== 1) {
@@ -129,7 +124,8 @@ JSON;
         if ($snapshot['format_version'] !== 1 || $snapshot['mode'] !== 'initial_snapshot') {
             throw new RuntimeException('SNAPSHOT_FORMAT_UNSUPPORTED');
         }
-        $connection = DB::connection($snapshot['connection']);
+        // The migrator already holds the owner's only PostgreSQL session.
+        $connection = DB::connection();
         $config = $connection->getConfig();
         if ($connection->getDriverName() !== 'pgsql' || ($config['driver'] ?? null) !== 'pgsql') {
             throw new RuntimeException('SNAPSHOT_DRIVER_UNSUPPORTED');
@@ -171,7 +167,7 @@ JSON;
             $pdo->exec('SAVEPOINT '.$savepoint);
         }
         try {
-            $row = $pdo->query("SELECT current_database() AS db, host(inet_server_addr()) AS address, inet_server_port() AS port, current_setting('port') AS socket_port, current_setting('unix_socket_directories') AS sockets")->fetch(PDO::FETCH_ASSOC);
+            $row = $pdo->query('SELECT current_database() AS db, host(inet_server_addr()) AS address, inet_server_port() AS port')->fetch(PDO::FETCH_ASSOC);
             if ($row['db'] !== $location['database']) {
                 throw new RuntimeException('SNAPSHOT_CONNECTION_CHANGED');
             }
@@ -180,7 +176,8 @@ JSON;
                     throw new RuntimeException('SNAPSHOT_CONNECTION_CHANGED');
                 }
             } else {
-                $sockets = array_map(fn (string $host): string => $this->endpoint(trim($host), $row['socket_port']), explode(',', $row['sockets']));
+                $socket = $pdo->query("SELECT current_setting('port') AS port, current_setting('unix_socket_directories') AS directories")->fetch(PDO::FETCH_ASSOC);
+                $sockets = array_map(fn (string $host): string => $this->endpoint(trim($host), $socket['port']), explode(',', $socket['directories']));
                 if (! in_array($this->endpoint($config['host'] ?? null, $config['port'] ?? 5432), $sockets, true)) {
                     throw new RuntimeException('SNAPSHOT_CONNECTION_CHANGED');
                 }

@@ -44,6 +44,8 @@ final class BilliumPgFixture
                 throw new LogicException('Billium role fixture requires a dedicated test cluster');
             }
             self::$env = [
+                // The Files scanner needs an asynchronous queue when migrate all boots its app.
+                'QUEUE_CONNECTION' => 'database',
                 'EDUFY_DB_HOST' => $db->getConfig('host'), 'EDUFY_DB_PORT' => (string) $db->getConfig('port'),
                 'EDUFY_DB_DATABASE' => $name, 'EDUFY_DB_ADMIN_USER' => $db->getConfig('username'),
                 'EDUFY_DB_ADMIN_PASSWORD' => $db->getConfig('password'),

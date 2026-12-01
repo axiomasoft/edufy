@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d4b51edc615d5dec81730752d8d0cfad",
+    "content-hash": "3f0c6c9d3e791b29a97a56fc51783ad1",
     "packages": [
         {
             "name": "axiomasoft/chatom",
@@ -1973,13 +1973,13 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "baacf725c042bae296f0c2133655d2c36f299a69"
+                "reference": "8410deeaaae88ee2e19157cf0435648489e3b287"
             },
             "require": {
-                "axiomasoft/chatom": "1.0.0",
-                "axiomasoft/chatom-forum": "1.0.0",
-                "axiomasoft/chatom-poll": "1.0.0",
-                "axiomasoft/chatom-voice-message": "1.0.0",
+                "axiomasoft/chatom": "^1.0",
+                "axiomasoft/chatom-forum": "^1.0",
+                "axiomasoft/chatom-poll": "^1.0",
+                "axiomasoft/chatom-voice-message": "^1.0",
                 "axiomasoft/packman": "0.1.2",
                 "axiomasoft/packman-panels": "0.1.2",
                 "axiomasoft/packman-plugins": "0.1.2",
@@ -12374,5 +12374,5 @@
         "ext-filter": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }

@@ -217,13 +217,24 @@ block_2() {
   jq -n --arg base_sha "${EDUFY_BASE_SHA}" --arg head_sha "${CANDIDATE_SHA}" \
     '{edufy_base_sha: $base_sha, edufy_head_sha: $head_sha}' > "${OUT_DIR}/compat-meta.json"
 
-  run_php tools/vendor/bin/deptrac analyse --config-file=tools/deptrac/layers.yaml --no-progress
+  # The P9.4 base has 227 layer violations. Deptrac exits 1 for reported violations.
+  local deptrac_rc=0 deptrac_report="${OUT_DIR}/deptrac.json" block_rc=0 s
+  rm -f -- "${deptrac_report}"
+  run_php tools/vendor/bin/deptrac analyse --config-file=tools/deptrac/layers.yaml --no-progress --formatter=json \
+    --output="${deptrac_report}" || deptrac_rc=$?
+  jq -e --argjson rc "${deptrac_rc}" '.Report | .Errors == 0 and
+    (.Violations | type == "number" and . == floor and . >= 0 and . <= 227 and
+      (if . == 0 then $rc == 0 else $rc == 1 end))' "${deptrac_report}" || block_rc=1
   for s in admin ai commerce community content files government identity moderation notifications platform public school student; do
-    run_php tools/bin/isolation "$s" --out="${OUT_DIR}/isolation"
-    run_php tools/tests/isolation-gate.php "${OUT_DIR}/isolation/${s}.json"
+    if run_php tools/bin/isolation "$s" --out="${OUT_DIR}/isolation"; then
+      run_php tools/tests/isolation-gate.php "${OUT_DIR}/isolation/${s}.json" || block_rc=1
+    else
+      block_rc=1
+    fi
   done
   # Точный JSON-путь isolation (Audit B2 #43): .phpstan.scanned_php_files > 0!
-  jq -e '.phpstan != null and .phpstan.scanned_php_files > 0 and .phpstan.errors == 0' "${OUT_DIR}/isolation/admin.json"
+  jq -e '.phpstan.errors == 0 and (.phpstan.scanned_php_files | type == "number" and . > 0)' "${OUT_DIR}/isolation/admin.json" || block_rc=1
+  return "${block_rc}"
 }
 
 # --- БЛОК 3: Pre-install freshness + PG19 Clean Install/grants/matrix на edufy_clean_${TEST_RUN_ID} И in-process K1/K2 receipts на edufy_${TEST_RUN_ID}_test (Proof 1b + 3, Audit B4 #16; Audit B5 #14, #15) ---

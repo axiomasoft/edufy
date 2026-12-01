@@ -56,7 +56,8 @@ return new class extends Migration
             throw new LogicException($error);
         }
 
-        if (ControLLMSchema::current() !== 'ai' || $db->scalar('SELECT session_user') !== 'ai_migrator') {
+        if (ControLLMSchema::current() !== 'ai'
+            || ! in_array($db->scalar('SELECT session_user'), ['ai_migrator', 'ai_maintenance'], true)) {
             throw new LogicException($error);
         }
         DB::statement('ALTER TABLE ai.ai_run_intents DROP COLUMN controllm_plan');
