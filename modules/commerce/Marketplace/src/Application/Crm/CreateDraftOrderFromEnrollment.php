@@ -46,16 +46,15 @@ final readonly class CreateDraftOrderFromEnrollment
         }
         $this->tenant->assertKey(new TenantKey('school', $schoolId));
         $saga = DB::table('mkt_crm_enrollment_orders')->where(['enrollment_request_id' => $requestId, 'scope_id' => $schoolId]);
-        $row = DB::transaction(function () use ($saga, $schoolId): object {
-            $row = $saga->clone()->lockForUpdate()->sole();
-            if ($row->order_id === null) {
-                // Commerz drafts have no native idempotency key. The cart and its pinned operation commit together.
-                $row->order_id = $this->invoices->createDraft($schoolId, $row->paid_service_ref);
-                $saga->update(['order_id' => $row->order_id, 'status' => 'draft']);
+        $row = $saga->sole();
+        if ($row->order_id === null) {
+            $draftId = $this->invoices->createDraft($schoolId, $row->paid_service_ref, $row->order_operation_id);
+            $saga->clone()->whereNull('order_id')->update(['order_id' => $draftId, 'status' => 'draft']);
+            $row = $saga->sole();
+            if ($row->order_id !== $draftId) {
+                throw new LogicException('Commerz returned conflicting drafts for the same operation.');
             }
-
-            return $row;
-        });
+        }
         if ($row->invoice_ref !== null) {
             return $row->invoice_ref;
         }

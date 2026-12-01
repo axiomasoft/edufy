@@ -35,9 +35,14 @@ trait BilliumCommerceScenario
     private string $directory;
     private string $fixtureOwner;
 
-    private function startFinancialSession(string $seller): void
+    private function startFinancialSession(string $seller, ?string $runnerRuntimePassword = null): void
     {
-        BilliumPgFixture::install();
+        if ($runnerRuntimePassword === null) {
+            BilliumPgFixture::install();
+        } else {
+            config(['database.connections.commerce.password' => $runnerRuntimePassword]);
+            DB::purge('commerce');
+        }
         $this->fixtureOwner = DB::getDefaultConnection();
         DB::connection($this->fixtureOwner)->transaction(function (): void {
             DB::connection($this->fixtureOwner)->statement('SET LOCAL ROLE commerce_migrator');

@@ -113,6 +113,27 @@ final class DocumentVaultHandlers
         $tenant = $this->tenant($request->scope['type'], $request->scope['id']);
         $env = $this->environment($request);
         $this->assertTenant($tenant);
+        if ($request->operation->id === 'files.crm_vault.ensure_folder'
+            && in_array($request->caller->service, ['public', 'school'], true)) {
+            $caller = $request->caller->service;
+            [$path, $kind] = $caller === 'public' ? ['leads', 'enrollment_request'] : ['processes', 'process_instance'];
+            $properties = $request->payload['properties'];
+            $entityId = $properties['crm_entity_id'] ?? '';
+            if ($tenant->type === 'school' && $request->payload['owner_ref'] === 'school_crm:'.$tenant->id
+                && ($properties['school_id'] ?? null) === $tenant->id && Str::isUuid($entityId)
+                && ($properties['crm_entity_type'] ?? null) === $kind
+                && $request->payload['folder_path'] === '/'.$path.'/'.$entityId) {
+                // The folder operation can be replayed by the same service after the interactive session is gone.
+                $this->authorized[$request] = $request->actorCredential === null
+                    ? Actor::system('CRM folder provisioning by '.$caller)
+                    : $this->actor($request->actorCredential);
+
+                return 'service:'.$caller.':'.$tenant->type.':'.$tenant->id.':'.$env;
+            }
+            if ($request->actorCredential === null) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+        }
         $actor = $this->actor($request->actorCredential);
         $this->authorized[$request] = $actor;
 

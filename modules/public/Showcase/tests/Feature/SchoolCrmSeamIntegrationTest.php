@@ -6,6 +6,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\CallContext;
@@ -17,6 +18,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Psr\Http\Message\RequestInterface;
 use Showcase\Application\Enrollment\ActivateRequest;
@@ -33,6 +35,26 @@ use Showcase\Infrastructure\Clients\School\HttpEnrollmentService;
 
 uses(ServiceTestCase::class, CommittedDatabase::class);
 
+function admitCrmApproval(?string $denied = null): Closure
+{
+    $app = app();
+    $base = $app->basePath();
+    $catalog = ServiceCatalog::read('capabilities.json');
+    $root = storage_path('approval-'.Str::uuid7());
+    File::ensureDirectoryExists($root.'/bootstrap/catalog');
+    File::copyDirectory($base.'/bootstrap/catalog', $root.'/bootstrap/catalog');
+    foreach (['state_machine_execution', 'enrollment_authorization'] as $name) {
+        $catalog['capabilities']['public.showcase.'.$name]['available'] = $name !== $denied;
+    }
+    File::put($root.'/bootstrap/catalog/capabilities.json', json_encode($catalog, JSON_THROW_ON_ERROR));
+    $app->setBasePath($root);
+
+    return static function () use ($app, $base, $root): void {
+        $app->setBasePath($base);
+        File::deleteDirectory($root);
+    };
+}
+
 beforeEach(function (): void {
     $this->catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');
     $this->school = (string) Str::uuid7();
@@ -47,6 +69,8 @@ beforeEach(function (): void {
     {
         public function inSchool(string $userId, string $schoolId): SchoolMembershipData
         {
+            expect(DB::transactionLevel())->toBe(0);
+
             return new SchoolMembershipData(false, false, ['admin'], []);
         }
     });
@@ -60,7 +84,8 @@ beforeEach(function (): void {
     });
 });
 
-it('retries Files and School 503 responses with the approval-pinned operation IDs and emits one activation', function (): void {
+it('retries Files and School 503 responses with the approval-pinned operation IDs and emits one activation', function (bool $twoArguments): void {
+    $this->beforeApplicationDestroyed(admitCrmApproval());
     $calls = ['files' => [], 'school' => []];
     $validator = $this->catalog->validator();
     foreach (['files', 'school'] as $owner) {
@@ -71,7 +96,8 @@ it('retries Files and School 503 responses with the approval-pinned operation ID
             if ($owner === 'files') {
                 $schema = $this->catalog->operation('files.crm_vault.ensure_folder')->requestSchemaId;
                 expect($validator->validate(json_decode((string) $request->getBody()), $schema))->toBe([])
-                    ->and($body['payload']['drive_profile'])->toBe('crm-school-vault');
+                    ->and($body['payload']['drive_profile'])->toBe('crm-school-vault')
+                    ->and($body['actor_credential'])->toBeNull();
             }
             if (count($calls[$owner]) === 1) {
                 return new Response(503, [], json_encode([
@@ -97,10 +123,17 @@ it('retries Files and School 503 responses with the approval-pinned operation ID
         }
     }
 
-    ($this->withinSchool)(function () use (&$calls): void {
+    ($this->withinSchool)(function () use (&$calls, $twoArguments): void {
         $args = [$this->requestId, $this->student, 'full_time', '2026-12-01', $this->actor];
-        expect(fn () => app(ApproveRequest::class)->execute($this->requestId, $this->actor, 'edufy.lesson:paid',
-            $this->student, 'full_time', '2026-12-01'))->toThrow(CapabilityUnavailable::class);
+        $paidService = $twoArguments ? null : 'edufy.lesson:paid';
+        if ($twoArguments) {
+            app(ApproveRequest::class)->execute($this->requestId, $this->actor);
+            expect($calls['files'])->toBeEmpty();
+            expect(fn () => app(ActivateRequest::class)->execute(...$args))->toThrow(CapabilityUnavailable::class);
+        } else {
+            expect(fn () => app(ApproveRequest::class)->execute($this->requestId, $this->actor, $paidService,
+                $this->student, 'full_time', '2026-12-01'))->toThrow(CapabilityUnavailable::class);
+        }
         $sagas = DB::table('shw_enrollment_order_sagas')->where('enrollment_request_id', $this->requestId);
         $saga = $sagas->sole();
         expect($saga->status)->toBe('approved')->and($saga->vault_folder_node_id)->toBeNull()
@@ -109,7 +142,7 @@ it('retries Files and School 503 responses with the approval-pinned operation ID
 
         expect(fn () => app(ActivateRequest::class)->execute(...$args))->toThrow(CapabilityUnavailable::class);
         expect($sagas->value('vault_folder_node_id'))->toBe($this->folder);
-        app(ActivateRequest::class)->execute(...$args);
+        app(ActivateRequest::class)->resumePending();
         app(ActivateRequest::class)->execute(...$args);
 
         expect(array_column($calls['files'], 'operation_id'))->toBe(array_fill(0, 2, $saga->folder_operation_id))
@@ -121,7 +154,7 @@ it('retries Files and School 503 responses with the approval-pinned operation ID
         expect($payload)->toMatchArray([
             'enrollment_request_id' => $this->requestId, 'enrollment_id' => $this->enrollment, 'vault_folder_node_id' => $this->folder,
             'order_operation_id' => $saga->order_operation_id, 'invoice_operation_id' => $saga->invoice_operation_id,
-            'paid_service_ref' => 'edufy.lesson:paid',
+            'paid_service_ref' => $paidService,
         ]);
         $id = 'https://contracts.edufy.internal/public/events/'.ActivateRequest::EVENT.'/v1.schema.json';
         $example = json_decode(file_get_contents($this->catalog->contractsDir.'/public/events/'.ActivateRequest::EVENT.'/v1.schema.json'), true)['examples'][0];
@@ -131,7 +164,30 @@ it('retries Files and School 503 responses with the approval-pinned operation ID
             ->and(app(EventRegistry::class)->definition(ActivateRequest::EVENT, 1)['subscribers'])
             ->toBe(['school.crm_document_bridge', 'commerce.crm_enrollment_orders']);
     });
+})->with(['activation supplied separately' => [true], 'activation supplied at approval' => [false]]);
+
+it('rejects approval in a caller transaction before resolving the School membership port', function (): void {
+    $this->app->bind(SchoolMembershipReader::class, static fn () => throw new RuntimeException('Unexpected membership lookup'));
+    ($this->withinSchool)(function (): void {
+        expect(fn () => DB::transaction(fn () => app(ApproveRequest::class)->execute($this->requestId, $this->actor)))
+            ->toThrow(LogicException::class, 'Approval requires no enclosing transaction.');
+        expect(DB::table('shw_enrollment_order_sagas')->count())->toBe(0);
+    });
 });
+
+it('preserves both approval admissions before resolving membership', function (string $denied): void {
+    $this->beforeApplicationDestroyed(admitCrmApproval($denied));
+    $this->app->bind(SchoolMembershipReader::class, static fn () => throw new RuntimeException('Unexpected membership lookup'));
+    ($this->withinSchool)(function () use ($denied): void {
+        try {
+            app(ApproveRequest::class)->execute($this->requestId, $this->actor);
+            $this->fail('Approval passed an unavailable capability.');
+        } catch (CapabilityUnavailable $failure) {
+            expect($failure->operation)->toBe('public.showcase.'.$denied);
+        }
+        expect(DB::table('shw_enrollment_order_sagas')->count())->toBe(0);
+    });
+})->with(['state_machine_execution', 'enrollment_authorization']);
 
 it('S13 rejects a transaction in both the CRM adapter and Wire before transport', function (): void {
     $http = new Client(['handler' => HandlerStack::create(new MockHandler)]);

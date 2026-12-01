@@ -17,7 +17,14 @@ use Billing\Contracts\TariffCatalogPort;
 use Commerz\Context\CommerceContext;
 use Commerz\Context\Contracts\ContextResolver;
 use Commerz\Identity\CustomerRef;
+use Commerz\Identity\IdempotencyKey;
 use Commerz\Identity\SellableRef;
+use Commerz\Links\Contracts\LinkRegistry;
+use Commerz\Links\Data\LinkDefinition;
+use Commerz\Links\Enums\CascadeUnlinkPolicy;
+use Commerz\Links\Enums\LinkCardinality;
+use Commerz\Operations\Contracts\OperationReceipts;
+use Commerz\Operations\Fingerprint;
 use Commerz\Quotes\Data\QuotedLine;
 use Commerz\Quotes\Data\TaxLine;
 use Commerz\Sales\Carts\Data\CartId;
@@ -47,6 +54,7 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
+use LogicException;
 use Marketplace\Application\Crm\CreateDraftOrderFromEnrollment;
 use Marketplace\Application\Crm\EnrollmentActivatedConsumer;
 use Marketplace\Application\Ports\Billing\CrmInvoicePort;
@@ -196,17 +204,56 @@ final class MarketplaceServiceProvider extends ServiceProvider
             $app->make(Orders::class),
             $app->make(Carts::class),
             $app->make(Channels::class),
+            $app->make(OperationReceipts::class),
+            $app->make(LinkRegistry::class),
             $app->make(BillingPaymentPort::class),
         ) implements CrmInvoicePort
         {
+            private const string DRAFT_OPERATION = 'edufy.crm_enrollment_draft';
+
             public function __construct(
                 private Orders $orders,
                 private Carts $carts,
                 private Channels $channels,
+                private OperationReceipts $receipts,
+                private LinkRegistry $links,
                 private BillingPaymentPort $payments,
-            ) {}
+            ) {
+                if (! $this->links->hasDefinition(self::DRAFT_OPERATION)) {
+                    $this->links->define(new LinkDefinition(self::DRAFT_OPERATION, 'enrollment_order_operation', 'cart',
+                        LinkCardinality::OneToOne, CascadeUnlinkPolicy::Restrict));
+                }
+            }
 
-            public function createDraft(string $schoolId, string $paidServiceRef): string
+            public function createDraft(string $schoolId, string $paidServiceRef, string $operationId): string
+            {
+                $fingerprint = Fingerprint::of(['school_id' => $schoolId, 'paid_service_ref' => $paidServiceRef]);
+
+                return $this->receipts->once(
+                    self::DRAFT_OPERATION,
+                    IdempotencyKey::of($operationId),
+                    $fingerprint,
+                    function () use ($schoolId, $paidServiceRef, $operationId, $fingerprint): string {
+                        // The link outlives Commerz's prunable operation receipt and commits with the draft.
+                        $retained = $this->links->linksForMany(self::DRAFT_OPERATION, [$operationId])[$operationId][0] ?? null;
+                        if ($retained !== null) {
+                            if (($retained->extra['fingerprint'] ?? null) !== $fingerprint) {
+                                throw new LogicException('Enrollment draft input conflicts with the retained Commerz operation.');
+                            }
+
+                            return $retained->rightId;
+                        }
+                        $id = $this->createSchoolDraft($schoolId, $paidServiceRef);
+                        $this->links->link(self::DRAFT_OPERATION, $operationId, $id, extra: ['fingerprint' => $fingerprint]);
+
+                        return $id;
+                    },
+                    static fn (string $id): array => ['cart_id' => $id],
+                    static fn (array $receipt): string => $receipt['cart_id'],
+                );
+            }
+
+            private function createSchoolDraft(string $schoolId, string $paidServiceRef): string
             {
                 $portal = SchoolPortal::query()->whereKey($schoolId)->where('status', 'active')->sole();
                 $channel = $this->channels->assertActive(new ChannelId($portal->channel_id));

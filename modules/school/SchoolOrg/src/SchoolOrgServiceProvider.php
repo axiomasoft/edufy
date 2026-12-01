@@ -369,8 +369,9 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     private function allowsCrm(string $schoolId, string $actorId): bool
     {
+        $credential = $this->crmActorCredential('commerce', $schoolId, $actorId);
         $reply = $this->crmOwnerClient('commerce')->call('commerce.entitlements.check_many', [
-            'actor_ref' => 'user:'.$actorId,
+            'actor_ref' => $credential === null ? 'service:school' : 'user:'.$actorId,
             'beneficiary_ref' => 'school:'.$schoolId,
             'school_id' => $schoolId,
             'service_contexts' => ['school_lesson'],
@@ -378,7 +379,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
             'include_wallets' => false,
         ], new CallContext(CallContext::uuid(), CallContext::uuid(), [
             'type' => 'school', 'owner' => 'commerce', 'id' => $schoolId, 'purpose' => 'entitlements.check_many',
-        ], actorCredential: $this->crmActorCredential('commerce', $schoolId, $actorId)));
+        ], actorCredential: $credential));
         if (! $reply->ok() || $reply->pending()) {
             throw new CapabilityUnavailable('commerce.entitlements.check_many', 'commerce',
                 'wire:'.($reply->error->value ?? 'contract_violation').':'.$reply->outcome->value);

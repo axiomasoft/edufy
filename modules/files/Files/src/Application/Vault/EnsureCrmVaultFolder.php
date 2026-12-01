@@ -91,7 +91,9 @@ final readonly class EnsureCrmVaultFolder
         $root = $this->nodes->create(['drive_id' => $drive->id, 'kind' => NodeKind::Folder, 'name' => '']);
         $this->drives->setRootNode($drive, $root->id);
         $this->heads->create($drive->id, $drive->tenant_id);
-        $this->grants->grant($root, new GrantInput(Subject::make('user', $creator->ref()->id), RoleRegistry::OWNER));
+        if (! $creator->isSystem()) {
+            $this->grants->grant($root, new GrantInput(Subject::make('user', $creator->ref()->id), RoleRegistry::OWNER));
+        }
         $this->scanPolicies->initialize($drive, DriveContext::system($drive, 'document vault provisioning'));
 
         return $drive;

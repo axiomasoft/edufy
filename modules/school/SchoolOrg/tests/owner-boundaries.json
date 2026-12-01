@@ -1,6 +1,11 @@
 {
   "tests": [
     {
+      "class": "SchoolCrmDocumentBridgeAndVaulterSuiteTest",
+      "owners": ["identity", "school", "files", "commerce", "ai"],
+      "runtime_apps": ["files", "commerce", "ai"]
+    },
+    {
       "class": "CalendarDayRlsTest",
       "owners": [
         "school"
@@ -38,5 +43,5 @@
       ]
     }
   ],
-  "canonical_accounts": ["01920000-0000-7000-8000-0000000000e1"]
+  "canonical_accounts": ["01920000-0000-7000-8000-0000000000e1", "01920000-0000-7000-8000-000000000301"]
 }

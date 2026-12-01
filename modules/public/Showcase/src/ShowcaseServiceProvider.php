@@ -13,6 +13,7 @@ use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -37,7 +38,6 @@ use Showcase\Application\ShowcaseWriter;
 use Showcase\Contracts\EnrollmentFunnelReader;
 use Showcase\Contracts\PublicSchoolCardOwnerPort;
 use Showcase\Contracts\ShowcaseWriter as ShowcaseWriterContract;
-use Showcase\Domain\Fsm\Guards\EnrollmentRequestGuard;
 use Showcase\Domain\Models\EnrollmentRequest;
 use Showcase\Infrastructure\Clients\Commerce\HttpSchoolStorefrontClient;
 use Showcase\Infrastructure\Clients\Community\HttpPublicPosts;
@@ -66,7 +66,10 @@ final class ShowcaseServiceProvider extends ServiceProvider
                     ? null
                     : $this->app['request']->header('X-Files-Actor-Credential')),
         ));
-        $this->app->scoped(ApproveRequest::class);
+        $this->app->scoped(ApproveRequest::class, fn (): ApproveRequest => new ApproveRequest(
+            $this->app->make(ShowcaseWriterContract::class),
+            fn (): SchoolMembershipReader => $this->app->make(SchoolMembershipReader::class),
+        ));
         $this->registerCrmEvent();
         // The saga resolves its School port after recording activation custody and securing the vault folder.
         $this->app->when(ActivateRequest::class)->needs('$enrollments')
@@ -172,19 +175,17 @@ final class ShowcaseServiceProvider extends ServiceProvider
 
         return new NamedTransition(
             name: $edge->name, from: $edge->from, to: $edge->to,
-            guard: static fn (array $request, array $payload): bool => $prepared($payload['_actor_id'] ?? null, $request) === null
-                ? ($edge->guard)($request, $payload)
-                : app(EnrollmentRequestGuard::class)->approve($request),
-            policy: static fn (?string $actorId, array $request, array $payload): bool => $prepared($actorId, $request)
-                ?? ($edge->policy)($actorId, $request, $payload),
-            action: static function (array $request, array $payload) use ($edge, $prepared): void {
-                if ($prepared($payload['_actor_id'] ?? null, $request) === null) {
-                    ($edge->action)($request, $payload);
-
-                    return;
+            guard: $edge->guard,
+            policy: static function (?string $actorId, array $request, array $payload) use ($edge, $prepared): bool {
+                $allowed = $prepared($actorId, $request);
+                if ($allowed === null) {
+                    return ($edge->policy)($actorId, $request, $payload);
                 }
-                app(ShowcaseWriter::class)->transitionAction('approve', $request, $payload);
+                ServiceCatalog::requireCapability('public.showcase.enrollment_authorization');
+
+                return $allowed;
             },
+            action: $edge->action,
             after: static fn (array $request) => ApproveRequest::pinSaga($request['id'], $request['school_id']),
         );
     }

@@ -159,8 +159,13 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
         }
         $schoolId = $school->externalId;
         if ($query->actor->type === 'service') {
-            return $query->actor->externalId === 'public' && $query->beneficiary->type === 'school'
-                && $query->featureKey === 'platform.school_portal' && $action === DecideAccess::ACTION
+            $feature = match ($query->actor->externalId) {
+                'public' => 'platform.school_portal',
+                'school' => 'platform.school_crm',
+                default => null,
+            };
+
+            return $query->beneficiary->type === 'school' && $query->featureKey === $feature && $action === DecideAccess::ACTION
                 ? $this->schoolBillingEvidence($query, $action, $school)
                 : [$this->deny($query, $action)];
         }

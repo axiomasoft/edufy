@@ -21,8 +21,15 @@
       "properties": {
         "actor_ref": {
           "type": "string",
-          "pattern": "^(service:public|user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
-          "description": "service:public is reserved for the authenticated Public service and its school portal feature read."
+          "anyOf": [
+            {
+              "pattern": "^(service:public|user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
+            },
+            {
+              "const": "service:school"
+            }
+          ],
+          "description": "service:public and service:school are reserved for the matching authenticated service, for school portal and school CRM feature reads respectively."
         },
         "beneficiary_ref": {
           "type": "string",

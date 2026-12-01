@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Showcase\Application\Enrollment;
 
+use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
-use Showcase\Contracts\ShowcaseWriter;
 use Showcase\Application\Ports\School\SchoolMembershipReader;
+use Showcase\Contracts\ShowcaseWriter;
 use Showcase\Domain\Models\EnrollmentRequest;
 
 final class ApproveRequest
@@ -19,9 +21,10 @@ final class ApproveRequest
     /** @var array{request_id: string, school_id: string, actor_id: string, allowed: bool}|null */
     private ?array $authorization = null;
 
+    /** @param Closure(): SchoolMembershipReader $memberships */
     public function __construct(
         private readonly ShowcaseWriter $writer,
-        private readonly SchoolMembershipReader $memberships,
+        private readonly Closure $memberships,
     ) {}
 
     public function execute(
@@ -34,6 +37,12 @@ final class ApproveRequest
         ?string $classId = null,
         ?string $entryOrderId = null,
     ): void {
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('Approval requires no enclosing transaction.');
+        }
+        ServiceCatalog::requireCapability('public.showcase.state_machine_execution');
+        ServiceCatalog::requireCapability('public.showcase.enrollment_authorization');
+
         if ($paidServiceRef !== null && preg_match('/\A[a-z][a-z0-9_.-]{0,63}:[a-zA-Z0-9_.:-]{1,120}\z/', $paidServiceRef) !== 1) {
             throw new InvalidArgumentException('Paid service must be a canonical Commerz sellable reference.');
         }
@@ -53,7 +62,7 @@ final class ApproveRequest
             throw new InvalidArgumentException('Activation must use the student linked to the enrollment request.');
         }
         $schoolId = $request->school_id;
-        $membership = $this->memberships->inSchool($actorId, $schoolId);
+        $membership = ($this->memberships)()->inSchool($actorId, $schoolId);
         $allowed = array_intersect($membership->positions, ['admin', 'secretary', 'director']) !== [];
         $this->authorization = ['request_id' => $requestId, 'school_id' => $schoolId, 'actor_id' => $actorId, 'allowed' => $allowed];
 
@@ -63,6 +72,7 @@ final class ApproveRequest
                 DB::table('shw_enrollment_order_sagas')->where(['enrollment_request_id' => $requestId, 'scope_id' => $schoolId])
                     ->update([
                         'paid_service_ref' => $paidServiceRef,
+                        // The separate activation entry point supplies and pins the input for a two-argument approval.
                         'activation_input' => $arguments === null ? null : json_encode($arguments, JSON_THROW_ON_ERROR),
                     ]);
                 if ($arguments !== null) {
