@@ -99,6 +99,46 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         self::assertSame(403, $this->send('commerce.entitlements.check_many', $request)->status);
     }
 
+    public function test_public_machine_credential_can_only_read_the_scoped_school_portal_feature(): void
+    {
+        $fixture = $this->configureOwner('public');
+        $fixture->delegated = false;
+        $fixture->role = null;
+        $operation = 'commerce.entitlements.check_many';
+        config(['commerce.wire.credentials.0.operations' => [$operation, 'commerce.storefront.catalog']]);
+        $space = config('tariffler.space_id');
+        $school = new Ref('edufy', 'school', $fixture->school);
+        $version = self::version($space, 'b2b_private_school');
+        $from = new DateTimeImmutable('-1 minute');
+        $source = new Ref('edufy', 'test', 'public-storefront');
+        $input = AssignPlan::input($version, $school, $from, null, $source, 'school_lesson');
+        $proof = $fixture->proof(AssignPlan::ACTION, $school->externalId, 0, $input);
+        self::assertNull(app(AssignPlan::class)->assign($space, $proof->resource, $version, $school, $from, null, 0,
+            $proof->operationKey, $proof, $source, 'school_lesson')->rejection);
+
+        $request = $this->request($operation, 'school', $fixture->school, [
+            'actor_ref' => 'service:public', 'beneficiary_ref' => 'school:'.$fixture->school,
+            'school_id' => $fixture->school, 'service_contexts' => ['school_lesson'],
+            'feature_keys' => ['platform.school_portal'], 'include_wallets' => false,
+        ]);
+        $request['actor_credential'] = null;
+        $allowed = $this->send($operation, $request);
+        self::assertSame(200, $allowed->status, $allowed->json());
+        self::assertSame('allow', $this->wireResult($allowed)['features']['platform.school_portal']['outcome']);
+        self::assertSame([], $this->wireResult($allowed)['wallets']);
+        self::assertSame(['/internal/v1/billing-profile/read'], array_keys($fixture->calls));
+        foreach ([
+            ['include_wallets' => true], ['feature_keys' => ['ai.credits']], ['school_id' => (string) Str::uuid7()],
+            ['beneficiary_ref' => 'student:'.$fixture->student], ['actor_ref' => 'user:'.$fixture->actor],
+        ] as $forbidden) {
+            self::assertSame(403, $this->send($operation, [...$request, 'payload' => [...$request['payload'], ...$forbidden]])->status);
+        }
+        $catalog = $this->request('commerce.storefront.catalog', 'platform', null, []);
+        $catalog['payload'] = (object) [];
+        $catalog['actor_credential'] = null;
+        self::assertSame(403, $this->send('commerce.storefront.catalog', $catalog)->status);
+    }
+
     public function test_owner_commands_replay_and_finance_queries_reject_foreign_scope(): void
     {
         $fixture = $this->configureOwner('admin');

@@ -46,7 +46,7 @@ final class TextJourneyController
 
     public function submitTurn(Request $request, string $sessionId): JsonResponse
     {
-        $allowedKeys = ['operation_id', 'school_id', 'selection_revision', 'turn_sequence', 'message_text', 'expected_context_revision'];
+        $allowedKeys = ['operation_id', 'school_id', 'selection_revision', 'turn_sequence', 'message_text', 'expected_context_revision', 'service_context'];
         if ($guard = $this->precheck($request, [], allowBody: true, allowedBodyKeys: $allowedKeys)) {
             return $guard;
         }
@@ -63,12 +63,14 @@ final class TextJourneyController
         $selectionRevision = $request->input('selection_revision');
         $turnSequence = $request->input('turn_sequence');
         $expectedContextRevision = $request->input('expected_context_revision', 1);
+        $serviceContext = $request->input('service_context', 'school_lesson');
 
         if (! is_string($operationId) || ! Str::isUuid($operationId)
             || ! is_string($schoolId) || ! Str::isUuid($schoolId)
             || ! is_string($selectionRevision) || trim($selectionRevision) === '' || strlen($selectionRevision) > 128
             || ! is_int($turnSequence) || $turnSequence < 1
-            || ! is_int($expectedContextRevision) || $expectedContextRevision < 0) {
+            || ! is_int($expectedContextRevision) || $expectedContextRevision < 0
+            || ! in_array($serviceContext, ['school_lesson', 'home_homework'], true)) {
             return $this->reply('invalid_input', 422, ['reason' => 'invalid_turn_envelope']);
         }
 
@@ -78,22 +80,20 @@ final class TextJourneyController
             return $this->reply('invalid_input', 422, ['reason' => $e->getMessage()]);
         }
 
-        $digest = hash('sha256', json_encode([
-            'session_id' => $sessionId,
+        $payload = [
             'school_id' => $schoolId,
             'selection_revision' => $selectionRevision,
             'turn_sequence' => $turnSequence,
             'message_text' => $messageText,
             'expected_context_revision' => $expectedContextRevision,
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        ];
+        if ($serviceContext === 'home_homework') {
+            $payload['service_context'] = $serviceContext;
+        }
+        $digest = hash('sha256', json_encode(['session_id' => $sessionId, ...$payload],
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 
-        $result = $this->relay->submitTurn($proof, $sessionId, $operationId, [
-            'school_id' => $schoolId,
-            'selection_revision' => $selectionRevision,
-            'turn_sequence' => $turnSequence,
-            'message_text' => $messageText,
-            'expected_context_revision' => $expectedContextRevision,
-        ], $digest);
+        $result = $this->relay->submitTurn($proof, $sessionId, $operationId, $payload, $digest);
 
         if (in_array($result['body']['state'] ?? null, ['turn_completed', 'turn_pending'], true)) {
             $request->session()->put('workspace_custody', [

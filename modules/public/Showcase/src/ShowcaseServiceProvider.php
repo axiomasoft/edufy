@@ -68,8 +68,6 @@ final class ShowcaseServiceProvider extends ServiceProvider
         $this->app->bind(SchoolStorefrontPort::class, fn (): SchoolStorefrontPort => new HttpSchoolStorefrontClient(
             fn (): WireClient => $this->ownerClient('commerce'),
             $this->app->make(TenantContext::class),
-            getenv('PUBLIC_COMMERCE_ACTOR_ID') ?: null,
-            getenv('PUBLIC_COMMERCE_ACTOR_CREDENTIAL') ?: null,
         ));
         $this->app->bind(SchoolMembershipReader::class, fn (): SchoolMembershipReader => new HttpSchoolMembershipReader(
             $this->schoolClient(), $this->app->make(TenantContext::class),

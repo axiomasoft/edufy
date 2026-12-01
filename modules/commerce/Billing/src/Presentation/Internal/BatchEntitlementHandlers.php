@@ -37,6 +37,12 @@ final readonly class BatchEntitlementHandlers
     public function check(OperationRequest $request): HandlerResult
     {
         $payload = $request->payload;
+        if ($request->caller->service === 'public') {
+            return $this->checkPublicPortal($request);
+        }
+        if ($payload['actor_ref'] === 'service:public') {
+            throw new WireException(ErrorCode::Forbidden);
+        }
         $actor = TariffManageHandlers::ref($payload['actor_ref']);
         $beneficiary = TariffManageHandlers::ref($payload['beneficiary_ref']);
         $scope = $request->scope;
@@ -98,6 +104,28 @@ final readonly class BatchEntitlementHandlers
 
             return self::result($at, $features, $wallets);
         });
+    }
+
+    private function checkPublicPortal(OperationRequest $request): HandlerResult
+    {
+        $scope = $request->scope;
+        $payload = $request->payload;
+        $schoolId = $scope['id'];
+        if ($scope['owner'] !== 'commerce' || $scope['purpose'] !== 'entitlements.check_many' || $scope['type'] !== 'school'
+            || $schoolId === null || $request->actorCredential !== null || $payload['actor_ref'] !== 'service:public'
+            || $payload['beneficiary_ref'] !== 'school:'.$schoolId || ($payload['school_id'] ?? $schoolId) !== $schoolId
+            || $payload['service_contexts'] !== ['school_lesson'] || $payload['feature_keys'] !== ['platform.school_portal']
+            || $payload['include_wallets']) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+
+        $batch = $this->access->decideMany(new SubjectRef(
+            new Ref('edufy', 'space', config('tariffler.space_id')),
+            new Ref('edufy', 'school', $schoolId),
+            new Ref('edufy', 'service', 'public'),
+        ), ['platform.school_portal'], ['service_context' => 'school_lesson']);
+
+        return self::result($batch->effectiveAt, array_map(self::feature(...), $batch->decisions), []);
     }
 
     private static function feature(CoverageDecision $decision): array

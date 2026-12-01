@@ -31,8 +31,6 @@ final class SchoolPortalStorefrontAndSocialTest extends ServiceTestCase
 
     private const OTHER_SCHOOL = '01920000-0000-7000-8000-000000000003';
 
-    private const ACTOR = '01920000-0000-7000-8000-000000000002';
-
     private const CHANNEL = '01920000-0000-7000-8000-000000000010';
 
     private ContractCatalog $catalog;
@@ -58,7 +56,7 @@ final class SchoolPortalStorefrontAndSocialTest extends ServiceTestCase
         $this->app->instance(SocialPort::class, $social);
         $this->app->instance(NewsFeed::class, $social);
         $this->app->instance(SchoolStorefrontPort::class, new HttpSchoolStorefrontClient(
-            fn (): WireClient => $this->client('commerce'), $tenant, self::ACTOR, 'scoped-commerce-principal',
+            fn (): WireClient => $this->client('commerce'), $tenant,
         ));
     }
 
@@ -69,6 +67,8 @@ final class SchoolPortalStorefrontAndSocialTest extends ServiceTestCase
         self::assertSame(['community.public_posts.read', 'community.public_posts.read', 'commerce.entitlements.check_many', 'commerce.storefront.catalog'],
             array_column($this->calls, 0));
         self::assertSame([self::SCHOOL], array_values(array_unique(array_column($this->calls, 1))));
+        $this->travel(2)->minutes();
+        $this->get('/showcase/public-school')->assertOk()->assertSee('School textbook')->assertDontSee('Another school textbook');
     }
 
     public function test_disabled_portal_and_commerce_503_both_preserve_the_site_and_news(): void
@@ -100,10 +100,15 @@ final class SchoolPortalStorefrontAndSocialTest extends ServiceTestCase
         $this->calls[] = [$operation->id, $school];
         $payload = $body['payload'];
 
+        if ($owner === 'commerce') {
+            self::assertSame('Bearer '.str_repeat('secret', 8), $request->getHeaderLine('Authorization'));
+            self::assertNull($body['actor_credential']);
+        }
         if ($operation->id === 'commerce.storefront.catalog' && $this->commerceUnavailable) {
             return Create::promiseFor(new Response(503));
         }
         if ($operation->id === 'commerce.entitlements.check_many') {
+            self::assertSame('service:public', $payload['actor_ref']);
             self::assertSame('school:'.$school, $payload['beneficiary_ref']);
             self::assertSame(['platform.school_portal'], $payload['feature_keys']);
             self::assertFalse($payload['include_wallets']);

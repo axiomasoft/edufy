@@ -38,6 +38,7 @@ use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +46,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use LogicException;
+use Ramsey\Uuid\Uuid;
 
 final readonly class StudentWorkspaceHandlers
 {
@@ -109,19 +111,23 @@ final readonly class StudentWorkspaceHandlers
                     }
 
                     return $this->tenant->runFor($school, fn () => $command
-                        ? $this->serializeCommand($request, $dispatch) : $dispatch());
+                        ? $this->serializeCommand($request->caller->service.':'.strtolower($request->operationId),
+                            str_starts_with($request->operation->id, 'ai.voice.')
+                                ? fn () => $this->serializeCommand('voice-session:'.strtolower($request->payload['session_id']), $dispatch)
+                                : $dispatch)
+                        : $dispatch());
                 },
             );
         }
     }
 
     /** Serialize preparation, which can include owner calls and must precede the wire transaction. */
-    private function serializeCommand(OperationRequest $request, \Closure $dispatch): mixed
+    private function serializeCommand(string $key, \Closure $dispatch): mixed
     {
         if (DB::connection()->getDriverName() !== 'pgsql') {
             return $dispatch();
         }
-        $lock = [$request->caller->service.':'.$request->operationId];
+        $lock = [$key];
         if (! DB::scalar('SELECT pg_try_advisory_lock(hashtextextended(?, 9201))', $lock)) {
             throw new WireException(ErrorCode::CommandInProgress);
         }
@@ -142,6 +148,9 @@ final readonly class StudentWorkspaceHandlers
         // Revocation and playout receipts may need to close an already-open source after consent changes.
         if (! in_array($request->operation->id, ['ai.voice.revoke', 'ai.voice.playout'], true)) {
             $this->assertConsent(fn () => $this->consent->assertBaseConsent($actor, $school));
+        }
+        if ($request->operation->id === 'ai.voice.utterance') {
+            $this->assertConsent(fn () => $this->consent->assertVoiceProcessing($actor));
         }
         if (isset($request->payload['session_id'])) {
             $this->session($request, $actor);
@@ -213,8 +222,7 @@ final readonly class StudentWorkspaceHandlers
             throw new WireException(ErrorCode::Forbidden);
         }
         $context = LearningContext::fromArray($payload['context_payload']);
-        $topic = isset($payload['topic_id']) ? $this->topic($payload['topic_id'])->topicKey : null;
-        $session = $this->start($request, $actor, $topic, $payload['module_id'] ?? null, $context);
+        $session = $this->start($request, $actor, $payload['topic_id'] ?? null, $payload['module_id'] ?? null, $context);
 
         return [...$this->projection($session), 'operation_id' => $request->operationId];
     }
@@ -229,14 +237,43 @@ final readonly class StudentWorkspaceHandlers
 
     private function start(OperationRequest $request, string $actor, ?string $topic, ?string $module, ?LearningContext $context): AiSession
     {
-        $id = app(StartSession::class)->execute(
-            studentId: $actor, schoolId: $request->scope['id'], topicKey: $topic, contentModuleId: $module, actorId: $actor,
-        );
-        if ($context !== null) {
+        // StartSession commits its transition after making owner observations in Tx0.
+        // Persist the command binding in that transition before doing further owner IO.
+        $id = Uuid::uuid5(Uuid::NAMESPACE_URL,
+            'edufy/ai/student-workspace/'.$request->caller->service.'/'.strtolower($request->operationId))->toString();
+        $fingerprint = $request->fingerprint?->forActor($actor)->forStorage()
+            ?? throw new LogicException('Missing workspace command fingerprint.');
+        $sessions = $this->sessions($request, $actor)->whereKey($id);
+        $session = $sessions->first();
+        if ($session === null) {
+            $existing = AiSession::query()->where('ai_sessions.school_id', $request->scope['id'])->whereKey($id)->exists();
+            if ($existing) {
+                throw new WireException(ErrorCode::Conflict);
+            }
+            try {
+                app(StartSession::class)->execute(
+                    studentId: $actor, schoolId: $request->scope['id'],
+                    topicKey: $topic === null ? null : $this->topic($topic)->topicKey, contentModuleId: $module,
+                    actorId: $actor, sessionId: $id, startFingerprint: $fingerprint,
+                );
+            } catch (UniqueConstraintViolationException $error) {
+                if (str_contains($error->getMessage(), '"ai_sessions_pkey"')) {
+                    throw new WireException(ErrorCode::Conflict);
+                }
+                throw $error;
+            }
+            $session = $sessions->firstOrFail();
+        }
+        if ($session->start_fingerprint !== $fingerprint) {
+            throw new WireException(ErrorCode::Conflict);
+        }
+        if ($context !== null && $session->learning_context_revision === 0) {
             app(SessionLearningContext::class)->update($id, $request->actorCredential, 0, $context);
+
+            return $sessions->firstOrFail();
         }
 
-        return $this->sessions($request, $actor)->whereKey($id)->firstOrFail();
+        return $session;
     }
 
     private function readSession(OperationRequest $request, string $actor): array
@@ -286,9 +323,8 @@ final readonly class StudentWorkspaceHandlers
         if ($predecessor->status === AiSessionStatus::Active) {
             throw new WireException(ErrorCode::Conflict);
         }
-        $topic = $predecessor->kb_topic_id === null ? null : $this->topic($predecessor->kb_topic_id)->topicKey;
         $context = $predecessor->learning_context === null ? null : LearningContext::fromArray($predecessor->learning_context);
-        $successor = $this->start($request, $actor, $topic, $predecessor->cnt_module_id, $context);
+        $successor = $this->start($request, $actor, $predecessor->kb_topic_id, $predecessor->cnt_module_id, $context);
 
         return [...$this->projection($successor), 'predecessor_session_id' => $predecessor->id, 'operation_id' => $request->operationId];
     }
@@ -403,10 +439,13 @@ final readonly class StudentWorkspaceHandlers
     {
         $session = $this->session($request, $actor);
         $this->requireActive($session);
-        if ($request->payload['service_context'] !== 'school_lesson') {
+        $serviceContext = $request->payload['service_context'];
+        if (! in_array($serviceContext, ['school_lesson', 'home_homework'], true)) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $this->assertConsent(fn () => $this->consent->assertVoiceProcessing($actor));
+        if (isset($session->voice_continuity['session'])) {
+            throw new WireException(ErrorCode::Conflict);
+        }
         $consent = app(ConsentService::class)->current($actor, 'voice_processing', ConsentScope::Platform, null);
         if (! $consent?->granted) {
             throw new WireException(ErrorCode::Forbidden);
@@ -415,7 +454,9 @@ final readonly class StudentWorkspaceHandlers
         if ($input['context_revision'] !== $session->learning_context_revision) {
             throw new WireException(ErrorCode::StaleRevision);
         }
-        $driver = app(VoiceSessionPort::class)->open(new VoiceSessionRequest($session->id, $actor, $session->kb_topic_id, $session->cnt_module_id));
+        $driver = app(VoiceSessionPort::class)->open(new VoiceSessionRequest(
+            $session->id, $actor, $session->kb_topic_id, $session->cnt_module_id, $serviceContext,
+        ));
         $voice = app(CoordinateLiveVoiceContinuity::class);
         $voice->admitUtterance($session->school_id, $session->id, $actor, $driver->externalSessionId,
             $input['input_key'], $input['input_item_id'], $input['audio_hash'], $input['auth_revision'],
@@ -439,6 +480,7 @@ final readonly class StudentWorkspaceHandlers
             $session->school_id, $session->id, $event['binding_key'], $event['receipt_key'], $event['kind'],
             $event['portions'], $offset, $event['generation_epoch'],
             $event['closure_revision'], $event['revision'], $event['auth_revision'] ?? 0, $session->learning_context_revision,
+            $event['utterance_id'],
         );
 
         return ['session_id' => $session->id, 'acknowledged' => true, 'state' => $receipt->status,

@@ -21,7 +21,8 @@
       "properties": {
         "actor_ref": {
           "type": "string",
-          "pattern": "^user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          "pattern": "^(service:public|user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$",
+          "description": "service:public is reserved for the authenticated Public service and its school portal feature read."
         },
         "beneficiary_ref": {
           "type": "string",

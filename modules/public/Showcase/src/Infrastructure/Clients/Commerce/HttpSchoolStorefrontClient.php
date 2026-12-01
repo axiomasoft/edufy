@@ -11,8 +11,6 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\WireConfigurationError;
-use Illuminate\Support\Str;
-use SensitiveParameter;
 use Showcase\Application\Ports\Commerce\SchoolStorefrontPort;
 
 final readonly class HttpSchoolStorefrontClient implements SchoolStorefrontPort
@@ -21,23 +19,18 @@ final readonly class HttpSchoolStorefrontClient implements SchoolStorefrontPort
     public function __construct(
         private Closure $client,
         private TenantContext $tenant,
-        private ?string $actorId,
-        #[SensitiveParameter] private ?string $actorCredential,
     ) {}
 
     public function catalogForSchool(string $schoolId): ?array
     {
         $this->tenant->assertKey(new TenantKey('school', $schoolId));
-        if ($this->actorId === null || ! Str::isUuid($this->actorId) || $this->actorCredential === null || $this->actorCredential === '') {
-            throw new CapabilityUnavailable('public.commerce.school_storefront', 'commerce', 'wire:actor_unconfigured');
-        }
         try {
             $client = ($this->client)();
         } catch (WireConfigurationError) {
             throw new CapabilityUnavailable('public.commerce.school_storefront', 'commerce', 'wire:unconfigured');
         }
         $entitlements = $client->call('commerce.entitlements.check_many', [
-            'actor_ref' => 'user:'.$this->actorId, 'beneficiary_ref' => 'school:'.$schoolId, 'school_id' => $schoolId,
+            'actor_ref' => 'service:public', 'beneficiary_ref' => 'school:'.$schoolId, 'school_id' => $schoolId,
             'service_contexts' => ['school_lesson'], 'feature_keys' => ['platform.school_portal'], 'include_wallets' => false,
         ], $this->context($schoolId, 'entitlements.check_many'));
         if (! $entitlements->ok() || $entitlements->pending()) {
@@ -62,6 +55,6 @@ final readonly class HttpSchoolStorefrontClient implements SchoolStorefrontPort
     {
         return new CallContext(CallContext::uuid(), CallContext::uuid(), [
             'type' => 'school', 'owner' => 'commerce', 'id' => $schoolId, 'purpose' => $purpose,
-        ], actorCredential: $this->actorCredential);
+        ]);
     }
 }

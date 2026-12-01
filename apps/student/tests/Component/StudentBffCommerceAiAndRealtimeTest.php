@@ -115,6 +115,58 @@ final class StudentBffCommerceAiAndRealtimeTest extends ServiceTestCase
         $this->postJson('/student-api/v1/realtime/auth', [...$request, 'channel_name' => 'private-foreign-tenant'])->assertForbidden();
     }
 
+    public function test_browser_turn_and_utterance_forward_the_selected_service_context(): void
+    {
+        $this->withAiWorkspaceProof();
+        $path = '/student-api/v1/learning-sessions/'.self::SESSION;
+        $turn = ['operation_id' => CallContext::uuid(), 'school_id' => self::SCHOOL, 'selection_revision' => '1',
+            'turn_sequence' => 1, 'message_text' => 'Why?'];
+        $utterance = (array) $this->catalog->operation('ai.voice.utterance')->examples['request']->payload->utterance_payload
+            + ['operation_id' => CallContext::uuid(), 'school_id' => self::SCHOOL];
+
+        foreach ([
+            ['/turns', $turn, 'ai.runs.request', 'request', 'input'],
+            ['/voice/utterances', $utterance, 'ai.voice.utterance', null, null],
+        ] as [$endpoint, $payload, $operation, $nested, $digestContainer]) {
+            $this->postJson($path.$endpoint, $payload)->assertSuccessful();
+            $school = $this->calls[$operation]['payload'];
+            $read = static fn (array $body): array => $nested === null ? $body : $body[$nested];
+            $digest = static fn (array $body): string => ($digestContainer === null ? $body : $body[$digestContainer])['body_digest'];
+            self::assertSame('school_lesson', $read($school)['service_context']);
+            $this->postJson($path.$endpoint, $payload + ['service_context' => 'school_lesson'])->assertSuccessful();
+            self::assertSame($school, $this->calls[$operation]['payload']);
+            $this->postJson($path.$endpoint, $payload + ['service_context' => 'home_homework'])->assertSuccessful();
+            $home = $read($this->calls[$operation]['payload']);
+            self::assertSame('home_homework', $home['service_context']);
+            self::assertNotSame($digest($read($school)), $digest($home));
+            $this->postJson($path.$endpoint, $payload + ['service_context' => 'tutor_workspace'])->assertUnprocessable();
+        }
+    }
+
+    public function test_browser_can_confirm_the_school_rsvp_proposal(): void
+    {
+        $this->withAiWorkspaceProof();
+        $path = '/student-api/v1/assisted-processes/'.self::SESSION;
+        $context = ['school_id' => self::SCHOOL, 'process_kind' => 'assembly', 'audience' => 'student'];
+        $response = $this->getJson($path.'?'.http_build_query($context))->assertOk()
+            ->assertJsonPath('proposal.action_id', 'confirm_rsvp')
+            ->assertJsonPath('proposal.proposal_digest', self::DIGEST)
+            ->assertJsonPath('proposal.action_payload', ['participant_rsvp' => 'confirmed']);
+        $action = $context + ['operation_id' => CallContext::uuid(), 'fact_revision' => $response->json('fact_revision')]
+            + array_intersect_key($response->json('proposal'), array_flip(['action_id', 'proposal_digest', 'action_payload']));
+        $this->postJson($path.'/actions', $action)->assertOk()->assertJsonPath('state', 'action_confirmed');
+        self::assertSame($action['action_payload'], $this->calls['school.assisted_processes.act']['payload']['action_payload']);
+        $this->postJson($path.'/actions', [...$action, 'action_payload' => ['participant_rsvp' => 'declined']])->assertUnprocessable();
+    }
+
+    private function withAiWorkspaceProof(): void
+    {
+        $this->withSession(['identity_proof' => [
+            'audience' => 'ai', 'credential' => self::token('ai'), 'account_id' => self::ACTOR,
+            'cookie_hash' => hash('sha256', self::COOKIE), 'expires_at' => now()->addHour()->utc()->format('Y-m-d\TH:i:s\Z'),
+        ]]);
+    }
+
     public function test_default_implementations_send_the_table_operations_and_a_closed_tutor_turn_request(): void
     {
         $request = $this->app['request'];
@@ -198,7 +250,8 @@ final class StudentBffCommerceAiAndRealtimeTest extends ServiceTestCase
         $body = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
         $this->calls[$candidate->id] = $body;
         $payload = $body['payload'];
-        if (($candidate->id === 'ai.runs.request' && $payload['request']['service_context'] !== 'school_lesson')
+        if (($candidate->id === 'ai.runs.request' && ! isset($payload['request']['input']['session_id'])
+                && $payload['request']['service_context'] !== 'school_lesson')
             || ($candidate->id === 'community.realtime.authorize_channel' && $payload['channel_name'] === 'private-foreign-tenant')) {
             return Create::promiseFor(new Response(403, [], json_encode([
                 'code' => 'forbidden', 'operation_id' => $body['operation_id'], 'correlation_id' => $body['correlation_id'],
@@ -231,6 +284,16 @@ final class StudentBffCommerceAiAndRealtimeTest extends ServiceTestCase
                 break;
             case 'community.realtime.authorize_channel':
                 $response->data->result = ['auth' => 'community_key:'.str_repeat('a', 64)];
+                break;
+            case 'school.assisted_processes.read':
+                if ($payload['process_kind'] === 'assembly') {
+                    $response->data->result = [
+                        'state' => 'ready', 'process_id' => $payload['process_id'], 'process_kind' => 'assembly',
+                        'audience' => 'student', 'fact_revision' => self::DIGEST, 'confirmable' => true, 'data_minimized' => true,
+                        'proposal' => ['suggested_action' => 'confirm_rsvp', 'action_id' => 'confirm_rsvp',
+                            'proposal_digest' => self::DIGEST, 'action_payload' => ['participant_rsvp' => 'confirmed']],
+                    ];
+                }
                 break;
         }
 

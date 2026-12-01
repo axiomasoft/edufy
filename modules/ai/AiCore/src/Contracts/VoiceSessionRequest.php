@@ -13,6 +13,7 @@ final readonly class VoiceSessionRequest
         public string $studentId,
         public ?string $topicId = null,
         public ?string $moduleId = null,
+        public string $serviceContext = 'school_lesson',
     ) {}
 
     /**

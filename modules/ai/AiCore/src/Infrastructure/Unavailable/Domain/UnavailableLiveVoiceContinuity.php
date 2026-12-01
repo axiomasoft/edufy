@@ -70,6 +70,7 @@ final class UnavailableLiveVoiceContinuity implements LiveVoiceContinuityPort
         int $revision,
         int $authRevision,
         int $contextRevision,
+        ?string $utteranceId = null,
     ): VoiceContinuityReceipt {
         throw new CapabilityUnavailable('ai.voice.loqum_continuity', 'ai', 'qualified_loqum_stt_tts_and_voice_consent_not_configured');
     }

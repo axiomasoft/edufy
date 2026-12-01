@@ -54,6 +54,8 @@ final readonly class InteractiveErasureHandler implements ErasureHandler
                 ->where('school_id', app(TenantContext::class)->key()->storedId())
                 ->update([
                     'attention_avg' => null,
+                    'start_fingerprint' => null,
+                    'voice_continuity' => null,
                 ]);
 
             // Advance the same context revision so a pre-erasure edit cannot restore private text.

@@ -57,6 +57,8 @@ use Commerz\Stores\Data\ChannelId;
 use DateTimeImmutable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -159,6 +161,9 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
         $b = $this->school(self::SCHOOL_B, fn () => app(SchoolPortalProvisioner::class)->provision(self::SCHOOL_B, 'school-b', 'School B'));
         self::assertNotSame($a->store_id, $b->store_id);
         self::assertNotSame($a->channel_id, $b->channel_id);
+        $this->assertPublicCatalogChannels([
+            self::SCHOOL_A => $a->channel_id, self::SCHOOL_B => $b->channel_id, self::SCHOOL_WITHOUT_ENTITLEMENT => null,
+        ]);
         $this->school(self::SCHOOL_WITHOUT_ENTITLEMENT, fn () => $this->assertForbidden(
             fn () => app(SchoolPortalProvisioner::class)->provision(self::SCHOOL_WITHOUT_ENTITLEMENT, 'denied', 'No entitlement'),
             'school_portal_entitlement_required',
@@ -231,6 +236,27 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
             self::assertSame('RU', $erased->billingAddress?->country);
             self::assertEquals($order->total, $erased->total);
         });
+    }
+
+    private function assertPublicCatalogChannels(array $channels): void
+    {
+        $token = str_repeat('public-commerce-test', 2);
+        config(['commerce.wire.credentials' => [[
+            'caller' => 'public', 'sha256' => hash('sha256', $token), 'testing' => true,
+            'operations' => ['commerce.storefront.catalog'],
+        ]]]);
+        $this->app->forgetInstance(WireKernel::class);
+        foreach ($channels as $school => $channel) {
+            $context = new CallContext(CallContext::uuid(), CallContext::uuid(), [
+                'owner' => 'commerce', 'type' => 'school', 'id' => $school, 'purpose' => 'storefront.catalog',
+            ]);
+            $reply = app(WireKernel::class)->handle('POST', '/internal/v1/storefront/catalog', ['authorization' => 'Bearer '.$token],
+                json_encode($context->envelope([], false), JSON_THROW_ON_ERROR));
+            self::assertSame($channel === null ? 403 : 200, $reply->status, $reply->json());
+            if ($channel !== null) {
+                self::assertSame($channel, json_decode($reply->json(), true, flags: JSON_THROW_ON_ERROR)['data']['result']['channel_id']);
+            }
+        }
     }
 
     public function test_pii_key_purpose_separation_and_authenticated_encryption(): void

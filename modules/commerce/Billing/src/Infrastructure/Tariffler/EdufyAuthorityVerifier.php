@@ -158,6 +158,12 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
             return [$this->deny($query, $action)];
         }
         $schoolId = $school->externalId;
+        if ($query->actor->type === 'service') {
+            return $query->actor->externalId === 'public' && $query->beneficiary->type === 'school'
+                && $query->featureKey === 'platform.school_portal' && $action === DecideAccess::ACTION
+                ? $this->schoolBillingEvidence($query, $action, $school)
+                : [$this->deny($query, $action)];
+        }
         $actorId = $query->actor->externalId;
         if (! $this->verifySchoolRole($actorId, $schoolId)) {
             return [$this->deny($query, $action)];
@@ -180,11 +186,16 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
             $proofs[] = $this->coverage->attest($query, $action, 'enrollment', $school, $student, $revision, $enrolled);
         }
 
-        $profile = $this->schoolProfile($schoolId);
-        $proofs[] = $this->coverage->attest($query, $action, 'billing_profile', $school, $school,
-            $profile['billing_profile_revision'], true);
+        return [...$proofs, ...$this->schoolBillingEvidence($query, $action, $school)];
+    }
+
+    private function schoolBillingEvidence(AccessQuery $query, string $action, Ref $school): array
+    {
+        $profile = $this->schoolProfile($school->externalId);
+        $proofs = [$this->coverage->attest($query, $action, 'billing_profile', $school, $school,
+            $profile['billing_profile_revision'], true)];
         if ($profile['billing_mode'] !== 'self_pay') {
-            $jurisdiction = $this->verifyMinistryDelegation($schoolId, $profile['ministry_id']);
+            $jurisdiction = $this->verifyMinistryDelegation($school->externalId, $profile['ministry_id']);
             $proofs[] = $this->coverage->attest($query, $action, 'jurisdiction', $school, $school,
                 $jurisdiction['revision'], true);
             $ministry = new Ref('edufy', 'ministry', $jurisdiction['authority_id']);

@@ -25,6 +25,8 @@ use ControLLM\Ledger\ReserveCallCommand;
 use ControLLM\Ledger\SettleCallCommand;
 use ControLLM\Receipts\ReceiptEnvelope;
 use ControLLM\Receipts\ReceiptStore;
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\WireException;
 use Ramsey\Uuid\Uuid;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -41,13 +43,19 @@ final class LoqumVoiceSessionDriver implements VoiceSessionPort
             throw new LogicException('Missing voice session payer or actor.');
         }
         $call = $this->calls($session)->first();
+        if ($call !== null) {
+            $scope = json_decode($call->attribution, true, flags: JSON_THROW_ON_ERROR);
+            if (($scope['service_context'] ?? 'school_lesson') !== $request->serviceContext) {
+                throw new WireException(ErrorCode::Conflict);
+            }
+        }
         if ($call?->voice_session_ref !== null) {
             return new VoiceSessionHandle($call->voice_session_ref, $request->hostContext());
         }
         $wire = app(EdufyTarifflerQuotaDebitAdapter::class);
         $coordinator = app(ReservationCoordinator::class);
         $scope = ['account_ref' => 'school:'.$session->school_id, 'actor_ref' => 'user:'.$session->initiated_by,
-            'beneficiary_ref' => 'student:'.$session->student_id, 'service_context' => 'school_lesson', 'feature_key' => 'ai.credits'];
+            'beneficiary_ref' => 'student:'.$session->student_id, 'service_context' => $request->serviceContext, 'feature_key' => 'ai.credits'];
         $model = config('aicore.providers.loqum.model');
         $caps = config('aicore.model_bounds.loqum');
         if (! is_array($caps) || ($caps['model'] ?? null) !== $model) {
@@ -144,6 +152,9 @@ final class LoqumVoiceSessionDriver implements VoiceSessionPort
         $session = AiSession::query()->whereKey($handle->hostContext['session_id'])->where('student_id', $handle->hostContext['student_id'])->firstOrFail();
         $rows = $this->calls($session)->where('voice_session_ref', $handle->externalSessionId);
         $call = $rows->firstOrFail();
+        if ($call->state === 'settled') {
+            return;
+        }
         $spec = new ModelSpec('loqum', $call->model, billingMode: BillingMode::from($call->billing_mode));
         $binding = new AttemptBinding(physicalCallId: $call->physical_call_id, logicalRequestId: $call->logical_request_id,
             reservationId: $call->external_reservation_ref, dispatchFence: $call->dispatch_fence);

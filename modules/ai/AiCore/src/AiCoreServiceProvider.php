@@ -340,6 +340,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(AiCoreApplication\Journey\QualifyTextJourneySafetyAndRecovery::class, AiCoreApplication\Journey\QualifyTextJourneySafetyAndRecovery::class);
         $this->app->scoped(AiCoreApplication\Journey\ManageTextPilotAdmission::class, AiCoreApplication\Journey\ManageTextPilotAdmission::class);
         $this->app->scoped(AiCoreApplication\Routing\RouteMultiDeploymentInvocation::class, AiCoreApplication\Routing\RouteMultiDeploymentInvocation::class);
+        $this->app->bindIf(Contracts\Voice\LiveVoiceContinuityPort::class, Infrastructure\Voice\DatabaseLiveVoiceContinuity::class);
         $this->app->scoped(AiCoreApplication\Voice\CoordinateLiveVoiceContinuity::class, AiCoreApplication\Voice\CoordinateLiveVoiceContinuity::class);
         $this->app->scoped(AiCoreApplication\Actions\ConfirmedActionEffectOrchestrator::class, AiCoreApplication\Actions\ConfirmedActionEffectOrchestrator::class);
         $this->app->scoped(AiCoreApplication\AssistedProcess\AssistedProcessProposalService::class, AiCoreApplication\AssistedProcess\AssistedProcessProposalService::class);
@@ -641,7 +642,6 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\Journey\TextJourneyRecoveryPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneyRecovery::class);
         $this->app->bindIf(Contracts\Journey\TextPilotAdmissionPort::class, Infrastructure\Unavailable\Domain\UnavailableTextPilotAdmission::class);
         $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\ControLLM\ControLlmMultiDeploymentRouter::class);
-        $this->app->bindIf(Contracts\Voice\LiveVoiceContinuityPort::class, Infrastructure\Unavailable\Domain\UnavailableLiveVoiceContinuity::class);
         $this->app->bindIf(Contracts\Corpus\CorpusRetrievalInvalidationPort::class, Infrastructure\Unavailable\Domain\UnavailableCorpusRetrievalInvalidation::class);
         $this->app->scoped(AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class, AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class);
         $this->app->bindIf(Contracts\Actions\ConfirmedActionEffectPort::class, Infrastructure\Unavailable\Domain\UnavailableConfirmedActionEffect::class);

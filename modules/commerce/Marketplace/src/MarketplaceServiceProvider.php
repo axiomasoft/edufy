@@ -153,7 +153,7 @@ final class MarketplaceServiceProvider extends ServiceProvider
         $this->app->extend(\Commerz\Subscriptions\Billing\Contracts\BillingSchedule::class,
             static fn ($schedule, $app) => $app->make(Infrastructure\Commerz\Subscriptions\EdufyRenewalOrderCreator::class));
         $this->app->singleton(Presentation\Internal\StorefrontHandlers::class, fn () => new Presentation\Internal\StorefrontHandlers(
-            new \Edufy\Wire\Client\PrincipalClient($this->ownerClient('identity'))));
+            fn () => new \Edufy\Wire\Client\PrincipalClient($this->ownerClient('identity'))));
         $this->app->scoped(Presentation\Internal\B2bQuotesHandlers::class);
         $this->app->tag([Presentation\Internal\StorefrontHandlers::class, Presentation\Internal\B2bQuotesHandlers::class], 'commerce.wire.handlers');
         $this->app->extend(\Commerz\Ports\Sellables\Contracts\Sellables::class,

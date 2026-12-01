@@ -38,6 +38,10 @@ final readonly class AssistedProcessPayloadPolicy
         ],
     ];
 
+    private const array SCHOOL_EVENT_KINDS = ['parent_meeting', 'assembly', 'excursion', 'olympiad', 'open_day', 'other'];
+
+    private const array CONFIRM_RSVP_PAYLOAD = ['participant_rsvp' => 'confirmed'];
+
     private const array OUTPUT_TOP_LEVEL_ALLOWLIST = [
         'ready' => [
             'state', 'process_id', 'process_kind', 'audience', 'student_id',
@@ -73,6 +77,13 @@ final readonly class AssistedProcessPayloadPolicy
     {
         if (($failure = $this->validateTree($actionPayload)) !== null) {
             return $failure;
+        }
+
+        if (in_array($processKind, self::SCHOOL_EVENT_KINDS, true)) {
+            return in_array($audience, ['student', 'parent', 'school_staff'], true)
+                && $actionPayload === self::CONFIRM_RSVP_PAYLOAD
+                ? ['ok' => true, 'payload' => $actionPayload]
+                : $this->reject('disallowed_action_payload_field');
         }
 
         $schema = self::ACTION_PAYLOAD_SCHEMAS[$processKind] ?? null;
@@ -190,8 +201,14 @@ final readonly class AssistedProcessPayloadPolicy
     private function projectProposal(array $proposal, ?string $processKind): array
     {
         $projected = [];
-        if (is_string($proposal['suggested_action'] ?? null)) {
-            $projected['suggested_action'] = $proposal['suggested_action'];
+        foreach (['suggested_action', 'action_id', 'proposal_digest'] as $key) {
+            if (is_string($proposal[$key] ?? null)) {
+                $projected[$key] = $proposal[$key];
+            }
+        }
+        if (in_array($processKind, self::SCHOOL_EVENT_KINDS, true)
+            && ($proposal['action_payload']['participant_rsvp'] ?? null) === 'confirmed') {
+            $projected['action_payload'] = self::CONFIRM_RSVP_PAYLOAD;
         }
         if (is_array($proposal['facts'] ?? null)) {
             $facts = $proposal['facts'];

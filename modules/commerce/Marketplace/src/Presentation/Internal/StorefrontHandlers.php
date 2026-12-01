@@ -33,6 +33,8 @@ use Commerz\Context\CommerceContext;
 use Commerz\Ports\Sellables\Contracts\Sellables;
 use Marketplace\Contracts\Purchase\{PurchaseAdmissionDecision, PurchaseAdmissionPort, PurchaseAdmissionRequest};
 use Marketplace\Infrastructure\Commerz\SchoolChannelIsolationGuard;
+use Marketplace\Infrastructure\Commerz\EdufyCommerceContextResolver;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Context\{IsolationIdentity, ProfileRef, Purpose, Selection};
 
@@ -47,7 +49,8 @@ final class StorefrontHandlers
     /** @var WeakMap<object, array{OperationRequest, bool}> Request and recording mode for each executing fiber. */
     private WeakMap $active;
 
-    public function __construct(private PrincipalClient $principals)
+    /** @param Closure(): PrincipalClient $principals */
+    public function __construct(private Closure $principals)
     {
         $this->actors = new WeakMap;
         $this->contexts = new WeakMap;
@@ -125,7 +128,12 @@ final class StorefrontHandlers
             throw new WireException(ErrorCode::Forbidden);
         }
         $publicCatalog = $r->operation->id === 'commerce.storefront.catalog' && $r->scope['type'] === 'platform';
-        if (!$publicCatalog) {
+        $publicSchool = $r->caller->service === 'public';
+        if ($publicSchool && ($r->operation->id !== 'commerce.storefront.catalog' || $r->scope['type'] !== 'school'
+            || ! Str::isUuid($r->scope['id'] ?? '') || $r->actorCredential !== null)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        if (! $publicCatalog && ! $publicSchool) {
             $this->authorize($r);
         }
 
@@ -135,8 +143,19 @@ final class StorefrontHandlers
             'platform' => Selection::central($profile),
             default => throw new WireException(ErrorCode::Forbidden),
         };
-        return app(TenantRuntime::class)->run($selection, new Purpose('marketplace:storefront'), function () use ($r, $publicCatalog, $work) {
-            $this->contexts[$r] = $publicCatalog ? app(ContextResolver::class)->resolve() : $this->authorizedContext($r);
+        return app(TenantRuntime::class)->run($selection, new Purpose('marketplace:storefront'), function () use ($r, $publicCatalog, $publicSchool, $work) {
+            try {
+                $this->contexts[$r] = match (true) {
+                    $publicSchool => app(EdufyCommerceContextResolver::class)->resolvePublicSchoolPortal(),
+                    $publicCatalog => app(ContextResolver::class)->resolve(),
+                    default => $this->authorizedContext($r),
+                };
+            } catch (HttpExceptionInterface $error) {
+                if ($publicSchool && $error->getStatusCode() === 403) {
+                    throw new WireException(ErrorCode::Forbidden);
+                }
+                throw $error;
+            }
             return $work();
         });
     }
@@ -184,7 +203,7 @@ final class StorefrontHandlers
             || $r->actorCredential === null) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $principal = $this->principals->validate('commerce', new CallContext(CallContext::uuid(), $r->correlationId,
+        $principal = ($this->principals)()->validate('commerce', new CallContext(CallContext::uuid(), $r->correlationId,
             ['owner' => 'identity', 'type' => 'platform', 'id' => null, 'purpose' => 'principals.validate'],
             actorCredential: $r->actorCredential));
         $id = $principal->facts['account_id'] ?? null;

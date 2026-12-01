@@ -70,6 +70,14 @@ final readonly class SchoolPortalProvisioner
         return $portal;
     }
 
+    public function activePublicPortal(): SchoolPortal
+    {
+        $portal = $this->isolation->activePortal(null);
+        abort_unless($this->entitlements->allowsPublicSchoolPortal($portal->school_id), 403, 'school_portal_entitlement_required');
+
+        return $portal;
+    }
+
     /**
      * @template T of object
      * @param Closure(ChannelId): T $create

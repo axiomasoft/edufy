@@ -30,6 +30,14 @@ final readonly class EdufyCommerceContextResolver implements ContextResolver
         return CommerceContext::for($view->id, $view->defaultCurrency, $view->defaultLocale);
     }
 
+    public function resolvePublicSchoolPortal(): CommerceContext
+    {
+        $portal = $this->portals->activePublicPortal();
+        $view = $this->activeChannel(new ChannelId($portal->channel_id));
+
+        return CommerceContext::for($view->id, $view->defaultCurrency, $view->defaultLocale);
+    }
+
     private function baseChannel(?ChannelId $channel): ?string
     {
         if ($channel === null && $this->portals->currentSchoolId() !== null) {

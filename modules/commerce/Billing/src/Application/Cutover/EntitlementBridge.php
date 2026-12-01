@@ -60,6 +60,17 @@ final readonly class EntitlementBridge implements SchoolPortalEntitlementPort
         return $decision->outcome === DecisionOutcome::Allow;
     }
 
+    public function allowsPublicSchoolPortal(string $schoolId): bool
+    {
+        return $this->access->decide(new AccessQuery(
+            new Ref('edufy', 'space', config('tariffler.space_id')),
+            new Ref('edufy', 'service', 'public'),
+            new Ref('edufy', 'school', $schoolId),
+            'platform.school_portal',
+            'school_lesson',
+        ))->outcome === DecisionOutcome::Allow;
+    }
+
     public function funding(Ref $holder): array
     {
         $space = config('tariffler.space_id');

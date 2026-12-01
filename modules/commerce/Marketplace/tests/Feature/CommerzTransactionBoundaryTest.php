@@ -69,7 +69,7 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
         $this->catalog = new ContractCatalog(dirname(__DIR__, 5).'/contracts');
         $wire = $this->identityClient();
         // Keep the production handler lifetime while substituting the Identity transport.
-        $this->app->extend(StorefrontHandlers::class, fn () => new StorefrontHandlers(new PrincipalClient($wire)));
+        $this->app->extend(StorefrontHandlers::class, fn () => new StorefrontHandlers(fn () => new PrincipalClient($wire)));
         $this->app->scoped(IdentityPrincipals::class, fn () => new IdentityPrincipals($wire));
         $settings = $this->createStub(SettingsPort::class);
         $settings->method('explain')->willReturn(['value' => 18, 'source' => ['level' => 'platform']]);
