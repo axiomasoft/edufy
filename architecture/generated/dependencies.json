@@ -127,6 +127,12 @@
       "to": "ai"
     },
     {
+      "count": 2,
+      "from": "community",
+      "kind": "http",
+      "to": "commerce"
+    },
+    {
       "count": 1,
       "from": "community",
       "kind": "http",
@@ -2226,6 +2232,10 @@
           "ai": [
             "ai.artifacts.visibility",
             "ai.chat_transcript.authority"
+          ],
+          "commerce": [
+            "commerce.entitlements.check",
+            "commerce.entitlements.check_many"
           ],
           "content": [
             "content.visibility.check"

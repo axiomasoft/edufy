@@ -25668,6 +25668,13 @@
         "original_sha256": null
       },
       {
+        "file": "modules/community/Social/tests/Feature/TariffGatedCommunityAndForumTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/community/Social/tests/Feature/Boundary/PublicPostsWireTest.php",
         "status": "moved",
         "runner_results": [

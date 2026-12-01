@@ -16,6 +16,7 @@ use Chatom\Plugins\Contracts\ChatomExtension;
 use Chatom\Plugins\Data\PurgeMemberDefinition;
 use Chatom\Plugins\PluginRegistrar;
 use Messenger\Infrastructure\Chatom\Erasure\MessengerFileRefPurgeMember;
+use Messenger\Infrastructure\Chatom\Stages\ValidateTariffEntitlementStage;
 use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest;
 use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
@@ -41,6 +42,8 @@ final class MessengerChatomPlugin implements ExtensionPlugin, ChatomExtension
             ->after(CoreStages::VALIDATE_CONTENT)->handledBy(ValidateFileReferences::class));
         $registrar->stage(StageDefinition::make('edufy.validate-file-reference-edit')->for('message.edit')->in(Phase::Validate)
             ->after(CoreStages::VALIDATE_EDIT)->handledBy(ValidateFileReferences::class));
+        $registrar->stage(StageDefinition::make('edufy.validate-tariff-entitlement')->for('message.send')->in(Phase::Authorize)
+            ->after('core.authorize-sender')->effects(Effects::Admission)->handledBy(ValidateTariffEntitlementStage::class));
         $registrar->outboxConsumerDefinition(new OutboxConsumerDefinition(NativeMessengerEvents::KEY, NativeMessengerEvents::class));
         $registrar->purgeMemberDefinition(new PurgeMemberDefinition('edufy.messenger.file-ref-purge', MessengerFileRefPurgeMember::class));
         $registrar->operation(OperationDefinition::make(self::HIDE)->command(HideMessageCommand::class));

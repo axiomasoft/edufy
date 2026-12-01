@@ -48,6 +48,8 @@
     "http": [
       "ai.artifacts.visibility",
       "ai.chat_transcript.authority",
+      "commerce.entitlements.check",
+      "commerce.entitlements.check_many",
       "content.visibility.check",
       "files.references.visibility",
       "identity.consent.read",

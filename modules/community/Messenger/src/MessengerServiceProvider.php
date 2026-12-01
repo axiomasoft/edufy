@@ -80,6 +80,9 @@ final class MessengerServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(Contracts\Bridge\BridgeEventIngestor::class, Infrastructure\Bridge\BridgeInboxAdapter::class);
+        $this->app->scoped(Contracts\CommunityEntitlementsPort::class, Infrastructure\Clients\Commerce\HttpCommunityEntitlementsClient::class);
+        $this->app->when(Infrastructure\Clients\Commerce\HttpCommunityEntitlementsClient::class)
+            ->needs(Closure::class)->give(fn (): Closure => $this->commerceClient(...));
         $this->mergeConfigFrom(dirname(__DIR__).'/config/ai.php', 'messenger.ai');
         $this->app->bind(Application\Ports\Ai\TranscriptAuthority::class, Infrastructure\Clients\Ai\HttpTranscriptAuthority::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/files.php', 'messenger.files');
@@ -264,6 +267,20 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->scoped(Application\ChatTranscript\CoordinateTextJourneyTranscript::class, Application\ChatTranscript\CoordinateTextJourneyTranscript::class);
         $this->app->scoped(Application\ChatTranscript\QualifyTextJourneySafety::class, Application\ChatTranscript\QualifyTextJourneySafety::class);
         $this->app->scoped(Application\Voice\ProjectVoiceTranscriptPlayout::class, Application\Voice\ProjectVoiceTranscriptPlayout::class);
+    }
+
+    private function commerceClient(): ?WireClient
+    {
+        $url = getenv('COMMUNITY_COMMERCE_URL');
+        $secret = getenv('COMMUNITY_COMMERCE_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            return null;
+        }
+
+        return new WireClient(
+            new ContractCatalog($this->moderationContractsDir()),
+            new OwnerEndpoint('community', 'commerce', $url, $secret, $this->app->environment('local', 'testing')),
+        );
     }
 
     /** School club readers (COMMUNITY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */
