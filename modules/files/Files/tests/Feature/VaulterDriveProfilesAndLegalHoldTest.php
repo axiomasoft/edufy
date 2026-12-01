@@ -245,13 +245,13 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
 
         $ownership = json_decode(file_get_contents(dirname(__DIR__, 5).'/architecture/manifests/data-ownership.json'), true, flags: JSON_THROW_ON_ERROR);
         $tracked = array_column(array_filter($ownership['objects'], static fn (array $row): bool => $row['owner_service'] === 'files' && $row['kind'] === 'table'
-            && (str_starts_with($row['name'], 'v_') || in_array($row['name'], ['att_legal_holds', 'att_document_stream_grants'], true))), 'name');
+            && (str_starts_with($row['name'], 'v_') || in_array($row['name'], ['att_legal_holds', 'att_document_stream_grants', 'att_retiring_permission_scopes'], true))), 'name');
         $actual = array_column(DB::select(<<<'SQL'
             SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'files'
-            AND (starts_with(tablename, 'v_') OR tablename IN ('att_legal_holds', 'att_document_stream_grants'))
+            AND (starts_with(tablename, 'v_') OR tablename IN ('att_legal_holds', 'att_document_stream_grants', 'att_retiring_permission_scopes'))
             SQL), 'tablename');
         $policies = array_keys(app(TenantSqlCarrierPolicies::class)->snapshot()['rules']);
-        self::assertCount(77, $tracked);
+        self::assertCount(78, $tracked);
         self::assertEqualsCanonicalizing($tracked, $actual);
         self::assertEqualsCanonicalizing($tracked, array_intersect($policies, $tracked));
         self::assertNotContains('v_webhook_endpoints', $actual);

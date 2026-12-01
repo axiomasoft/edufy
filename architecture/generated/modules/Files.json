@@ -71,6 +71,7 @@
     "att_legal_holds",
     "att_prepared_attachment_files",
     "att_prepared_attachments",
+    "att_retiring_permission_scopes",
     "att_uploads",
     "att_wire_commands",
     "v_activity",

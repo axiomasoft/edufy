@@ -20,6 +20,7 @@ use Billium\Core\Database\{BilliumSchema, RlsSessionContext};
 use Billium\Core\Enums\Modules\ModuleOperationClass;
 use Billium\Core\Enums\Runtime\FinancialMode;
 use Billium\Ledger\Contracts\LedgerParticipants;
+use Billium\Ledger\Internal\Repositories\CommandPayload;
 use Billium\Execution\Contracts\EvidenceReducer;
 use Billium\Contracts\Enums\ProblemCode;
 use Billium\Contracts\Exceptions\ProblemException;
@@ -94,7 +95,9 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
         $declare = new DeclareSettlementIntent('declare:'.$key, $account, $intent, $request->currency,
             array_column($basis, 'obligationRef'), requestedMinor: $request->amountMinor);
         app(OperationRunner::class)->run(new OperationSpec('ledger.checkout_settlement_intent', $scope->sellerRef,
-            $scope->environment, FinancialMode::Active, ModuleOperationClass::NewIntent, ['ledger', 'platform'], financialScope: $selection),
+            $scope->environment, FinancialMode::Active, ModuleOperationClass::NewIntent, ['ledger', 'platform'],
+            commandKey: $declare->commandKey, digest: CommandPayload::digest($declare),
+            commitKind: 'ledger.declare_settlement_intent', financialScope: $selection),
             fn (TransactionContext $ctx) => app(LedgerParticipants::class)->declareSettlementIntent($ctx, $declare))->orThrow();
         $revision = config('edufy-billing-host.execution.checkout_merchant_revision');
         $merchant = $this->merchants->forAdmission($scope, $revision ?? throw new LogicException('Missing checkout merchant revision.'));

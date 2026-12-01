@@ -67,6 +67,22 @@ final class EdufyTenantContextFacilityTest extends TestCase
         $keys->pop();
     }
 
+    public function test_outermost_sdk_frame_restores_the_surrounding_legacy_school(): void
+    {
+        $app = $this->app();
+        $runtime = $app->make(TenantRuntime::class);
+        $keys = $app->make(TenantContextResolver::class);
+        $school = new TenantKey('school', self::A);
+        $keys->runFor($school, function () use ($school, $keys, $runtime): void {
+            $runtime->run(Selection::central(new ProfileRef('laravel-scoped', 1)), new Purpose('test:restore'),
+                fn () => self::assertTrue($keys->isPlatform()));
+            self::assertSame($school, $keys->key());
+            self::assertSame(1, $keys->depth());
+            self::assertSame('missing', $runtime->current()->kind);
+        });
+        self::assertSame(0, $keys->depth());
+    }
+
     public static function invalidIdentities(): iterable
     {
         yield ['region', self::A];

@@ -12,6 +12,9 @@ use Billium\Execution\Data\ResolvedCredentials;
 use Billium\Execution\Data\ExecutionScope;
 use Billium\Execution\Data\ProviderEvidence;
 use DateTimeImmutable;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Storage;
+use LogicException;
 
 final class EdufyMerchantCredentials implements MerchantCredentials
 {
@@ -19,12 +22,20 @@ final class EdufyMerchantCredentials implements MerchantCredentials
 
     public function evidence(ExecutionScope $scope, string $provider, string $account, string $event, array $payload, ?string $archiveRef = null): ProviderEvidence
     {
-        $digest = hash('sha256', self::json($payload));
+        $material = self::json($payload);
+        $digest = hash('sha256', $material);
         $ref = 'evidence:'.hash('sha256', self::json([$scope, $provider, $account, $event, $digest]));
+        $secureRef = $archiveRef ?? 'billium/evidence/'.substr($ref, strlen('evidence:'));
+        $mac = $this->evidenceSignature($scope, $provider, $account, $event, $digest, $secureRef);
+        if ($archiveRef === null) {
+            EdufyDispatchEgress::assertTx0();
+            if (!Storage::disk('local')->put($secureRef, Crypt::encryptString($material))) {
+                throw new LogicException('Provider evidence archive unavailable');
+            }
+        }
         $time = new DateTimeImmutable;
-        $mac = $this->evidenceSignature($scope, $provider, $account, $event, $digest, $archiveRef);
         return new ProviderEvidence($ref, $scope, $provider, $account, $event, $digest, 'authenticated',
-            $provider.'.v1', $time, ['material' => $payload, 'mac' => $mac], $archiveRef);
+            $provider.'.v1', $time, ['material' => $payload, 'mac' => $mac], $secureRef);
     }
 
     /** Pure reauthentication of the original envelope, including on reducer replay. */

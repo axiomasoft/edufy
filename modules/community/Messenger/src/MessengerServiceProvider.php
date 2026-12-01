@@ -25,6 +25,8 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Routing\Registrar;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Reverb\Servers\Reverb\Console\Commands\RestartServer;
+use Laravel\Reverb\Servers\Reverb\Console\Commands\StartServer;
 use Messenger\Application\Ports\Identity\AccountFacts;
 use Messenger\Application\Ports\Identity\ParentRelationshipReader;
 use Messenger\Application\Ports\Identity\StudentAgeReader;
@@ -108,6 +110,18 @@ final class MessengerServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
+            // Reverb reads and writes its process-wide restart signal using the default cache.
+            foreach ([StartServer::class, RestartServer::class] as $commandClass) {
+                $this->app->bindMethod([$commandClass, 'handle'], static function (StartServer|RestartServer $command): void {
+                    $previous = config('cache.default');
+                    config(['cache.default' => 'central']);
+                    try {
+                        $command->handle();
+                    } finally {
+                        config(['cache.default' => $previous]);
+                    }
+                });
+            }
             Artisan::command('community:realtime:dispatch-alerts', function (): void {
                 app(SweepRealtimePublishIntents::class)->sweep();
             });

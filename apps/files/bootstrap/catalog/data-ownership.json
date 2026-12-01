@@ -2112,6 +2112,95 @@
       "schema": "files",
       "ownership_basis": "Vaulter AI dispatch tenant trigger",
       "status": "installed"
+    },
+    {
+      "id": "table:att_retiring_permission_scopes",
+      "name": "att_retiring_permission_scopes",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "function:att_track_retiring_permission_scope",
+      "name": "att_track_retiring_permission_scope",
+      "kind": "function",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": ""
+    },
+    {
+      "kind": "trigger",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "status": "installed",
+      "name": "v_nodes.att_retire_node_scope",
+      "id": "trigger:v_nodes.att_retire_node_scope",
+      "parent_object": "table:v_nodes",
+      "function_owner": "Files",
+      "function_object": "function:att_track_retiring_permission_scope"
+    },
+    {
+      "kind": "trigger",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "status": "installed",
+      "name": "v_node_grants.att_retire_subject_scope",
+      "id": "trigger:v_node_grants.att_retire_subject_scope",
+      "parent_object": "table:v_node_grants",
+      "function_owner": "Files",
+      "function_object": "function:att_track_retiring_permission_scope"
+    },
+    {
+      "kind": "trigger",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "status": "installed",
+      "name": "att_retiring_permission_scopes.att_clear_retiring_scope",
+      "id": "trigger:att_retiring_permission_scopes.att_clear_retiring_scope",
+      "parent_object": "table:att_retiring_permission_scopes",
+      "function_owner": "Files",
+      "function_object": "function:att_track_retiring_permission_scope"
     }
   ],
   "migrations": [
@@ -2379,6 +2468,32 @@
         "packageMigrations",
         "installTenantPolicies",
         "predicates"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+      "sha256": "186252694856527960060ae8ada98445bcd5ff3123a7daf57530bb68191bc005",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:att_retiring_permission_scopes",
+        "function:att_track_retiring_permission_scope",
+        "trigger:v_nodes.att_retire_node_scope",
+        "trigger:v_node_grants.att_retire_subject_scope",
+        "trigger:att_retiring_permission_scopes.att_clear_retiring_scope"
+      ],
+      "alters": [
+        "table:v_collaboration_permission_versions",
+        "table:v_nodes",
+        "table:v_node_grants"
+      ],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
       ],
       "effect": "schema"
     }

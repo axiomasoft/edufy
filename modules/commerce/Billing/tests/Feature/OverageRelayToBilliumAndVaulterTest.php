@@ -210,6 +210,15 @@ final class OverageRelayToBilliumAndVaulterTest extends TestCase
                 'revision' => 1, 'snapshot_id' => $snapshot, 'meter_id' => $meter, 'unit' => 'credit', 'quantity' => $fact->quantity,
                 'physical_breakdown' => '{}', 'started_at' => self::FROM, 'ended_at' => self::TO, 'evidence_ref' => $basis->key(),
                 'digest' => $digest, 'result_body' => '{}']);
+            $consent = (string) Str::uuid7();
+            $payer = $mapping->subjectRef->key();
+            DB::table('trf_consent_windows')->insert($args + ['id' => $consent, 'bucket_key' => $basis->key(),
+                'payer_ref' => $payer, 'meter_id' => $meter, 'period_key' => $window->periodRef,
+                'starts_at' => self::FROM, 'ends_at' => self::TO, 'calendar_version' => '1',
+                'cap_minor' => $fact->quantity, 'used' => $fact->quantity]);
+            DB::table('trf_usage_allocations')->insert($args + ['id' => (string) Str::uuid7(), 'usage_revision_id' => $revision,
+                'slice_key' => 'overage', 'kind' => 'billable', 'quantity' => $fact->quantity,
+                'consent_window_id' => $consent, 'basis_ref' => $basis->key(), 'payer_ref' => $payer]);
             $store = app(StreamStore::class);
             $gate = $store->lockWindow(DB::connection(), $window->spaceId, $window->id);
             $store->recordRevision(DB::connection(), $window->spaceId, [$gate], $fact, $body,

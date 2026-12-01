@@ -86,7 +86,9 @@ final readonly class EdufyTenantContextFacility implements Facility
         $previous = $context->previous();
         $identity = $previous->context?->identity;
         $matchesPrevious = match ($previous->kind) {
-            'missing' => $actual === null && $this->resolver->depth() === 0,
+            // A legacy runFor() may surround the outermost TenantRuntime frame.
+            // Its saved key and depth are verified below even when the SDK had no frame.
+            'missing' => true,
             'central' => $actual?->isPlatform() === true,
             'active' => $actual !== null && $actual->type === $identity->namespace && $actual->id === $identity->id,
         };

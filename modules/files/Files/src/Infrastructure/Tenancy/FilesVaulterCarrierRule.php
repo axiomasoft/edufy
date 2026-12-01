@@ -13,6 +13,7 @@ use Files\Infrastructure\Vaulter\VaulterQueueHandler;
 use Illuminate\Database\Connection;
 use LogicException;
 use Vaulter\Events\Outbox\OutboxStore;
+use Vaulter\Events\Outbox\OutboxWriter;
 use Vaulter\Media\Cas\BlobPinStore;
 use Vaulter\Tenancy\TenancyBypass;
 
@@ -84,7 +85,7 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
     {
         return [...self::UUID_TENANT_TABLES, 'v_idempotency_keys', ...array_keys(self::CHILD_PARENTS), 'v_outbox_consumers',
             ...self::SATELLITE_UUID_TABLES, ...self::SATELLITE_TEXT_TABLES, ...array_keys(self::SATELLITE_PARENTS),
-            'v_collaboration_permission_versions'];
+            'v_collaboration_permission_versions', 'att_retiring_permission_scopes'];
     }
 
     public function decide(string $sql, array $bindings, string $table, array $frames, Connection $connection, TenantContext $tenant): bool
@@ -109,9 +110,12 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
         }
         $callers = array_column($frames, 'class');
         $allowed = match ($table) {
+            // Only database triggers maintain the retiring scopes; package code reads the counter.
+            'att_retiring_permission_scopes' => false,
             'v_outbox_consumers' => app()->runningInConsole() && $resolver->toDomainTenantRef() === 'platform:installation'
                 && in_array(OutboxStore::class, $callers, true),
-            'v_outbox_deliveries' => in_array(OutboxStore::class, $callers, true),
+            'v_outbox_deliveries' => in_array(OutboxStore::class, $callers, true)
+                || (in_array(OutboxWriter::class, $callers, true) && preg_match('/^\s*insert\b/i', $sql) === 1),
             'v_blob_references' => in_array(BlobPinStore::class, $callers, true) || in_array(VaulterFileBytes::class, $callers, true),
             'v_collaboration_permission_versions' => $this->permissionScope($sql, $bindings, $frames, $connection, $resolver),
             default => in_array($table, self::SATELLITE_UUID_TABLES, true) || in_array($table, self::SATELLITE_TEXT_TABLES, true)

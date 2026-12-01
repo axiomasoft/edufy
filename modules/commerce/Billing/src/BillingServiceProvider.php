@@ -177,7 +177,6 @@ use Billium\Core\Data\Runtime\Caller;
 use Billium\Core\Data\Runtime\FactualCommandBinding;
 use Billium\Core\Data\Runtime\FinancialScope;
 use Billium\Ledger\Contracts\QualifiedObservationApplier;
-use Billium\Ledger\Internal\Observation\ObservationIntake;
 use Billium\Ledger\Internal\Observation\ParkedDrainer;
 use Illuminate\Database\DatabaseManager;
 use Tenant\Contracts\Runtime\TenantRuntime;
@@ -497,8 +496,8 @@ final class BillingServiceProvider extends ServiceProvider
     private function registerBilliumExecution(array $bindings): void
     {
         $this->app->scoped(BillingObservationTransport::class);
-        $this->app->when(ObservationIntake::class)->needs(AuthenticatedObservationContext::class)
-            ->give(fn () => $this->app->make(BillingObservationTransport::class));
+        // Ledger intake and the platform custody singleton must verify the same delivery.
+        $this->app->singleton(AuthenticatedObservationContext::class, BillingObservationOrigin::class);
         $this->app->scoped(EdufyExecutionReadiness::class);
         foreach ([WriterAdmission::class, ExecutionReadiness::class, AdapterQualification::class, ExecutionOriginResolver::class] as $spi) {
             $this->app->alias(EdufyExecutionReadiness::class, $spi);
@@ -912,6 +911,15 @@ final class FakePaymentDriver implements PaymentDriver
     public function normalize(ProviderEvidence $providerEvidence, CapabilitySnapshot $capabilitySnapshot): MaterialSnapshot
     {
         throw new LogicException('Simulated timeout provides no material evidence');
+    }
+}
+
+/** Resolve the authenticated transport in the current delivery scope, including for singleton receivers. */
+final class BillingObservationOrigin implements AuthenticatedObservationContext
+{
+    public function assertOrigin(Caller $caller, FinancialScope $scope, \stdClass $payload, string $proofDigest): array
+    {
+        return app(BillingObservationTransport::class)->assertOrigin($caller, $scope, $payload, $proofDigest);
     }
 }
 

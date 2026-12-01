@@ -11,4 +11,5 @@ services:
         editor: ../.private/vaulter-editor-pro
         hub: ../.private/vaulter-collaboration/packages/hub
     environment:
-      SHEETS_RUNTIME_URL: ''
+      # Laravel's explicit empty value selects the CLI binaries installed in this image.
+      SHEETS_RUNTIME_URL: '(empty)'

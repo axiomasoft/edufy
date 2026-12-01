@@ -38,7 +38,9 @@ if (PHP_SAPI !== 'cli-server') {
         DB::table('cllm_policy_accounts')->insert(['account_key' => 'tenant:'.$school.':scale:4',
             'scope_kind' => 'tenant', 'dimension_key' => 'scale:4', 'unit_kind' => 'credit_minor']);
     }
-    echo json_encode($signed, JSON_THROW_ON_ERROR);
+    // Files consumes the signed package snapshot. Commerce keeps the signed Wire envelope.
+    $native = app(RateCardAdminService::class)->nativeSignature(RateCardAdminService::snapshot($signed), $signed['issued_at']);
+    echo json_encode($native->toArray(), JSON_THROW_ON_ERROR);
 
     return;
 }

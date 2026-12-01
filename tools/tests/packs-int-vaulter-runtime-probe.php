@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Vaulter\Collaboration\Revocation\PermissionVersions;
 use Vaulter\Database\VaulterDatabase;
 use Vaulter\Drive\Access\OperationGuard;
 use Vaulter\Drive\Actions\Drives\DeleteDriveAction;
@@ -180,6 +181,16 @@ try {
         app(TenantContext::class)->runFor(new TenantKey('school', $tenant), $work);
     $transaction = static fn (Closure $work): mixed =>
         $withinTenant(fn () => app(VaulterDatabase::class)->transaction($work));
+    try {
+        $transaction(static function () use ($tenant): void {
+            // Exercise the runtime login's SQL privileges directly, without the Laravel carrier.
+            DB::connection()->getPdo()->prepare('INSERT INTO files.att_retiring_permission_scopes
+                (transaction_id, tenant_id, scope_key) VALUES (pg_current_xact_id(), ?, ?)')->execute([$tenant, 'global']);
+            throw new RuntimeException('Runtime login forged a retiring permission scope');
+        });
+    } catch (PDOException $error) {
+        requireProof($error->getCode() === '42501', 'Retiring scope write failed for an unexpected reason');
+    }
     $stored = $wire('files.documents.store_immutable', [
         'drive_profile' => 'billing-legal-docs', 'folder_path' => "/test/invoice/{$year}", 'filename' => 'invoice.pdf',
         'content_type' => 'application/pdf', 'document_category' => 'invoice', 'reporting_year' => $year,
@@ -240,11 +251,19 @@ try {
     $transaction(function () use ($purgeContext, $unlocked, $stored, $blobId): void {
         $node = Node::findOrFail($unlocked->id);
         $revision = $node->file()->firstOrFail()->currentRevision()->firstOrFail();
+        $versions = app(PermissionVersions::class);
+        $scope = PermissionVersions::nodeKey($unlocked->id);
+        $before = $versions->of($scope);
         purge($purgeContext, $unlocked->id);
+        requireProof($versions->of($scope) === $before + 1, 'Purge did not advance the node permission version');
         requireProof(! Node::query()->whereKey($unlocked->id)->exists()
             && ! DB::table('v_file_revisions')->where('id', $revision->id)->exists(), 'Unlocked file and revision survived purge');
         requireProof(Node::query()->whereKey($stored['node_id'])->exists() && DB::table('v_blobs')->where('id', $blobId)->exists(),
             'Held file or its encrypted content was removed');
+    });
+    $transaction(function () use ($unlocked): void {
+        requireProof(app(PermissionVersions::class)->of(PermissionVersions::nodeKey($unlocked->id)) === 0,
+            'Deleted node permission scope remained visible after commit');
     });
     $receipt = json_encode([
         'ok' => true, 'database' => $runtime->database, 'server_version_num' => (int) $identity['version'],
