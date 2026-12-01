@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
+use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
 use Billium\Core\Database\RlsSessionContext;
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\Relay;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -29,7 +32,7 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
     private const string BEARER = 'commerce-p61-operations-integration-test';
 
     private const array OPERATIONS = [
-        'commerce.entitlements.check_many', 'commerce.overage_consents.manage', 'commerce.documents.list',
+        'commerce.ledger.read', 'commerce.entitlements.check_many', 'commerce.overage_consents.manage', 'commerce.documents.list',
         'commerce.payments.reconcile', 'commerce.credit_policies.manage', 'commerce.tariffs.manage',
     ];
 
@@ -112,7 +115,7 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         ]);
         $reply = $this->send('commerce.documents.list', $documents);
         self::assertSame(200, $reply->status, $reply->json());
-        self::assertSame([], $this->result($reply)['items']);
+        self::assertSame([], $this->wireResult($reply)['items']);
         $documents['payload']['billing_account_ref'] = 'school:'.Str::uuid7();
         self::assertSame(403, $this->send('commerce.documents.list', $documents)->status);
 
@@ -140,23 +143,51 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         foreach ($operations as $operation => $request) {
             $first = $this->send($operation, $request);
             self::assertSame(200, $first->status, $first->json());
-            $result = $this->result($first);
+            $result = $this->wireResult($first);
             self::assertNotEmpty((array) $result);
             $again = $this->send($operation, $request);
             self::assertSame(200, $again->status, $again->json());
             self::assertSame($first->json(), $again->json());
             self::assertSame(1, DB::table('bil_wire_commands')->where('operation_id', $request['operation_id'])->count());
 
+            if (in_array($operation, ['commerce.overage_consents.manage', 'commerce.credit_policies.manage'], true)) {
+                $read = ['action' => 'read', 'feature_key' => 'ai.credits'];
+                if (isset($result['plan_version_id'])) {
+                    $read['plan_version_id'] = $result['plan_version_id'];
+                }
+                $snapshot = $this->send($operation, $this->request($operation, $request['scope']['type'], $request['scope']['id'], $read));
+                self::assertSame(200, $snapshot->status, $snapshot->json());
+                self::assertEquals($result, $this->wireResult($snapshot));
+            }
             $request['scope']['type'] = 'ministry';
             $request['scope']['id'] = (string) Str::uuid7();
             self::assertSame(403, $this->send($operation, $request)->status);
         }
-        self::assertSame('pending', $this->result($this->send('commerce.payments.reconcile',
+        self::assertSame('pending', $this->wireResult($this->send('commerce.payments.reconcile',
             $operations['commerce.payments.reconcile']))['outcome']);
+        $fixture->active = false;
+        self::assertSame(403, $this->send('commerce.payments.reconcile', $operations['commerce.payments.reconcile'])->status);
+        $fixture->active = true;
         $scoped = $this->request('commerce.tariffs.manage', 'school', $fixture->school, ['action' => 'list']);
         $listing = $this->send('commerce.tariffs.manage', $scoped);
         self::assertSame(200, $listing->status, $listing->json());
-        self::assertCount(1, $this->result($listing)['plans']);
+        self::assertCount(1, $this->wireResult($listing)['plans']);
+    }
+
+    public function test_ledger_binds_the_validated_school_even_when_the_account_belongs_to_the_requested_school(): void
+    {
+        $fixture = $this->configureOwner('admin');
+        $accountId = app(TenantContext::class)->runFor(TenantKey::platform(), fn () =>
+            CreditAccount::factory()->create(['holder_type' => 'org_schools', 'holder_id' => $fixture->school])->id);
+        $operation = 'commerce.ledger.read';
+        $request = $this->request($operation, 'school', $fixture->school, [
+            'account_id' => $accountId, 'from' => null, 'to' => null, 'after_seq' => 0, 'through_seq' => null,
+            'limit' => 10, 'reference' => null,
+        ]);
+        $fixture->credentialSchool = $fixture->school;
+        self::assertSame(200, $this->send($operation, $request)->status);
+        $fixture->credentialSchool = (string) Str::uuid7();
+        self::assertSame(403, $this->send($operation, $request)->status);
     }
 
     private function configureOwner(string $caller): TarifflerP61Fixture
@@ -189,7 +220,7 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
             ['authorization' => 'Bearer '.self::BEARER], json_encode($envelope, JSON_THROW_ON_ERROR));
     }
 
-    private function result(WireResponse $reply): array
+    private function wireResult(WireResponse $reply): array
     {
         return json_decode($reply->json(), true, flags: JSON_THROW_ON_ERROR)['data']['result'];
     }

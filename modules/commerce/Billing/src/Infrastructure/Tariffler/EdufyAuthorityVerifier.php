@@ -280,7 +280,7 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
         throw new WireException(ErrorCode::Forbidden);
     }
 
-    public function actor(OperationRequest $request): string
+    public function actor(OperationRequest $request, ?string $schoolId = null): string
     {
         EdufyDispatchEgress::assertTx0();
         if ($request->actorCredential === null) {
@@ -292,7 +292,8 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
             actorCredential: $request->actorCredential,
         ));
         $actor = $principal->facts['account_id'] ?? null;
-        if ($principal->denied() || ! is_string($actor) || ! Str::isUuid($actor)) {
+        if ($principal->denied() || ! is_string($actor) || ! Str::isUuid($actor)
+            || ($schoolId !== null && isset($principal->facts['school_id']) && $principal->facts['school_id'] !== $schoolId)) {
             throw new WireException(ErrorCode::Forbidden);
         }
 
@@ -305,8 +306,17 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
         if ($request->scope['owner'] !== 'commerce' || $request->scope['purpose'] !== substr($request->operation->id, 9)) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $actor = $this->actor($request);
         $scope = $request->scope;
+        $actor = $this->actor($request, $scope['type'] === 'school' ? $scope['id'] : null);
+        if ($request->caller->service === 'admin' && $request->operation->id === 'commerce.payments.reconcile') {
+            $grant = $this->ownerResult('identity', 'global_grants.evaluate', [
+                'actor_id' => $actor, 'permission' => 'platform.administer', 'context' => ['platform_only' => true],
+            ]);
+            if (! in_array($scope['type'], ['school', 'ministry'], true) || ! Str::isUuid($scope['id'])
+                || ($grant['allowed'] ?? null) !== true || ($grant['basis'] ?? null) !== 'platform_admin') {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+        }
         if ($scope['type'] === 'platform' && $scope['id'] === null && $this->activeAccount($actor)['platform_administrator'] === true) {
             return $actor;
         }

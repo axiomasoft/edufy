@@ -107,6 +107,24 @@ final class AdminBffAuthorizationAndRelayTest extends ServiceTestCase
         self::assertCount(count($cases), $this->owners);
     }
 
+    public function test_consent_and_credit_policy_get_routes_only_relay_reads(): void
+    {
+        $base = '/admin-api/v1/';
+        $consent = 'tariffs/overage-consents?scope_type=school&scope_id='.self::SCHOOL;
+        $policy = 'controllm/credit-policies?plan_version_id='.self::FOREIGN;
+        $this->getJson($base.$consent)->assertOk();
+        self::assertSame(['action' => 'read', 'feature_key' => 'ai.credits'], $this->ownerRequest['payload']);
+        self::assertSame(['app.admin.tariffs.read'], end($this->exchanges)['payload']['permissions']);
+        $this->getJson($base.$policy)->assertOk();
+        self::assertSame('read', $this->ownerRequest['payload']['action']);
+        self::assertSame(self::FOREIGN, $this->ownerRequest['payload']['plan_version_id']);
+        $this->getJson($base.$consent.'&action=revoke')->assertUnprocessable();
+        $this->getJson($base.$policy.'&action=set_rate_card')->assertUnprocessable();
+        $this->platform = false;
+        $this->getJson($base.$policy)->assertForbidden();
+        self::assertSame(['commerce.overage_consents.manage', 'commerce.credit_policies.manage'], $this->owners);
+    }
+
     public function test_session_and_csrf_fail_before_forwarding(): void
     {
         $path = '/admin-api/v1/controllm/rate-cards?limit=1';
@@ -216,6 +234,11 @@ final class AdminBffAuthorizationAndRelayTest extends ServiceTestCase
             self::assertSame(['type' => $scope, 'owner' => 'commerce', 'id' => $id, 'purpose' => 'payments.reconcile'], $this->ownerRequest['scope']);
         }
         $this->relay('POST', 'billing/reconciliations', $operation)->assertForbidden();
+        $this->platform = false;
+        foreach (['school' => self::SCHOOL, 'ministry' => self::MINISTRY] as $scope => $id) {
+            $this->relay('POST', 'billing/reconciliations', $operation, $scope, $id)->assertForbidden();
+        }
+        self::assertCount(2, $this->owners);
     }
 
     public function test_community_visibility_relays_the_authenticated_viewer_and_school_scope(): void

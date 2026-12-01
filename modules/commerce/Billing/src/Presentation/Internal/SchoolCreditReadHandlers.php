@@ -40,7 +40,7 @@ final readonly class SchoolCreditReadHandlers
     {
         // Background School and AI reads retain their service-only authorization.
         if ($request->actorCredential !== null || ! in_array($request->caller->service, ['school', 'ai'], true)) {
-            app(EdufyAuthorityVerifier::class)->actor($request);
+            app(EdufyAuthorityVerifier::class)->actor($request, $request->scope['id']);
         }
 
         return $this->within($request, function (string $school) use ($request): HandlerResult {

@@ -82,6 +82,7 @@
       "commerce.reservations.status_v2",
       "community.visibility.check",
       "content.passages.read",
+      "government.jurisdictions.read",
       "identity.consent.read",
       "identity.global_grants.evaluate",
       "identity.principal.resolve",

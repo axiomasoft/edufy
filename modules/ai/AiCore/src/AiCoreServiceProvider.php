@@ -495,7 +495,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->singleton(WireKernel::class, function () {
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'ai');
-            (new Presentation\Internal\ControLlmHandlers($this->identityClient($this->app), $this->schoolClient($this->app)))->bind($handlers);
+            (new Presentation\Internal\ControLlmHandlers(
+                $this->identityClient($this->app), $this->schoolClient($this->app), $this->governmentClient($this->app),
+            ))->bind($handlers);
             $handlers->bind('ai.runs.events.read', fn ($r) => $this->app->make(Presentation\Internal\RunEventsHandlers::class)->read($r));
             $runs = $this->app->make(Presentation\Internal\RunsHandlers::class);
             $requests = $this->app->make(Presentation\Internal\RunRequestsHandlers::class);
@@ -731,6 +733,18 @@ final class AiCoreServiceProvider extends ServiceProvider
         }
 
         return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'school', $url, $secret, ! $app->environment('production')));
+    }
+
+    private function governmentClient(Application $app): ?WireClient
+    {
+        $url = getenv('AI_GOVERNMENT_URL');
+        $secret = getenv('AI_GOVERNMENT_CREDENTIAL');
+
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            return null;
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'government', $url, $secret, ! $app->environment('production')));
     }
 
     private function identityClient(Application $app): ?WireClient

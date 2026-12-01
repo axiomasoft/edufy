@@ -35,11 +35,18 @@ final class OverageConsentHandlers
     public function authorize(OperationRequest $request): string
     {
         $payload = $request->payload;
-        $payer = TariffManageHandlers::ref($payload['payer_ref']);
+        $read = $payload['action'] === 'read';
+        $payer = TariffManageHandlers::ref($payload['payer_ref'] ?? ($request->scope['type'].':'.$request->scope['id']));
         if (! in_array($payer->type, ['school', 'ministry'], true) || $payload['feature_key'] !== 'ai.credits') {
             throw new WireException(ErrorCode::Forbidden);
         }
-        $actor = $this->authority->authorizeManagement($request, $payer);
+        $actor = $this->authority->authorizeManagement($request, $payer, $read);
+        if ($read) {
+            $this->plans[$request] = [$actor, $payer];
+
+            return $actor;
+        }
+
         $revocation = $payload['action'] === 'revoke';
         if (! $revocation && $payer->type === 'school' && $this->authority->schoolProfile($payer->externalId)['billing_mode'] === 'ministry_delegated') {
             throw new WireException(ErrorCode::Forbidden);
@@ -66,7 +73,21 @@ final class OverageConsentHandlers
 
     public function handle(OperationRequest $request): HandlerResult
     {
-        [$actor, $payer, $meter, $price, $route] = $this->plans[$request] ?? throw new WireException(ErrorCode::Forbidden);
+        $plan = $this->plans[$request] ?? throw new WireException(ErrorCode::Forbidden);
+        if ($request->payload['action'] === 'read') {
+            $payer = $plan[1];
+            // Segment one is the configured revision. Other segments preserve earlier effective intervals.
+            $row = $this->catalog->connection()->table('trf_consents')->where([
+                'space_id' => config('tariffler.space_id'), 'consent_key' => $payer->type.':'.$payer->externalId.':ai.credits',
+                'segment' => 1,
+            ])->orderByDesc('revision')->select(['id', 'revision', 'cap_minor', 'mode'])
+                ->selectRaw("CASE WHEN upper_inf(valid) THEN 'revoked' ELSE 'active' END AS status")->first()
+                ?? throw new WireException(ErrorCode::NotFound);
+
+            return new HandlerResult(['result' => ['consent_id' => $row->id, 'status' => $row->status,
+                'cap_minor' => (string) $row->cap_minor, 'overage_ux_mode' => $row->mode]], revision: $row->revision);
+        }
+        [$actor, $payer, $meter, $price, $route] = $plan;
         $payload = $request->payload;
         $db = $this->catalog->connection();
         $profile = $db->table('commerce.bil_billing_profiles as p')

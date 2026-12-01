@@ -24,7 +24,11 @@ use WeakMap;
 
 final readonly class ControLlmHandlers
 {
-    public function __construct(private ?WireClient $identity, private ?WireClient $school = null) {}
+    public function __construct(
+        private ?WireClient $identity,
+        private ?WireClient $school = null,
+        private ?WireClient $government = null,
+    ) {}
 
     public function bind(HandlerRegistry $handlers): void
     {
@@ -82,8 +86,18 @@ final readonly class ControLlmHandlers
             return $actor;
         }
         if ($ministrySpend) {
-            // The authenticated Admin caller checks the staff grant and Government jurisdiction
-            // before relaying this school-level aggregate in the ministry scope.
+            $ministries = config('aicore.ministry_grants.'.$actor, []);
+            $ministry = $r->scope['id'];
+            if (! is_array($ministries) || ! in_array($ministry, $ministries, true)) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+            $jurisdiction = $this->government?->call('government.jurisdictions.read', ['school_id' => $schoolId],
+                new CallContext(CallContext::uuid(), $r->correlationId,
+                    ['type' => 'school', 'owner' => 'government', 'id' => $schoolId, 'purpose' => 'jurisdictions.read']));
+            if ($jurisdiction?->ok() !== true || ($jurisdiction->data['result']['authority_id'] ?? null) !== $ministry) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+
             return $actor;
         }
         $grant = $this->identity->call('identity.global_grants.evaluate', ['actor_id' => $actor, 'permission' => 'platform.administer'],

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'ministry_grants' => json_decode(env('ADMIN_MINISTRY_GRANTS') ?: '{}', true, flags: JSON_THROW_ON_ERROR),
     'rate_cards' => [
         'issuer' => env('CONTROLLM_ISSUER_ID', 'edufy-ai-core'),
         'key_id' => env('CONTROLLM_ISSUER_KEY_ID', 'rc-ed25519-2026-q4'),

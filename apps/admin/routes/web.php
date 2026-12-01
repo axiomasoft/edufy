@@ -43,11 +43,13 @@ Route::prefix('admin-api/v1')->middleware([AdminSessionAuthMiddleware::class, Ad
                 ['POST', 'tariffs/delegations', 'commerce.quota.delegations.assign', 'tariffs.manage', $schoolMinistry],
                 ['POST', 'tariffs/sublimits', 'commerce.quota.delegations.sublimit', 'tariffs.manage', $schoolMinistry],
                 ['POST', 'tariffs/delegations/transfer', 'commerce.quota.delegations.transfer', 'tariffs.manage', $schoolMinistry],
+                ['GET', 'tariffs/overage-consents', 'commerce.overage_consents.manage', 'tariffs.read', $schoolMinistry, ['action' => 'read', 'feature_key' => 'ai.credits']],
                 ['POST', 'tariffs/overage-consents', 'commerce.overage_consents.manage', 'tariffs.manage', $all],
             ],
             ControLlmAdminController::class => [
                 ['GET', 'controllm/rate-cards', 'ai.controllm.rate_cards.list', 'ai.read', $platform],
                 ['POST', 'controllm/rate-cards', 'ai.controllm.rate_cards.upsert', 'ai.reconcile', $platform],
+                ['GET', 'controllm/credit-policies', 'commerce.credit_policies.manage', 'ai.read', $platform, ['action' => 'read', 'feature_key' => 'ai.credits']],
                 ['POST', 'controllm/credit-policies', 'commerce.credit_policies.manage', 'ai.reconcile', $platform],
                 ['GET', 'controllm/spend-analytics', 'ai.controllm.spend.read', 'ai.read', $all],
                 ['GET', 'controllm/reconciliations', 'ai.controllm.reconciliations.list', 'ai.read', $schoolPlatform],

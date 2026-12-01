@@ -12,20 +12,15 @@
       "type": "object",
       "required": [
         "action",
-        "payer_ref",
-        "feature_key",
-        "billing_profile_id",
-        "cap_minor",
-        "overage_ux_mode",
-        "valid_from",
-        "valid_to"
+        "feature_key"
       ],
       "additionalProperties": false,
       "properties": {
         "action": {
           "enum": [
             "upsert",
-            "revoke"
+            "revoke",
+            "read"
           ]
         },
         "payer_ref": {
@@ -73,6 +68,26 @@
           "minLength": 1,
           "maxLength": 200
         }
+      },
+      "if": {
+        "properties": {
+          "action": {
+            "enum": [
+              "upsert",
+              "revoke"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "payer_ref",
+          "billing_profile_id",
+          "cap_minor",
+          "overage_ux_mode",
+          "valid_from",
+          "valid_to"
+        ]
       }
     }
   },

@@ -72,7 +72,8 @@ final readonly class AdminScopeAuthorizationMiddleware
             abort_unless($id !== null, 422);
             abort_if($operation === 'ai.controllm.spend.read' && $targetSchool === null, 422);
             $this->authorizeMinistry($request, $account, $id, $targetSchool, $correlation);
-        } else {
+        }
+        if ($type === 'platform' || $operation === 'commerce.payments.reconcile') {
             $grant = $this->relay->facts($this->relay->call('identity.global_grants.evaluate', [
                 'actor_id' => $account, 'permission' => 'platform.administer', 'context' => ['platform_only' => true],
             ], $correlation, 'platform', null));

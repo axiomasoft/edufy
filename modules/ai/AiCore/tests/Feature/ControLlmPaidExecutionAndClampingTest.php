@@ -9,6 +9,7 @@ use AiCore\Infrastructure\ControLLM\RateCardAdminService;
 use AiCore\Infrastructure\Llm\LlmDriverManager;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
 use AiCore\Infrastructure\Voice\VoiceDriverManager;
+use AiCore\Presentation\Internal\ControLlmHandlers;
 use ControLLM\Contracts\Data\Modality;
 use ControLLM\Contracts\Data\ModelCapabilities;
 use ControLLM\Contracts\Data\UpperBoundRequest;
@@ -17,6 +18,17 @@ use ControLLM\Contracts\Math\BcMath;
 use ControLLM\Contracts\Math\OutputClampingCalculator;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
+use GuzzleHttp\Client;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Psr7\Response;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -156,6 +168,52 @@ final class ControLlmPaidExecutionAndClampingTest extends ServiceTestCase
                 ['authorization' => 'Bearer '.$token], json_encode($request, JSON_THROW_ON_ERROR));
             self::assertContains($response->status, [401, 403, 422], $operation.' '.$response->json());
         }
+    }
+
+    public function test_ministry_spend_rechecks_the_actor_grant_and_current_school_jurisdiction_at_ai(): void
+    {
+        $catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');
+        $school = CallContext::uuid();
+        $ministry = CallContext::uuid();
+        $authority = $ministry;
+        $actor = CallContext::uuid();
+        $operation = 'ai.controllm.spend.read';
+        $token = 'ai-ministry-spend-test-service-credential';
+        $transport = new Client(['handler' => static function ($request) use ($actor, $school, &$authority) {
+            $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+            if ($request->getUri()->getHost() === 'identity.test') {
+                self::assertSame(['audience' => 'ai'], $body['payload']);
+                $facts = ['account_id' => $actor, 'session_revision' => 1, 'principal_revision' => 1, 'expires_at' => '2030-01-01T00:00:00Z'];
+            } else {
+                self::assertSame('/internal/v1/jurisdictions/read', $request->getUri()->getPath());
+                self::assertSame(['school_id' => $school], $body['payload']);
+                self::assertSame(['type' => 'school', 'owner' => 'government', 'id' => $school, 'purpose' => 'jurisdictions.read'], $body['scope']);
+                self::assertNull($body['actor_credential']);
+                $facts = ['authority_id' => $authority, 'revision' => 1];
+            }
+
+            return Create::promiseFor(new Response(200, [], json_encode(['operation_id' => $body['operation_id'],
+                'status' => 'done', 'revision' => null, 'data' => ['result' => $facts]], JSON_THROW_ON_ERROR)));
+        }]);
+        $client = static fn (string $owner) => new WireClient($catalog,
+            new OwnerEndpoint('ai', $owner, 'https://'.$owner.'.test', str_repeat('x', 32)), http: $transport);
+        $handlers = new HandlerRegistry($catalog, 'ai');
+        (new ControLlmHandlers($client('identity'), government: $client('government')))->bind($handlers);
+        $credentials = new CredentialStore('ai', [['caller' => 'admin', 'sha256' => hash('sha256', $token),
+            'operations' => [$operation], 'testing' => true]], production: false);
+        $kernel = new WireKernel($catalog, 'ai', $credentials, $handlers, new InMemoryIdempotencyRegistry);
+        $context = new CallContext(CallContext::uuid(), CallContext::uuid(),
+            ['type' => 'ministry', 'owner' => 'ai', 'id' => $ministry, 'purpose' => 'controllm.spend.read'], actorCredential: 'ai-viewer');
+        $read = fn () => $kernel->handle('POST', $catalog->operation($operation)->path, ['authorization' => 'Bearer '.$token],
+            json_encode($context->envelope(['school_id' => $school], false), JSON_THROW_ON_ERROR));
+
+        config(['aicore.ministry_grants' => [$actor => [$ministry]]]);
+        self::assertSame(200, $read()->status);
+        $authority = CallContext::uuid();
+        self::assertSame(403, $read()->status);
+        $authority = $ministry;
+        config(['aicore.ministry_grants' => []]);
+        self::assertSame(403, $read()->status);
     }
 
     public function test_registered_agents_and_production_fake_guards(): void

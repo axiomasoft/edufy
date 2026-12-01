@@ -253,6 +253,7 @@ final class TarifflerP61Fixture
     public bool $classified = true;
     public bool $delegated = true;
     public bool $active = true;
+    public ?string $credentialSchool = null;
     public bool $enrolled = true;
     public bool $tutorVerified = true;
     public int $revision = 2;
@@ -351,7 +352,11 @@ final class TarifflerP61Fixture
             $school = $this->school;
             $result = match ($path) {
                 '/internal/v1/principals/validate' => ['account_id' => $id, 'session_revision' => 1, 'principal_revision' => 1,
-                    'expires_at' => (new DateTimeImmutable('+10 minutes'))->format(DATE_ATOM)],
+                    'expires_at' => (new DateTimeImmutable('+10 minutes'))->format(DATE_ATOM)] + ($this->credentialSchool === null ? [] : [
+                        'credential_type' => 'school_source', 'school_id' => $this->credentialSchool, 'operation' => null,
+                    ]),
+                '/internal/v1/global-grants/evaluate' => ['allowed' => $this->active, 'basis' => $this->active ? 'platform_admin' : null,
+                    'decision_version' => '1'],
                 '/internal/v1/principal/resolve' => ['accounts' => [[
                     'account_id' => $id, 'exists' => true, 'canonical_id' => $id, 'history_ids' => [],
                     'status' => $this->active ? 'active' : 'suspended', 'writable' => $this->active,

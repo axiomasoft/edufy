@@ -63,6 +63,12 @@
     {
       "count": 1,
       "from": "ai",
+      "kind": "http",
+      "to": "government"
+    },
+    {
+      "count": 1,
+      "from": "ai",
       "kind": "event",
       "to": "identity"
     },
@@ -2152,6 +2158,9 @@
           ],
           "content": [
             "content.passages.read"
+          ],
+          "government": [
+            "government.jurisdictions.read"
           ],
           "identity": [
             "identity.consent.read",

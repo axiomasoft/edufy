@@ -34,11 +34,13 @@ final class CreditPolicyHandlers
     public function authorize(OperationRequest $request): string
     {
         if ($request->payload['feature_key'] !== 'ai.credits'
-            || ($request->payload['action'] === 'set_rate_card' && $request->scope['type'] !== 'platform')) {
+            || (in_array($request->payload['action'], ['read', 'set_rate_card'], true) && $request->scope['type'] !== 'platform')) {
             throw new WireException(ErrorCode::Forbidden);
         }
 
-        return $this->actors[$request] = $this->authority->authorizeManagement($request, TariffManageHandlers::ref($request->payload['subject_ref']));
+        $subject = isset($request->payload['subject_ref']) ? TariffManageHandlers::ref($request->payload['subject_ref']) : null;
+
+        return $this->actors[$request] = $this->authority->authorizeManagement($request, $subject, $request->payload['action'] === 'read');
     }
 
     public function handle(OperationRequest $request): HandlerResult
@@ -50,8 +52,17 @@ final class CreditPolicyHandlers
         }
 
         $payload = $request->payload;
-        $subject = TariffManageHandlers::ref($payload['subject_ref']);
         $db = $this->catalog->connection();
+        if ($payload['action'] === 'read' && isset($payload['plan_version_id'])) {
+            $version = $this->catalog->version($db, $space, $payload['plan_version_id']);
+            if ($version === null || $version->state !== 'published') {
+                throw new WireException(ErrorCode::NotFound);
+            }
+            $term = $this->catalog->termRows($db, $space, $version->id, 'ai.credits')[0] ?? throw new WireException(ErrorCode::NotFound);
+            $slug = $this->catalog->termView($term)->params['rate_card_slug'] ?? throw new WireException(ErrorCode::NotFound);
+
+            return new HandlerResult(['result' => ['plan_version_id' => $version->id, 'rate_card_slug' => $slug]], revision: $version->version);
+        }
         $binding = $db->table('trf_pool_bindings as b')->join('trf_meters as m', static fn ($join) => $join
             ->on('m.space_id', '=', 'b.space_id')->on('m.id', '=', 'b.meter_id'))
             ->where(['b.space_id' => $space, 'b.id' => $payload['binding_id'], 'm.meter_key' => 'ai.credits'])
@@ -60,6 +71,20 @@ final class CreditPolicyHandlers
         if ($binding === null) {
             throw new WireException(ErrorCode::NotFound);
         }
+        if ($payload['action'] === 'read') {
+            $result = ['binding_id' => $binding->id];
+            if ($binding->sublimit_minor !== null) {
+                $rules = json_decode($binding->sublimit_calendar_rules, true, flags: JSON_THROW_ON_ERROR);
+                $result += ['sublimit_minor' => (string) $binding->sublimit_minor, 'timezone' => $rules['timezone']];
+                $period = $rules['cadence'] ?? 'monthly';
+                if (in_array($period, ['daily', 'weekly', 'monthly', 'academic_year'], true)) {
+                    $result['calendar_period'] = $period;
+                }
+            }
+
+            return new HandlerResult(['result' => $result], revision: $binding->revision);
+        }
+        $subject = TariffManageHandlers::ref($payload['subject_ref']);
         $scope = Ref::fromKey($binding->scope_ref);
         $target = isset($payload['target_ref']) ? TariffManageHandlers::ref($payload['target_ref']) : $subject;
         $ownedBinding = $scope?->key() === $subject->key() || $db->table('trf_assignment_revisions')

@@ -48,38 +48,42 @@ final class AdminDelegatedAudienceExchangeTest extends TestCase
 
         $credentials = [];
         foreach (self::AUDIENCES as $audience) {
-            $issued = $this->call('exchange', ['audience' => $audience, 'school_id' => $school, 'permissions' => [self::PERMISSION]]);
+            $issued = $this->principalCall('exchange', ['audience' => $audience, 'school_id' => $school, 'permissions' => [self::PERMISSION]]);
             self::assertSame(200, $issued->status, json_encode($issued->body) ?: '');
-            $credential = $this->result($issued)['actor_credential'];
+            $credential = $this->wireResult($issued)['actor_credential'];
             $credentials[$audience] = $credential;
             foreach (self::AUDIENCES as $recipient) {
-                $validated = $this->call('validate', ['audience' => $recipient, 'school_id' => $school], $credential);
+                $validated = $this->principalCall('validate', ['audience' => $recipient, 'school_id' => $school], $credential);
                 self::assertSame($recipient === $audience ? 200 : 403, $validated->status);
                 if ($recipient === $audience) {
-                    self::assertSame('school_source', $this->result($validated)['credential_type']);
-                    self::assertSame($user->id, $this->result($validated)['account_id']);
+                    self::assertSame('school_source', $this->wireResult($validated)['credential_type']);
+                    self::assertSame($user->id, $this->wireResult($validated)['account_id']);
                 }
             }
-            self::assertSame(403, $this->call('validate', ['audience' => $audience, 'school_id' => $foreign], $credential)->status);
-            $inferred = $this->call('validate', ['audience' => $audience], $credential);
+            self::assertSame(403, $this->principalCall('validate', ['audience' => $audience, 'school_id' => $foreign], $credential)->status);
+            $inferred = $this->principalCall('validate', ['audience' => $audience], $credential);
+            if ($audience === 'school') {
+                self::assertSame(403, $inferred->status);
+                continue;
+            }
             self::assertSame(200, $inferred->status);
-            self::assertSame('school_source', $this->result($inferred)['credential_type']);
-            self::assertSame($school, $this->result($inferred)['school_id']);
+            self::assertSame('school_source', $this->wireResult($inferred)['credential_type']);
+            self::assertSame($school, $this->wireResult($inferred)['school_id']);
         }
         self::assertCount(count(self::AUDIENCES), array_unique($credentials));
-        self::assertSame(422, $this->call('exchange', ['audience' => 'commerce', 'school_id' => $school])->status);
-        self::assertSame(422, $this->call('exchange', ['audience' => 'commerce', 'school_id' => $school, 'permissions' => ['app.admin.*']])->status);
-        self::assertSame(403, $this->call('exchange', ['audience' => 'government', 'school_id' => $school, 'permissions' => [self::PERMISSION]])->status);
-        self::assertSame(403, $this->call('exchange', ['audience' => 'files', 'school_id' => $foreign, 'permissions' => [self::PERMISSION]])->status);
+        self::assertSame(422, $this->principalCall('exchange', ['audience' => 'commerce', 'school_id' => $school])->status);
+        self::assertSame(422, $this->principalCall('exchange', ['audience' => 'commerce', 'school_id' => $school, 'permissions' => ['app.admin.*']])->status);
+        self::assertSame(403, $this->principalCall('exchange', ['audience' => 'government', 'school_id' => $school, 'permissions' => [self::PERMISSION]])->status);
+        self::assertSame(403, $this->principalCall('exchange', ['audience' => 'files', 'school_id' => $foreign, 'permissions' => [self::PERMISSION]])->status);
         $role = 'school-admin';
-        self::assertSame(200, $this->call('validate', ['audience' => 'files', 'school_id' => $school], $credentials['files'])->status);
+        self::assertSame(200, $this->principalCall('validate', ['audience' => 'files', 'school_id' => $school], $credentials['files'])->status);
         $role = null;
-        self::assertSame(403, $this->call('validate', ['audience' => 'files', 'school_id' => $school], $credentials['files'])->status);
-        self::assertSame(403, $this->call('validate', ['audience' => 'files'], $credentials['files'])->status);
-        self::assertSame(403, $this->call('exchange', ['audience' => 'files', 'school_id' => $school, 'permissions' => [self::PERMISSION]])->status);
+        self::assertSame(403, $this->principalCall('validate', ['audience' => 'files', 'school_id' => $school], $credentials['files'])->status);
+        self::assertSame(403, $this->principalCall('validate', ['audience' => 'files'], $credentials['files'])->status);
+        self::assertSame(403, $this->principalCall('exchange', ['audience' => 'files', 'school_id' => $school, 'permissions' => [self::PERMISSION]])->status);
     }
 
-    private function call(string $action, array $payload, ?string $credential = null): WireResponse
+    private function principalCall(string $action, array $payload, ?string $credential = null): WireResponse
     {
         $school = $action === 'exchange' ? ($payload['school_id'] ?? null) : null;
         $context = new CallContext(CallContext::uuid(), CallContext::uuid(),
@@ -90,7 +94,7 @@ final class AdminDelegatedAudienceExchangeTest extends TestCase
             ['authorization' => 'Bearer '.self::BEARER], json_encode($context->envelope($payload, false), JSON_THROW_ON_ERROR));
     }
 
-    private function result(WireResponse $response): array
+    private function wireResult(WireResponse $response): array
     {
         return (array) ((array) $response->body['data'])['result'];
     }
