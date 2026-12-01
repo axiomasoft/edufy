@@ -89,9 +89,11 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "autoload": {
-        "classmap": ["src/Workspace/"],
         "psr-4": {
             "App\\": "src/"
-        }
+        },
+        "classmap": [
+            "src/Workspace/"
+        ]
     }
 }

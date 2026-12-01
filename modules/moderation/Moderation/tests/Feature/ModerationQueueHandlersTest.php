@@ -91,16 +91,16 @@ final class ModerationQueueHandlersTest extends TestCase
         $platform = $this->held(null);
         $page = $this->wire('list', $school, ['limit' => 1]);
         self::assertSame(200, $page->status, $page->json());
-        $item = $this->result($page)['items'][0];
+        $item = $this->wireResult($page)['items'][0];
         self::assertSame($school, $item['school_id']);
         self::assertArrayNotHasKey('body', $item);
-        $cursor = $this->result($page)['next_cursor'];
+        $cursor = $this->wireResult($page)['next_cursor'];
         self::assertSame($item['case_id'], $cursor);
         $next = $this->wire('list', $school, ['limit' => 1, 'cursor' => $cursor]);
         self::assertSame(200, $next->status, $next->json());
-        self::assertEqualsCanonicalizing([$first, $second], [$item['case_id'], $this->result($next)['items'][0]['case_id']]);
-        self::assertNull($this->result($next)['next_cursor']);
-        self::assertSame([$platform], array_column($this->result($this->wire('list', null, []))['items'], 'case_id'));
+        self::assertEqualsCanonicalizing([$first, $second], [$item['case_id'], $this->wireResult($next)['items'][0]['case_id']]);
+        self::assertNull($this->wireResult($next)['next_cursor']);
+        self::assertSame([$platform], array_column($this->wireResult($this->wire('list', null, []))['items'], 'case_id'));
         self::assertSame(403, $this->wire('list', $school, ['school_id' => $foreign])->status);
         self::assertSame(403, $this->wire('list', $school, [], credential: 'commerce-credential')->status);
         self::assertSame(403, $this->wire('list', $foreign, [], credential: 'moderation:'.$school)->status);
@@ -111,12 +111,12 @@ final class ModerationQueueHandlersTest extends TestCase
         $operation = CallContext::uuid();
         $resolved = $this->wire('resolve', $school, $resolution, $operation);
         self::assertSame(200, $resolved->status, $resolved->json());
-        self::assertSame('reject', $this->result($resolved)['verdict']);
+        self::assertSame('reject', $this->wireResult($resolved)['verdict']);
         $replay = $this->wire('resolve', $school, $resolution, $operation);
         self::assertSame('true', $replay->headers['Edufy-Idempotent-Replay'] ?? null);
         self::assertSame($resolved->json(), $replay->json());
         self::assertSame(409, $this->wire('resolve', $school, $resolution)->status);
-        self::assertSame([$second], array_column($this->result($this->wire('list', $school, []))['items'], 'case_id'));
+        self::assertSame([$second], array_column($this->wireResult($this->wire('list', $school, []))['items'], 'case_id'));
 
         $this->schoolGrant = false;
         self::assertSame(403, $this->wire('resolve', $school, $resolution, $operation)->status);
@@ -143,7 +143,7 @@ final class ModerationQueueHandlersTest extends TestCase
             ['authorization' => 'Bearer '.self::BEARER], json_encode($context->envelope($payload, $action === 'resolve'), JSON_THROW_ON_ERROR));
     }
 
-    private function result(WireResponse $response): array
+    private function wireResult(WireResponse $response): array
     {
         return json_decode($response->json(), true, flags: JSON_THROW_ON_ERROR)['data']['result'];
     }

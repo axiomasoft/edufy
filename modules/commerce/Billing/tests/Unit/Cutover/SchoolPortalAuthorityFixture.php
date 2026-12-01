@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Unit\Cutover;
 
-use Billing\Application\Cutover\EntitlementBridge;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
+use Billing\Infrastructure\Tariffler\TarifflerSchoolPortalEntitlement;
 use Closure;
 use DateTimeImmutable;
 use Edufy\Wire\Client\OwnerEndpoint;
@@ -29,7 +29,7 @@ final readonly class SchoolPortalAuthorityFixture
     {
         $owners = new self($schools);
         request()->headers->set('X-Actor-Credential', self::CREDENTIAL);
-        app()->when([EntitlementBridge::class, EdufyAuthorityVerifier::class])->needs(Closure::class)->give(fn () => $owners->client(...));
+        app()->when([TarifflerSchoolPortalEntitlement::class, EdufyAuthorityVerifier::class])->needs(Closure::class)->give(fn () => $owners->client(...));
     }
 
     private function client(string $owner): WireClient

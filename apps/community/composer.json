@@ -150,41 +150,11 @@
         },
         {
             "type": "path",
-            "url": "../../.private/tenant/packages/core",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axiomasoft/tenant": "1.0.0"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../.private/tenant/packages/laravel",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axiomasoft/tenant-laravel": "1.0.0"
-                }
-            }
-        },
-        {
-            "type": "path",
             "url": "../../.private/sockit/packages/core",
             "options": {
                 "reference": "config",
                 "versions": {
                     "axiomasoft/sockit": "0.1.0"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../.private/sockit/packages/posts",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axiomasoft/sockit-posts": "0.1.0"
                 }
             }
         },
@@ -200,11 +170,41 @@
         },
         {
             "type": "path",
+            "url": "../../.private/sockit/packages/posts",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/sockit-posts": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
             "url": "../../.private/sockit/packages/reactions",
             "options": {
                 "reference": "config",
                 "versions": {
                     "axiomasoft/sockit-reactions": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/laravel",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant-laravel": "1.0.0"
                 }
             }
         }

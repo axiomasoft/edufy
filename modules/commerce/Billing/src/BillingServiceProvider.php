@@ -139,6 +139,7 @@ use Billing\Presentation\Internal\QuotaDelegationHandlers;
 use Billing\Infrastructure\Tariffler\PreparedTarifflerReservePort;
 use Billing\Infrastructure\Tariffler\PreparedReserveCommand;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
+use Billing\Infrastructure\Tariffler\TarifflerSchoolPortalEntitlement;
 use Billing\Infrastructure\Tariffler\EdufyCoverageEvidence;
 use Tariffler\Core\Contracts\AuthorityVerifier;
 use Tariffler\Core\Data\AccessQuery;
@@ -231,7 +232,7 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(EntitlementRepository::class, EntitlementRepository::class);
         $this->app->scoped(EntitlementGrants::class, fn ($app) => $app->make(EntitlementRepository::class));
         $this->app->scoped(EntitlementPort::class, ResolveEntitlement::class);
-        $this->app->scoped(Contracts\SchoolPortalEntitlementPort::class, Application\Cutover\EntitlementBridge::class);
+        $this->app->scoped(Contracts\SchoolPortalEntitlementPort::class, TarifflerSchoolPortalEntitlement::class);
         $this->app->scoped(ResolveEntitlement::class, ResolveEntitlement::class);
         $this->app->scoped(AssignEntitlement::class, AssignEntitlement::class);
         $this->app->scoped(ComputeGrantRemainder::class, ComputeGrantRemainder::class);
@@ -380,7 +381,7 @@ final class BillingServiceProvider extends ServiceProvider
         // ControLLM's provider contributes the package's ai.credits meter under its canonical slot key.
         ExtensionRegistrar::builtInFor($this->app, EdufyTarifflerPlugin::class);
         $this->app->scoped(EdufyAuthorityVerifier::class);
-        $this->app->when([EdufyAuthorityVerifier::class, Application\Cutover\EntitlementBridge::class])->needs(\Closure::class)->give(
+        $this->app->when([EdufyAuthorityVerifier::class, TarifflerSchoolPortalEntitlement::class])->needs(\Closure::class)->give(
             fn () => $this->billingProfileOwnerClient(...),
         );
         $this->app->bind(PreparedTarifflerReservePort::class, TarifflerReserveAdapter::class);

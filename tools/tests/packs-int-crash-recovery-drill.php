@@ -127,13 +127,21 @@ function crashAfterEffect(Closure $work): int
 }
 
 /** Keep pricing and the simulated provider's terminal response in the real Agelto formats. */
-function ageltoFixture(): array
+function ageltoFixture(?string $archive): array
 {
     $path = '/home/vostrikov/projects/agelto/agelto';
     $base = getenv('AGELTO_BASE_SHA');
     demand(is_string($base) && preg_match('/\A[0-9a-f]{40}\z/', $base) === 1, 'AGELTO_BASE_SHA is required');
-    $head = new Process(['git', '--no-optional-locks', '-C', $path, 'rev-parse', 'HEAD']);
-    demand(trim($head->mustRun()->getOutput()) === $base, 'Agelto HEAD differs from preflight');
+    if ($archive === null) {
+        $head = new Process(['git', '--no-optional-locks', '-C', $path, 'rev-parse', 'HEAD']);
+        demand(trim($head->mustRun()->getOutput()) === $base, 'Agelto HEAD differs from preflight');
+    } else {
+        $zip = new ZipArchive;
+        demand($zip->open($archive, ZipArchive::RDONLY) === true && $zip->getArchiveComment() === $base,
+            'Agelto archive differs from preflight');
+        $zip->close();
+        $path = 'phar://'.realpath($archive);
+    }
     spl_autoload_register(static function (string $class) use ($path): void {
         if (preg_match('/\AApp\\\\(?:Dto|Enums|Services)\\\\Llm\\\\/', $class) !== 1) {
             return;
@@ -264,9 +272,9 @@ function signedPricing(array $signed, PricingSnapshot $legacy, string $public, s
     return [$signed, CanonicalJson::sha256($card['credit_policy'])];
 }
 
-function wireEvidence(string $root, string $scratch): array
+function wireEvidence(string $root, string $scratch, ?string $ageltoArchive): array
 {
-    [$pricing, $usage, $providerReply, $cost] = ageltoFixture();
+    [$pricing, $usage, $providerReply, $cost] = ageltoFixture($ageltoArchive);
     $fixture = new TarifflerP61Fixture;
     [$pool, $space] = provisionQuota($fixture);
     $vectorDoc = json_decode(file_get_contents($root.'/plan/packs-int/examples/contracts/commerce_reservations_v2.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -579,8 +587,9 @@ function commerzEvidence(string $scratch): array
 }
 
 try {
-    $options = getopt('', ['out:'], $rest);
-    demand($rest === $argc && is_string($options['out'] ?? null) && $options['out'] !== '', 'Usage: --out=<file>');
+    $options = getopt('', ['out:', 'agelto-archive:'], $rest);
+    demand($rest === $argc && is_string($options['out'] ?? null) && $options['out'] !== '',
+        'Usage: --out=<file> [--agelto-archive=<git archive zip>]');
     $root = dirname(__DIR__, 2);
     $scratch = sys_get_temp_dir().'/p94-finance-'.bin2hex(random_bytes(12));
     demand(mkdir($scratch, 0700), 'Cannot create drill storage');
@@ -600,7 +609,7 @@ try {
         require_once $root.'/modules/commerce/Billing/tests/Feature/TarifflerCatalogAndAuthorityTest.php';
         require_once $root.'/modules/commerce/Billing/tests/Feature/BilliumPaymentAndFiscalExecutionTest.php';
         require_once $root.'/modules/commerce/Marketplace/tests/Feature/CommerzBilliumTarifflerEndToEndTest.php';
-        $wire = wireEvidence($root, $scratch);
+        $wire = wireEvidence($root, $scratch, $options['agelto-archive'] ?? null);
         $billium = billiumEvidence($scratch);
         $commerz = commerzEvidence($scratch);
     } finally {

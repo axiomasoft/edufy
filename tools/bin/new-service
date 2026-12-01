@@ -327,6 +327,9 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     // Module tests run in the app (tools/bin/test) and use factories (fake()) and Laravel's mock helpers.
     $requireDev = ['edufy/testing' => INTERNAL_VERSION, 'fakerphp/faker' => '^1.24', 'mockery/mockery' => '^1.6', 'phpunit/phpunit' => '^13.2.6'];
     $thirdParty = ['laravel/framework' => '^13.8'];
+    if ($id === 'community') {
+        $thirdParty['laravel/reverb'] = '^1.14';
+    }
     foreach ($declared as $module) {
         $composer = $modules[$module]['composer'];
         foreach ($composer['require'] ?? [] as $package => $constraint) {
@@ -342,6 +345,9 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         }
     }
     $require += $thirdParty;
+    if ($id === 'commerce') {
+        $require['axiomasoft/packman-panels'] = $private['axiomasoft/packman-panels']['version'] ?? fail('new-service: missing pin for axiomasoft/packman-panels');
+    }
     $require['edufy/kernel'] = INTERNAL_VERSION;
     $require['edufy/runtime'] = INTERNAL_VERSION;
     if (in_array($id, ['admin', 'student'], true) && $appProviders !== []) {
@@ -419,7 +425,9 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         'prefer-stable' => true,
     ];
 
-    if ($appProviders !== []) {
+    if ($id === 'community') {
+        $composer['autoload'] = ['psr-4' => ['App\\' => 'app/']];
+    } elseif ($appProviders !== []) {
         $composer['autoload'] = ['psr-4' => ['App\\' => 'src/']];
         if ($id === 'student') {
             $composer['autoload']['classmap'] = ['src/Workspace/'];
@@ -434,7 +442,24 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     if ($ownsSchema) {
         $providers[] = 'Edufy\\Outbox\\OutboxServiceProvider';
     }
-    foreach ($privateUsed as $name => $package) {
+    if ($id === 'community') {
+        $providers[] = 'Laravel\\Reverb\\ApplicationManagerServiceProvider';
+        $providers[] = 'Laravel\\Reverb\\ReverbServiceProvider';
+    }
+    // Load host registries before the packages that contribute to them.
+    $first = match ($id) {
+        'ai' => ['packman-plugins', 'packman-schema'],
+        'commerce' => ['billium-core', 'controllm-tariffler', 'packman-plugins', 'packman-schema', 'packman-panels'],
+        default => [],
+    };
+    $ordered = [];
+    foreach ($first as $shortName) {
+        $name = 'axiomasoft/'.$shortName;
+        if (isset($privateUsed[$name])) {
+            $ordered[$name] = $privateUsed[$name];
+        }
+    }
+    foreach ($ordered + $privateUsed as $name => $package) {
         if ($id === 'admin' && in_array($name, ['axiomasoft/packman-panels', 'axiomasoft/packman-schema'], true)) {
             continue;
         }
@@ -444,6 +469,18 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         $pc = readJson(root().'/'.$package['path'].'/composer.json');
         foreach ($pc['extra']['laravel']['providers'] ?? [] as $provider) {
             $providers[] = $provider;
+        }
+    }
+    if ($id === 'community') {
+        // Posts and Groups require explicit opt-in after the SocKit core provider.
+        $explicitProviders = [
+            'axiomasoft/sockit-posts' => 'SocKit\\Posts\\PostsServiceProvider',
+            'axiomasoft/sockit-groups' => 'SocKit\\Groups\\GroupsServiceProvider',
+        ];
+        foreach ($explicitProviders as $name => $provider) {
+            if (isset($privateUsed[$name]) && ! isset($privateUsed[$name]['providers_deferred'][$id])) {
+                $providers[] = $provider;
+            }
         }
     }
     foreach ($declared as $module) {

@@ -225,13 +225,9 @@ try {
     foreach (glob(root().'/modules/community/*/composer.json') as $file) {
         $put(substr($file, strlen(root()) + 1), file_get_contents($file));
     }
-    $target = readJson(root().'/plan/packs-int/examples/manifests/private-packages.target.json');
-    $overlay = array_column($target['repositories_add_or_update'], null, 'id');
     $pins = readJson(root().'/architecture/manifests/private-packages.json');
     $repos = array_column($pins['repositories'], null, 'id');
-    $chatom = $repos['chatom'];
-    $chatom['packages'] = $overlay['chatom']['packages'];
-    $fixturePins = ['checkout_root' => '.private', 'repositories' => [$repos['packman'], $chatom]];
+    $fixturePins = ['checkout_root' => '.private', 'repositories' => [$repos['packman'], $repos['tenant'], $repos['chatom'], $repos['sockit']]];
     $put('architecture/manifests/private-packages.json', encodeJson($fixturePins));
     foreach ($fixturePins['repositories'] as $repo) {
         foreach ($repo['packages'] as $pkg) {
@@ -263,12 +259,15 @@ try {
                 $versions += $repo['options']['versions'];
             }
         }
-        $expected = ['axiomasoft/packman' => '0.1.2'];
-        if ($id === 'admin') {
-            $expected += ['axiomasoft/packman-panels' => '0.1.2', 'axiomasoft/packman-schema' => '0.1.2'];
-        } else {
+        $expected = ['axiomasoft/tenant' => '1.0.0', 'axiomasoft/tenant-laravel' => '1.0.0',
+            'axiomasoft/packman' => '0.1.2', 'axiomasoft/packman-panels' => '0.1.2', 'axiomasoft/packman-schema' => '0.1.2'];
+        if ($id === 'community') {
+            $expected['axiomasoft/packman-plugins'] = '0.1.2';
             foreach (['chatom', 'chatom-forum', 'chatom-poll', 'chatom-voice-message'] as $name) {
                 $expected['axiomasoft/'.$name] = '1.0.0';
+            }
+            foreach (['sockit', 'sockit-groups', 'sockit-posts', 'sockit-reactions'] as $name) {
+                $expected['axiomasoft/'.$name] = '0.1.0';
             }
         }
         ksort($expected);

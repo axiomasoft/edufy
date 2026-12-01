@@ -29,20 +29,33 @@ host_php86=0
 if php -r 'exit(PHP_VERSION_ID >= 80600 ? 0 : 1);' 2>/dev/null; then
   host_php86=1
 fi
-tools_mounts=()
 agelto_path=/home/vostrikov/projects/agelto/agelto
-packages_path=/home/vostrikov/projects/packages
+
+host_php_binary() {
+  local bin
+  for bin in php8.4 php php8.5 php8.6; do
+    if "$bin" -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);' 2>/dev/null; then
+      printf '%s\n' "$bin"
+      return
+    fi
+  done
+  echo 'P9.4 requires host PHP >= 8.4 for Git operations' >&2
+  return 1
+}
 
 run_tools() {
   local entrypoint="$1" var
   shift
+  local -x APP_ENV=testing APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+  local -x COMPOSER_MIRROR_PATH_REPOS=1
   # The disposable PG service has no published port. Join its Compose network even with host PHP 8.6.
   if [[ "${host_php86}" == 1 && -z "${tools_network:-}" ]]; then
     "${entrypoint}" "$@"
     return
   fi
 
-  local -a args=(run --rm -i --pull=never --user 0:0 --entrypoint "${entrypoint}" -v "$PWD:/app" -w /app)
+  configure_tools_user || return
+  local -a args=(run --rm -i --pull=never --user "${EDUFY_TOOLS_UID}:${EDUFY_TOOLS_GID}" --entrypoint "${entrypoint}" -v "$PWD:/app" -w /app)
   if [[ -n "${tools_network:-}" ]]; then
     args+=(--network "${tools_network}")
   elif [[ "${tools_need_db:-}" == 1 ]]; then
@@ -51,18 +64,12 @@ run_tools() {
   if [[ "${OUT_DIR}" == /* ]]; then
     args+=(-v "${OUT_DIR}:${OUT_DIR}")
   fi
-  args+=("${tools_mounts[@]}" -e APP_ENV=testing -e COMPOSER_ALLOW_SUPERUSER=1)
+  args+=(-e APP_ENV -e APP_KEY -e COMPOSER_MIRROR_PATH_REPOS -e COMPOSER_ALLOW_SUPERUSER=1
+    -e COMPOSER_HOME=/app/storage/hybrid/tools/composer-home -e COMPOSER_CACHE_DIR=/app/storage/hybrid/tools/composer-cache)
   while IFS= read -r var; do
     case "${var}" in
       EDUFY_DB_*|DB_*|TEST_RUN_ID|AGELTO_BASE_SHA|K1_RECEIPT_OUT|K2_RECEIPT_OUT|COMPOSER_DISABLE_NETWORK)
         args+=(-e "${var}") ;;
-      EDUFY_PRIVATE_*|\
-      AGENTOOLS_TOKEN|AZGUARD_TOKEN|BILLIUM_TOKEN|CHATOM_TOKEN|COMMERZ_TOKEN|CONTROLLM_TOKEN|\
-      PACKMAN_TOKEN|SOCKIT_TOKEN|TARIFFLER_TOKEN|TENANT_TOKEN|VAULTER_TOKEN)
-        if [[ "${entrypoint}" == php && "${1:-}" == tools/bin/fetch-private ]]; then
-          args+=(-e "${var}")
-        fi
-        ;;
     esac
   done < <(compgen -e)
   docker "${args[@]}" edufy/tools:local "$@"
@@ -113,11 +120,28 @@ prepare_disposable_db() {
   : "${EDUFY_DB_ADMIN_PASSWORD:?EDUFY_DB_ADMIN_PASSWORD must be set for PG19 checks}"
 }
 
+# An interrupted suite install can leave installed.json and the autoloader but no path packages.
+prepare_runtime_vendors() (
+  local app
+  mkdir -p storage/hybrid
+  exec 9>storage/hybrid/.suite-install.lock
+  flock -w "${EDUFY_HEAVY_LOCK_TIMEOUT:-60}" 9
+  export COMPOSER_DISABLE_NETWORK=1
+  for app in "$@"; do
+    run_tools composer --working-dir="apps/${app}" install --no-interaction --no-plugins --no-scripts --no-progress
+    run_php -r '
+      require "tools/bin/lib/test-vendor.php";
+      EdufyTools\testVendorSync(getcwd(), $argv[1]);
+      require "apps/".$argv[1]."/vendor/autoload.php";
+    ' "${app}"
+  done
+)
+
 install_clean_private() (
   local checkout="$1" workspace="$PWD" primary fallback
   cd "${checkout}"
   if [[ -z "${EDUFY_PRIVATE_LOCAL_ROOT+x}" ]]; then
-    run_php tools/bin/fetch-private
+    "${host_php}" tools/bin/fetch-private
   else
     local mirror_root manifest=architecture/manifests/private-packages.json
     mirror_root="$(cd "${workspace}" && realpath -e -- "${EDUFY_PRIVATE_LOCAL_ROOT}")"
@@ -133,22 +157,22 @@ install_clean_private() (
     done < <(jq -r '.repositories[] | [.id, (.local_dir // .id)] | @tsv' "${manifest}")
     if (( ${#primary_ids[@]} )); then
       primary="$(IFS=,; printf '%s' "${primary_ids[*]}")"
-      local -a tools_mounts=(-v "${mirror_root}:${mirror_root}:ro")
-      EDUFY_PRIVATE_LOCAL_ROOT="${mirror_root}" run_php tools/bin/fetch-private --only="${primary}"
+      EDUFY_PRIVATE_LOCAL_ROOT="${mirror_root}" "${host_php}" tools/bin/fetch-private --only="${primary}"
     fi
     if (( ${#fallback_ids[@]} )); then
       fallback="$(IFS=,; printf '%s' "${fallback_ids[*]}")"
       jq 'del(.repositories[].local_dir)' "${manifest}" > .fallback-private-manifest.json
-      local -a tools_mounts=(-v "${workspace}/.private:${workspace}/.private:ro")
       EDUFY_PRIVATE_LOCAL_ROOT="${workspace}/.private" EDUFY_PRIVATE_OFFLINE=1 \
-        run_php tools/bin/fetch-private --manifest=.fallback-private-manifest.json --only="${fallback}"
+        "${host_php}" tools/bin/fetch-private --manifest=.fallback-private-manifest.json --only="${fallback}"
     fi
   fi
-  run_php tools/bin/fetch-private --check
+  "${host_php}" tools/bin/fetch-private --check
 )
 
 # --- БЛОК 1: Чистая установка пинов в изолированном temp-каталоге (Proof 1a), workspace check и 14 locks ---
 block_1() {
+  local host_php
+  host_php="$(host_php_binary)"
   clean_dir="$(mktemp -d "${TMPDIR:-/tmp}/edufy-clean-private.XXXXXX")"
   trap 'rm -rf -- "${clean_dir}"' EXIT
 
@@ -159,8 +183,8 @@ block_1() {
   git archive "${CANDIDATE_SHA}" | tar -x -C "${clean_dir}"
   install_clean_private "${clean_dir}"
 
-  run_php tools/bin/fetch-private --check
-  bash tools/tests/fetch-private-negatives.sh
+  "${host_php}" tools/bin/fetch-private --check
+  FETCH_PRIVATE_PHP="${host_php}" bash tools/tests/fetch-private-negatives.sh
   run_php tools/bin/workspace check
   run_php tools/bin/workspace manifest --check
   local apps=(apps/*/composer.json) app
@@ -205,6 +229,11 @@ block_2() {
 # --- БЛОК 3: Pre-install freshness + PG19 Clean Install/grants/matrix на edufy_clean_${TEST_RUN_ID} И in-process K1/K2 receipts на edufy_${TEST_RUN_ID}_test (Proof 1b + 3, Audit B4 #16; Audit B5 #14, #15) ---
 block_3() {
   prepare_disposable_db
+  local owners
+  owners="$(jq -r 'select(.db.schema != null) | .id' apps/*/service.json)"
+  local -a services
+  mapfile -t services <<<"${owners}"
+  prepare_runtime_vendors "${services[@]}"
   local clean_db="edufy_clean_${TEST_RUN_ID}"
   local proofs_db="edufy_${TEST_RUN_ID}_test"
 
@@ -397,9 +426,15 @@ block_3() {
 # --- БЛОК 4: Финансовый Crash-Recovery Replay Drill (Proof 2: реальные Agelto + Tariffler + Billium) ---
 block_4() {
   prepare_disposable_db
-  local -a tools_mounts=(-v "${agelto_path}:${agelto_path}:ro")
+  prepare_runtime_vendors commerce
+  [[ "$(git -C "${agelto_path}" rev-parse HEAD)" == "${AGELTO_BASE_SHA}" ]] || { echo 'Agelto HEAD differs from preflight' >&2; return 1; }
+  # Load the committed Agelto classes even when the tools image has no Git executable.
+  local archive
+  archive="$(mktemp "${OUT_DIR}/matrix/agelto.XXXXXXXX.zip")"
+  git -C "${agelto_path}" archive --format=zip --output="$(realpath "${archive}")" "${AGELTO_BASE_SHA}" app/{Dto,Enums,Services}/Llm
   local drill_rc=0
-  run_php tools/tests/packs-int-crash-recovery-drill.php --out="${OUT_DIR}/matrix/crash-recovery-drill.json" || drill_rc=$?
+  run_php tools/tests/packs-int-crash-recovery-drill.php --agelto-archive="${archive}" --out="${OUT_DIR}/matrix/crash-recovery-drill.json" || drill_rc=$?
+  rm -f -- "${archive}"
   printf '%s\n' "${drill_rc}" > "${OUT_DIR}/matrix/crash-recovery-drill.exit"
   [[ "${drill_rc}" -eq 0 ]]
   jq -e '.ok == true and .agelto_parity == true and .tariffler_replay_zero_double_debit == true and .billium_unknown_recovered == true' \
@@ -498,13 +533,10 @@ block_6() {
   ' architecture/manifests/resource-budgets.json
   configure_tools_user
   tools/bin/gate "${EDUFY_BASE_SHA}" --full
-  # The collector compares Git worktree paths to the absolute paths recorded at preflight.
-  local -a tools_mounts=(
-    -v "${PWD}:${PWD}:ro"
-    -v "${agelto_path}:${agelto_path}:ro"
-    -v "${packages_path}:${packages_path}:ro"
-  )
-  run_php "${PWD}/tools/tests/collect-multi-repo-sha-manifest.php" \
+  # The collector reads Git worktrees at the host paths recorded in preflight.
+  local host_php
+  host_php="$(host_php_binary)"
+  "${host_php}" tools/tests/collect-multi-repo-sha-manifest.php \
     --candidate-sha="${CANDIDATE_SHA}" \
     --base-sha="${EDUFY_BASE_SHA}" \
     --agelto-base-sha="${AGELTO_BASE_SHA}" \
