@@ -236,7 +236,9 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
             $event = new IntegrationEvent($row->event_id, $row->type, $row->version, $row->aggregate_ref,
                 json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR), new DateTimeImmutable($row->occurred_at));
             for ($i = 0; $i < $copies; ++$i) {
-                $consumer->consume($event);
+                app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor(
+                    \Edufy\Kernel\Tenancy\TenantKey::platform(), fn () => $consumer->consume($event),
+                );
             }
         }
     }
@@ -541,9 +543,11 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $ref = $this->item();
         $contract = $registry->create(new CreateSubscriptionContract($this->context->channel, $this->context->currency,
             $this->context->customer, SellingPlan::recurring('monthly', 'Monthly'), [new SubscriptionLineInput('credits', $this->snapshots[(string) $ref], 1)],
-            paymentMethodRef: 'saved:card', startedAt: new DateTimeImmutable('-2 months')));
+            paymentMethodRef: 'saved:card', initialBilledAmount: $this->snapshots[(string) $ref]->basePrice, startedAt: new DateTimeImmutable('-2 months')));
         $schedule = app(BillingSchedule::class);
-        $cycle = $schedule->processCycle($schedule->forContract($contract->id)[0]->id);
+        $renewal = $schedule->forContract($contract->id)[1];
+        self::assertSame(2, $renewal->cycleNumber);
+        $cycle = $schedule->processCycle($renewal->id);
         self::assertSame(BillingCycleStatus::Billed, $cycle->status);
         self::assertNotEmpty($cycle->orderRef);
         $registry->cancel($contract->id);
@@ -575,9 +579,11 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $contract = app(SubscriptionContracts::class)->create(new CreateSubscriptionContract($this->context->channel,
             $this->context->currency, $this->context->customer, SellingPlan::recurring('monthly', 'Monthly'),
             [new SubscriptionLineInput('credits', $this->snapshots[(string) $ref], 1)],
-            paymentMethodRef: 'saved:expired', startedAt: new DateTimeImmutable('-2 months')));
+            paymentMethodRef: 'saved:expired', initialBilledAmount: $this->snapshots[(string) $ref]->basePrice, startedAt: new DateTimeImmutable('-2 months')));
         $schedule = app(BillingSchedule::class);
-        $result = $schedule->processCycle($schedule->forContract($contract->id)[0]->id);
+        $renewal = $schedule->forContract($contract->id)[1];
+        self::assertSame(2, $renewal->cycleNumber);
+        $result = $schedule->processCycle($renewal->id);
         self::assertContains($result->status, [BillingCycleStatus::Retrying, BillingCycleStatus::Failed]);
         self::assertNull($result->orderRef);
     }

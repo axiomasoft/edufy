@@ -206,7 +206,7 @@ function expectedWireEnv(string $id, array $manifest): array
     if ($id === 'student') {
         $owners[] = 'ai';
     }
-    $expected = [];
+    $expected = $id === 'government' ? ['GOVERNMENT_AI_CREDENTIAL_SHA256'] : [];
     if (in_array($id, ['government', 'identity'], true)) {
         $expected[] = strtoupper($id).'_SCHOOL_CREDENTIAL_SHA256';
     }
@@ -286,7 +286,7 @@ function violations(array $config, array $expected): array
         }
         foreach (['GOVERNMENT_SCHOOL_CREDENTIAL', 'GOVERNMENT_COMMERCE_CREDENTIAL', 'SCHOOL_FILES_CREDENTIAL',
             'FILES_WIRE_SCHOOL_CREDENTIAL', 'STUDENT_AI_SERVICE_CREDENTIAL', 'ADMIN_IDENTITY_SERVICE_CREDENTIAL',
-            'GOVERNMENT_SCHOOL_CREDENTIAL_SHA256', 'IDENTITY_SCHOOL_CREDENTIAL_SHA256'] as $key) {
+            'GOVERNMENT_AI_CREDENTIAL_SHA256', 'GOVERNMENT_SCHOOL_CREDENTIAL_SHA256', 'IDENTITY_SCHOOL_CREDENTIAL_SHA256'] as $key) {
             if (! in_array($key, $wire, true)) {
                 $check(! array_key_exists($key, $env), "$name.$key");
             }
@@ -430,8 +430,8 @@ foreach (services() as $id => $manifest) {
         }
     }
 }
-if ($counts !== ['http' => 14, 'worker' => 12, 'scheduler' => 11, 'realtime' => 1, 'console' => 14]
-    || isset($expected['public-scheduler']) || array_keys($profiled) !== ['community-realtime']) {
+if ($counts !== ['http' => 14, 'worker' => 12, 'scheduler' => 12, 'realtime' => 1, 'console' => 14]
+    || ! isset($expected['public-scheduler']) || array_keys($profiled) !== ['community-realtime']) {
     echo "manifests.role_matrix\n";
     exit(1);
 }
@@ -459,7 +459,7 @@ $negative = [
     'ai-http.AI_PLATFORM_ACK_DIRECTORY_CREDENTIAL' => static function (array &$s): void { unset($s['ai-http']['environment']['AI_PLATFORM_ACK_DIRECTORY_CREDENTIAL']); },
     'platform-http.PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256' => static function (array &$s): void { unset($s['platform-http']['environment']['PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256']); },
     'pgsql.PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256' => static function (array &$s): void { $s['pgsql']['environment']['PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256'] = getenv('PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256'); },
-    'public-scheduler.unexpected' => static function (array &$s): void { $s['public-scheduler'] = []; },
+    'student-scheduler.unexpected' => static function (array &$s): void { $s['student-scheduler'] = []; },
     'ai-scheduler.service' => static function (array &$s): void { unset($s['ai-scheduler']); },
     'student-http.DB' => static function (array &$s): void { $s['student-http']['environment']['DB_PASSWORD'] = 'foreign'; },
     'school-worker.read_only' => static function (array &$s): void { unset($s['school-worker']['read_only']); },
@@ -484,5 +484,5 @@ foreach ($negative as $property => $mutate) {
         exit(1);
     }
 }
-echo "compose-prod-hardening: both secret modes, 14 HTTP budgets, CLI memory, trusted proxy policy, read-only OPcache, 14 nocopy volumes, 14 SIGQUIT and 23 SIGTERM default roles, scoped wire env, Community Reverb process, rollout settings and ".count($negative)." negative fixtures passed\n";
+echo "compose-prod-hardening: both secret modes, 14 HTTP budgets, CLI memory, trusted proxy policy, read-only OPcache, 14 nocopy volumes, 14 SIGQUIT and 24 SIGTERM default roles, scoped wire env, Community Reverb process, rollout settings and ".count($negative)." negative fixtures passed\n";
 PHP

@@ -165,7 +165,8 @@ final class OwnerApplications
 
         return array_replace($env, $extra, ['EDUFY_TEST_APP' => dirname(__DIR__, 2).'/apps/'.$service,
             'DB_USERNAME' => $runtime['username'], 'DB_PASSWORD' => $runtime['password'], 'DB_SCHEMA' => $service,
-            'EDUFY_TEST_DB_OWNER' => $runtime['database_owner'], 'EDUFY_TEST_DATABASE' => 'guarded']);
+            'EDUFY_TEST_DB_OWNER' => $runtime['database_owner'], 'EDUFY_TEST_DATABASE' => 'guarded',
+            'TEST_QUEUE_MODE' => $extra['TEST_QUEUE_MODE'] ?? 'database']);
     }
 
     public function stop(): void

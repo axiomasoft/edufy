@@ -30,7 +30,7 @@ use Billium\Execution\Enums\Fiscal\{FiscalIntentState, FiscalOperationKind, Fisc
 use Billium\Execution\Internal\Authority\AuthorityClaims;
 use Billium\Execution\Internal\Identity\PaymentIdentity;
 use Billium\Execution\Internal\Merchants\DatabaseMerchantRegistry;
-use Billium\Ledger\Contracts\{Ledger, LedgerQueries, LedgerParticipants};
+use Billium\Ledger\Contracts\{Ledger, LedgerQueries};
 use Billium\Ledger\Data\Invoices\{CreateInvoice, InvoiceLineInput, IssueInvoice};
 use Billium\Ledger\Data\Obligations\RecordObligation;
 use Billium\Ledger\Data\Runtime\BillingAccountScope;
@@ -318,10 +318,7 @@ final class BilliumPaymentAndFiscalExecutionTest extends TestCase
         $ledger->recordObligation(new RecordObligation('record',$account,'debt','basis','buyer','component',$this->amount,'sha256:'.str_repeat('a',64)))->orThrow();
         $ledger->createInvoice(new CreateInvoice('draft',$account,'invoice','buyer',[new InvoiceLineInput('debt',2200)]))->orThrow();
         $ledger->issueInvoice(new IssueInvoice('issue',$account,'invoice'))->orThrow();
-        $runner->run(new OperationSpec('ledger.declare_fixture_intent', $scope->sellerRef, 'test', FinancialMode::Active,
-            ModuleOperationClass::NewIntent, ['ledger', 'platform'], financialScope: $selection),
-            fn (TransactionContext $ctx) => app(LedgerParticipants::class)->declareSettlementIntent($ctx,
-                new DeclareSettlementIntent('declare', $account, 'intent', 'RUB', ['debt'])))->orThrow();
+        $ledger->declareSettlementIntent(new DeclareSettlementIntent('declare', $account, 'intent', 'RUB', ['debt']))->orThrow();
         $wire = (new Codec)->decode(json_encode(['schema'=>'payment.execute.v1','commandKey'=>(string) Str::uuid(),
             'installationRef'=>$scope->installationRef,'sellerRef'=>$scope->sellerRef,'environment'=>'test','operationRef'=>'pay','operationKind'=>'charge',
             'source'=>['context'=>'checkout','intentRef'=>'intent','orderRef'=>'order'],'executionProfile'=>$profile,'routingEpoch'=>1,

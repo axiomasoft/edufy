@@ -266,11 +266,17 @@ final class TarifflerP61Fixture
         $this->ministry = (string) Str::uuid7();
     }
 
-    public function install(): void
+    public function install(bool $schoolSpace = false): void
     {
         BilliumPgFixture::install();
         DB::setDefaultConnection('commerce');
-        app()->call([new TarifflerCatalogSeeder, 'run']);
+        $seeder = new TarifflerCatalogSeeder;
+        if ($schoolSpace) {
+            $space = (string) Str::uuid7();
+            config(['tariffler.space_id' => $space]);
+            $seeder = new TarifflerCatalogSeeder($space, new Ref('edufy', 'school', $this->school));
+        }
+        app()->call([$seeder, 'run']);
         $this->bindOwners();
     }
 
@@ -287,6 +293,8 @@ final class TarifflerP61Fixture
         $verifier = new EdufyAuthorityVerifier($this->ownerClient(...), $tutors, app(EdufyCoverageEvidence::class));
         app()->instance(EdufyAuthorityVerifier::class, $verifier);
         app()->instance(AuthorityVerifier::class, $verifier);
+        // ReserveUsage retains the verifier from its first resolution in this worker.
+        app()->forgetInstance(ReserveUsage::class);
     }
 
     public function query(string $context, string $type, string $subject): AccessQuery

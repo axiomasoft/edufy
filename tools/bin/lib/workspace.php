@@ -32,6 +32,9 @@ function productionWireSettings(string $id, array $manifest): array
     sort($owners, SORT_STRING);
 
     $settings = [];
+    if ($id === 'government') {
+        $settings['GOVERNMENT_AI_CREDENTIAL_SHA256'] = productionEnv('GOVERNMENT_AI_CREDENTIAL_SHA256', '');
+    }
     if (in_array($id, ['government', 'identity'], true)) {
         $name = strtoupper($id).'_SCHOOL_CREDENTIAL_SHA256';
         $settings[$name] = productionEnv($name, '');

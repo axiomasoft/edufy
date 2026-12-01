@@ -23,8 +23,11 @@ use Showcase\Domain\Models\Site;
 use Showcase\Infrastructure\Clients\Commerce\HttpSchoolStorefrontClient;
 use Showcase\Infrastructure\Clients\Community\HttpPublicPosts;
 
+require_once dirname(__DIR__, 5).'/tools/testing/AdmitsFixtureCapabilities.php';
+
 final class SchoolPortalStorefrontAndSocialTest extends ServiceTestCase
 {
+    use \Edufy\Tools\Testing\AdmitsFixtureCapabilities;
     use RefreshDatabase;
 
     private const SCHOOL = '01920000-0000-7000-8000-000000000001';
@@ -44,6 +47,7 @@ final class SchoolPortalStorefrontAndSocialTest extends ServiceTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->admitFixtureCapabilities('public.showcase.private_site_lookup');
         $tenant = app(TenantContext::class);
         $tenant->runFor(new TenantKey('school', self::SCHOOL), fn () => Site::factory()->create([
             'school_id' => self::SCHOOL, 'slug' => 'public-school', 'title' => 'Published School', 'is_published' => true, 'published_at' => now(),

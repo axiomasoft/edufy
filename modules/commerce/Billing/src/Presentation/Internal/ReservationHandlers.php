@@ -335,9 +335,12 @@ final readonly class ReservationHandlers
         $from = new DateTimeImmutable($route->created_at);
         $revision = $kind === 'refund' ? $p['predecessor_revision'] + 1 : 1;
         $factId = $kind === 'overdraft' ? 'cllm:overdraft_fact:'.$id : 'cllm:fact:'.$id;
+        // A preapproved overdraft is a separate billable fact. Tariffler keys an
+        // unreserved line by fact ID when it has no reservation work reference.
+        $workRef = $kind === 'overdraft' ? null : $reservation->work_ref;
         $fact = new UsageFact(new Ref('edufy', 'service', 'ai'), $factId, $kind === 'overdraft' ? null : $route->attempt,
             $this->meter(), 'credit', $amount, $from, $from->modify('+1 microsecond'), new Ref('edufy', 'usage', $id),
-            breakdown: $p['confirmed_breakdown'] ?? [], workRef: $reservation->work_ref, revision: $revision,
+            breakdown: $p['confirmed_breakdown'] ?? [], workRef: $workRef, revision: $revision,
             predecessorDigest: $p['predecessor_digest'] ?? null);
         $service = $kind === 'refund' ? app(CorrectUsage::class) : app(SettleUsage::class);
         if ($kind === 'overdraft') {

@@ -44,8 +44,7 @@ final class JurisdictionAuthorityOwnerTest extends ServiceTestCase
         $this->artisan('migrate:fresh')->assertSuccessful();
         OwnerRuntimeFixture::connect();
         self::assertSame('government_runtime', $this->pdo()->query('SELECT session_user')->fetchColumn());
-        self::assertGreaterThanOrEqual(160000, (int) $this->pdo()->query('SHOW server_version_num')->fetchColumn());
-        self::assertLessThan(170000, (int) $this->pdo()->query('SHOW server_version_num')->fetchColumn());
+        self::assertSame(19, intdiv((int) $this->pdo()->query('SHOW server_version_num')->fetchColumn(), 10000));
         $this->school = (string) Str::uuid7();
         $this->actor = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR)[0];
         $this->ministry = Ministry::factory()->create()->id;

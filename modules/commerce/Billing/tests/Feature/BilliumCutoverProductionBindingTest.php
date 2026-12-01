@@ -43,10 +43,12 @@ trait BilliumCommerceScenario
             config(['database.connections.commerce.password' => $runnerRuntimePassword]);
             DB::purge('commerce');
         }
-        $this->fixtureOwner = DB::getDefaultConnection();
+        // The scenario may already have selected commerce_runtime for another fixture.
+        $this->fixtureOwner = 'pgsql';
         DB::connection($this->fixtureOwner)->transaction(function (): void {
-            DB::connection($this->fixtureOwner)->statement('SET LOCAL ROLE commerce_migrator');
-            self::assertSame(0, Artisan::call('billium:event-contracts:register', ['--database' => $this->fixtureOwner]));
+            DB::connection($this->fixtureOwner)->statement('SET LOCAL ROLE commerce_owner');
+            $exit = Artisan::call('billium:event-contracts:register', ['--database' => $this->fixtureOwner]);
+            self::assertSame(0, $exit, Artisan::output());
         });
         DB::setDefaultConnection('commerce');
         $this->directory = sys_get_temp_dir().'/p54-'.Str::uuid();

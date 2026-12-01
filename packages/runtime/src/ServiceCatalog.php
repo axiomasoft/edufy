@@ -17,7 +17,7 @@ final class ServiceCatalog
 {
     public static function path(string $file): string
     {
-        $app = base_path('bootstrap/catalog/'.$file);
+        $app = app()->bootstrapPath('catalog/'.$file);
 
         return is_file($app) ? $app : base_path('architecture/manifests/'.$file);
     }

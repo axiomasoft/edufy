@@ -54,26 +54,28 @@ final class TarifflerCatalogSeeder extends Seeder
         'b2c_tutor' => ['Tutor', 'hard_stop', ['tutoring.live_sessions', 'tutoring.private_tutor_access']],
     ];
 
+    public function __construct(private readonly string $space = self::SPACE, private readonly ?Ref $seller = null) {}
+
     public function run(CatalogStore $catalog, ConfigureFunding $funding, PublishPlanVersion $publish): void
     {
         $db = $catalog->connection();
         $db->transaction(function () use ($db, $catalog, $funding, $publish): void {
             $db->table('trf_spaces')->insertOrIgnore([
-                'id' => self::SPACE,
-                'seller_namespace' => 'edufy',
-                'seller_type' => 'platform',
-                'seller_external_id' => 'edufy',
+                'id' => $this->space,
+                'seller_namespace' => $this->seller?->namespace ?? 'edufy',
+                'seller_type' => $this->seller?->type ?? 'platform',
+                'seller_external_id' => $this->seller?->externalId ?? 'edufy',
                 'environment' => config('edufy-billing-host.environment', 'test'),
                 'namespace' => 'edufy',
                 'space_key' => 'edufy_prod',
             ]);
-            $db->table('trf_spaces')->where('id', self::SPACE)->lockForUpdate()->first();
+            $db->table('trf_spaces')->where('id', $this->space)->lockForUpdate()->first();
 
             $meters = $this->meters($funding);
             $features = [];
             foreach (self::FEATURES as $feature => $definition) {
                 $db->table('trf_features')->insertOrIgnore([
-                    'space_id' => self::SPACE,
+                    'space_id' => $this->space,
                     'id' => (string) Str::uuid(),
                     'feature_key' => $feature,
                     'definition_version' => 1,
@@ -85,27 +87,27 @@ final class TarifflerCatalogSeeder extends Seeder
                     'config_schema_version' => '1',
                 ]);
                 $features[$feature] = $db->table('trf_features')->where([
-                    'space_id' => self::SPACE, 'feature_key' => $feature, 'definition_version' => 1,
+                    'space_id' => $this->space, 'feature_key' => $feature, 'definition_version' => 1,
                 ])->value('id');
             }
 
             foreach (self::FAMILIES as $family => [$title, $overage, $specific]) {
                 $db->table('trf_plans')->insertOrIgnore([
-                    'space_id' => self::SPACE, 'id' => (string) Str::uuid(),
+                    'space_id' => $this->space, 'id' => (string) Str::uuid(),
                     'plan_key' => $family, 'family_key' => $family, 'title' => $title,
                 ]);
-                $planId = $db->table('trf_plans')->where(['space_id' => self::SPACE, 'plan_key' => $family])->value('id');
-                $version = $db->table('trf_plan_versions')->where(['space_id' => self::SPACE, 'plan_id' => $planId, 'version' => 1])->first();
+                $planId = $db->table('trf_plans')->where(['space_id' => $this->space, 'plan_key' => $family])->value('id');
+                $version = $db->table('trf_plan_versions')->where(['space_id' => $this->space, 'plan_id' => $planId, 'version' => 1])->first();
                 if ($version !== null && $version->state !== 'draft') {
                     continue;
                 }
                 $terms = $this->terms($family, $overage, $specific, $features, $meters);
-                $id = $version->id ?? $catalog->createDraft(self::SPACE, $planId, 1, terms: $terms);
-                $revision = ($catalog->version($db, self::SPACE, $id)
+                $id = $version->id ?? $catalog->createDraft($this->space, $planId, 1, terms: $terms);
+                $revision = ($catalog->version($db, $this->space, $id)
                     ?? throw new LogicException('Missing draft for tariff family '.$family))->draft_revision;
                 $key = 'edufy:catalog:v1:publish:'.$family;
-                $reply = $publish->publish(self::SPACE, $id, $revision, $key,
-                    $this->proof(PublishPlanVersion::ACTION, $id, $key, $revision, $publish->input(self::SPACE, $id)));
+                $reply = $publish->publish($this->space, $id, $revision, $key,
+                    $this->proof(PublishPlanVersion::ACTION, $id, $key, $revision, $publish->input($this->space, $id)));
                 if ($reply->rejection !== null) {
                     throw new LogicException('Unable to publish tariff family '.$family.': '.$reply->rejection);
                 }
@@ -204,8 +206,8 @@ final class TarifflerCatalogSeeder extends Seeder
     {
         $source = new Ref('edufy', 'service', 'commerce');
 
-        return new AdminProof($source, $source, self::SPACE, $action, $resource, $key,
-            AdminProof::digest($source, $source, self::SPACE, $action, $resource, $key, $revision, $input),
+        return new AdminProof($source, $source, $this->space, $action, $resource, $key,
+            AdminProof::digest($source, $source, $this->space, $action, $resource, $key, $revision, $input),
             new DateTimeImmutable('+60 seconds'));
     }
 }

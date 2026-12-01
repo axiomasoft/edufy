@@ -37,8 +37,11 @@ use Psr\Http\Message\RequestInterface;
 use RuntimeException;
 use Symfony\Component\Process\Process;
 
+require_once dirname(__DIR__, 5).'/tools/testing/AdmitsFixtureCapabilities.php';
+
 final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
 {
+    use \Edufy\Tools\Testing\AdmitsFixtureCapabilities;
     use CommittedDatabase;
 
     private const TENANT = 'platform:installation';
@@ -57,6 +60,9 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
     {
         parent::setUp();
 
+        $this->admitFixtureCapabilities('community.application.messengerevents.publish');
+        config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true]);
+        $this->app->register(\Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider::class);
         $this->actor = CallContext::uuid();
         $this->outsider = CallContext::uuid();
         $this->wireSecret = bin2hex(random_bytes(24));
@@ -337,7 +343,7 @@ final class ReverbRealtimeFixture
         $redis = (new PhpRedisConnector)->connect($config['reverb.servers.reverb.scaling']['server'], []);
         $channel = $config['reverb.servers.reverb.scaling']['channel'];
         for ($i = 0; $i < 100 && $this->process->isRunning(); $i++) {
-            if (($redis->pubsub('numsub', $channel)[$channel] ?? 0) > 0) {
+            if (($redis->pubsub('numsub', [$channel])[$channel] ?? 0) > 0) {
                 return $this->address;
             }
             usleep(50_000);

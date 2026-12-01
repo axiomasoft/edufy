@@ -61,8 +61,11 @@ use Messenger\Infrastructure\Chatom\ReleaseHeldCommand;
 use Messenger\Infrastructure\Erasure\MessengerErasureHandler;
 use Psr\Http\Message\RequestInterface;
 
+require_once dirname(__DIR__, 5).'/tools/testing/AdmitsFixtureCapabilities.php';
+
 final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
 {
+    use \Edufy\Tools\Testing\AdmitsFixtureCapabilities;
     use CommittedDatabase;
 
     protected function setUp(): void
@@ -90,7 +93,12 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
                 self::assertSame($phases, array_column($stages, 'phase'));
                 self::assertSame([Effects::None, Effects::None, Effects::None, Effects::Db], array_column($stages, 'effects'));
             }
-            self::assertStringNotContainsString('ValidateTariffEntitlementStage', implode("\n", $pipelines->describe()));
+            foreach (['message.send', 'message.edit'] as $operation) {
+                $admissions = array_filter($pipelines->get($operation)->stages,
+                    static fn ($stage) => $stage->effects === Effects::Admission && $stage->phase === Phase::Authorize
+                        && $stage->handler === \Messenger\Infrastructure\Chatom\Stages\ValidateTariffEntitlementStage::class);
+                self::assertCount(1, $admissions);
+            }
             foreach (app('router')->getRoutes() as $route) {
                 self::assertFalse(str_starts_with($route->getName() ?? '', 'chatom.'));
             }
@@ -149,6 +157,7 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
 
     public function test_moderator_hide_and_held_release_commit_through_their_pipelines(): void
     {
+        $this->admitFixtureCapabilities('community.application.messengerevents.publish');
         $this->platform(function (): void {
             $space = SpaceId::from('default');
             $reviewer = ActorRef::of('account', (string) Str::uuid7());

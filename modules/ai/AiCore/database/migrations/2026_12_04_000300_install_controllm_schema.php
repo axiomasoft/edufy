@@ -14,7 +14,7 @@ return new class extends Migration
     {
         OwnerAdmission::require('ai.migrations.execute');
         if (config('packman.schema.auto_load_migrations') !== false || ControLLMSchema::current() !== 'ai'
-            || DB::scalar('SELECT current_schema()') !== 'ai' || DB::scalar('SELECT session_user') !== 'ai_migrator') {
+            || DB::scalar('SELECT current_schema()') !== 'ai' || ! $this->installationLogin()) {
             throw new LogicException('ControLLM requires the AiCore migrator and host-managed migrations.');
         }
         foreach (app('migrator')->paths() as $path) {
@@ -65,6 +65,23 @@ return new class extends Migration
             DROP COLUMN provider_attempt, DROP COLUMN physical_call_id, DROP COLUMN dispatch_request, DROP COLUMN dispatch_fence, DROP COLUMN dispatch_state_version,
             DROP COLUMN provider_receipt');
         $this->packageMigration()->down();
+    }
+
+    private function installationLogin(): bool
+    {
+        if (DB::scalar('SELECT session_user') === 'ai_migrator') {
+            return true;
+        }
+
+        // RefreshDatabase migrates as the owner of the guarded module-suite database.
+        $run = getenv('TEST_RUN_ID');
+        return app()->environment('testing') && getenv('EDUFY_TEST_DATABASE') === 'guarded'
+            && is_string($run) && preg_match('/\A[a-z][a-z0-9_]{0,31}\z/', $run)
+            && DB::scalar(<<<'SQL'
+                SELECT EXISTS (SELECT FROM pg_catalog.pg_database WHERE datname = current_database()
+                    AND datname = ? AND pg_catalog.pg_get_userbyid(datdba) = session_user
+                    AND pg_catalog.shobj_description(oid, 'pg_database') = ?)
+                SQL, ['edufy_'.$run.'_test', 'edufy-test-run:'.$run]);
     }
 
     private function packageMigration(): Migration

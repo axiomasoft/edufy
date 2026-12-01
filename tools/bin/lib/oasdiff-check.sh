@@ -83,7 +83,7 @@ if [[ "$bin_overridden" == 1 || -n "$oasdiff_bin" ]]; then
   [[ -f "$oasdiff_bin" && -x "$oasdiff_bin" ]] || die "binary is not executable: $oasdiff_bin"
   [[ "$oasdiff_bin" == */* ]] || oasdiff_bin="./$oasdiff_bin"
 else
-  cache_dir=storage/hybrid/tools/bin
+  cache_dir="${EDUFY_OASDIFF_CACHE_DIR:-storage/hybrid/tools/bin}"
   oasdiff_bin="$cache_dir/oasdiff-${pin[0]}"
   mkdir -p "$cache_dir"
   # Hold the lock while using the binary so another manifest cannot replace it mid-check.
@@ -94,6 +94,9 @@ else
     cached_sha="$(cat -- "$oasdiff_bin.sha256")"
   fi
   if [[ ! -f "$oasdiff_bin" || ! -x "$oasdiff_bin" || "$cached_sha" != "$expected_sha256" ]]; then
+    if [[ "${EDUFY_PRIVATE_OFFLINE:-0}" == 1 && "${EDUFY_OASDIFF_ARCHIVE_URL:-}" != file://* ]]; then
+      die "offline cache miss for ${pin[2]}; provide EDUFY_OASDIFF_BIN, a populated EDUFY_OASDIFF_CACHE_DIR, or a pinned file:// archive"
+    fi
     install_oasdiff
   fi
 fi

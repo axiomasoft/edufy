@@ -90,7 +90,7 @@ final class MultiLevelQuotaDelegationAndSpilloverTest extends ServiceTestCase
 
     public function test_school_tutor_requires_current_role_and_verified_tutor_profile(): void
     {
-        $f = new DelegationFixture;
+        $f = new DelegationFixture(schoolSpace: true);
         $pool = $f->ministry('100');
         $school = 'school:'.$f->owner->school;
         $f->edge($f->root, $school, '60');
@@ -124,7 +124,7 @@ final class MultiLevelQuotaDelegationAndSpilloverTest extends ServiceTestCase
 
     public function test_private_school_limits_and_family_wallet_are_isolated_by_context(): void
     {
-        $f = new DelegationFixture;
+        $f = new DelegationFixture(schoolSpace: true);
         $f->ministry('100');
         $f->owner->delegated = false;
         $school = 'school:'.$f->owner->school;
@@ -207,7 +207,8 @@ final class MultiLevelQuotaDelegationAndSpilloverTest extends ServiceTestCase
                 self::assertSame([1, 2], [$f->prepared, $f->attempts]);
                 $replay = $f->reserve('1', $operation);
                 self::assertSame('true', $replay->headers['Edufy-Idempotent-Replay']);
-                self::assertSame($f->ok($ok), $f->ok($replay));
+                self::assertSame(\Tariffler\Core\Data\CanonicalJson::encode($f->ok($ok)),
+                    \Tariffler\Core\Data\CanonicalJson::encode($f->ok($replay)));
                 self::assertSame(1, $f->prepared);
             }
         }
@@ -261,10 +262,10 @@ final class DelegationFixture
     private readonly ContractCatalog $catalog;
     private const TOKEN = 'commerce-delegation-fixture-internal-token';
 
-    public function __construct()
+    public function __construct(bool $schoolSpace = false)
     {
         $this->owner = new TarifflerP61Fixture;
-        $this->owner->install();
+        $this->owner->install($schoolSpace);
         $this->from = (new DateTimeImmutable('-1 minute'))->format(DATE_ATOM);
         $this->meter = DB::table('trf_meters')->where(['space_id' => config('tariffler.space_id'), 'meter_key' => 'ai.credits'])->value('id');
         $tutors = new readonly class($this) implements VerifiedAuthorPort {
@@ -363,7 +364,9 @@ final class DelegationFixture
     {
         $id = (string) Str::uuid7();
         $db = DB::connection('pgsql');
-        $db->table('commerce.bil_legal_entities')->insert(['id' => $id, 'owner_type' => 'school', 'owner_id' => $this->owner->school,
+        $db->table('identity.users')->insert(['id' => $this->owner->actor, 'name' => 'Verifier',
+            'email' => $this->owner->actor.'@example.test', 'password' => 'unused']);
+        DB::connection('commerce')->table('bil_legal_entities')->insert(['id' => $id, 'owner_type' => 'school', 'owner_id' => $this->owner->school,
             'entity_kind' => 'state_budget_institution', 'legal_name' => 'P6.2 school', 'inn' => '7701234567', 'kpp' => '770101001',
             'tax_regime' => 'osno', 'status' => 'verified', 'verified_by' => $this->owner->actor, 'verified_at' => now()]);
         $db->table('commerce.bil_billing_profiles')->insert(['id' => (string) Str::uuid7(), 'legal_entity_id' => $id,

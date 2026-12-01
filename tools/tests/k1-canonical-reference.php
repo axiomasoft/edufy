@@ -329,6 +329,9 @@ $check(in_array($race, ['40P01', '55P03'], true), 'opposite account order deadlo
 $sorted = k1Race($root, 'sorted', $raceLow, $raceHigh);
 $check($sorted === 'OK', 'sorted account order commits ('.$sorted.')');
 
+// K2 reapplies school-owner grants in the same disposable database.
+$admin->exec('DROP TABLE school.k1_probe');
+
 $receiptOut = getenv('K1_RECEIPT_OUT');
 if ($receiptOut !== false && $receiptOut !== '' && $failed === 0) {
     $directory = dirname($receiptOut);

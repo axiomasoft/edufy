@@ -27,7 +27,7 @@ final class BilliumPgFixture
 
     public static function install(): void
     {
-        $db = DB::connection();
+        $db = DB::connection('pgsql');
         if (self::$env === []) {
             $run = getenv('TEST_RUN_ID');
             $name = $db->scalar('SELECT current_database()');
@@ -51,9 +51,15 @@ final class BilliumPgFixture
                 'EDUFY_DB_ADMIN_PASSWORD' => $db->getConfig('password'),
             ];
             $roles = json_decode(self::command('roles'), true, flags: JSON_THROW_ON_ERROR)['roles'];
+            // Reprovisioning must preserve the LOGINs the runner issued to sibling owner fixtures.
+            $runtimes = json_decode(getenv('EDUFY_TEST_RUNTIME_APPS') ?: '{}', true, flags: JSON_THROW_ON_ERROR);
+            $passwords = array_column($runtimes, 'password', 'username');
+            if ($runtime = getenv('EDUFY_TEST_OWNER_RUNTIME')) {
+                $passwords[$runtime] = getenv('EDUFY_TEST_OWNER_PASSWORD');
+            }
             foreach ($roles as $role) {
                 if ($role['login']) {
-                    self::$env['EDUFY_DB_PASSWORD_'.strtoupper($role['role'])] = bin2hex(random_bytes(24));
+                    self::$env['EDUFY_DB_PASSWORD_'.strtoupper($role['role'])] = $passwords[$role['role']] ?? bin2hex(random_bytes(24));
                 }
             }
             self::command('provision');

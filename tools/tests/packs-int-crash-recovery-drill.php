@@ -43,7 +43,6 @@ use Tariffler\Core\Enums\RuleState;
 use Tariffler\Core\Storage\CatalogStore;
 use Tariffler\Quotas\Contracts\BillingRouteSupport;
 use Tariffler\Quotas\Data\BillingRouteProof;
-use Tariffler\Quotas\Delivery\RecordSourceInput;
 use Tariffler\Quotas\Enums\ReservationState;
 use Tariffler\Quotas\Funding\ConfigureFunding;
 use Tariffler\Quotas\Funding\FundingCalendar;
@@ -250,8 +249,13 @@ function provisionQuota(TarifflerP61Fixture $fixture): array
         ConfigureFunding::consentInput(...$args)), 0, ...$args);
     demand($consent->resultCode === CommandResultCode::Succeeded, 'Cannot establish postpaid consent');
     $window = (string) Str::uuid7();
-    app(RecordSourceInput::class)->registerWindow($space, $window, $window, $window, $from,
-        new DateTimeImmutable('+1 hour'), [$school], ['ai-'.$window => new Ref('edufy', 'service', 'ai')]);
+    // capture_v2 settles a synchronous signed receipt. A partitioned feed window
+    // requires an additional supplier sequence that this operation does not carry.
+    DB::table('trf_stream_windows')->insert([
+        'space_id' => $space, 'id' => $window, 'export_partition' => $window, 'period_ref' => $window,
+        'starts_at' => $from, 'ends_at' => new DateTimeImmutable('+1 hour'),
+        'basis_refs' => \Tariffler\Core\Data\CanonicalJson::encode([$school]),
+    ]);
     app()->instance(BillingRouteSupport::class, new readonly class($school, $meter, $price) implements BillingRouteSupport
     {
         public function __construct(private Ref $basis, private string $meter, private Ref $price) {}
@@ -262,7 +266,7 @@ function provisionQuota(TarifflerP61Fixture $fixture): array
 
             return $basis->key() === $this->basis->key() && $meter === $this->meter && $unit === 'credit'
                 && $priceRef->key() === $this->price->key()
-                ? new BillingRouteProof('p94-v1', new DateTimeImmutable('+1 hour'), []) : null;
+                ? new BillingRouteProof('p94-v1', new DateTimeImmutable('+1 hour'), ['mappingRef' => 'p94:'.$this->basis->externalId]) : null;
         }
     });
     app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CreditAccount::factory()->create([
@@ -425,8 +429,10 @@ function wireEvidence(string $root, string $scratch, ?string $ageltoArchive): ar
     ];
     demand($balance() === ['50', '60'], 'Wrong included/postpaid debit split');
     $again = $call('record_overdraft_v2', $overdraft, $settleId);
-    demand($again->replayed && $again->data['result'] === $settled && $balance() === ['50', '60'],
+    demand($again->replayed && CanonicalJson::encode($again->data['result']) === CanonicalJson::encode($settled) && $balance() === ['50', '60'],
         'Replay duplicated a debit');
+    $exported = DB::table('trf_outbox')->where('space_id', $space)->orderBy('out_seq')->pluck('quantity')->all();
+    demand(array_map('strval', $exported) === ['50', '10'], 'Capture and overdraft must each export one billable line');
 
     return [
         'reservation_id' => $id, 'initial_fence' => $held['fence'], 'dispatch_fence' => $fence,

@@ -117,7 +117,7 @@ try {
         'APP_PACKAGES_CACHE' => $scratch.'/packages.php',
         'DB_CONNECTION' => 'pgsql', 'DB_HOST' => $host, 'DB_PORT' => $port, 'DB_SCHEMA' => 'files',
         'DB_DATABASE' => $database, 'DB_USERNAME' => 'files_runtime', 'DB_PASSWORD' => requiredEnv('EDUFY_DB_PASSWORD_FILES_RUNTIME'),
-        'FILES_STORAGE_DRIVER' => 'local', 'FILES_STORAGE_LOCAL_ROOT' => $scratch.'/objects',
+        'QUEUE_CONNECTION' => 'database', 'FILES_STORAGE_DRIVER' => 'local', 'FILES_STORAGE_LOCAL_ROOT' => $scratch.'/objects',
     ] as $name => $value) {
         putenv("{$name}={$value}");
         $_SERVER[$name] = $_ENV[$name] = $value;
