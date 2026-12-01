@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Showcase\Application\Enrollment;
 
+use Closure;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\CarrierScope;
@@ -22,8 +23,9 @@ final readonly class ActivateRequest
 {
     public const string EVENT = 'showcase.enrollment.activated';
 
+    /** @param EnrollmentService|Closure(): EnrollmentService $enrollments */
     public function __construct(
-        private EnrollmentService $enrollments,
+        private EnrollmentService|Closure $enrollments,
         private ShowcaseWriter $writer,
         private EnrollmentVaultSynchronizer $vault,
         private TenantContext $tenant,
@@ -106,7 +108,8 @@ final readonly class ActivateRequest
             $this->vault->ensureFolder($custody['school_id'], $requestId, $custody['folder_operation_id'], $actorId);
         }
 
-        $enrollment = $this->enrollments->activate(
+        $enrollments = $this->enrollments instanceof Closure ? ($this->enrollments)() : $this->enrollments;
+        $enrollment = $enrollments->activate(
             studentId: $studentId,
             schoolId: $custody['school_id'],
             educationForm: $educationForm,

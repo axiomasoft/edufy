@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Showcase;
 
+use Closure;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
@@ -67,8 +68,11 @@ final class ShowcaseServiceProvider extends ServiceProvider
         ));
         $this->app->scoped(ApproveRequest::class);
         $this->registerCrmEvent();
+        // The saga resolves its School port after recording activation custody and securing the vault folder.
+        $this->app->when(ActivateRequest::class)->needs('$enrollments')
+            ->give(fn (): Closure => fn (): EnrollmentService => $this->app->make(EnrollmentService::class));
         $this->app->bind(EnrollmentService::class, fn (): EnrollmentService => new HttpEnrollmentService(
-            fn (): WireClient => $this->schoolClient(), $this->app->make(TenantContext::class),
+            $this->schoolClient(), $this->app->make(TenantContext::class),
             static fn (string $schoolId, ?string $operationId = null): CallContext => new CallContext(
                 operationId: $operationId ?? CallContext::uuid(),
                 correlationId: CallContext::uuid(),
