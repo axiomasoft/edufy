@@ -20,9 +20,7 @@ function expectFailure(callable $action, string $message): void
 }
 
 $scenarios = loadScenarioManifest(root().'/'.MANIFEST);
-$matrix = explode('## 3.', explode('## 2.', file_get_contents(root().'/plan/core-ench/acceptance-matrix.md'), 2)[1], 2)[0];
-preg_match_all('/^\| `([a-z_]+)` \|/m', $matrix, $matches);
-requireCondition(array_keys($scenarios) === $matches[1], 'Manifest does not match the acceptance matrix');
+requireCondition(array_keys($scenarios) === SCENARIOS, 'Unexpected scenario IDs or order');
 requireCondition(array_column($scenarios, 'seed') === range(1001, 1008), 'Unexpected default seeds');
 $bad = readJson(root().'/'.MANIFEST);
 $bad['scenarios'][0]['thresholds'][0]['op'] = '!=';

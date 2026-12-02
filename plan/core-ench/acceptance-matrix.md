@@ -1,6 +1,17 @@
-# Матрица финальной приёмки, инъекции сбоев и замеров (`T44` + `T46`)
+# Приёмка модернизации ядра
 
-> Финальная квалификация модернизированного ядра выполняется в `T44` (воспроизводимые замеры производительности) и `T46` (сквозная аварийная и релизная квалификация). Статусы `skipped` или `not-run` **запрещено** записывать как `pass`.
+В квитанциях кандидата `c15586e6f` 37 задач имели статус `done`, восемь проверок реализации и финальная квалификация оставались `blocked`. Исходные квитанции доступны в Git по этому коммиту. Приёмка актуального кандидата требует результатов на PostgreSQL 19 и PHP 8.6.
+
+| Ранее открытая проверка | Требуемый результат |
+|---|---|
+| T05, T06, T08 | Полный Student component, Files unit и Files integration для FileLifecycleTest, CanonicalBytePurgeTest, UploadProtocolTest. Проверка таблиц Journal, контекста и контрактов. |
+| T11 | Journal integration для HomeworkTeacherDecisionJourneyTest, HomeworkWorkflowTest, HomeworkEffectRecoveryTest и AiAssessmentConfirmContourTest. |
+| T13 | `tools/tests/compose-prod-hardening.sh`, `tools/tests/production-storage-init.sh` и `tools/tests/release-admit.sh`. |
+| T15 | AiCore integration для ConsentWorkerRecoveryTest, ConsentCascadeDeliveryTest, BiometricConsentEventTest. |
+| T16, T17 | SchoolOrg unit/integration, Contingent integration, Showcase enrollment integration. Установленная БД проходит `db verify`, изоляция всех сервисов и повторная генерация AST для ai, school и student дают воспроизводимый результат. |
+| T46 | Успешные workspace, contracts, docs-check, static-arch и gate, 15 сценариев ниже, 8 бенчмарков, сборка и инвентаризация 14 образов с SPDX/SLSA, release-acceptance и release-admit. |
+
+Фиксируйте SHA кандидата, команду, код выхода, число тестов и путь к артефакту в `storage/hybrid/`. Для каждого сценария нужен фактический запуск. Полный каталог порогов и seed для бенчмарков находится в `architecture/manifests/core-benchmark-scenarios.json`.
 
 ## 1. Обязательные аварийные и конкурентные сценарии (`T46`)
 
@@ -12,7 +23,7 @@
 | F04 | Конкурентный дубль одной wire-команды (детерминированный барьер замка) | Второй процесс мгновенно получает `409 command_in_progress` (`retryable=true`, `Retry-After: 1`, `outcome=unknown`), не пишет terminal outcome; после release повтор возвращает `200` replay; 1 debit | `T03` | `php tools/tests/wire-command-contention.php` + `tools/bin/suite commerce Billing integration --filter=WireDurabilityTest` |
 | F05 | 50 циклов `out_of_order` (gap ревизии) в `FencedConsumer` | 0 dead-letter событий; `out_of_order_deferrals` растёт, `attempts` компенсируется fenced `releasedelivery`, при появлении `R` обе ревизии применяются в порядке | `T18` | `bash tools/tests/delivery-fence.sh` + `php tools/tests/delivery-retry-policy.php` |
 | F06 | Stale delivery / intent claim token после истечения lease | Устаревший воркер не может `ack`/`release`/`confirm` чужую аренду и не меняет счётчики; просроченный `submitting` переводится в `uncertain` без слепого повтора | `T04`, `T18` | `php tools/tests/intent-worker-recovery.php` + `bash tools/tests/delivery-fence.sh` |
-| F07 | Cross-tenant read/write под `school_runtime` (прямой PDO в обход `TenantSqlGuard`) + проверка `FORCE` под table owner | 0 чужих строк возвращено, кросс-школьный `INSERT`/`UPDATE` отклонён RLS, пустой контекст fail-closed, `EXPLAIN (ANALYZE, BUFFERS)` подтверждает InitPlan на PG 16 | `T20`, `T27` | `php tools/tests/school-rls-policy.php` + `tools/bin/suite school SchoolOrg integration --filter=CalendarDayRlsTest` |
+| F07 | Cross-tenant read/write под `school_runtime` (прямой PDO в обход `TenantSqlGuard`) + проверка `FORCE` под table owner | 0 чужих строк возвращено, кросс-школьный `INSERT`/`UPDATE` отклонён RLS, пустой контекст fail-closed, `EXPLAIN (ANALYZE, BUFFERS)` подтверждает InitPlan на PostgreSQL 19 | `T20`, `T27` | `php tools/tests/school-rls-policy.php` + `tools/bin/suite school SchoolOrg integration --filter=CalendarDayRlsTest` |
 | F08 | Повторная / параллельная инициализация `<service>_storage` volume с `nocopy: true` | `init-storage.php` идемпотентен под `flock`, не ломает существующие файлы и права, `build-report` читается из immutable пути образа | `T13` | `bash tools/tests/production-storage-init.sh` |
 | F09 | Атомарная ротация секрета через `mv` в dir-mount каталоге сервиса | Новый inode виден контейнеру, `prod-doctor` / `secret-mount-check.php` фиксирует актуальность, `FileSecrets` читает `APP_KEY`/`DB_PASSWORD`/`wire.json` без одиночных file-bind mounts | `T21` | `bash tools/tests/production-secrets.sh` |
 | F10 | Рестарт `student-http` и рестарт Redis 7 (Multi-Part AOF `everysec`) | Сессия ученика сохраняется после рестарта контейнера и Redis; отзыв сессии в Identity немедленно даёт `401`; вложенные authority-ключи в `action_payload` отклоняются | `T05`, `T21` | `php tools/bin/test service student --suite component` + `bash tools/tests/compose-session-cookie.sh` |
@@ -29,16 +40,8 @@
 | `wire_duplicate_contention` | Время отклонения параллельного дубля lock-admission (`409`) и replay (`200`) | Lock-admission `< 50 ms` вместо обрыва по `1000 ms` `lock_timeout` |
 | `ai_runs_request_budget` | Число внешних HTTP-вызовов и суммарная latency `ai.runs.request` | Укладывается в `sensitive` бюджет `8000 ms` с отсечением по `Edufy-Deadline-Remaining-Ms` |
 | `delivery_gap_throughput` | Обработка 50 gap-ревизий + восстановление порядка | `0` dead-letter, предсказуемый Equal Jitter |
-| `rls_calendar_reader` | `ScheduleSourceReader` / `ClassTermContextEloquentReader` с RLS vs без RLS на PG 16 | `EXPLAIN` InitPlan, p95 оверхед `< +5%` (или `< +1 ms`) на индексированном запросе |
+| `rls_calendar_reader` | `ScheduleSourceReader` / `ClassTermContextEloquentReader` с RLS vs без RLS на PostgreSQL 19 | `EXPLAIN` InitPlan, p95 оверхед `< +5%` (или `< +1 ms`) на индексированном запросе |
 | `files_streaming_download` | Peak PHP RSS при выдаче файла 32 MiB (`ServeReceipt`) | Постоянный RSS (streaming / `X-Accel-Redirect`) вместо `+32 MiB` буфера в PHP |
 | `identity_docs_accel` | Throughput и PHP-FPM CPU при отдаче `/documentation/` ассетов | Отдача через Nginx `X-Accel-Redirect` без `file_get_contents` + `sha256` в PHP |
 | `agent_context_lookup` | Размер выхода (байты) и latency `ctx locate` + `ctx slice` vs полный `context-pack` | Сокращение стартового контекста `≥ 75%` (цель `≤ 16.5 КБ` вместо `68–140 КБ`), cold/warm `< 300 ms` |
 | `storage_init_parallel` | Время инициализации storage volumes для 14 сервисов | Параллельная инициализация и rollout вместо последовательного `COMPOSE_PARALLEL_LIMIT=1` |
-
-## 3. Итог финальной квалификации (T46)
-
-- **Статус:**  (все 46 задач  реализованы, прошли независимое ревью и PASS: 46 tasks, 14 waves, 122 GEN paths. DAG, write_scope, specs and front matter verified. exit 0; финальный релизный допуск заблокирован внешними/pre-existing блокерами среды, зафиксированными в ).
-- **Машиночитаемый вердикт:**  ().
-- **Сводный отчёт F01..F15 и гейтов:** .
-- **Лог валидации всех 46 квитанций:** .
-- **Double Review:**  () +  ().

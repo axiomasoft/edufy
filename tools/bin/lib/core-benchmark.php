@@ -9,12 +9,35 @@ use Edufy\Kernel\Tenancy\TenantContextResolver;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\FencedConsumer;
 use Edufy\Runtime\Database\Tenancy\TenantSqlTransaction;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Deadline;
+use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Server\CredentialStore;
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\PostgresIdempotencyRegistry;
+use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\Server\WireResponse;
 use Edufy\Wire\WireException;
 use Files\Infrastructure\Storage\FilesDisk;
 use Identity\Presentation\Http\PrivateDocumentation;
+use Illuminate\Config\Repository;
+use Illuminate\Container\Container;
+use Illuminate\Database\Connectors\ConnectionFactory;
+use Illuminate\Database\DatabaseManager;
+use Illuminate\Events\Dispatcher;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Filesystem\FilesystemManager;
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Redirector;
+use Illuminate\Routing\ResponseFactory;
+use Illuminate\Routing\RouteCollection;
+use Illuminate\Routing\UrlGenerator;
+use Illuminate\Support\Facades\Facade;
+use Illuminate\View\Engines\EngineResolver;
+use Illuminate\View\Factory;
+use Illuminate\View\FileViewFinder;
 use PDO;
 use PDOException;
 use Random\Engine\Mt19937;
@@ -173,7 +196,11 @@ function checkedCommand(array $args, ?array $env = null): string
 
 function collectEnvironmentMetadata(string $root): array
 {
-    $baseline = readJson($root.'/plan/core-ench/inventory/baseline.json');
+    $compose = file_get_contents($root.'/compose.yaml');
+    $dockerfile = file_get_contents($root.'/docker/php/Dockerfile');
+    requireCondition(preg_match('/^  pgsql:\n    image: (\S+)$/m', $compose, $postgres) === 1
+        && preg_match('/^  redis:\n    image: (\S+)$/m', $compose, $redis) === 1
+        && preg_match('/^FROM (\S+) AS runtime$/m', $dockerfile, $php) === 1, 'Cannot read workspace image pins');
     $cpu = (string) @file_get_contents('/proc/cpuinfo');
     $version = static function (array $args): ?string {
         [$code, $stdout] = command($args);
@@ -191,9 +218,9 @@ function collectEnvironmentMetadata(string $root): array
         'docker_version' => getenv('EDUFY_BENCHMARK_DOCKER_VERSION') ?: $version(['docker', '--version']),
         'compose_version' => getenv('EDUFY_BENCHMARK_COMPOSE_VERSION') ?: $version(['docker', 'compose', 'version', '--short']),
         'images' => [
-            'postgres' => $baseline['postgres_image'],
-            'redis' => $baseline['redis_image'],
-            'php_base' => $baseline['php_base_image'],
+            'postgres' => $postgres[1],
+            'redis' => $redis[1],
+            'php_base' => $php[1],
         ],
         'git_commit' => $version(['git', '-c', 'safe.directory='.$root, '-C', $root, 'rev-parse', 'HEAD']),
         'dirty_tree' => checkedCommand(['git', '-c', 'safe.directory='.$root, '-C', $root, 'status', '--porcelain']) !== '',
@@ -329,6 +356,7 @@ function runScenario(string $id, array $spec, array $options = [], ?callable $ex
                 if ($exitCode !== 0) {
                     $errors[] = ['phase' => $phase, 'iteration' => $index + 1, 'exit_code' => $exitCode, 'message' => 'Iteration process failed'];
                     $failed++;
+
                     continue;
                 }
                 requireCondition(is_numeric($sample['latency_ms'] ?? null) && is_finite((float) $sample['latency_ms'])
@@ -721,13 +749,13 @@ function streamFile(string $directory, int $bytes, Randomizer $random): array
     } finally {
         fclose($handle);
     }
-    $app = new \Illuminate\Foundation\Application(root().'/apps/files');
-    $app->instance('config', new \Illuminate\Config\Repository(['files' => ['storage' => [
+    $app = new Application(root().'/apps/files');
+    $app->instance('config', new Repository(['files' => ['storage' => [
         'driver' => 'local', 'local_root' => $directory,
     ]]]));
-    $app->instance('filesystem', new \Illuminate\Filesystem\FilesystemManager($app));
-    \Illuminate\Support\Facades\Facade::clearResolvedInstance('filesystem');
-    \Illuminate\Support\Facades\Facade::setFacadeApplication($app);
+    $app->instance('filesystem', new FilesystemManager($app));
+    Facade::clearResolvedInstance('filesystem');
+    Facade::setFacadeApplication($app);
     $sink = fopen('/dev/null', 'wb');
     requireCondition(is_resource($sink), 'Cannot open stream sink');
     $disk = new FilesDisk;
@@ -745,8 +773,8 @@ function streamFile(string $directory, int $bytes, Randomizer $random): array
         }
     } finally {
         fclose($sink);
-        \Illuminate\Support\Facades\Facade::clearResolvedInstance('filesystem');
-        \Illuminate\Support\Facades\Facade::setFacadeApplication(null);
+        Facade::clearResolvedInstance('filesystem');
+        Facade::setFacadeApplication(null);
     }
 
     return ['latency_ms' => $latency, 'metrics' => [
@@ -773,14 +801,14 @@ function identityDocs(string $directory, Randomizer $random, int $iteration): ar
         $manifest[$name] = ['mime' => $types[$ext], 'sha256' => hash('sha256', $contents)];
     }
     writeJson($directory.'/manifest.json', $manifest);
-    $app = new \Illuminate\Foundation\Application(root().'/apps/identity');
+    $app = new Application(root().'/apps/identity');
     $app->instance(\Illuminate\Contracts\Routing\ResponseFactory::class,
-        new \Illuminate\Routing\ResponseFactory(new \Illuminate\View\Factory(
-            new \Illuminate\View\Engines\EngineResolver,
-            new \Illuminate\View\FileViewFinder(new \Illuminate\Filesystem\Filesystem, []),
-            new \Illuminate\Events\Dispatcher($app),
-        ), new \Illuminate\Routing\Redirector(new \Illuminate\Routing\UrlGenerator(
-            new \Illuminate\Routing\RouteCollection, \Illuminate\Http\Request::create('/documentation/'),
+        new ResponseFactory(new Factory(
+            new EngineResolver,
+            new FileViewFinder(new Filesystem, []),
+            new Dispatcher($app),
+        ), new Redirector(new UrlGenerator(
+            new RouteCollection, Request::create('/documentation/'),
         ))));
     $docs = new PrivateDocumentation($directory, true);
     $name = array_keys($manifest)[$iteration % count($manifest)];
@@ -826,7 +854,7 @@ function aiBudget(Randomizer $random): array
         $observations->rememberEntitlement('school', 'agent', static fn () => $load('commerce', $random->getInt(8050, 8500), true));
         $observations->rememberErasures('school:school', 'student', static fn () => throw new RuntimeException('Expired step reached downstream'));
     } catch (WireException $error) {
-        requireCondition($error->error === \Edufy\Wire\ErrorCode::Unavailable
+        requireCondition($error->error === ErrorCode::Unavailable
             && $deadline->outboundBudgetMs(100) === null && count($calls) === 3, 'Unexpected AI request error');
         $cutoffs++;
     }
@@ -848,7 +876,7 @@ function connectPg(?string $database = null, ?string $role = null): PgSession
 {
     $host = getenv('PGHOST') ?: getenv('EDUFY_DB_HOST') ?: getenv('DB_HOST');
     if (! $host || ! in_array('pgsql', PDO::getAvailableDrivers(), true)) {
-        throw new EnvironmentUnavailableException('PostgreSQL 16 requires pdo_pgsql and PGHOST or DB_HOST');
+        throw new EnvironmentUnavailableException('PostgreSQL 19 requires pdo_pgsql and PGHOST or DB_HOST');
     }
     $port = getenv('PGPORT') ?: getenv('EDUFY_DB_PORT') ?: getenv('DB_PORT') ?: '5432';
     $database ??= getenv('PGDATABASE') ?: getenv('DB_DATABASE') ?: 'postgres';
@@ -863,8 +891,8 @@ function connectPg(?string $database = null, ?string $role = null): PgSession
         throw new EnvironmentUnavailableException("Cannot connect to PostgreSQL database {$database} as ".($role ?? 'configured user'));
     }
     $session = new PgSession($pdo);
-    if (intdiv((int) $session->sql('SHOW server_version_num')->fetchColumn(), 10000) !== 16) {
-        throw new EnvironmentUnavailableException('PostgreSQL major version 16 is required');
+    if (intdiv((int) $session->sql('SHOW server_version_num')->fetchColumn(), 10000) !== 19) {
+        throw new EnvironmentUnavailableException('PostgreSQL major version 19 is required');
     }
 
     return $session;
@@ -1006,7 +1034,7 @@ function holdWireCommand(string $uuid): void
 {
     wireAutoload();
     $db = wireDatabase();
-    wireRegistry($db)->runCommand('ai', $uuid, static function () use ($db): WireResponse {
+    wireRegistry($db)->runCommand('ai', $uuid, static function (): WireResponse {
         fwrite(STDOUT, "locked\n");
         fflush(STDOUT);
         requireCondition(fgets(STDIN) === "release\n", 'Missing lock release signal');
@@ -1026,23 +1054,23 @@ function wireContention(int $seed, int $iteration): array
         http_status integer NOT NULL, response_body jsonb NOT NULL, retain_until timestamptz NOT NULL, created_at timestamptz NOT NULL,
         PRIMARY KEY (caller_service, operation_id))');
     $registry = wireRegistry($db);
-    $catalog = new \Edufy\Wire\Contracts\ContractCatalog(root().'/contracts');
+    $catalog = new ContractCatalog(root().'/contracts');
     $op = $catalog->operation('commerce.reservations.reserve');
     $envelope = clone $op->examples['request'];
     $envelope->operation_id = fixtureUuid($seed, 'wire/'.$iteration);
     $body = json_encode($envelope, JSON_THROW_ON_ERROR);
-    $handlers = new \Edufy\Wire\Server\HandlerRegistry($catalog, 'commerce');
+    $handlers = new HandlerRegistry($catalog, 'commerce');
     $effects = 0;
-    $handlers->bind($op->id, static function () use ($op, &$effects): \Edufy\Wire\Server\HandlerResult {
+    $handlers->bind($op->id, static function () use ($op, &$effects): HandlerResult {
         $effects++;
 
-        return new \Edufy\Wire\Server\HandlerResult((array) $op->examples['response']->data);
+        return new HandlerResult((array) $op->examples['response']->data);
     }, static fn (): string => 'service:ai');
     $token = hash('sha256', 'benchmark-fixture-token/'.$seed);
-    $credentials = new \Edufy\Wire\Server\CredentialStore('commerce', [
+    $credentials = new CredentialStore('commerce', [
         ['caller' => 'ai', 'sha256' => hash('sha256', $token), 'operations' => [$op->id]],
     ], production: false);
-    $kernel = new \Edufy\Wire\Server\WireKernel($catalog, 'commerce', $credentials, $handlers, $registry);
+    $kernel = new WireKernel($catalog, 'commerce', $credentials, $handlers, $registry);
     $post = static fn (): WireResponse => $kernel->handle('POST', $op->path, ['authorization' => 'Bearer '.$token], $body);
     $errors = tmpfile();
     requireCondition(is_resource($errors), 'Cannot create lock-holder log');
@@ -1230,11 +1258,11 @@ function calendarReader(array $spec, Randomizer $random, int $iteration): array
         $runtime = connectPg($database, 'school_runtime');
         $school = $schools[$random->getInt(0, count($schools) - 1)];
         $date = gmdate('Y-m-d', gmmktime(0, 0, 0, 1, 1 + $random->getInt(0, $days - 1), 2026));
-        $connector = new \Illuminate\Database\Connectors\ConnectionFactory($app = new \Illuminate\Container\Container);
-        $app->instance('config', new \Illuminate\Config\Repository(['database' => [
+        $connector = new ConnectionFactory($app = new Container);
+        $app->instance('config', new Repository(['database' => [
             'default' => 'benchmark', 'connections' => ['benchmark' => ['driver' => 'pgsql', 'database' => $database]],
         ]]));
-        $manager = new \Illuminate\Database\DatabaseManager($app, $connector);
+        $manager = new DatabaseManager($app, $connector);
         $connection = $manager->connection();
         $connection->setPdo($runtime->pdo)->setReadPdo($runtime->pdo);
         $connection->enableQueryLog();

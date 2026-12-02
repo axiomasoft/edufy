@@ -50,8 +50,8 @@ check_line "$stage" "COPY --chmod=644 $snippet "
 check_line "$stage" 'nginx -t'
 check_line "$stage" 'ENV IDENTITY_DOCS_X_ACCEL_REDIRECT=1'
 
-base=$(php -r 'echo json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR)["php_base_image"];' \
-    plan/core-ench/inventory/baseline.json)
+base=$(awk '$1 == "FROM" && $3 == "AS" && $4 == "runtime" { print $2 }' docker/php/Dockerfile)
+[[ "$base" =~ @sha256:[0-9a-f]{64}$ ]] || fail 'Expected a pinned runtime base in docker/php/Dockerfile'
 mkdir -p "$fixture/docker/nginx" "$fixture/private-documentation/site/assets"
 cp docker/nginx/default.conf "$snippet" "$fixture/docker/nginx/"
 printf '%s\n' '<h1>Private documentation fixture</h1>' > "$fixture/private-documentation/site/index.html"
