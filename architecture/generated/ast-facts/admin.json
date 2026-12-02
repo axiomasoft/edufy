@@ -5,15 +5,15 @@
     "modules": [],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.1",
-        "larastan_version": "3.13.0",
+        "phpstan_version": "2.3.7",
+        "larastan_version": "3.15.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
         "sources_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "config_sha256": "ea8b2ef83285832ba0db6fdbdd2e522313a38d0beafd80620b44a24b0f375a3b",
-        "vendor_sha256": "09b5cedce69c18c1f2e431e6c6dc4475309058bc153625f2d864b98ab0c244ea"
+        "vendor_sha256": "f6f3a320fedbe85f738393910d300bdd6f9c192ca2a755e2bb856e8240656450"
     },
     "coverage": {
         "status": "complete",

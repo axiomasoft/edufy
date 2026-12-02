@@ -7,15 +7,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.1",
-        "larastan_version": "3.13.0",
+        "phpstan_version": "2.3.7",
+        "larastan_version": "3.15.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
         "sources_sha256": "c4d840e53c2287c814f7a1b4c1bbc972d467cab28121708309730e14199bb0c5",
         "config_sha256": "167b751c7deee7f7940a5427b602e37d2ebdbd1ee29fe83ea4a5961e3d741e2f",
-        "vendor_sha256": "1be63752834435b1c1bc0338e40d4063e03a9ed9fd86b0f3ae7887c4b915edb5"
+        "vendor_sha256": "36d465d04cfd208e50e1ff257c45c6dd3c7a1e0de37cc23a3ee60a05d063e6d9"
     },
     "coverage": {
         "status": "complete",

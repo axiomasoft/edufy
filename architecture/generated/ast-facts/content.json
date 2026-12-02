@@ -9,15 +9,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.1",
-        "larastan_version": "3.13.0",
+        "phpstan_version": "2.3.7",
+        "larastan_version": "3.15.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
         "sources_sha256": "1cf60d502bedd5fd52fcadba900630a63e38b6af3f3b00711f09afbd351de590",
         "config_sha256": "39d952f95b81b1f0fb8cad241f38b6d34973602f9821822fbf81219f888bd47d",
-        "vendor_sha256": "602ecf7be040c9e9c59775adbb444c0e661cd852c38f6e5d48ba519a79ddfbad"
+        "vendor_sha256": "76cc3693422478c54b1f91f98883ffdd4a892b53a0ec85aa263742acce283efa"
     },
     "coverage": {
         "status": "complete",
@@ -18182,7 +18182,7 @@
         {
             "file": "modules/content/ContentStudio/src/ContentTranscriptServiceProvider.php",
             "line": 56,
-            "from": "AnonymousClassb0590295eb3287e6f69e25d11d9ad399::find",
+            "from": "AnonymousClass5b2753e0bd732b6f836a759d0b87eaa0::find",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -18190,7 +18190,7 @@
         {
             "file": "modules/content/ContentStudio/src/ContentTranscriptServiceProvider.php",
             "line": 61,
-            "from": "AnonymousClassb0590295eb3287e6f69e25d11d9ad399::remember",
+            "from": "AnonymousClass5b2753e0bd732b6f836a759d0b87eaa0::remember",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
             "commit_boundary": false

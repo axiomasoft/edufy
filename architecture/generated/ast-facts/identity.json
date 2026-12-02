@@ -7,15 +7,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.1",
-        "larastan_version": "3.13.0",
+        "phpstan_version": "2.3.7",
+        "larastan_version": "3.15.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
         "sources_sha256": "7b255ef1dcfd913fe1d5bb843a37b17920fc38c4a3f8d4f8eceb8916f00e4979",
         "config_sha256": "4307f3d30b3c278db211b8c0888c2fda609b3faa77f2e91fa8fb7e60868fee6e",
-        "vendor_sha256": "6ee88de945c98ac54ab1dfad45149c0ae375ddd070b0059ed89a8cfe64b7e443"
+        "vendor_sha256": "722726c246c540b7483453c1d7e87557373eac747af85943ca1dfe511b30e290"
     },
     "coverage": {
         "status": "complete",
@@ -7280,7 +7280,7 @@
         {
             "file": "modules/identity/Identity/src/Presentation/Http/PrivateDocumentation.php",
             "line": 72,
-            "from": "AnonymousClass81c9f07d89fc518627ba54d468b29494::__construct",
+            "from": "AnonymousClasscd727eec0c3524aa3ad48db5c904a10a::__construct",
             "to": "Symfony\\Component\\HttpFoundation\\StreamedResponse::__construct",
             "kind": "static",
             "commit_boundary": false

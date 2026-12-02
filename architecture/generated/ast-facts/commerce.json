@@ -8,15 +8,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.1",
-        "larastan_version": "3.13.0",
+        "phpstan_version": "2.3.7",
+        "larastan_version": "3.15.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
         "sources_sha256": "80434c98483e1d93ab9c89930a693d1c65cf669a63f7f12a9f898b8ab547d72c",
         "config_sha256": "1dc9a71cefe781a6bd32d66866b6b41e18ed4fd5eb9350bf6ccac03ca334df7a",
-        "vendor_sha256": "2eb7790e51b8dd09113eae5b42a37aadd140c827fe35f6c29ec16adfee9b2d4a"
+        "vendor_sha256": "af7d5c2c328edd996333102aba0b62f6902c60aac56a9b9eaf5012df7d1e5adb"
     },
     "coverage": {
         "status": "complete",

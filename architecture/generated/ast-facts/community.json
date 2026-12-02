@@ -8,15 +8,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.1",
-        "larastan_version": "3.13.0",
+        "phpstan_version": "2.3.7",
+        "larastan_version": "3.15.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "a6589c3a54b51362f33993ef523d395a083e26af48989b62ffb989d691ba75a1",
+        "sources_sha256": "fb70a29d6699865d7252824e3c61b62582ed1c9d518e33f5ed8a26bec50b86c7",
         "config_sha256": "13c6310082291f05ffe03dc35368a4759d31cd854be77ae824d660cc00be67ec",
-        "vendor_sha256": "da37fb752d22d7b7c79ff21ece884847e9dc41939270e71e8cffc840f7fa3033"
+        "vendor_sha256": "4e5f39c96880366dc175d49107c51ba50004a14bcd8756d85267c72f518edc6f"
     },
     "coverage": {
         "status": "complete",
@@ -26,13 +26,13 @@
         "gaps": [
             {
                 "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-                "line": 95,
+                "line": 96,
                 "section": "table_accesses",
                 "reason": "unresolved table in select()"
             },
             {
                 "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-                "line": 438,
+                "line": 439,
                 "section": "capability_uses",
                 "reason": "dynamic capability ID"
             },
@@ -1631,7 +1631,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 95,
+            "line": 96,
             "kind": "raw_sql",
             "table": null,
             "symbol": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver"
@@ -1868,7 +1868,7 @@
             "file": "modules/community/Messenger/src/Application/ChatTranscript/BindTranscript.php",
             "line": 24,
             "from": "Messenger\\Application\\ChatTranscript\\BindTranscript::execute",
-            "to": "Messenger\\Application\\Ports\\Transcript\\AuthenticatedChannelAccess::actor",
+            "to": "Messenger\\Application\\Ports\\Transcript\\AuthenticatedChannelAccess::accountId",
             "kind": "method",
             "commit_boundary": false
         },
@@ -3825,24 +3825,64 @@
             "commit_boundary": false
         },
         {
+            "file": "modules/community/Messenger/src/Domain/Support/FileReferences.php",
+            "line": 18,
+            "from": "Messenger\\Domain\\Support\\FileReferences::normalize",
+            "to": "InvalidArgumentException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Domain/Support/FileReferences.php",
+            "line": 24,
+            "from": "Messenger\\Domain\\Support\\FileReferences::normalize",
+            "to": "InvalidArgumentException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Domain/Support/FileReferences.php",
+            "line": 26,
+            "from": "Messenger\\Domain\\Support\\FileReferences::normalize",
+            "to": "Messenger\\Domain\\Support\\FileReferences::fileId",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Domain/Support/FileReferences.php",
+            "line": 28,
+            "from": "Messenger\\Domain\\Support\\FileReferences::normalize",
+            "to": "InvalidArgumentException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Domain/Support/FileReferences.php",
+            "line": 41,
+            "from": "Messenger\\Domain\\Support\\FileReferences::fileId",
+            "to": "InvalidArgumentException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
             "file": "modules/community/Messenger/src/Domain/Support/HeldMessageIdentity.php",
-            "line": 20,
+            "line": 19,
             "from": "Messenger\\Domain\\Support\\HeldMessageIdentity::request",
-            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::normalizeAttachments",
+            "to": "Messenger\\Domain\\Support\\FileReferences::normalize",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Domain/Support/HeldMessageIdentity.php",
-            "line": 37,
+            "line": 36,
             "from": "Messenger\\Domain\\Support\\HeldMessageIdentity::fingerprint",
-            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::normalizeAttachments",
+            "to": "Messenger\\Domain\\Support\\FileReferences::normalize",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Domain/Support/HeldMessageIdentity.php",
-            "line": 47,
+            "line": 46,
             "from": "Messenger\\Domain\\Support\\HeldMessageIdentity::assertBound",
             "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::fingerprint",
             "kind": "static",
@@ -3850,55 +3890,23 @@
         },
         {
             "file": "modules/community/Messenger/src/Domain/Support/HeldMessageIdentity.php",
-            "line": 48,
+            "line": 47,
             "from": "Messenger\\Domain\\Support\\HeldMessageIdentity::assertBound",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
-            "file": "modules/community/Messenger/src/Domain/Support/HeldMessageIdentity.php",
-            "line": 59,
-            "from": "Messenger\\Domain\\Support\\HeldMessageIdentity::normalizeAttachments",
-            "to": "Chatom\\Documents\\Exceptions\\NodePayloadException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Domain/Support/HeldMessageIdentity.php",
-            "line": 65,
-            "from": "Messenger\\Domain\\Support\\HeldMessageIdentity::normalizeAttachments",
-            "to": "Chatom\\Documents\\Exceptions\\NodePayloadException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Domain/Support/HeldMessageIdentity.php",
-            "line": 69,
-            "from": "Messenger\\Domain\\Support\\HeldMessageIdentity::normalizeAttachments",
-            "to": "Chatom\\Documents\\Exceptions\\NodePayloadException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Domain/Support/HeldMessageIdentity.php",
-            "line": 72,
-            "from": "Messenger\\Domain\\Support\\HeldMessageIdentity::normalizeAttachments",
-            "to": "Chatom\\Documents\\Exceptions\\NodePayloadException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 31,
+            "line": 32,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
-            "to": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::assertBound",
+            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::assertBound",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 32,
+            "line": 33,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::normalize",
             "kind": "static",
@@ -3906,7 +3914,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 38,
+            "line": 39,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Chatom\\Actors\\Data\\ActorRef::equals",
             "kind": "method",
@@ -3914,7 +3922,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 38,
+            "line": 39,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
@@ -3922,7 +3930,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 38,
+            "line": 39,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -3930,7 +3938,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 39,
+            "line": 40,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -3938,7 +3946,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 41,
+            "line": 42,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Chatom\\Authorization\\Contracts\\Authorizer::authorize",
             "kind": "method",
@@ -3946,7 +3954,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 41,
+            "line": 42,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
@@ -3954,7 +3962,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 43,
+            "line": 44,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Messenger\\Application\\Ports\\Files\\FileReferenceVisibility::visible",
             "kind": "method",
@@ -3962,7 +3970,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 46,
+            "line": 47,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -3970,7 +3978,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 50,
+            "line": 51,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::__construct",
             "kind": "new",
@@ -3978,7 +3986,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 51,
+            "line": 52,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Chatom\\Documents\\Data\\MessageDocument::toArray",
             "kind": "method",
@@ -3986,7 +3994,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 51,
+            "line": 52,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "to": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::make",
             "kind": "static",
@@ -3994,7 +4002,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 57,
+            "line": 58,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
@@ -4002,7 +4010,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 58,
+            "line": 59,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4010,7 +4018,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 60,
+            "line": 61,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Illuminate\\Database\\Eloquent\\Builder::first",
             "kind": "method",
@@ -4018,7 +4026,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 60,
+            "line": 61,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Illuminate\\Database\\Eloquent\\Builder::lockForUpdate",
             "kind": "method",
@@ -4026,7 +4034,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 60,
+            "line": 61,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -4034,7 +4042,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 60,
+            "line": 61,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Messenger\\Domain\\Models\\HeldMessage::query",
             "kind": "static",
@@ -4042,7 +4050,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 65,
+            "line": 66,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::actor",
             "kind": "method",
@@ -4050,7 +4058,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 65,
+            "line": 66,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::space",
             "kind": "method",
@@ -4058,7 +4066,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 66,
+            "line": 67,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Messages\\Contracts\\MessageContentData::channelId",
             "kind": "method",
@@ -4066,7 +4074,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 66,
+            "line": 67,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Messages\\Contracts\\MessagePipeData::channelId",
             "kind": "method",
@@ -4074,7 +4082,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 66,
+            "line": 67,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::actor",
             "kind": "method",
@@ -4082,7 +4090,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 67,
+            "line": 68,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Documents\\Data\\MessageDocument::toArray",
             "kind": "method",
@@ -4090,7 +4098,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 67,
+            "line": 68,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Messages\\Contracts\\MessageContentData::content",
             "kind": "method",
@@ -4098,7 +4106,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 67,
+            "line": 68,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Messages\\Contracts\\MessagePipeData::content",
             "kind": "method",
@@ -4106,7 +4114,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 68,
+            "line": 69,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4114,15 +4122,15 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 70,
+            "line": 71,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
-            "to": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::assertBound",
+            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::assertBound",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 71,
+            "line": 72,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Actors\\Data\\ActorRef::of",
             "kind": "static",
@@ -4130,7 +4138,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 71,
+            "line": 72,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Authorization\\Contracts\\Authorizer::authorize",
             "kind": "method",
@@ -4138,7 +4146,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 72,
+            "line": 73,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
@@ -4146,7 +4154,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ApprovedHeldFiles.php",
-            "line": 72,
+            "line": 73,
             "from": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::assertFor",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::space",
             "kind": "method",
@@ -4155,6 +4163,14 @@
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
             "line": 50,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::accountId",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 55,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "to": "Illuminate\\Contracts\\Auth\\StatefulGuard::user",
             "kind": "method",
@@ -4162,7 +4178,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 50,
+            "line": 55,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "to": "Illuminate\\Support\\Facades\\Auth::guard",
             "kind": "static",
@@ -4170,7 +4186,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 51,
+            "line": 56,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "to": "Edufy\\Kernel\\Tenancy\\TenantContext::key",
             "kind": "method",
@@ -4178,7 +4194,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 57,
+            "line": 62,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "to": "DateTimeImmutable::__construct",
             "kind": "new",
@@ -4186,7 +4202,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 57,
+            "line": 62,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "to": "DateTimeImmutable::__construct",
             "kind": "new",
@@ -4194,7 +4210,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 58,
+            "line": 63,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4202,7 +4218,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 61,
+            "line": 66,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "to": "Chatom\\Actors\\Data\\ActorRef::of",
             "kind": "static",
@@ -4210,7 +4226,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 61,
+            "line": 66,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "to": "Edufy\\Runtime\\Auth\\PrincipalUser::getAuthIdentifier",
             "kind": "method",
@@ -4218,7 +4234,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 66,
+            "line": 71,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -4226,33 +4242,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 67,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
-            "to": "Messenger\\Infrastructure\\Persistence\\ChannelMetaStoreRepository::findByChatomRef",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 70,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
-            "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
             "line": 72,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
-            "to": "Edufy\\Kernel\\Tenancy\\TenantKey::assertColumn",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 73,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
+            "to": "Messenger\\Infrastructure\\Persistence\\ChannelMetaStoreRepository::findByChatomRef",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4260,13 +4252,37 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
             "line": 75,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
+            "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 77,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantKey::assertColumn",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 78,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 80,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 79,
+            "line": 84,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::clubMember",
             "kind": "method",
@@ -4274,7 +4290,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 91,
+            "line": 96,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -4282,7 +4298,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 93,
+            "line": 98,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Messenger\\Infrastructure\\Chatom\\HttpPrincipalDirectory::assertWritableAccount",
             "kind": "method",
@@ -4290,7 +4306,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 94,
+            "line": 99,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Messenger\\Infrastructure\\Persistence\\ChannelMetaStoreRepository::findByChatomRef",
             "kind": "method",
@@ -4298,7 +4314,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 97,
+            "line": 102,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4306,7 +4322,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 99,
+            "line": 104,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Edufy\\Kernel\\Tenancy\\TenantKey::assertColumn",
             "kind": "static",
@@ -4314,7 +4330,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 100,
+            "line": 105,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
             "kind": "method",
@@ -4322,7 +4338,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 102,
+            "line": 107,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "kind": "method",
@@ -4330,7 +4346,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 106,
+            "line": 111,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::clubMember",
             "kind": "method",
@@ -4338,7 +4354,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 108,
+            "line": 113,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Chatom\\Spaces\\Data\\SpaceId::from",
             "kind": "static",
@@ -4346,7 +4362,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 109,
+            "line": 114,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
@@ -4354,7 +4370,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 110,
+            "line": 115,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Chatom\\Actors\\Data\\ActorRef::of",
             "kind": "static",
@@ -4362,41 +4378,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 112,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
-            "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::view",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 113,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
-            "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 115,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
-            "to": "Chatom\\Members\\Contracts\\Members::list",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 115,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
-            "to": "Chatom\\Members\\Data\\ListMembers::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
             "line": 117,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
-            "to": "Chatom\\Support\\Data\\Page::hasMore",
+            "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::view",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4410,7 +4394,39 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 121,
+            "line": 120,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
+            "to": "Chatom\\Members\\Contracts\\Members::list",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 120,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
+            "to": "Chatom\\Members\\Data\\ListMembers::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 122,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
+            "to": "Chatom\\Support\\Data\\Page::hasMore",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 123,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
+            "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 126,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::transcriptMember",
             "kind": "method",
@@ -4418,7 +4434,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 125,
+            "line": 130,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -4426,7 +4442,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 129,
+            "line": 134,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "kind": "method",
@@ -4434,7 +4450,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 139,
+            "line": 144,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::transcriptMember",
             "to": "Illuminate\\Foundation\\Application::bound",
             "kind": "method",
@@ -4442,7 +4458,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 143,
+            "line": 148,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::transcriptMember",
             "to": "Messenger\\Application\\Ports\\Transcript\\TranscriptMemberAccess::allows",
             "kind": "method",
@@ -4450,7 +4466,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 149,
+            "line": 154,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -4458,7 +4474,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 150,
+            "line": 155,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Edufy\\Kernel\\Tenancy\\TenantKey::assertColumn",
             "kind": "static",
@@ -4466,7 +4482,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 154,
+            "line": 159,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4474,7 +4490,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 156,
+            "line": 161,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
             "kind": "method",
@@ -4482,7 +4498,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 160,
+            "line": 165,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4490,7 +4506,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 164,
+            "line": 169,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4498,7 +4514,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 168,
+            "line": 173,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Messenger\\Application\\Ports\\School\\SchoolClassReader::get",
             "kind": "method",
@@ -4506,7 +4522,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 171,
+            "line": 176,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Messenger\\Application\\Ports\\School\\ClassTeachingReader::teaches",
             "kind": "method",
@@ -4514,7 +4530,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 172,
+            "line": 177,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4522,7 +4538,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 178,
+            "line": 183,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Messenger\\Application\\Ports\\School\\ClubMembershipReader::belongsToSchool",
             "kind": "method",
@@ -4530,7 +4546,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 179,
+            "line": 184,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Messenger\\Application\\Ports\\School\\ClubLeadership::canLead",
             "kind": "method",
@@ -4538,7 +4554,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 180,
+            "line": 185,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4546,7 +4562,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 186,
+            "line": 191,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
             "kind": "method",
@@ -4554,7 +4570,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 188,
+            "line": 193,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "kind": "method",
@@ -4562,7 +4578,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 197,
+            "line": 202,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connect",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -4570,7 +4586,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 197,
+            "line": 202,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connect",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "kind": "method",
@@ -4578,7 +4594,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 204,
+            "line": 209,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::admit",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -4586,7 +4602,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 204,
+            "line": 209,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::admit",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
             "kind": "method",
@@ -4594,7 +4610,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 206,
+            "line": 211,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::admit",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connect",
             "kind": "method",
@@ -4602,25 +4618,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 211,
+            "line": 216,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 215,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
-            "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 217,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
-            "to": "Messenger\\Application\\Ports\\School\\SchoolClassReader::get",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4628,13 +4628,29 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
             "line": 220,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
+            "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 222,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
+            "to": "Messenger\\Application\\Ports\\School\\SchoolClassReader::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
+            "line": 225,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
             "to": "Messenger\\Application\\Ports\\School\\ClassTeachingReader::teaches",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 221,
+            "line": 226,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4642,7 +4658,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 224,
+            "line": 229,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "kind": "method",
@@ -4650,7 +4666,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 224,
+            "line": 229,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAdmission",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
             "kind": "method",
@@ -4658,7 +4674,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 231,
+            "line": 236,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4666,7 +4682,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 233,
+            "line": 238,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Messenger\\Application\\Ports\\School\\SchoolClassReader::get",
             "kind": "method",
@@ -4674,7 +4690,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 235,
+            "line": 240,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4682,7 +4698,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 238,
+            "line": 243,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Illuminate\\Support\\Carbon::toDateString",
             "kind": "method",
@@ -4690,7 +4706,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 238,
+            "line": 243,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Messenger\\Application\\Ports\\School\\JournalStudentReader::enrolled",
             "kind": "method",
@@ -4698,7 +4714,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 239,
+            "line": 244,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Messenger\\Application\\Ports\\School\\ClassTeachingReader::teaches",
             "kind": "method",
@@ -4706,7 +4722,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 240,
+            "line": 245,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Messenger\\Application\\Ports\\School\\SchoolMembershipReader::inSchool",
             "kind": "method",
@@ -4714,7 +4730,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 244,
+            "line": 249,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Messenger\\Application\\Ports\\School\\ClassStudentReader::studentIds",
             "kind": "method",
@@ -4722,7 +4738,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 245,
+            "line": 250,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Messenger\\Application\\Ports\\Identity\\ParentRelationshipReader::childrenAmong",
             "kind": "method",
@@ -4730,7 +4746,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 250,
+            "line": 255,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::classAudience",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4738,7 +4754,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 255,
+            "line": 260,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
             "kind": "method",
@@ -4746,7 +4762,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 256,
+            "line": 261,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
             "kind": "method",
@@ -4754,7 +4770,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 259,
+            "line": 264,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "to": "Messenger\\Application\\Ports\\School\\ClubLeadership::canLead",
             "kind": "method",
@@ -4762,7 +4778,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 262,
+            "line": 267,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::clubMember",
             "kind": "method",
@@ -4770,7 +4786,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 266,
+            "line": 271,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "to": "Messenger\\Application\\Gate\\GateConnectionContext::__construct",
             "kind": "new",
@@ -4778,7 +4794,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 266,
+            "line": 271,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "to": "Messenger\\Application\\Gate\\MessengerGate::authorizeConnection",
             "kind": "method",
@@ -4786,7 +4802,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 275,
+            "line": 280,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connection",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4794,7 +4810,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 285,
+            "line": 290,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
             "to": "Messenger\\Application\\Ports\\School\\SchoolMembershipReader::inSchool",
             "kind": "method",
@@ -4802,7 +4818,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 287,
+            "line": 292,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
             "to": "Messenger\\Application\\Ports\\School\\SchoolMembershipData::hasMembership",
             "kind": "method",
@@ -4810,7 +4826,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 288,
+            "line": 293,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::roles",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4818,7 +4834,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 297,
+            "line": 302,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::clubMember",
             "to": "Messenger\\Application\\Ports\\School\\ClubMembershipReader::belongsToSchool",
             "kind": "method",
@@ -4826,7 +4842,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 298,
+            "line": 303,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::clubMember",
             "to": "Messenger\\Application\\Ports\\School\\ClubLeadership::canLead",
             "kind": "method",
@@ -4834,7 +4850,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 298,
+            "line": 303,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::clubMember",
             "to": "Messenger\\Application\\Ports\\School\\ClubMembershipReader::isActiveMember",
             "kind": "method",
@@ -4842,7 +4858,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 299,
+            "line": 304,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::clubMember",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4850,7 +4866,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 64,
+            "line": 65,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::createChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "kind": "method",
@@ -4858,7 +4874,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 65,
+            "line": 66,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::createChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
             "kind": "method",
@@ -4866,7 +4882,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 65,
+            "line": 66,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::createChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -4874,7 +4890,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 68,
+            "line": 69,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::createChannel",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -4882,7 +4898,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 73,
+            "line": 74,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::createChannel",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -4890,7 +4906,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 76,
+            "line": 77,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::createChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "kind": "method",
@@ -4898,7 +4914,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 79,
+            "line": 80,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::createChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::assertWritableTargets",
             "kind": "method",
@@ -4906,7 +4922,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 81,
+            "line": 82,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::createChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "kind": "method",
@@ -4914,25 +4930,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 86,
+            "line": 87,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 88,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 88,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4940,23 +4940,23 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 89,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::create",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 89,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 90,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::assertWritableTargets",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 94,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
-            "to": "Chatom\\Spaces\\Contracts\\SpaceTransactions::run",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 94,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4964,13 +4964,29 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 95,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
+            "to": "Chatom\\Spaces\\Contracts\\SpaceTransactions::run",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 95,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 96,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Illuminate\\Support\\Facades\\DB::select",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 96,
+            "line": 97,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Illuminate\\Database\\Eloquent\\Builder::first",
             "kind": "method",
@@ -4978,7 +4994,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 96,
+            "line": 97,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -4986,7 +5002,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 96,
+            "line": 97,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Messenger\\Domain\\Models\\ChannelMeta::query",
             "kind": "static",
@@ -4994,7 +5010,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 100,
+            "line": 101,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -5002,7 +5018,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 103,
+            "line": 104,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Messenger\\Contracts\\MessengerChannelRef::__construct",
             "kind": "new",
@@ -5010,7 +5026,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 106,
+            "line": 107,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -5018,7 +5034,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 106,
+            "line": 107,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -5026,7 +5042,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 106,
+            "line": 107,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereNull",
             "kind": "method",
@@ -5034,7 +5050,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 106,
+            "line": 107,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Messenger\\Domain\\Models\\ChannelMeta::query",
             "kind": "static",
@@ -5042,7 +5058,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 107,
+            "line": 108,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -5050,7 +5066,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 110,
+            "line": 111,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "kind": "method",
@@ -5058,7 +5074,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 116,
+            "line": 117,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "kind": "method",
@@ -5066,7 +5082,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 117,
+            "line": 118,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "kind": "method",
@@ -5074,7 +5090,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 117,
+            "line": 118,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -5082,7 +5098,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 120,
+            "line": 121,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -5090,7 +5106,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 122,
+            "line": 123,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::admit",
             "kind": "method",
@@ -5098,7 +5114,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 122,
+            "line": 123,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -5106,7 +5122,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 123,
+            "line": 124,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::assertWritableTargets",
             "kind": "method",
@@ -5114,7 +5130,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 124,
+            "line": 125,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
@@ -5122,7 +5138,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 124,
+            "line": 125,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Chatom\\Members\\Contracts\\Members::list",
             "kind": "method",
@@ -5130,7 +5146,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 124,
+            "line": 125,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Chatom\\Members\\Data\\ListMembers::__construct",
             "kind": "new",
@@ -5138,17 +5154,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 124,
+            "line": 125,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 127,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
-            "to": "Chatom\\Support\\Data\\Page::hasMore",
             "kind": "method",
             "commit_boundary": false
         },
@@ -5156,13 +5164,21 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 128,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
+            "to": "Chatom\\Support\\Data\\Page::hasMore",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 129,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 130,
+            "line": 131,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Chatom\\Actors\\Data\\ActorRef::of",
             "kind": "static",
@@ -5170,7 +5186,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 130,
+            "line": 131,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
@@ -5178,7 +5194,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 130,
+            "line": 131,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Chatom\\Members\\Contracts\\Members::add",
             "kind": "method",
@@ -5186,7 +5202,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 130,
+            "line": 131,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Chatom\\Members\\Data\\AddMember::__construct",
             "kind": "new",
@@ -5194,7 +5210,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 131,
+            "line": 132,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Chatom\\Members\\Enums\\MemberRole::from",
             "kind": "static",
@@ -5202,7 +5218,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 131,
+            "line": 132,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -5210,7 +5226,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 131,
+            "line": 132,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -5218,7 +5234,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 131,
+            "line": 132,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::addMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -5226,7 +5242,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 136,
+            "line": 137,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "kind": "method",
@@ -5234,7 +5250,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 137,
+            "line": 138,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "kind": "method",
@@ -5242,7 +5258,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 137,
+            "line": 138,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -5250,7 +5266,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 140,
+            "line": 141,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -5258,7 +5274,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 142,
+            "line": 143,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Chatom\\Actors\\Data\\ActorRef::of",
             "kind": "static",
@@ -5266,7 +5282,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 142,
+            "line": 143,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
@@ -5274,7 +5290,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 142,
+            "line": 143,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Chatom\\Members\\Contracts\\Members::remove",
             "kind": "method",
@@ -5282,7 +5298,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 142,
+            "line": 143,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Chatom\\Members\\Data\\RemoveMember::__construct",
             "kind": "new",
@@ -5290,7 +5306,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 143,
+            "line": 144,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -5298,7 +5314,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 143,
+            "line": 144,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -5306,17 +5322,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 143,
+            "line": 144,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::removeMember",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 149,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "kind": "method",
             "commit_boundary": false
         },
@@ -5324,13 +5332,21 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 150,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 151,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 151,
+            "line": 152,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -5338,7 +5354,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 153,
+            "line": 154,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "kind": "method",
@@ -5346,7 +5362,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 153,
+            "line": 154,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -5354,7 +5370,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 154,
+            "line": 155,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -5362,7 +5378,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 154,
+            "line": 155,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -5370,7 +5386,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 157,
+            "line": 158,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -5378,7 +5394,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 159,
+            "line": 160,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "kind": "method",
@@ -5386,7 +5402,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 160,
+            "line": 161,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Chatom\\Authorization\\Contracts\\Authorizer::authorize",
             "kind": "method",
@@ -5394,7 +5410,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 160,
+            "line": 161,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
@@ -5402,7 +5418,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 160,
+            "line": 161,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -5410,7 +5426,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 162,
+            "line": 163,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::normalize",
             "kind": "static",
@@ -5418,7 +5434,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 166,
+            "line": 167,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Application\\Ports\\Files\\FileReferenceVisibility::visible",
             "kind": "method",
@@ -5426,7 +5442,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 169,
+            "line": 170,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Chatom\\Messages\\Exceptions\\MessageRejectedException::__construct",
             "kind": "new",
@@ -5434,17 +5450,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 173,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
-            "to": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::request",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 174,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
-            "to": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::key",
+            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::request",
             "kind": "static",
             "commit_boundary": false
         },
@@ -5452,13 +5460,21 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 175,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
-            "to": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::fingerprint",
+            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::key",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 175,
+            "line": 176,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
+            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::fingerprint",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 176,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Persistence\\HeldMessageStoreRepository::existing",
             "kind": "method",
@@ -5466,7 +5482,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 178,
+            "line": 179,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Chatom\\Messages\\Exceptions\\MessageRejectedException::__construct",
             "kind": "new",
@@ -5474,7 +5490,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 180,
+            "line": 181,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Application\\Ports\\Moderation\\PrescreenGate::screen",
             "kind": "method",
@@ -5482,7 +5498,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 188,
+            "line": 189,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -5490,7 +5506,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 192,
+            "line": 193,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Persistence\\HeldMessageStoreRepository::capturePrescreen",
             "kind": "method",
@@ -5498,7 +5514,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 195,
+            "line": 196,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "RuntimeException::__construct",
             "kind": "new",
@@ -5506,7 +5522,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 198,
+            "line": 199,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Chatom\\Messages\\Exceptions\\MessageRejectedException::__construct",
             "kind": "new",
@@ -5514,17 +5530,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 203,
+            "line": 204,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 203,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
             "commit_boundary": false
         },
@@ -5532,31 +5540,15 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 204,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 206,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
-            "to": "Chatom\\Actors\\Data\\ActorRef::equals",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 206,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 206,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 205,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "kind": "method",
             "commit_boundary": false
         },
@@ -5564,13 +5556,37 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 207,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
+            "to": "Chatom\\Actors\\Data\\ActorRef::equals",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 207,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 207,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 208,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 211,
+            "line": 212,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
@@ -5578,7 +5594,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 211,
+            "line": 212,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Chatom\\Messages\\Contracts\\Messages::send",
             "kind": "method",
@@ -5586,7 +5602,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 211,
+            "line": 212,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Chatom\\Messages\\Data\\SendMessage::__construct",
             "kind": "new",
@@ -5594,7 +5610,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 212,
+            "line": 213,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -5602,7 +5618,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 212,
+            "line": 213,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::make",
             "kind": "static",
@@ -5610,7 +5626,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 216,
+            "line": 217,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "RuntimeException::__construct",
             "kind": "new",
@@ -5618,7 +5634,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 219,
+            "line": 220,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send",
             "to": "Messenger\\Contracts\\MessengerMessageRef::__construct",
             "kind": "new",
@@ -5626,7 +5642,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 224,
+            "line": 225,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "kind": "method",
@@ -5634,7 +5650,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 226,
+            "line": 227,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
@@ -5642,7 +5658,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 227,
+            "line": 228,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -5650,7 +5666,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 229,
+            "line": 230,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -5658,7 +5674,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 229,
+            "line": 230,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -5666,7 +5682,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 230,
+            "line": 231,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Illuminate\\Database\\Eloquent\\Builder::findOrFail",
             "kind": "method",
@@ -5674,7 +5690,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 230,
+            "line": 231,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Domain\\Models\\HeldMessage::query",
             "kind": "static",
@@ -5682,15 +5698,15 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 231,
+            "line": 232,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
-            "to": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::assertBound",
+            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::assertBound",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 235,
+            "line": 236,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -5698,7 +5714,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 237,
+            "line": 238,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Contracts\\MessengerChannelRef::__construct",
             "kind": "new",
@@ -5706,17 +5722,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 238,
+            "line": 239,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 238,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
             "commit_boundary": false
         },
@@ -5724,23 +5732,15 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 239,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 240,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connect",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 240,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 240,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "kind": "method",
             "commit_boundary": false
         },
@@ -5748,13 +5748,29 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 241,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connect",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 241,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 242,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 242,
+            "line": 243,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Chatom\\Authorization\\Contracts\\Authorizer::authorize",
             "kind": "method",
@@ -5762,7 +5778,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 242,
+            "line": 243,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -5770,7 +5786,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 246,
+            "line": 247,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -5778,7 +5794,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 248,
+            "line": 249,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Clients\\Moderation\\HttpPrescreenGate::assertCurrentHeld",
             "kind": "method",
@@ -5786,7 +5802,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 249,
+            "line": 250,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ApprovedHeldFiles::approve",
             "kind": "static",
@@ -5794,33 +5810,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 249,
+            "line": 250,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 251,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
-            "to": "Chatom\\Actors\\Data\\ActorRef::equals",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 251,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 251,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
             "commit_boundary": false
         },
@@ -5828,13 +5820,37 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 252,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
+            "to": "Chatom\\Actors\\Data\\ActorRef::equals",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 252,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 252,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 253,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 256,
+            "line": 257,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Chatom\\Operations\\Contracts\\Operations::run",
             "kind": "method",
@@ -5842,7 +5858,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 256,
+            "line": 257,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -5850,7 +5866,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 257,
+            "line": 258,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldCommand::__construct",
             "kind": "new",
@@ -5858,7 +5874,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 260,
+            "line": 261,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "RuntimeException::__construct",
             "kind": "new",
@@ -5866,7 +5882,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 263,
+            "line": 264,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "Chatom\\Operations\\Data\\OperationResult::fact",
             "kind": "method",
@@ -5874,7 +5890,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 263,
+            "line": 264,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -5882,7 +5898,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 268,
+            "line": 269,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "kind": "method",
@@ -5890,7 +5906,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 269,
+            "line": 270,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "kind": "method",
@@ -5898,7 +5914,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 269,
+            "line": 270,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -5906,7 +5922,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 270,
+            "line": 271,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -5914,33 +5930,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 270,
+            "line": 271,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 272,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
-            "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::view",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 272,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
-            "to": "Chatom\\Channels\\Data\\ChannelId::from",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 272,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
             "commit_boundary": false
         },
@@ -5948,13 +5940,37 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 273,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
+            "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::view",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 273,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
+            "to": "Chatom\\Channels\\Data\\ChannelId::from",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 273,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 274,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 275,
+            "line": 276,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Chatom\\Messages\\Contracts\\Messages::find",
             "kind": "method",
@@ -5962,7 +5978,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 275,
+            "line": 276,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Chatom\\Messages\\Data\\FindMessage::__construct",
             "kind": "new",
@@ -5970,7 +5986,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 275,
+            "line": 276,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Chatom\\Messages\\Data\\MessageId::from",
             "kind": "static",
@@ -5978,7 +5994,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 275,
+            "line": 276,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -5986,7 +6002,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 278,
+            "line": 279,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -5994,7 +6010,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 280,
+            "line": 281,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Chatom\\Messages\\Contracts\\Messages::delete",
             "kind": "method",
@@ -6002,7 +6018,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 280,
+            "line": 281,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Chatom\\Messages\\Data\\DeleteMessage::__construct",
             "kind": "new",
@@ -6010,7 +6026,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 280,
+            "line": 281,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Chatom\\Messages\\Enums\\DeleteScope::from",
             "kind": "static",
@@ -6018,7 +6034,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 280,
+            "line": 281,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::delete",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6026,7 +6042,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 285,
+            "line": 286,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "kind": "method",
@@ -6034,7 +6050,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 286,
+            "line": 287,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "kind": "method",
@@ -6042,23 +6058,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 286,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 288,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 288,
+            "line": 287,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -6068,23 +6068,31 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 289,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
-            "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 291,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 291,
+            "line": 289,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 290,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
+            "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 292,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
             "commit_boundary": false
         },
@@ -6092,13 +6100,21 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 292,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 293,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 293,
+            "line": 294,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "kind": "method",
@@ -6106,7 +6122,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 294,
+            "line": 295,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Chatom\\Authorization\\Contracts\\Authorizer::authorize",
             "kind": "method",
@@ -6114,7 +6130,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 294,
+            "line": 295,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6122,7 +6138,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 295,
+            "line": 296,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Chatom\\Messages\\Contracts\\Messages::find",
             "kind": "method",
@@ -6130,7 +6146,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 295,
+            "line": 296,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Chatom\\Messages\\Data\\FindMessage::__construct",
             "kind": "new",
@@ -6138,7 +6154,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 295,
+            "line": 296,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Chatom\\Messages\\Data\\MessageId::from",
             "kind": "static",
@@ -6146,7 +6162,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 295,
+            "line": 296,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6154,7 +6170,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 298,
+            "line": 299,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -6162,7 +6178,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 300,
+            "line": 301,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Chatom\\Operations\\Contracts\\Operations::run",
             "kind": "method",
@@ -6170,7 +6186,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 300,
+            "line": 301,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6178,7 +6194,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 301,
+            "line": 302,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::hide",
             "to": "Messenger\\Infrastructure\\Chatom\\HideMessageCommand::__construct",
             "kind": "new",
@@ -6186,7 +6202,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 306,
+            "line": 307,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::history",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "kind": "method",
@@ -6194,7 +6210,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 308,
+            "line": 309,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::history",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "kind": "method",
@@ -6202,7 +6218,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 313,
+            "line": 314,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::reviewHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "kind": "method",
@@ -6210,7 +6226,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 315,
+            "line": 316,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::reviewHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "kind": "method",
@@ -6218,7 +6234,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 321,
+            "line": 322,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::erase",
             "to": "Messenger\\Application\\Ports\\Platform\\ErasurePortResult::__construct",
             "kind": "new",
@@ -6226,7 +6242,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 323,
+            "line": 324,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::erase",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -6234,7 +6250,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 323,
+            "line": 324,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::erase",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -6242,33 +6258,17 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 325,
+            "line": 326,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::erase",
             "to": "Messenger\\Application\\Ports\\Platform\\ErasurePortResult::__construct",
             "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 330,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 330,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
-            "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 331,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "kind": "method",
             "commit_boundary": false
         },
@@ -6284,13 +6284,29 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 332,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 332,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 333,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 333,
+            "line": 334,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "kind": "method",
@@ -6298,7 +6314,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 336,
+            "line": 337,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Chatom\\Authorization\\Contracts\\Authorizer::authorize",
             "kind": "method",
@@ -6306,7 +6322,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 336,
+            "line": 337,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6314,7 +6330,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 338,
+            "line": 339,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Chatom\\Messages\\Contracts\\ViewerMessageReader::history",
             "kind": "method",
@@ -6322,7 +6338,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 338,
+            "line": 339,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Chatom\\Messages\\Data\\ViewerMessageHistory::__construct",
             "kind": "new",
@@ -6330,25 +6346,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 338,
+            "line": 339,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 340,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 340,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
             "commit_boundary": false
         },
@@ -6356,29 +6356,13 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 341,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 343,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Chatom\\Actors\\Data\\ActorRef::equals",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 343,
-            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 343,
+            "line": 341,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -6386,9 +6370,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 344,
+            "line": 342,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::view",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "kind": "method",
             "commit_boundary": false
         },
@@ -6396,7 +6380,23 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 344,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
-            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
+            "to": "Chatom\\Actors\\Data\\ActorRef::equals",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 344,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 344,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
             "commit_boundary": false
         },
@@ -6404,13 +6404,29 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
             "line": 345,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
+            "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::view",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 345,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
+            "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
+            "line": 346,
+            "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 352,
+            "line": 353,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Chatom\\Documents\\Data\\MessageDocument::extensionNodes",
             "kind": "method",
@@ -6418,7 +6434,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 355,
+            "line": 356,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6426,7 +6442,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 362,
+            "line": 363,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\FileReferenceProjector::projectForViewer",
             "kind": "method",
@@ -6434,7 +6450,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 363,
+            "line": 364,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::channel",
             "kind": "method",
@@ -6442,7 +6458,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 363,
+            "line": 364,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -6450,7 +6466,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 364,
+            "line": 365,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "kind": "method",
@@ -6458,7 +6474,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 371,
+            "line": 372,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Chatom\\Messages\\Enums\\MessageStatus::isHiddenFromStream",
             "kind": "method",
@@ -6466,7 +6482,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 375,
+            "line": 376,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Chatom\\Messages\\Enums\\MessageStatus::isHiddenFromStream",
             "kind": "method",
@@ -6474,7 +6490,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 389,
+            "line": 390,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::readHistory",
             "to": "Messenger\\Contracts\\MessengerHistoryResult::__construct",
             "kind": "new",
@@ -6482,7 +6498,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 396,
+            "line": 397,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Chatom\\Spaces\\Contracts\\SpaceTransactions::run",
             "kind": "method",
@@ -6490,7 +6506,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 396,
+            "line": 397,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6498,7 +6514,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 399,
+            "line": 400,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\MessengerChannelCreation::run",
             "kind": "method",
@@ -6506,7 +6522,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 401,
+            "line": 402,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Chatom\\Actors\\Data\\ActorRef::equals",
             "kind": "method",
@@ -6514,7 +6530,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 401,
+            "line": 402,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6522,7 +6538,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 402,
+            "line": 403,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\HostChatomChannelTypeMapper::chatomTypeFor",
             "kind": "static",
@@ -6530,7 +6546,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 403,
+            "line": 404,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -6538,7 +6554,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 405,
+            "line": 406,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Infrastructure\\Persistence\\ChannelMetaStoreRepository::create",
             "kind": "method",
@@ -6546,7 +6562,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 409,
+            "line": 410,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Domain\\Models\\ChannelMeta::forceFill",
             "kind": "method",
@@ -6554,7 +6570,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 409,
+            "line": 410,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Domain\\Models\\ChannelMeta::save",
             "kind": "method",
@@ -6562,7 +6578,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 414,
+            "line": 415,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Chatom\\Channels\\Contracts\\Channels::create",
             "kind": "method",
@@ -6570,7 +6586,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 414,
+            "line": 415,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Chatom\\Channels\\Data\\CreateChannel::__construct",
             "kind": "new",
@@ -6578,7 +6594,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 414,
+            "line": 415,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\HostChatomChannelTypeMapper::chatomTypeFor",
             "kind": "static",
@@ -6586,7 +6602,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 415,
+            "line": 416,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Chatom\\Actors\\Data\\ActorRef::of",
             "kind": "static",
@@ -6594,7 +6610,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 415,
+            "line": 416,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6602,7 +6618,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 418,
+            "line": 419,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::persistChannel",
             "to": "Messenger\\Contracts\\MessengerChannelRef::__construct",
             "kind": "new",
@@ -6610,7 +6626,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 428,
+            "line": 429,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::assertWritableTargets",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -6618,7 +6634,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 431,
+            "line": 432,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::assertWritableTargets",
             "to": "Messenger\\Infrastructure\\Chatom\\HttpPrincipalDirectory::assertWritableAccount",
             "kind": "method",
@@ -6626,7 +6642,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 438,
+            "line": 439,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -6634,7 +6650,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 445,
+            "line": 446,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -6642,7 +6658,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 453,
+            "line": 454,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::actor",
             "kind": "method",
@@ -6650,7 +6666,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 453,
+            "line": 454,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -6658,7 +6674,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 454,
+            "line": 455,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Chatom\\Channels\\Data\\ChannelId::from",
             "kind": "static",
@@ -6666,7 +6682,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 456,
+            "line": 457,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::view",
             "kind": "method",
@@ -6674,7 +6690,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 456,
+            "line": 457,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6682,7 +6698,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 457,
+            "line": 458,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -6690,7 +6706,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 459,
+            "line": 460,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Chatom\\Members\\Contracts\\Members::list",
             "kind": "method",
@@ -6698,7 +6714,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 459,
+            "line": 460,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Chatom\\Members\\Data\\ListMembers::__construct",
             "kind": "new",
@@ -6706,7 +6722,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 459,
+            "line": 460,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "kind": "method",
@@ -6714,7 +6730,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 461,
+            "line": 462,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Chatom\\Support\\Data\\Page::hasMore",
             "kind": "method",
@@ -6722,7 +6738,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 462,
+            "line": 463,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -6730,7 +6746,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 465,
+            "line": 466,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::transcriptMember",
             "kind": "method",
@@ -6738,7 +6754,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 465,
+            "line": 466,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -6746,7 +6762,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 469,
+            "line": 470,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -6754,7 +6770,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 473,
+            "line": 474,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::connect",
             "kind": "method",
@@ -6762,7 +6778,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 473,
+            "line": 474,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience",
             "to": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host",
             "kind": "method",
@@ -6770,7 +6786,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 480,
+            "line": 481,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "to": "Chatom\\Spaces\\Data\\SpaceId::from",
             "kind": "static",
@@ -6778,7 +6794,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 482,
+            "line": 483,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "to": "Chatom\\Spaces\\Contracts\\SpaceTransactions::connection",
             "kind": "method",
@@ -6786,7 +6802,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 482,
+            "line": 483,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "to": "Illuminate\\Database\\Connection::getName",
             "kind": "method",
@@ -6794,7 +6810,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 482,
+            "line": 483,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "to": "Illuminate\\Database\\Connection::getName",
             "kind": "method",
@@ -6802,7 +6818,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 482,
+            "line": 483,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "to": "Illuminate\\Support\\Facades\\DB::connection",
             "kind": "static",
@@ -6810,7 +6826,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 483,
+            "line": 484,
             "from": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::space",
             "to": "LogicException::__construct",
             "kind": "new",
@@ -6924,29 +6940,13 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferenceDocument.php",
             "line": 19,
             "from": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::normalize",
-            "to": "Chatom\\Documents\\Exceptions\\NodePayloadException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferenceDocument.php",
-            "line": 24,
-            "from": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::normalize",
-            "to": "Chatom\\Documents\\Exceptions\\NodePayloadException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferenceDocument.php",
-            "line": 26,
-            "from": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::normalize",
-            "to": "Messenger\\Infrastructure\\Chatom\\FileReferencePayload::fromArray",
+            "to": "Messenger\\Domain\\Support\\FileReferences::normalize",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferenceDocument.php",
-            "line": 29,
+            "line": 21,
             "from": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::normalize",
             "to": "Chatom\\Documents\\Exceptions\\NodePayloadException::__construct",
             "kind": "new",
@@ -6954,15 +6954,15 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferenceDocument.php",
-            "line": 31,
+            "line": 21,
             "from": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::normalize",
-            "to": "Messenger\\Infrastructure\\Chatom\\FileReferencePayload::toArray",
+            "to": "InvalidArgumentException::getMessage",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferenceDocument.php",
-            "line": 40,
+            "line": 28,
             "from": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::make",
             "to": "Chatom\\Documents\\Data\\MessageDocument::fromPlainText",
             "kind": "static",
@@ -6970,7 +6970,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferenceDocument.php",
-            "line": 42,
+            "line": 30,
             "from": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::make",
             "to": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::normalize",
             "kind": "static",
@@ -6978,7 +6978,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferenceDocument.php",
-            "line": 48,
+            "line": 36,
             "from": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::make",
             "to": "Chatom\\Documents\\Data\\MessageDocument::__construct",
             "kind": "new",
@@ -6986,7 +6986,23 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferencePayload.php",
-            "line": 19,
+            "line": 20,
+            "from": "Messenger\\Infrastructure\\Chatom\\FileReferencePayload::fromArray",
+            "to": "Messenger\\Domain\\Support\\FileReferences::fileId",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferencePayload.php",
+            "line": 20,
+            "from": "Messenger\\Infrastructure\\Chatom\\FileReferencePayload::fromArray",
+            "to": "Messenger\\Infrastructure\\Chatom\\FileReferencePayload::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferencePayload.php",
+            "line": 22,
             "from": "Messenger\\Infrastructure\\Chatom\\FileReferencePayload::fromArray",
             "to": "Chatom\\Documents\\Exceptions\\NodePayloadException::__construct",
             "kind": "new",
@@ -6996,8 +7012,8 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/FileReferencePayload.php",
             "line": 22,
             "from": "Messenger\\Infrastructure\\Chatom\\FileReferencePayload::fromArray",
-            "to": "Messenger\\Infrastructure\\Chatom\\FileReferencePayload::__construct",
-            "kind": "new",
+            "to": "InvalidArgumentException::getMessage",
+            "kind": "method",
             "commit_boundary": false
         },
         {
@@ -7134,38 +7150,6 @@
             "from": "Messenger\\Infrastructure\\Chatom\\FileReferenceProjector::projectForViewer",
             "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::view",
             "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/HeldMessageIdentity.php",
-            "line": 16,
-            "from": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::request",
-            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::request",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/HeldMessageIdentity.php",
-            "line": 21,
-            "from": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::key",
-            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::key",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/HeldMessageIdentity.php",
-            "line": 27,
-            "from": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::fingerprint",
-            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::fingerprint",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/HeldMessageIdentity.php",
-            "line": 32,
-            "from": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::assertBound",
-            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::assertBound",
-            "kind": "static",
             "commit_boundary": false
         },
         {
@@ -8634,7 +8618,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 33,
+            "line": 34,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::command",
             "kind": "method",
@@ -8642,7 +8626,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 35,
+            "line": 36,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Actors\\Data\\ActorRef::equals",
             "kind": "method",
@@ -8650,7 +8634,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 35,
+            "line": 36,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::actor",
             "kind": "method",
@@ -8658,7 +8642,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 36,
+            "line": 37,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -8666,25 +8650,9 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 39,
+            "line": 40,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::phase",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 40,
-            "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
-            "to": "Chatom\\Authorization\\Contracts\\Authorizer::authorize",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 40,
-            "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
-            "to": "Chatom\\Operations\\Pipeline\\OperationContext::space",
             "kind": "method",
             "commit_boundary": false
         },
@@ -8692,13 +8660,29 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
             "line": 41,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
-            "to": "Chatom\\Operations\\Pipeline\\OperationContext::phase",
+            "to": "Chatom\\Authorization\\Contracts\\Authorizer::authorize",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
+            "line": 41,
+            "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
+            "to": "Chatom\\Operations\\Pipeline\\OperationContext::space",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
             "line": 42,
+            "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
+            "to": "Chatom\\Operations\\Pipeline\\OperationContext::phase",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
+            "line": 43,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::lock",
             "kind": "method",
@@ -8706,14 +8690,6 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 42,
-            "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
-            "to": "Chatom\\Operations\\Pipeline\\OperationContext::put",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
             "line": 43,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::put",
@@ -8722,7 +8698,15 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 43,
+            "line": 44,
+            "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
+            "to": "Chatom\\Operations\\Pipeline\\OperationContext::put",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
+            "line": 44,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Illuminate\\Database\\Eloquent\\Builder::firstOrFail",
             "kind": "method",
@@ -8730,7 +8714,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 43,
+            "line": 44,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Illuminate\\Database\\Eloquent\\Builder::lockForUpdate",
             "kind": "method",
@@ -8738,7 +8722,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 43,
+            "line": 44,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -8746,7 +8730,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 43,
+            "line": 44,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Messenger\\Domain\\Models\\HeldMessage::query",
             "kind": "static",
@@ -8754,7 +8738,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 44,
+            "line": 45,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::phase",
             "kind": "method",
@@ -8762,7 +8746,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 45,
+            "line": 46,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Authorization\\Contracts\\ChannelAccess::reauthorize",
             "kind": "method",
@@ -8770,15 +8754,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 45,
-            "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
-            "to": "Chatom\\Operations\\Pipeline\\OperationContext::get",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 47,
+            "line": 46,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::get",
             "kind": "method",
@@ -8788,13 +8764,21 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
             "line": 48,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
-            "to": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::assertBound",
+            "to": "Chatom\\Operations\\Pipeline\\OperationContext::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
+            "line": 49,
+            "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
+            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::assertBound",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 53,
+            "line": 54,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -8802,7 +8786,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 53,
+            "line": 54,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -8810,7 +8794,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 53,
+            "line": 54,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Messenger\\Domain\\Models\\ChannelMeta::query",
             "kind": "static",
@@ -8818,7 +8802,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 56,
+            "line": 57,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Illuminate\\Auth\\Access\\AuthorizationException::__construct",
             "kind": "new",
@@ -8826,7 +8810,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 58,
+            "line": 59,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::phase",
             "kind": "method",
@@ -8834,7 +8818,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 59,
+            "line": 60,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::get",
             "kind": "method",
@@ -8842,7 +8826,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 62,
+            "line": 63,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::markUnchanged",
             "kind": "method",
@@ -8850,7 +8834,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 68,
+            "line": 69,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Actors\\Data\\ActorRef::of",
             "kind": "static",
@@ -8858,7 +8842,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 68,
+            "line": 69,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Messages\\Contracts\\Messages::send",
             "kind": "method",
@@ -8866,7 +8850,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 68,
+            "line": 69,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Messages\\Data\\SendMessage::__construct",
             "kind": "new",
@@ -8874,7 +8858,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 69,
+            "line": 70,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::make",
             "kind": "static",
@@ -8882,7 +8866,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 69,
+            "line": 70,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Messenger\\Infrastructure\\Chatom\\FileReferenceDocument::normalize",
             "kind": "static",
@@ -8890,7 +8874,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 70,
+            "line": 71,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Chatom\\Operations\\Pipeline\\OperationContext::space",
             "kind": "method",
@@ -8898,7 +8882,7 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ReleaseHeldStage.php",
-            "line": 72,
+            "line": 73,
             "from": "Messenger\\Infrastructure\\Chatom\\ReleaseHeldStage::handle",
             "to": "Messenger\\Infrastructure\\Persistence\\HeldMessageStoreRepository::markReleased",
             "kind": "method",
@@ -12324,7 +12308,7 @@
             "file": "modules/community/Messenger/src/Infrastructure/Persistence/HeldMessageStoreRepository.php",
             "line": 77,
             "from": "Messenger\\Infrastructure\\Persistence\\HeldMessageStoreRepository::capturePrescreen",
-            "to": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::key",
+            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::key",
             "kind": "static",
             "commit_boundary": false
         },
@@ -12332,7 +12316,7 @@
             "file": "modules/community/Messenger/src/Infrastructure/Persistence/HeldMessageStoreRepository.php",
             "line": 78,
             "from": "Messenger\\Infrastructure\\Persistence\\HeldMessageStoreRepository::capturePrescreen",
-            "to": "Messenger\\Infrastructure\\Chatom\\HeldMessageIdentity::fingerprint",
+            "to": "Messenger\\Domain\\Support\\HeldMessageIdentity::fingerprint",
             "kind": "static",
             "commit_boundary": false
         },
@@ -19232,70 +19216,70 @@
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 91,
+            "line": 96,
             "kind": "unavailable_throw",
             "capability_id": "community.chatom.files_display",
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer"
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomHostAccess.php",
-            "line": 125,
+            "line": 130,
             "kind": "unavailable_throw",
             "capability_id": "community.chatom.assistant_authority",
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomHostAccess::viewer"
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 68,
+            "line": 69,
             "kind": "unavailable_throw",
             "capability_id": "community.chatom.subject_binding",
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::createChannel"
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 107,
+            "line": 108,
             "kind": "unavailable_throw",
             "capability_id": "community.chatom.direct_reconciliation",
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::direct"
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 188,
+            "line": 189,
             "kind": "unavailable_throw",
             "capability_id": "community.chatom.held_identity",
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::send"
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 246,
+            "line": 247,
             "kind": "unavailable_throw",
             "capability_id": "community.chatom.held_release",
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::releaseHeld"
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 428,
+            "line": 429,
             "kind": "unavailable_throw",
             "capability_id": "community.chatom.member_admission",
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::assertWritableTargets"
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 438,
+            "line": 439,
             "kind": "unavailable_throw",
             "capability_id": null,
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::requireEnabled"
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 445,
+            "line": 446,
             "kind": "unavailable_throw",
             "capability_id": "community.chatom.messenger_driver",
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::host"
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/ChatomMessengerDriver.php",
-            "line": 469,
+            "line": 470,
             "kind": "unavailable_throw",
             "capability_id": "community.chatom.assistant_authority",
             "caller": "Messenger\\Infrastructure\\Chatom\\ChatomMessengerDriver::audience"
