@@ -11,6 +11,7 @@ use Clubs\Infrastructure\School\LocalSchoolReader;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Database\Tenancy\TenantSqlTransaction;
 use SchoolOrg\Domain\Models\AcademicYear;
 use SchoolOrg\Domain\Models\CalendarDay;
 
@@ -39,8 +40,14 @@ it('serves the school reader, active school walk, calendar and participants page
     });
     $tenant->runFor(new TenantKey('school', $other->id), fn () => SchoolEnrollment::factory()->create(['school_id' => $other->id, 'student_id' => $foreign, 'status' => 'active']));
 
-    $tenant->runFor(new TenantKey('school', $school->id), fn () => CalendarDay::withoutEvents(fn () => CalendarDay::factory()->create(['school_id' => $school->id, 'academic_year_id' => AcademicYear::factory()->create(['school_id' => $school->id, 'starts_on' => '2026-09-01', 'ends_on' => '2027-05-31'])->id, 'date' => '2026-11-04', 'day_type' => 'holiday', 'grade' => 5])));
-    $tenant->runFor(new TenantKey('school', $other->id), fn () => CalendarDay::withoutEvents(fn () => CalendarDay::factory()->create(['school_id' => $other->id, 'academic_year_id' => AcademicYear::factory()->create(['school_id' => $other->id, 'starts_on' => '2026-09-01', 'ends_on' => '2027-05-31'])->id, 'date' => '2026-11-04', 'day_type' => 'holiday', 'grade' => 9])));
+    foreach ([$school->id => 5, $other->id => 9] as $schoolId => $grade) {
+        $tenant->runFor(new TenantKey('school', $schoolId), fn () => app(TenantSqlTransaction::class)->run(function () use ($schoolId, $grade): void {
+            $year = AcademicYear::factory()->create(['school_id' => $schoolId, 'starts_on' => '2026-09-01', 'ends_on' => '2027-05-31']);
+            CalendarDay::withoutEvents(fn () => CalendarDay::factory()->create([
+                'school_id' => $schoolId, 'academic_year_id' => $year->id, 'date' => '2026-11-04', 'day_type' => 'holiday', 'grade' => $grade,
+            ]));
+        }));
+    }
 
     expect(app(SchoolReader::class))->toBeInstanceOf(LocalSchoolReader::class)
         ->and(app(ScheduleSource::class))->toBeInstanceOf(LocalScheduleSource::class)

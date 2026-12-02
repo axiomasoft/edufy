@@ -332,6 +332,7 @@ it('preserves used command custody on downgrade and round trips an empty store',
     $migration->down();
     $migration->up();
     expect(DB::table('bil_wire_commands')->count())->toBe(0);
+    (require $root.'/database/migrations/2026_11_30_000300_expand_wire_fingerprints.php')->up();
     durableRuntime();
     app()->forgetInstance(WireKernel::class);
     durableReserve($this->account->id)->assertOk();
