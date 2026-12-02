@@ -55,10 +55,12 @@ foreach ($ownership['objects'] as $object) {
     if (($object['technical_carrier'] ?? false) === true) {
         $expect(! isset($tableOwners[$table]), "technical carrier {$table} is excluded from module owns_tables");
         $excluded++;
+
         continue;
     }
     if (in_array($object['owner_service'], ['runtime', 'integration'], true)) {
         $expect(! isset($tableOwners[$table]), "{$object['owner_service']} table {$table} is excluded from module owns_tables");
+
         continue;
     }
     $expect(($tableOwners[$table] ?? null) === $object['owner_module'], "{$table} belongs to its declared module");

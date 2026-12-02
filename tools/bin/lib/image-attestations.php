@@ -571,8 +571,7 @@ function registryAttestationCredentials(string $host): array
 
 function registryAttestationRequest(
     string $url, bool $allowHttp, ?array $basic = null, ?string $bearer = null, ?string $post = null, bool $followRedirects = true,
-): array
-{
+): array {
     if (! function_exists('curl_init')) {
         throw new RuntimeException('image-attestations: PHP cURL is required to verify registry blobs');
     }

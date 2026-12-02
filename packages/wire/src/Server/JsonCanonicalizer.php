@@ -49,7 +49,7 @@ final class JsonCanonicalizer
         $end = $object ? '}' : ']';
         $seen = [];
         $index = 0;
-        ++$offset;
+        $offset++;
         $offset += strspn($json, " \t\r\n", $offset);
         while ($json[$offset] !== $end) {
             if ($object) {
@@ -72,22 +72,22 @@ final class JsonCanonicalizer
             array_pop($path);
             $offset += strspn($json, " \t\r\n", $offset);
             if ($json[$offset] === ',') {
-                ++$offset;
+                $offset++;
                 $offset += strspn($json, " \t\r\n", $offset);
             }
         }
-        ++$offset;
+        $offset++;
     }
 
     private static function skipString(string $json, int &$offset): void
     {
-        ++$offset;
+        $offset++;
         $offset += strcspn($json, '"\\', $offset);
         while ($json[$offset] === '\\') {
             $offset += 2;
             $offset += strcspn($json, '"\\', $offset);
         }
-        ++$offset;
+        $offset++;
     }
 
     public static function canonicalize(mixed $value): string

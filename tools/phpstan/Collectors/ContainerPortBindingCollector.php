@@ -41,6 +41,7 @@ final class ContainerPortBindingCollector implements Collector
             }
             $concretes = array_filter($concretes, static function (string $name): bool {
                 $class = (new ObjectType($name))->getClassReflection();
+
                 return $class !== null && $class->isClass() && ! $class->isAbstract();
             });
         } elseif ($expr !== null) {
@@ -62,6 +63,7 @@ final class ContainerPortBindingCollector implements Collector
             $live === [] => 'unavailable_only',
             default => 'conditional_live_or_unavailable',
         };
+
         return [['abstract' => $abstract, 'binding_kind' => $kind, 'concretes' => $concretes, 'live_concretes' => $live, 'unavailable_concretes' => $unavailable,
             'method' => $node->name->name, 'provider_class' => $scope->getClassReflection()?->getName(), 'provider_method' => $scope->getFunctionName(),
             'line' => $node->getStartLine(), 'gaps' => $kind === 'unresolved' ? ['unresolved container binding'] : []]];
@@ -92,6 +94,7 @@ final class ContainerPortBindingCollector implements Collector
         if ($expr instanceof Expr\BinaryOp\Coalesce) {
             return array_merge($this->resultClasses($expr->left, $scope), $this->resultClasses($expr->right, $scope));
         }
+
         return $scope->getType($expr)->getObjectClassNames();
     }
 }

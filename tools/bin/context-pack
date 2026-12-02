@@ -31,6 +31,7 @@ foreach ($options as $key => $value) {
         if ($value !== true) {
             fail('context-pack: --compact does not take a value'.PHP_EOL.$usage, 64);
         }
+
         continue;
     }
     if (! is_string($value) || $value === '' || str_contains($value, "\0")) {

@@ -12,15 +12,23 @@ use Edufy\Wire\WireException;
 final class RunRequestObservations
 {
     public const int SENSITIVE_BUDGET_MS = 8000;
+
     public const int READ_STEP_BUDGET_MS = 2000;
+
     public const int RESERVE_MIN_REMAINING_MS = 1500;
 
     private static ?self $active = null;
+
     private array $entitlements = [];
+
     private array $consents = [];
+
     private array $erasures = [];
+
     private array $memberships = [];
+
     private int $downstreamCalls = 0;
+
     private readonly ?Deadline $deadline;
 
     public function __construct(?Deadline $deadline = null)

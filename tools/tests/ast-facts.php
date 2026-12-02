@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use const EdufyTools\AST_FACT_SECTIONS;
+
 use function EdufyTools\astFactsFreshness;
 use function EdufyTools\astFactsManifest;
 use function EdufyTools\finalizeAstFacts;
@@ -41,6 +42,7 @@ $probe = static function (string $service, string $run) use ($root, $out): array
             throw new RuntimeException('Leaked host or mirror path '.$value);
         }
     });
+
     return $facts;
 };
 

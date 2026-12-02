@@ -35,6 +35,7 @@ function buildVendorMirrorMap(string $root, array $serviceMeta): array
             }
         }
     }
+
     return $map;
 }
 
@@ -45,6 +46,7 @@ function astFactsSourceRoots(string $root, array $map): array
     foreach ($map as $installed => $relative) {
         if (str_starts_with($relative, 'apps/')) {
             $paths[rtrim($installed, '/')] = rtrim($relative, '/');
+
             continue;
         }
         $autoload = astFactsManifest($root.'/'.$relative.'composer.json')['autoload']['psr-4'] ?? [];
@@ -57,6 +59,7 @@ function astFactsSourceRoots(string $root, array $map): array
             }
         }
     }
+
     return $paths;
 }
 
@@ -137,6 +140,7 @@ function astFactsFileHashes(array $files): array
             }
         }
     }
+
     return $hashes;
 }
 
@@ -147,6 +151,7 @@ function astFactsDigest(array $hashes): string
     foreach ($hashes as $relative => $digest) {
         hash_update($hash, $relative."\0".$digest."\n");
     }
+
     return hash_final($hash);
 }
 
@@ -170,6 +175,7 @@ function astFactsFingerprints(string $root, string $service): array
         $files[$relative] = $root.'/'.$relative;
     }
     $hashes = astFactsFileHashes($files);
+
     return [
         'sources_sha256' => astFactsDigest(array_intersect_key($hashes, $sources)),
         'config_sha256' => astFactsDigest(array_intersect_key($hashes, array_flip($config))),
@@ -199,6 +205,7 @@ function astFactsFreshness(string $root, string $service, ?string $factsPath = n
             }
         }
     }
+
     return ['status' => $fresh ? 'fresh' : 'stale', 'fresh' => $fresh];
 }
 
@@ -250,5 +257,6 @@ function finalizeAstFacts(array $staging, array $runMeta, string $destination, b
     if ($complete || $allowPartial) {
         astFactsWrite($destination, $facts);
     }
+
     return $facts;
 }

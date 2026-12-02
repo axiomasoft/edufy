@@ -115,7 +115,7 @@ final class DeadlinePropagationTest extends WireTestCase
     public function test_transport_shares_only_dns_and_connections_and_call_requires_inspection(): void
     {
         self::assertSame([\CURL_LOCK_DATA_DNS, \CURL_LOCK_DATA_CONNECT], PersistentCurlTransport::SHARED_LOCK_DATA);
-        $client = PersistentCurlTransport::createClient(['handler' => new MockHandler(), 'curl' => [\CURLOPT_TCP_NODELAY => true]]);
+        $client = PersistentCurlTransport::createClient(['handler' => new MockHandler, 'curl' => [\CURLOPT_TCP_NODELAY => true]]);
         self::assertInstanceOf(ClientInterface::class, $client);
         self::assertTrue($client->getConfig('curl')[\CURLOPT_TCP_NODELAY]);
         self::assertInstanceOf(\CurlSharePersistentHandle::class, $client->getConfig('curl')[\CURLOPT_SHARE]);

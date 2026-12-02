@@ -85,8 +85,7 @@ function checkComposeClean(): void
     $yaml = is_file($file) && is_readable($file) ? file_get_contents($file) : false;
     $problem = match (true) {
         $yaml === false => 'compose.yaml (missing or unreadable)',
-        preg_match('~BEGIN generated service profiles|/home/|/Users/[A-Za-z0-9_.-]+/~', $yaml) === 1
-            => 'compose.yaml (forbidden legacy app/svc-* or host path)',
+        preg_match('~BEGIN generated service profiles|/home/|/Users/[A-Za-z0-9_.-]+/~', $yaml) === 1 => 'compose.yaml (forbidden legacy app/svc-* or host path)',
         default => checkComposeServiceNames($yaml),
     };
     if ($problem === null) {

@@ -266,7 +266,7 @@ it('recovers after a worker is killed between SQL commit and its response', func
             }));
             durableWire($operation, 'capture', $body);
         } catch (Throwable $error) {
-            fwrite(STDERR, "Capture worker failed: ".$error::class."\n");
+            fwrite(STDERR, 'Capture worker failed: '.$error::class."\n");
         }
         exit(12);
     }

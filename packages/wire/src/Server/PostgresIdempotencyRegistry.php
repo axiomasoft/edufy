@@ -68,7 +68,7 @@ final class PostgresIdempotencyRegistry implements AtomicIdempotencyRegistry
     /**
      * Owner preparation can hold the same lock before its final command transaction.
      *
-     * @param Closure(string, array): array $query
+     * @param  Closure(string, array): array  $query
      */
     public static function acquireCommandLock(Closure $query, string $lockKey, ?bool $failFastOnContention = null): void
     {

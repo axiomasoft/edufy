@@ -7,7 +7,9 @@ namespace Edufy\Wire;
 final readonly class Deadline
 {
     public const string HEADER = 'Edufy-Deadline-Remaining-Ms';
+
     public const int SAFETY_MARGIN_MS = 50;
+
     public const int MIN_CALL_BUDGET_MS = 100;
 
     public function __construct(private int|float $expiresAtMonotonicNs) {}

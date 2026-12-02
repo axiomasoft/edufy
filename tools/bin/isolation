@@ -106,6 +106,7 @@ $ownerOf = static function (string $class) use ($owners, $service, $id): string 
             return $svc;
         }
     }
+
     return 'unattributed';
 };
 

@@ -34,6 +34,7 @@ final class CallEdgeCollector implements Collector
                 return $arg->value;
             }
         }
+
         return null;
     }
 
@@ -43,6 +44,7 @@ final class CallEdgeCollector implements Collector
             return null;
         }
         $strings = $scope->getType($expr)->getConstantStrings();
+
         return count($strings) === 1 ? $strings[0]->getValue() : null;
     }
 
@@ -67,6 +69,7 @@ final class CallEdgeCollector implements Collector
                 return [$class];
             }
         }
+
         return $classes;
     }
 
@@ -94,6 +97,7 @@ final class CallEdgeCollector implements Collector
             $boundary = $method === 'transaction' && ($call instanceof MethodCall || $class === DB::class);
             $rows[] = ['from' => $from, 'to' => $class.'::'.$method, 'kind' => $boundary ? 'tx_boundary' : $kind, 'commit_boundary' => $boundary, 'line' => $call->getStartLine()];
         }
+
         return $rows;
     }
 
@@ -110,13 +114,14 @@ final class CallEdgeCollector implements Collector
     {
         $closures = [];
         $rows = [];
-        $finder = new NodeFinder();
+        $finder = new NodeFinder;
         foreach ($method->stmts ?? [] as $stmt) {
             if ($stmt instanceof Node\Stmt\Expression && $stmt->expr instanceof Expr\Assign
                 && $stmt->expr->var instanceof Expr\Variable && is_string($stmt->expr->var->name)) {
                 $value = $stmt->expr->expr;
                 if ($value instanceof Expr\Closure || $value instanceof Expr\ArrowFunction) {
                     $closures[$stmt->expr->var->name] = $value;
+
                     continue;
                 }
                 unset($closures[$stmt->expr->var->name]);
@@ -153,6 +158,7 @@ final class CallEdgeCollector implements Collector
                 }
             }
         }
+
         return $rows;
     }
 
@@ -181,7 +187,7 @@ final class CallEdgeCollector implements Collector
                     foreach (self::CALLBACK_ROLES as $index => $role) {
                         $callback = self::argument($node, $index, $role);
                         if ($callback instanceof Expr\Closure || $callback instanceof Expr\ArrowFunction) {
-                            foreach ((new NodeFinder())->findInstanceOf($callback, CallLike::class) as $nested) {
+                            foreach ((new NodeFinder)->findInstanceOf($callback, CallLike::class) as $nested) {
                                 array_push($rows, ...$this->edges($nested, $scope, $edge));
                             }
                         }
@@ -189,6 +195,7 @@ final class CallEdgeCollector implements Collector
                 }
             }
         }
+
         return $rows ?: null;
     }
 }

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 use PDO;
+use Pdo\Pgsql;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -69,7 +70,7 @@ final class RegistryCaptureOwnerTest extends ServiceTestCase
         $b = (string) Str::uuid7();
         $this->pdo()->prepare('INSERT INTO school.org_schools (id,name) VALUES (?,?),(?,?)')->execute([$a, 'A', $b, 'B']);
         $this->pdo()->prepare("INSERT INTO school.org_schools (id,name) VALUES (?,?) ON CONFLICT (id) DO UPDATE SET timezone = 'UTC'")->execute([$a, 'A']);
-        $this->pdo()->prepare("WITH changed AS (UPDATE school.org_schools SET is_active = false WHERE id = ? RETURNING id) SELECT * FROM changed")->execute([$b]);
+        $this->pdo()->prepare('WITH changed AS (UPDATE school.org_schools SET is_active = false WHERE id = ? RETURNING id) SELECT * FROM changed')->execute([$b]);
         $copied = (string) Str::uuid7();
         self::assertTrue($this->observer()->copyFromArray('school.org_schools', [$copied."\tCopied"], "\t", '\N', 'id,name'));
         $renamed = (string) Str::uuid7();
@@ -271,7 +272,7 @@ final class RegistryCaptureOwnerTest extends ServiceTestCase
             'UPDATE school.org_school_capture_epoch SET epoch = gen_random_uuid()',
             'UPDATE school.org_school_capture_epoch SET cursor = 0',
             'DELETE FROM school.org_school_capture_epoch',
-            "INSERT INTO school.org_school_capture_epoch (singleton,epoch,cursor,last_ordinal) VALUES (true,gen_random_uuid(),0,0)",
+            'INSERT INTO school.org_school_capture_epoch (singleton,epoch,cursor,last_ordinal) VALUES (true,gen_random_uuid(),0,0)',
             'TRUNCATE school.org_school_capture_epoch',
             'UPDATE school.org_school_capture_changes SET ordinal = ordinal + 1',
             'DELETE FROM school.org_school_capture_changes',
@@ -397,11 +398,11 @@ SQL);
         return DB::connection()->getPdo();
     }
 
-    private function observer(): \Pdo\Pgsql
+    private function observer(): Pgsql
     {
         $c = DB::connection()->getConfig();
 
-        return \Pdo\Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        return Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
 
     private function markers(): array

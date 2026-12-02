@@ -60,6 +60,7 @@ final class WireHandlerBindingCollector implements Collector
             $slots[$slot] = array_values(array_unique($targets, SORT_REGULAR));
         }
         ksort($slots);
+
         return [['operation_id' => $id, 'resolution' => $gaps === [] ? 'resolved' : 'partial', 'slots' => $slots, 'line' => $node->getStartLine(), 'gaps' => $gaps]];
     }
 

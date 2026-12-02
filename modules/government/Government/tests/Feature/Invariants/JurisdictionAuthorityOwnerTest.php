@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 use PDO;
+use Pdo\Pgsql;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -328,7 +329,9 @@ SQL);
         foreach ([$cut, new JurisdictionAuthorityCut((string) Str::uuid7(), '2')] as $stale) {
             $entered = false;
             try {
-                $this->authority()->withCurrentCut($stale, function () use (&$entered): void { $entered = true; });
+                $this->authority()->withCurrentCut($stale, function () use (&$entered): void {
+                    $entered = true;
+                });
                 self::fail('A stale or foreign-epoch cut entered the SQL commit fence.');
             } catch (LogicException $e) {
                 self::assertStringContainsString('stale', $e->getMessage());
@@ -409,11 +412,11 @@ SQL);
         return DB::connection()->getPdo();
     }
 
-    private function observer(): \Pdo\Pgsql
+    private function observer(): Pgsql
     {
         $c = DB::connection()->getConfig();
 
-        return \Pdo\Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        return Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
 
     private function markers(): array

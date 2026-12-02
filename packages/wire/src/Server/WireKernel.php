@@ -34,7 +34,7 @@ final class WireKernel
         ?callable $reporter = null,
     ) {
         if ($credentials->owner !== $owner || $handlers->owner !== $owner) {
-            throw new \InvalidArgumentException('credential store / handler registry belong to another owner');
+            throw new InvalidArgumentException('credential store / handler registry belong to another owner');
         }
         $this->reporter = $reporter;
     }

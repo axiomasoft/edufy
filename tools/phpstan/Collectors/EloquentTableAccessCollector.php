@@ -90,6 +90,7 @@ final class EloquentTableAccessCollector implements Collector
                 $table = Str::snake(Str::pluralStudly(class_basename($symbol)));
             }
         }
+
         return [['kind' => 'eloquent_model', 'source' => $source, 'symbol' => $symbol, 'table' => $table, 'line' => $line,
             'gaps' => $table === null ? ['non-literal model table for '.$symbol] : []]];
     }
@@ -133,6 +134,7 @@ final class EloquentTableAccessCollector implements Collector
             $rows[] = ['kind' => $kind, 'table' => $table, 'symbol' => $scope->getClassReflection()?->getName(), 'line' => $node->getStartLine(),
                 'gaps' => $table === null ? ["unresolved table in {$name}()"] : []];
         }
+
         return $rows;
     }
 }

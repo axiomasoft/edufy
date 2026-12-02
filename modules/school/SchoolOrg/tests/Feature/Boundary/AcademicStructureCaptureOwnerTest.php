@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
 use PDO;
+use Pdo\Pgsql;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -24,6 +25,7 @@ use SchoolOrg\Domain\Models\Room;
 use SchoolOrg\Domain\Models\School;
 use SchoolOrg\Domain\Models\SchoolClass;
 use SchoolOrg\Domain\Registry\RegistryCapture;
+use SchoolOrg\Domain\Registry\RegistryCaptureCut;
 use Symfony\Component\Process\Process;
 
 /** Synthetic school/staff fixtures prove local mechanics only; no report, history or processing authority. */
@@ -156,7 +158,7 @@ final class AcademicStructureCaptureOwnerTest extends ServiceTestCase
         self::assertTrue($before->equals($this->cut()));
         self::assertSame($markers, $this->markers());
         self::assertSame($generation, DB::table('org_school_census_generation')->value('generation'));
-        foreach (["UPDATE school.org_academic_years SET ends_on = starts_on", 'DELETE FROM school.org_academic_years',
+        foreach (['UPDATE school.org_academic_years SET ends_on = starts_on', 'DELETE FROM school.org_academic_years',
             "UPDATE school.org_classes SET academic_year_id = '01920000-0000-7000-8000-000000000099'"] as $sql) {
             $this->denied(fn () => $this->pdo()->exec($sql));
             self::assertTrue($before->equals($this->cut()));
@@ -365,7 +367,7 @@ SQL);
         return app(TenantContext::class)->runFor(new TenantKey('school', $id), $work);
     }
 
-    private function cut(): \SchoolOrg\Domain\Registry\RegistryCaptureCut
+    private function cut(): RegistryCaptureCut
     {
         return (new RegistryCapture)->capture();
     }
@@ -375,11 +377,11 @@ SQL);
         return DB::connection()->getPdo();
     }
 
-    private function observer(): \Pdo\Pgsql
+    private function observer(): Pgsql
     {
         $c = DB::connection()->getConfig();
 
-        return \Pdo\Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        return Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
 
     private function markers(): array

@@ -19,6 +19,7 @@ use AiCore\Contracts\Enums\AgentContour;
 use AiCore\Contracts\Enums\AgentSideEffect;
 use AiCore\Contracts\ProfileWriteAdmission;
 use AiCore\Presentation\Internal\RunRequestsHandlers;
+use Composer\Autoload\ClassLoader;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantContextResolver;
 use Edufy\Wire\Client\CallContext;
@@ -49,16 +50,16 @@ use Illuminate\Database\Connection;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Facade;
 use Moderation\Application\Boundary\CommandAdmission;
+use PHPUnit\TextUI\Application as PHPUnit;
 use Platform\Application\Lifecycle\PolicyDestructiveIntents;
 use Platform\Application\Settings\SettingsCatalog;
 use Platform\Domain\Settings\SettingsScopeRegistry;
 use Platform\Presentation\Internal\PolicyIntentHandlers;
-use PHPUnit\TextUI\Application as PHPUnit;
 
 $root = dirname(__DIR__, 2);
 // Read-only Composer dependencies may be supplied by another checkout. The probe always loads this checkout's sources.
-require (getenv('EDUFY_TEST_AUTOLOAD') ?: $root.'/tools/vendor/autoload.php');
-$source = new Composer\Autoload\ClassLoader;
+require getenv('EDUFY_TEST_AUTOLOAD') ?: $root.'/tools/vendor/autoload.php';
+$source = new ClassLoader;
 foreach (['Edufy\\Wire\\Tests' => 'packages/wire/tests', 'Edufy\\Wire' => 'packages/wire/src',
     'Edufy\\Kernel' => 'packages/kernel/src', 'Edufy\\Runtime' => 'packages/runtime/src',
     'Government' => 'modules/government/Government/src', 'Moderation' => 'modules/moderation/Moderation/src',
@@ -212,7 +213,7 @@ function verifyFingerprintDatabase(PDO $pdo, string $root): void
         $calls = 0;
         $handlers = new HandlerRegistry($catalog, $op->owner);
         $handlers->bind($op->id, static function (OperationRequest $request) use ($handle, &$calls): HandlerResult {
-            ++$calls;
+            $calls++;
 
             return $handle($request);
         }, $authorize, $prepare, $revalidate, $observe);

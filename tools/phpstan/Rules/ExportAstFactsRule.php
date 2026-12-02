@@ -45,6 +45,7 @@ final class ExportAstFactsRule implements Rule
             || str_contains($path, '/vendor/') || str_contains($path, '/../')) {
             throw new RuntimeException('Unmapped AST source path: '.$path);
         }
+
         return $path;
     }
 
@@ -85,6 +86,7 @@ final class ExportAstFactsRule implements Rule
         $this->sortRows($gaps);
         $staging['gaps'] = $gaps;
         astFactsWrite($this->outputPath, $staging);
+
         return [];
     }
 }

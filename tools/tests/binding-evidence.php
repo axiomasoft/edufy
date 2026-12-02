@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__.'/../bin/lib/probe-results.php';
 require_once __DIR__.'/../bin/test';
 
+use const EdufyTools\Probe\VALID_BINDING_MODES;
+
 use function EdufyTools\childEnv;
 use function EdufyTools\deriveBindingEvidence;
 use function EdufyTools\Probe\acceptanceProbeRevision;
@@ -12,7 +14,6 @@ use function EdufyTools\Probe\bindingGitOutput;
 use function EdufyTools\Probe\bindingModeSatisfies;
 use function EdufyTools\Probe\validateBindingEvidence;
 use function EdufyTools\Probe\verifyAcceptanceReceipt;
-use const EdufyTools\Probe\VALID_BINDING_MODES;
 
 function check(bool $ok, string $message): void
 {
@@ -26,7 +27,7 @@ function rejected(callable $operation, string $diagnostic): void
     try {
         $operation();
     } catch (RuntimeException $error) {
-        check(str_contains($error->getMessage(), $diagnostic), "Unexpected refusal: ".$error->getMessage());
+        check(str_contains($error->getMessage(), $diagnostic), 'Unexpected refusal: '.$error->getMessage());
 
         return;
     }
@@ -159,7 +160,7 @@ mkdir($run.'/harness', 0700, true);
 try {
     $savedRevision = getenv('EDUFY_GIT_REVISION');
     $savedCommit = getenv('GIT_COMMIT');
-    file_put_contents($run.'/.git', "gitdir: ".$run."/missing-host-worktree\n");
+    file_put_contents($run.'/.git', 'gitdir: '.$run."/missing-host-worktree\n");
     try {
         $ciCommit = str_repeat('b', 40);
         putenv('GIT_COMMIT='.$ciCommit);

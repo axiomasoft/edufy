@@ -37,19 +37,20 @@ use Journal\Contracts\ClassSessionWriter;
 use Journal\Contracts\FinalMarkInput;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkWriter;
-use Journal\Domain\Models\AbsenceEpisode;
+use Journal\Contracts\SchoolAttestationCountsReader;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\FinalizedStatement;
 use Journal\Domain\Models\FinalizedStatementEntry;
-use Journal\Domain\Models\GradeScale;
 use Journal\Domain\Models\GiaAdmission;
 use Journal\Domain\Models\GiaResult;
+use Journal\Domain\Models\GradeScale;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Infrastructure\Clients\Files\HttpFilesArchiveAttachments;
 use Journal\Infrastructure\Clients\Files\HttpFilesAttachFile;
+use Journal\Infrastructure\Erasure\JournalRetainHandler;
 use Journal\Infrastructure\Lifecycle\JournalRowRetention;
 use Journal\Tests\Feature\Marks\JournalFixture;
 use Journal\Tests\Support\ScriptedAccountHistory;
@@ -57,6 +58,7 @@ use Journal\Tests\Support\ScriptedFiles;
 use LogicException;
 use Mockery;
 use PDO;
+use Pdo\Pgsql;
 use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -496,7 +498,7 @@ CREATE TABLE school.journal_capture_bad (LIKE school.jrn_marks);
 CREATE TRIGGER bad BEFORE INSERT ON school.journal_capture_bad FOR EACH STATEMENT EXECUTE FUNCTION school.jrn_reporting_capture_begin();
 SQL);
         $this->runtime();
-        foreach (["INSERT INTO school.journal_capture_spoof VALUES(1)", 'INSERT INTO school.journal_capture_bad SELECT * FROM school.jrn_marks',
+        foreach (['INSERT INTO school.journal_capture_spoof VALUES(1)', 'INSERT INTO school.journal_capture_bad SELECT * FROM school.jrn_marks',
             "SELECT school.org_reporting_capture_assert('school.jrn_marks')", "SELECT school.org_reporting_capture_begin('school.jrn_marks')",
             "SELECT school.org_reporting_capture_next('school.jrn_marks')", "SELECT school.org_reporting_capture_current('school.jrn_marks')",
             'SELECT school.jrn_reporting_capture_begin()', 'SELECT school.jrn_reporting_capture_row()', 'SELECT school.jrn_reporting_capture_custody()',
@@ -609,14 +611,14 @@ SQL);
             $cut = $this->cut();
             $result = GiaResult::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'admission_id' => $admission->id, 'discipline_id' => $f['subject']->discipline_id, 'held_on' => '2026-09-14', 'score' => 91, 'mark' => 5, 'passed' => true, 'external_ref' => 'private-result-reference']);
             $this->advanced($cut, ['result'], ['INSERT'], true);
-            $counts = app(\Journal\Contracts\SchoolAttestationCountsReader::class);
+            $counts = app(SchoolAttestationCountsReader::class);
             self::assertSame(['gia_participants_count' => 1, 'gia_passed_count' => 1], $counts->counts($f['school']->id, $f['year']->id, '2026-09-01', '2026-09-14'));
             $cut = $this->cut();
             $result->update(['passed' => false]);
             $this->advanced($cut, ['result'], ['UPDATE'], true);
             self::assertSame(['gia_participants_count' => 1, 'gia_passed_count' => 0], $counts->counts($f['school']->id, $f['year']->id, '2026-09-01', '2026-09-14'));
             $cut = $this->cut();
-            self::assertSame('retain', app(\Journal\Infrastructure\Erasure\JournalRetainHandler::class)->erase($f['student']->id)->action);
+            self::assertSame('retain', app(JournalRetainHandler::class)->erase($f['student']->id)->action);
             self::assertTrue($cut->equals($this->cut()));
             $result->delete();
             $admission->delete();
@@ -742,7 +744,7 @@ SQL);
         $this->gia($f);
         $cut = $this->cut();
         $markers = $this->markers(true);
-        foreach (["UPDATE school.jrn_gia_admissions SET status='invalid'", "UPDATE school.jrn_gia_admissions SET curriculum_completed=false",
+        foreach (["UPDATE school.jrn_gia_admissions SET status='invalid'", 'UPDATE school.jrn_gia_admissions SET curriculum_completed=false',
             "UPDATE school.jrn_gia_admissions SET student_id='01920000-0000-7000-8000-000000000099'", "UPDATE school.jrn_gia_results SET student_id='01920000-0000-7000-8000-000000000099'",
             'UPDATE school.jrn_gia_results SET score=101', 'UPDATE school.jrn_gia_results SET mark=1', 'UPDATE school.jrn_gia_results SET attempt=0',
             "UPDATE school.jrn_gia_results SET admission_id='01920000-0000-7000-8000-000000000099'", 'DELETE FROM school.jrn_gia_admissions', 'DELETE FROM school.org_academic_years', 'DELETE FROM school.edu_disciplines', 'DELETE FROM school.org_schools'] as $sql) {
@@ -803,6 +805,7 @@ SQL);
                 $cases[] = [$commit, $first, $table];
             }
         }
+
         return $cases;
     }
 
@@ -824,7 +827,7 @@ CREATE TABLE school.gia_capture_bad (LIKE school.jrn_gia_results);
 CREATE TRIGGER bad BEFORE INSERT ON school.gia_capture_bad FOR EACH STATEMENT EXECUTE FUNCTION school.jrn_gia_capture_begin();
 SQL);
         $this->runtime();
-        foreach (["INSERT INTO school.gia_capture_spoof VALUES(1)", 'INSERT INTO school.gia_capture_bad SELECT * FROM school.jrn_gia_results',
+        foreach (['INSERT INTO school.gia_capture_spoof VALUES(1)', 'INSERT INTO school.gia_capture_bad SELECT * FROM school.jrn_gia_results',
             'INSERT INTO school.jrn_gia_capture_changes SELECT * FROM school.jrn_gia_capture_changes',
             'UPDATE school.jrn_gia_capture_changes SET ordinal=ordinal+1', 'DELETE FROM school.jrn_gia_capture_changes',
             'TRUNCATE school.jrn_gia_capture_changes', 'TRUNCATE school.jrn_gia_admissions CASCADE', 'TRUNCATE school.jrn_gia_results CASCADE',
@@ -941,6 +944,7 @@ SQL);
         return JournalFixture::run($f, function () use ($f): array {
             $admission = GiaAdmission::factory()->admitted()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'academic_year_id' => $f['year']->id]);
             $result = GiaResult::factory()->create(['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'admission_id' => $admission->id, 'discipline_id' => $f['subject']->discipline_id]);
+
             return [$admission, $result];
         });
     }
@@ -952,6 +956,7 @@ SQL);
         ScriptedAccountHistory::current();
         [$teacherId, $studentId] = json_decode((string) getenv('EDUFY_TEST_CANONICAL_ACCOUNTS'), true, flags: JSON_THROW_ON_ERROR);
         $school = School::factory()->create();
+
         return JournalFixture::run(['school' => $school], function () use ($school, $teacherId, $studentId): array {
             $teacher = CanonicalAccount::factory()->create(['id' => $teacherId]);
             $student = CanonicalAccount::factory()->create(['id' => $studentId]);
@@ -967,6 +972,7 @@ SQL);
             $term = AcademicTerm::factory()->create(['school_id' => $school->id, 'academic_year_id' => $year->id]);
             $session = ClassSession::factory()->create(['school_id' => $school->id, 'class_subject_id' => $subject->id, 'planned_teacher_id' => $teacherId]);
             app(ClassSessionWriter::class)->conduct($session->id, $teacherId, 'SQL capture fixture');
+
             return compact('school', 'teacher', 'student', 'year', 'class', 'scale', 'subject', 'term', 'session');
         });
     }
@@ -974,6 +980,7 @@ SQL);
     private function submission(array $f, string $status): Submission
     {
         $assignment = Assignment::factory()->create(['school_id' => $f['school']->id, 'class_subject_id' => $f['subject']->id, 'class_session_id' => $f['session']->id, 'student_id' => $f['student']->id, 'created_by' => $f['teacher']->id, 'term_id' => $f['term']->id]);
+
         return Submission::factory()->create(['school_id' => $f['school']->id, 'assignment_id' => $assignment->id, 'student_id' => $f['student']->id, 'term_id' => $f['term']->id, 'status' => $status, 'ai_task_id' => $status === 'ai_checked' ? (string) Str::uuid7() : null, 'submitted_at' => now()]);
     }
 
@@ -1013,15 +1020,17 @@ SQL);
         return DB::connection()->getPdo();
     }
 
-    private function observer(): \Pdo\Pgsql
+    private function observer(): Pgsql
     {
         $c = DB::connection()->getConfig();
-        return \Pdo\Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+
+        return Pgsql::connect("pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     }
 
     private function markers(bool $gia = false): array
     {
         $table = $gia ? 'jrn_gia_capture_changes' : 'jrn_reporting_capture_changes';
+
         return $this->pdo()->query("SELECT epoch::text,cursor::text,ordinal,dataset,operation,before_school_id::text,after_school_id::text FROM school.$table ORDER BY school.$table.cursor,ordinal")->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -1046,6 +1055,7 @@ SQL);
         $process = new Process([PHP_BINARY, dirname(__DIR__).'/Fixtures/journal-capture-worker.php'], getenv('EDUFY_TEST_APP'), ['EDUFY_JOURNAL_CAPTURE_WORKER' => json_encode($input, JSON_THROW_ON_ERROR)], timeout: 30);
         $process->start();
         $this->processes[] = $process;
+
         return $process;
     }
 
@@ -1069,6 +1079,7 @@ SQL);
         self::assertSame(0, $process->wait(), $process->getErrorOutput());
         $result = json_decode($process->getOutput(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('school_runtime', $result['login']);
+
         return $result;
     }
 }

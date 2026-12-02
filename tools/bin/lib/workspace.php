@@ -707,6 +707,7 @@ function resolveModuleOwnedTables(array $records, array $ownershipDoc): array
             if (is_string($table)) {
                 $excludedTables[$table] = true;
             }
+
             continue;
         }
         if (! is_string($table) || $table === '') {

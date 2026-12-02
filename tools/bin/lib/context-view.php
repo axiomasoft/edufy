@@ -22,8 +22,7 @@ function ctxReadFacts(
     ?string $contents = null,
     bool $stableSnapshot = false,
     array $sections = AST_FACT_SECTIONS,
-): array
-{
+): array {
     $path = $root.'/architecture/generated/ast-facts/'.$service.'.json';
     if ($contents === null && ! is_file($path)) {
         return ['facts' => [], 'valid' => false, 'freshness' => 'missing', 'status' => 'missing',
@@ -45,6 +44,7 @@ function ctxReadFacts(
         if (! is_array($facts[$section] ?? null) || ! array_is_list($facts[$section])) {
             $valid = false;
             unset($facts[$section]);
+
             continue;
         }
         foreach ($facts[$section] as $key => $row) {
@@ -352,6 +352,7 @@ function ctxLocate(string $root, string $query): array
         $path = $root.'/architecture/generated/ast-facts/'.$service.'.json';
         if (! is_file($path)) {
             $missing[] = $service;
+
             continue;
         }
         if (! $symbolQuery) {
@@ -461,6 +462,7 @@ function ctxDecodeSections(string $bytes, array $sections): array
         }
         if (($bytes[$start + 1] ?? '') === $end) {
             $document[$section] = [];
+
             continue;
         }
         $offset = strpos($bytes, "\n    ".$end, $start);
@@ -890,8 +892,7 @@ function ctxSlice(string $root, string $target): array
         ? ['facts' => [], 'status' => 'not_applicable', 'freshness' => 'not_applicable', 'gaps' => []]
         : ctxReadFacts($root, $service, sections: $sections);
     $facts = $loaded['facts'];
-    $wire = array_values(array_filter($facts['wire_handlers'] ?? [], static fn (array $row): bool =>
-        $record !== null ? $row['operation_id'] === $target : ctxModuleOf($row['file']) === $module));
+    $wire = array_values(array_filter($facts['wire_handlers'] ?? [], static fn (array $row): bool => $record !== null ? $row['operation_id'] === $target : ctxModuleOf($row['file']) === $module));
     if ($record !== null) {
         $module = ctxOperationModule($root, $target, $services[$service], $wire);
     }
@@ -1106,6 +1107,7 @@ function ctxBudgetSlice(array $slice): array
             if (! isset($lists['manifest_slice'])) {
                 $lists['manifest_slice'] = &$slice['tables']['manifest_slice'];
                 $listed['manifest_slice'] = count($lists['manifest_slice']);
+
                 continue;
             }
             if ($listed[$field] === 0) {
@@ -1141,7 +1143,7 @@ function formatCtxLocateText(array $doc): string
             }
         }
         if (strlen($text.$chunk) > 2400) {
-            $text .= "  See --json for up to ".CTX_LOCATE_LIMIT." hits.\n";
+            $text .= '  See --json for up to '.CTX_LOCATE_LIMIT." hits.\n";
             break;
         }
         $text .= $chunk;

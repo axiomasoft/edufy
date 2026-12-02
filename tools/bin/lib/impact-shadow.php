@@ -342,6 +342,7 @@ function impactWireLiteralCalls(string $root, string $file): array
         return [];
     }
     $bytes = @file_get_contents($root.'/'.$file);
+
     return $bytes === false ? [] : impactSourceLiteralCalls($bytes);
 }
 
@@ -392,11 +393,17 @@ function impactHasNullsafeCall(string $root, string $service): bool
 final class ImpactContractSelection
 {
     private array $catalogs = [];
+
     private array $schemaUsers = [];
+
     private array $externalSchemaOwners = [];
+
     private array $wireCalls = [];
+
     private array $nullsafeCalls = [];
+
     private array $facts = [];
+
     private ?array $manifests = null;
 
     public function __construct(
@@ -565,6 +572,7 @@ final class ImpactContractSelection
                                 && ! impactWireOperationIdsKnown($fact)) {
                                 if (! is_string($fact->file ?? null) || ! is_int($fact->line ?? null)) {
                                     $problem = 'unmapped-call';
+
                                     continue;
                                 }
                                 $literals = $this->wireCalls[$fact->file] ??= impactWireLiteralCalls($this->root, $fact->file);
@@ -599,6 +607,7 @@ final class ImpactContractSelection
                     $whole[$service] = true;
                     $fallbacks[] = "contract-fallback-incomplete-graph:{$service}:{$problem}";
                     $operationFallback = true;
+
                     continue;
                 }
                 foreach (array_keys($consumed) as $module) {
@@ -960,6 +969,7 @@ function impactShadow(string $root, array $args, array $opts, array $legacyPaths
                     foreach ($contract['whole'] as $id => $_) {
                         if ($contract['broad'] ?? false) {
                             $queue[] = ['service:'.$id, 'contract-fallback:'.$path];
+
                             continue;
                         }
                         $reasons['service:'.$id][] = 'contract-owner:'.$path;

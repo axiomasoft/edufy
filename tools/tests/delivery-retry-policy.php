@@ -148,7 +148,7 @@ $unchanged = static function () use ($row, $id, $token): bool {
 };
 expectSqlState('40001', static fn () => $release($admin->query('SELECT gen_random_uuid()')->fetchColumn()));
 check($unchanged(), 'foreign token returns 40001 and preserves counters');
-query($admin, "UPDATE integration.deliveries SET lease_expires_at = clock_timestamp() WHERE event_id = ?::uuid AND consumer_key = ?", [$id, $key]);
+query($admin, 'UPDATE integration.deliveries SET lease_expires_at = clock_timestamp() WHERE event_id = ?::uuid AND consumer_key = ?', [$id, $key]);
 expectSqlState('40001', static fn () => $release($token));
 check($unchanged(), 'expired token returns 40001 and preserves counters');
 $release($claim($id));

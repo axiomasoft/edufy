@@ -104,7 +104,9 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
 use SchoolOrg\Contracts\ActiveStudentRoster;
+use SchoolOrg\Contracts\ClassRosterIntervalsReader;
 use SchoolOrg\Contracts\ContingentAttendanceSourceFrontierReader;
+use SchoolOrg\Contracts\SchoolAudienceReader;
 use SchoolOrg\Domain\Models\ClassGroupMember;
 use SchoolOrg\SchoolOrgServiceProvider;
 
@@ -139,8 +141,8 @@ final class ContingentServiceProvider extends ServiceProvider
         $this->app->bind(Contracts\ContingentSourceCheckpoints::class, Infrastructure\Reporting\ContingentSourceCheckpoints::class);
         $this->app->bind(Contracts\ContingentReportingCaptureChangesReader::class, Infrastructure\Reporting\ContingentReportingCaptureChangesEloquentReader::class);
         $this->app->bind(Contracts\ClassRosterIntervalsReader::class, Infrastructure\Reporting\ClassRosterIntervalsEloquentReader::class);
-        $this->app->bind(\SchoolOrg\Contracts\ClassRosterIntervalsReader::class, Infrastructure\SchoolOrg\ClassRosterAdapter::class);
-        $this->app->bind(\SchoolOrg\Contracts\SchoolAudienceReader::class, Infrastructure\SchoolOrg\SchoolAudienceAdapter::class);
+        $this->app->bind(ClassRosterIntervalsReader::class, Infrastructure\SchoolOrg\ClassRosterAdapter::class);
+        $this->app->bind(SchoolAudienceReader::class, Infrastructure\SchoolOrg\SchoolAudienceAdapter::class);
         $this->app->bind(\SchoolOrg\Contracts\SchoolMembershipReader::class, Infrastructure\SchoolOrg\SchoolMembershipAdapter::class);
         $this->app->bind(ContingentAttendanceSourceFrontierReader::class, Infrastructure\Reporting\ContingentAttendanceSourceFrontierEloquentReader::class);
         $this->app->bind(abstract: StudentEducationLifecycle::class, concrete: StudentEducationLifecycleReader::class);

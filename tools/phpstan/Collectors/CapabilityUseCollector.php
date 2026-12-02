@@ -39,6 +39,7 @@ final class CapabilityUseCollector implements Collector
         }
         $id = CallEdgeCollector::constantString(CallEdgeCollector::argument($node, 0, $param), $scope);
         $caller = $scope->getClassReflection()?->getName();
+
         return [['kind' => $kind, 'capability_id' => $id, 'caller' => $caller === null ? $scope->getFunctionName() : $caller.'::'.$scope->getFunctionName(),
             'line' => $node->getStartLine(), 'gaps' => $id === null ? ['dynamic capability ID'] : []]];
     }

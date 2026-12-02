@@ -91,10 +91,8 @@ function withCapabilityFixture(string $root, callable $verify): void
             ['kind' => 'table', 'name' => 'ledger', 'schema' => 'fixture', 'owner_service' => 'fixture', 'owner_module' => 'Fixture'],
             ['kind' => 'table', 'name' => 'ledger', 'schema' => 'other', 'owner_service' => 'other', 'owner_module' => 'Other'],
         ]]);
-        $edge = static fn (string $from, string $to, string $kind = 'method'): array =>
-            ['file' => $file, 'line' => 6, 'from' => $from, 'to' => $to, 'kind' => $kind, 'commit_boundary' => false];
-        $guard = static fn (string $caller, string $id): array =>
-            ['file' => $file, 'line' => 8, 'caller' => $caller, 'capability_id' => $id, 'kind' => 'owner_require'];
+        $edge = static fn (string $from, string $to, string $kind = 'method'): array => ['file' => $file, 'line' => 6, 'from' => $from, 'to' => $to, 'kind' => $kind, 'commit_boundary' => false];
+        $guard = static fn (string $caller, string $id): array => ['file' => $file, 'line' => 8, 'caller' => $caller, 'capability_id' => $id, 'kind' => 'owner_require'];
         $bind = static fn (string $port, string $concrete, bool $live): array => [
             'file' => $file, 'line' => 5, 'abstract' => $port, 'binding_kind' => $live ? 'live_only' : 'unavailable_only',
             'concretes' => [$concrete], 'live_concretes' => $live ? [$concrete] : [], 'unavailable_concretes' => $live ? [] : [$concrete],
