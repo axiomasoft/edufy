@@ -78,5 +78,5 @@ For a failed-state row, inspect Identity's current consent and the affected AI s
 The release prepares partitions for the current week and four weeks ahead. Run the maintenance job regularly under `ai_maintenance` with its own credentials. Monitor the job exit status. The ordinary AI scheduler runs with runtime privileges.
 
 ```bash
-"${PROD_PHP:-php8.5}" tools/bin/db maintenance ai ai:ensure-partitions
+"${PROD_PHP:-php8.6}" tools/bin/db maintenance ai ai:ensure-partitions
 ```

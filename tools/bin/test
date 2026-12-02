@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 /*
  * tools/bin/test — module and service test contours (ADR-006). Replaces scripts/test-module.php and
- * `make test-module`. Runs where the app vendors and pdo_pgsql exist (tools container, PHP 8.5).
+ * `make test-module`. Runs where the app vendors and pdo_pgsql exist (tools container, PHP 8.6).
  *
  *   tools/bin/test module <Module> --suite unit|application|integration [--allow-empty] [--keep] [--out=<file>] [--filter=<re>]
  *   tools/bin/test service <service> --suite boot|component [--allow-empty] [--keep] [--out=<file>]

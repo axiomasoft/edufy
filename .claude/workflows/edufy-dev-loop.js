@@ -53,7 +53,7 @@ const ALL_SLICES = (args && Array.isArray(args.slices)) ? args.slices : []
 const SLICES = ALL_SLICES.slice(0, MAX)
 
 const HARD_GATES = `HARD GATES edufy (do not violate):
-- Use PHP 8.5 in the tools container. Run 'tools/bin/suite <service> <Module> <unit|application|integration>' or 'php tools/bin/test'. Locate ownership with 'php tools/bin/ctx locate <term>'.
+- Use PHP 8.6 in the tools container. Run 'tools/bin/suite <service> <Module> <unit|application|integration>' or 'php tools/bin/test'. Locate ownership with 'php tools/bin/ctx locate <term>'.
 - If .env is locked with a hook - do not read or edit; use the owning service test harness for database configuration.
 - Project test framework - phpunit: mirrors the style of existing tests. Scheme/change migrations only if the slice requires it. Static check (if configured) — tools/vendor/bin/pint --parallel --test -q.
 - NOT git push, DO NOT open/flicker PR, NOT release. NOT migrate:fresh/drop for anything other than the test database.

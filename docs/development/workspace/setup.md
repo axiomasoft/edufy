@@ -1,6 +1,6 @@
 # Local setup
 
-The tools image contains PHP 8.5 and Composer. Host orchestration uses PHP 8.4 or later, Bash, Git, Docker, Compose 2.24.4 or later, Python 3.8 or later, iproute2 and Linux utilities including rsync, timeout and flock. The suite runner reads host routes and Docker networks to reserve a disposable subnet.
+The tools image contains PHP 8.6 and Composer. Host orchestration uses PHP 8.4 or later, Bash, Git, Docker, Compose 2.24.4 or later, Python 3.8 or later, iproute2 and Linux utilities including rsync, timeout and flock. The suite runner reads host routes and Docker networks to reserve a disposable subnet.
 
 ## Prepare dependencies
 
@@ -43,10 +43,10 @@ make suite SERVICE=commerce MODULE=Billing SUITE=integration FILTER=BillingReadW
 
 ## Start one HTTP service
 
-With the Commerce vendor prepared by the suite and PHP 8.5 available locally, serve its front controller on loopback. Run this from the repository root and leave it running while checking liveness.
+With the Commerce vendor prepared by the suite and PHP 8.6 available locally, serve its front controller on loopback. Run this from the repository root and leave it running while checking liveness.
 
 ```bash
-APP_ENV=local APP_DEBUG=false php8.5 -S 127.0.0.1:8080 \
+APP_ENV=local APP_DEBUG=false php8.6 -S 127.0.0.1:8080 \
   -t apps/commerce/public apps/commerce/public/index.php
 ```
 

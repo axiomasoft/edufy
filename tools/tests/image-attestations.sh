@@ -217,7 +217,7 @@ echo 'PASS registry token realm trust checks'
 if [[ "${1:-}" == --buildx-smoke ]]; then
     mkdir "$work/context" "$work/buildx-oci"
     cat > "$work/context/Dockerfile" <<'DOCKERFILE'
-FROM php:8.5-cli-alpine
+FROM php:8.6-cli-alpine
 ARG SERVICE
 LABEL example.service=$SERVICE
 DOCKERFILE

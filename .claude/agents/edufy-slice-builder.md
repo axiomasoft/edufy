@@ -58,7 +58,7 @@ Skill and follow them: `php:repositories`, `php:laravel-structure`,
 
 ## Hard gates edufy (do not violate)
 
-- PHP 8.5 runs in the tools container. Use `tools/bin/suite <service> <Module> <unit|application|integration>`.
+- PHP 8.6 runs in the tools container. Use `tools/bin/suite <service> <Module> <unit|application|integration>`.
 - Use the owning service test harness for database configuration. Respect the local environment hook.
 - Scheme/change migrations only if the slice requires it; otherwise, reuse existing models.
 - Project test framework - **phpunit**.

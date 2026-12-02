@@ -75,7 +75,7 @@ context - knowledge of technical specifications is concentrated there. Don't kic
 ## Project Agents
 
 Preloaded with architectural skills through the native field `skills:` (Claude Code
-≥2.0.43, deterministic preload). Tuned for Edufy: PHP 8.5 in the tools container,
+≥2.0.43, deterministic preload). Tuned for Edufy: PHP 8.6 in the tools container,
 test framework phpunit, canon access-layer.
 
 | Agent | Role | When to call |
@@ -161,7 +161,7 @@ This deterministic-insurance on top of the reviewing agent, not a replacement fo
 
 ## Hard gates edufy (for agents and workflow)
 
-- Run `tools/bin/suite <service> <Module> <unit|application|integration>` or `php tools/bin/test`. The tools container uses PHP 8.5.
+- Run `tools/bin/suite <service> <Module> <unit|application|integration>` or `php tools/bin/test`. The tools container uses PHP 8.6.
 - If `.env` locked with hook - do not read/do not edit; test database `edufy_test`.
 - Project test framework - phpunit. Scheme/change migrations as needed for the cut. Statics (if available) — tools/vendor/bin/pint --parallel --test -q.
 - Canon access-layer: thin controller → Action (entry) / Repository (read) →

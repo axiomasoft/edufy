@@ -18,7 +18,7 @@ declare(strict_types=1);
  *            Edufy\Wire client over HTTP against a ContractDouble (php -S) that validates against the owner schema.
  *  export  — deterministic OpenAPI 3.1 / AsyncAPI 3.0 documents from owner contracts and service consumers;
  *            --write updates generated files, --check fails on missing, changed or obsolete generated files.
- * Exit: 0 ok, 1 findings, 64 usage. Runs in the tools container (PHP 8.5) or CI; needs composer -d tools install.
+ * Exit: 0 ok, 1 findings, 64 usage. Runs in the tools container (PHP 8.6) or CI; needs composer -d tools install.
  */
 
 namespace EdufyTools;

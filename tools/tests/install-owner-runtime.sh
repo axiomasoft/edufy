@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Real installer, owner HTTP endpoints and Platform audit delivery on freshly migrated PG16 schemas.
+# Real installer, owner HTTP endpoints and Platform audit delivery on freshly migrated PG19 schemas.
 # Requires current app vendors, Docker Compose, psql, OpenSSL, socat, rg and PHP with pdo_pgsql.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -24,7 +24,7 @@ export EDUFY_WIRE_CONTRACTS="$repo/contracts"
 "$php" tools/bin/secrets init >/dev/null
 pg_image=$(EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g) docker compose -f docker/compose.tools.yaml --profile db config --images pgsql)
 [[ $pg_image =~ @sha256:[0-9a-f]{64}$ ]] || { echo 'Tools PostgreSQL image requires a pinned digest' >&2; exit 1; }
-container=$(docker run --rm -d --tmpfs /var/lib/postgresql/data -p 127.0.0.1::5432 \
+container=$(docker run --rm -d --tmpfs /var/lib/postgresql -p 127.0.0.1::5432 \
     -e POSTGRES_USER=fixture_admin -e POSTGRES_PASSWORD_FILE=/run/secrets/password \
     --mount "type=bind,source=$EDUFY_SECRETS_DIR/pgsql/POSTGRES_PASSWORD,target=/run/secrets/password,readonly" "$pg_image")
 EDUFY_DB_PORT=$(docker port "$container" 5432/tcp | cut -d: -f2)
@@ -35,7 +35,7 @@ sql() {
 }
 for _ in {1..100}; do if sql 'SELECT 1' postgres >/dev/null 2>&1; then break; fi; sleep 0.2; done
 version=$(sql 'SHOW server_version_num' postgres)
-[[ $version == 16* ]]
+[[ $version == 19* ]]
 "$php" tools/bin/db provision >/dev/null
 for owner in identity government school platform; do
     "$php" tools/bin/db migrate "$owner" >"$work/migrate.log" || { tail -30 "$work/migrate.log" >&2; exit 1; }

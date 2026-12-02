@@ -99,4 +99,4 @@ If the state file is missing, the installer calls both owners again. If its reco
 | Territory refused | Confirm the country and region are active and the region belongs to the requested country. |
 | Actor denied | Check the administrator ID in the installer state and Identity's school creation decision for that country. |
 
-To exercise the commissioning and retry paths on a disposable PostgreSQL instance using real HTTPS owner calls, run `PHP_BIN=php8.5 tools/tests/install-owner-runtime.sh` from the development checkout.
+To exercise the commissioning and retry paths on a disposable PostgreSQL instance using real HTTPS owner calls, run `PHP_BIN=php8.6 tools/tests/install-owner-runtime.sh` from the development checkout.

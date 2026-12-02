@@ -303,12 +303,12 @@ function renderProductionRole(string $id, string $role, array $process, array $a
     if ($role !== 'realtime') {
         $containerMemoryMb = ceilTo64($processes * $phpMemoryMb + OVERHEAD_MB);
         if ($containerMemoryMb !== DEFAULT_CONTAINER_MEMORY_MB) {
-            $header .= "\n    deploy:\n      resources:\n        limits:\n          cpus: \"1\"\n          memory: '${containerMemoryMb}M'";
+            $header .= "\n    deploy:\n      resources:\n        limits:\n          cpus: \"1\"\n          memory: '{$containerMemoryMb}M'";
         }
     }
     $header .= "\n    environment:\n      <<: *{$id}-env\n      EDUFY_PROCESS_ROLE: {$role}";
     if ($role !== 'realtime') {
-        $header .= "\n      PHP_MEMORY_LIMIT: '${phpMemoryMb}M'";
+        $header .= "\n      PHP_MEMORY_LIMIT: '{$phpMemoryMb}M'";
     }
     if ($role === 'http') {
         return $header."\n      PHP_FPM_PM_MAX_CHILDREN: '{$processes}'\n      S6_READ_ONLY_ROOT: '1'\n      HEALTHCHECK_PATH: '/up'";

@@ -2,7 +2,7 @@
 # Impact-selected blocking job body: every test contour of ONE service through tools/bin/test —
 #   service boot + component + container sweep (tools/tests/container-sweep.php), and unit/application/integration of
 #   each module in apps/<s>/service.json.
-# Runs in the `test` compose service (profile db) next to a disposable PostgreSQL 16; TEST_RUN_ID = base id.
+# Runs in the `test` compose service (profile db) next to a disposable PostgreSQL 19; TEST_RUN_ID = base id.
 #   TEST_RUN_ID=<id> docker compose -f docker/compose.tools.yaml -p edufy-ci-<s> --profile db run --rm --no-deps -T \
 #     --entrypoint bash test tools/tests/service-suites.sh <service>
 # Verdict per suite from the runner exit + its --out status: 0/passed; 0/skeleton (declared skeleton module, empty

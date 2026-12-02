@@ -68,7 +68,7 @@ def rotate_key(key):
 
 
 def verify_container_mount(root):
-    image = os.environ.get("EDUFY_SECRETS_TEST_PHP_IMAGE", "php:8.5-cli-alpine")
+    image = os.environ.get("EDUFY_SECRETS_TEST_PHP_IMAGE", "php:8.6-cli-alpine")
     for mode in ("readonly", "writable", "file"):
         container = f"edufy-t21-mount-{uuid4().hex}"
         source = root / "school"

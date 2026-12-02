@@ -158,7 +158,7 @@ function verifyFingerprintDatabase(PDO $pdo, string $root): void
     $app->instance('db', $capsule->getDatabaseManager());
     $app->instance(VettingOwnerFacts::class, new VettingOwnerReads);
     $version = (int) $db->selectOne("select current_setting('server_version_num') as version")->version;
-    verifyFingerprint(intdiv($version, 10000) === 16, 'PostgreSQL 16 required');
+    verifyFingerprint(intdiv($version, 10000) === 19, 'PostgreSQL 19 required');
     $catalog = new ContractCatalog($root.'/contracts');
     $cases = [
         ['ai.runs.request', 'ai_wire_commands', 'ai_run_request_admissions', 'school'],

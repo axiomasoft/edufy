@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Owner-schema clean install of every owner schema with the LOGIN role model on a NEW disposable PostgreSQL 16 database
+# Owner-schema clean install of every owner schema with the LOGIN role model on a NEW disposable PostgreSQL 19 database
 # (run inside the tools container next to a disposable pgsql: docker/compose.tools.yaml profile "db", or the CI service).
 # Never point it at a dev/prod database.
 # Env: EDUFY_DB_HOST/PORT/ADMIN_USER/ADMIN_PASSWORD, TEST_RUN_ID; apps/*/vendor installed. LOGIN passwords
@@ -91,7 +91,7 @@ matrix_neg "ALTER FUNCTION $reconciliation_fn SECURITY INVOKER" reconciliation \
   "ALTER FUNCTION $reconciliation_fn SECURITY DEFINER" reconciliation-definer \
   "$reconciliation_fn exists with its isolated definer contract"; ok $? "C7 reconciliation requires SECURITY DEFINER"
 matrix_neg "ALTER FUNCTION $reconciliation_fn SET search_path = pg_catalog, public" reconciliation \
-  "ALTER FUNCTION $reconciliation_fn SET search_path = pg_catalog" reconciliation-search-path \
+  "ALTER FUNCTION $reconciliation_fn SET search_path = pg_catalog, pg_temp" reconciliation-search-path \
   "$reconciliation_fn exists with its isolated definer contract"; ok $? "C7 reconciliation requires exactly the trusted search path"
 # With the canonical signature absent, its null OID must not mask a granted overload.
 matrix_neg "ALTER FUNCTION $reconciliation_fn RENAME TO unclassified_object_probe; SET ROLE integration_owner; CREATE FUNCTION integration.reconcilerecipients(text) RETURNS text LANGUAGE sql AS 'SELECT \$1'; RESET ROLE; GRANT EXECUTE ON FUNCTION integration.reconcilerecipients(text) TO school_maintenance" reconciliation \

@@ -97,7 +97,7 @@ cat >"$tmp/config.json" <<JSON
     "school-http": {"image": "$SCHOOL_IMAGE", "volumes": [{"type":"volume","source":"school_storage","target":"/var/www/html/storage","volume":{"nocopy":true}}]},
     "school-worker": {"image": "$SCHOOL_IMAGE", "volumes": [{"type":"volume","source":"school_storage","target":"/var/www/html/storage","volume":{"nocopy":true}}]},
     "platform-http": {"image": "$PLATFORM_IMAGE", "volumes": [{"type":"volume","source":"platform_storage","target":"/var/www/html/storage","volume":{"nocopy":true}}]},
-    "pgsql": {"volumes": [{"type":"volume","source":"pgsql_data","target":"/var/lib/postgresql/data"}]}
+    "pgsql": {"volumes": [{"type":"volume","source":"pgsql_data","target":"/var/lib/postgresql"}]}
   },
   "volumes": {
     "school_storage": {"name": "custom_school_storage"},

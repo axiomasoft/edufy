@@ -77,7 +77,7 @@ if (!SLICES.length) throw new Error('No slices available')
 const MAX_FIX = 2 // circuit-breaker: outer fix rounds per slice
 
 const CTX = `
-PROJECT: Edufy uses apps-per-service. Use PHP 8.5 in the tools container. Resolve owners with php tools/bin/ctx locate <term> and php tools/bin/ctx slice <op|Module>. Use contracts/<owner>/ for calls across services.
+PROJECT: Edufy uses apps-per-service. Use PHP 8.6 in the tools container. Resolve owners with php tools/bin/ctx locate <term> and php tools/bin/ctx slice <op|Module>. Use contracts/<owner>/ for calls across services.
 DB: Use the owning service test harness for PostgreSQL configuration.
 .ENV IS LOCKED: do NOT read and do NOT edit .env (a hook guards it). Never run \`cat .env\` / \`Read\` on it. Use the test configuration of the owning service.
 TESTS: Use PHPUnit and run \`tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<regex>]\`. Report runner counts and failures for the affected suites.

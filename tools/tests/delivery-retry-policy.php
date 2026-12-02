@@ -49,7 +49,7 @@ if (getenv('EDUFY_DB_DATABASE') !== $database || getenv('EDUFY_DB_DISPOSABLE') !
 $admin = admin();
 $marker = $admin->query("SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = current_database()")->fetchColumn();
 check($marker === 'edufy-test-run:'.TestResourceGuard::runId(), 'database has this run’s marker');
-check(intdiv((int) $admin->query('SHOW server_version_num')->fetchColumn(), 10000) === 16, 'PostgreSQL 16');
+check(intdiv((int) $admin->query('SHOW server_version_num')->fetchColumn(), 10000) === 19, 'PostgreSQL 19');
 check(FencedConsumer::MAX_ATTEMPTS === 12 && FencedConsumer::retentionCoversReplay(), '12 attempts fit within inbox retention');
 
 $school = login('school_runtime');

@@ -17,7 +17,7 @@
 #   EDUFY_GATE_STEP_TIMEOUT (s, default 1800; suites/db steps 2x): a step over its limit is killed and FAILS (exit 124)
 #
 # Local pre-push gate: the mandatory CI jobs, run before the push on the change
-# <base>..working tree (default base: merge-base with the upstream branch). Same commands and the same PHP 8.5 tools
+# <base>..working tree (default base: merge-base with the upstream branch). Same commands and the same PHP 8.6 tools
 # image as .github/workflows/tests.yml; it never weakens or replaces CI (ci-gate stays the only required check).
 #   1 disk       tools/bin/doctor disk (EDUFY_MIN_FREE_GB, default 5) — a run must not die on a full disk
 #   2 impact     tools/bin/impact --files (changed + untracked paths) → services, PHP files

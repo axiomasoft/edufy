@@ -4,7 +4,7 @@
 declare(strict_types=1);
 
 /*
- * tools/bin/db — owner schemas and LOGIN roles on one PostgreSQL 16 (ADR-006, owner role isolation). Runs where pdo_pgsql
+ * tools/bin/db — owner schemas and LOGIN roles on one PostgreSQL 19 (ADR-006, owner role isolation). Runs where pdo_pgsql
  * exists (tools container). Never point it at the dev database: the target comes only from the EDUFY_DB_* env.
  *
  * Roles per schema <s> (schema of service.json db.schema; public -> public_portal):

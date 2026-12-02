@@ -1,6 +1,6 @@
 # Storage and isolation
 
-Domain owners share a PostgreSQL 16 database. Each owner has its own schema. The service manifest's `db.schema` is the lookup key. For example, `school` uses `school`, `public` uses `public_portal`, and both BFFs declare a null schema.
+Domain owners share a PostgreSQL 19 database. Each owner has its own schema. The service manifest's `db.schema` is the lookup key. For example, `school` uses `school`, `public` uses `public_portal`, and both BFFs declare a null schema.
 
 ## Find the owner of a table
 

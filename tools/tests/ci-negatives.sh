@@ -12,7 +12,7 @@
 #   B8 container sweep       -> tools/tests/container-sweep.php fails on a class whose port has no binding
 #   B9 ci-gate               -> tools/tests/ci-gate.php (the one required check) fails on failed/cancelled/wrongly skipped jobs
 # Never edits tracked files: mutations go to disposable copies; B1 drops one probe file into the ignored mirror
-# apps/school/vendor/edufy/school-org/src (removed on exit). Needs: tools container (PHP 8.5), tools/vendor,
+# apps/school/vendor/edufy/school-org/src (removed on exit). Needs: tools container (PHP 8.6), tools/vendor,
 # apps/school/vendor. Run: docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools tools/tests/ci-negatives.sh
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

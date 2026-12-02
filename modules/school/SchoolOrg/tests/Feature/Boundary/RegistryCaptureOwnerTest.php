@@ -45,8 +45,7 @@ final class RegistryCaptureOwnerTest extends ServiceTestCase
         OwnerRuntimeFixture::connect();
         self::assertSame('school_runtime', $this->pdo()->query('SELECT session_user')->fetchColumn());
         $version = (int) $this->pdo()->query('SHOW server_version_num')->fetchColumn();
-        self::assertGreaterThanOrEqual(160000, $version);
-        self::assertLessThan(170000, $version);
+        self::assertSame(19, intdiv($version, 10000));
     }
 
     protected function tearDown(): void

@@ -36,7 +36,7 @@ If the field `skills:` did not load the skills - download it yourself: `php:lara
   tests and mirror their style: PHPUnit — classes `extends TestCase`, methods `test_*()`/`#[Test]`;
   Pest — `it()/test()`-functions and `expect()`.
 - Run `tools/bin/suite <service> <Module> <unit|application|integration> [--filter=<Class>]`.
-  The tools container uses PHP 8.5.
+  The tools container uses PHP 8.6.
 - Use the owning service test harness and existing module factories. Follow its database isolation conventions.
 - NOT `git push`, NOT release. Commit tests to the CURRENT branch (don't create branches).
 

@@ -25,14 +25,14 @@ Use the `schema` column when provisioning. For example, the Public service uses 
 
 ## Check the installation
 
-The release runner requires the selected release's per-application vendors. Select PHP 8.5 with `pdo_pgsql` using `PROD_PHP` for Make and the corresponding executable for direct database commands. Child Artisan processes use the same PHP binary.
+The release runner requires the selected release's per-application vendors. Select PHP 8.6 with `pdo_pgsql` using `PROD_PHP` for Make and the corresponding executable for direct database commands. Child Artisan processes use the same PHP binary.
 
 After migrations, capture a structural catalog and compare it to the workspace declarations. Choose a local evidence directory writable by the release runner.
 
 ```bash
 mkdir -p "$EVIDENCE_DIR"
-"${PROD_PHP:-php8.5}" tools/bin/db catalog --out="$EVIDENCE_DIR/catalog.json"
-"${PROD_PHP:-php8.5}" tools/bin/db verify --catalog="$EVIDENCE_DIR/catalog.json" --out="$EVIDENCE_DIR/verification.json"
+"${PROD_PHP:-php8.6}" tools/bin/db catalog --out="$EVIDENCE_DIR/catalog.json"
+"${PROD_PHP:-php8.6}" tools/bin/db verify --catalog="$EVIDENCE_DIR/catalog.json" --out="$EVIDENCE_DIR/verification.json"
 ```
 
 The verifier checks object placement and ownership, the presence of expected schemas and installable objects, and foreign keys crossing service schemas. The separate `db matrix` command actively exercises allowed and denied operations under real login roles. The repository's clean-install test runs these checks against a disposable PostgreSQL database.

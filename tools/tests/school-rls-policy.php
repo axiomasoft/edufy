@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-/** Run in the disposable PG16 runner. An already provisioned database needs its two school LOGIN credentials. */
+/** Run in the disposable PG19 runner. An already provisioned database needs its two school LOGIN credentials. */
 function check(bool $ok, string $message): void
 {
     if (! $ok) {
@@ -116,7 +116,7 @@ $owner = new PDO($dsn, 'school_migrator', getenv('EDUFY_DB_PASSWORD_SCHOOL_MIGRA
 $owner->exec('SET ROLE school_owner');
 verifyRole($runtime, 'school_runtime', 'school_runtime');
 verifyRole($owner, 'school_migrator', 'school_owner');
-check(intdiv((int) $runtime->query('SHOW server_version_num')->fetchColumn(), 10000) === 16, 'PostgreSQL 16');
+check(intdiv((int) $runtime->query('SHOW server_version_num')->fetchColumn(), 10000) === 19, 'PostgreSQL 19');
 check($runtime->query("SELECT relrowsecurity AND relforcerowsecurity AND pg_get_userbyid(relowner) = 'school_owner'
     FROM pg_class WHERE oid = 'school.org_calendar_days'::regclass")->fetchColumn() === true, 'RLS enabled and forced on school_owner table');
 check($runtime->query("SELECT cmd = 'ALL' AND permissive = 'PERMISSIVE' AND roles = '{public}'

@@ -1,6 +1,6 @@
 # Deployment
 
-Use the release checkout, its production app dependencies and an [admitted image bundle](./admission.md). The release runner needs PHP 8.5 with PDO PostgreSQL, a Docker Engine containing the admitted images and access to the target database. Make uses `php8.5` by default. Set `PROD_PHP` if that binary has a different name.
+Use the release checkout, its production app dependencies and an [admitted image bundle](./admission.md). The release runner needs PHP 8.6 with PDO PostgreSQL, a Docker Engine containing the admitted images and access to the target database. Make uses `php8.6` by default. Set `PROD_PHP` if that binary has a different name.
 
 ## Supply the runtime environment
 
@@ -36,7 +36,7 @@ For a new installation, bring up PostgreSQL and Redis, then provision owner sche
 
 ```bash
 make prod-infra
-"${PROD_PHP:-php8.5}" tools/bin/db provision
+"${PROD_PHP:-php8.6}" tools/bin/db provision
 ```
 
 On a provisioned database, run the following deployment target. It starts the infrastructure, migrates each owner as its migrator, grants runtime privileges, seeds Platform scope levels, synchronizes the Platform and Notifications catalogs from their admitted images, and prepares AI partitions as the AI maintenance role. It then switches the application containers and waits for health.
