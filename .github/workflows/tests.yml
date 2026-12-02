@@ -360,7 +360,7 @@ jobs:
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
-          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+          docker buildx build --load --target tools -f docker/php/Dockerfile -t edufy/tools:local \
             --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
 
       - name: Install every app (own locks, mirrored path repos)
@@ -452,7 +452,7 @@ jobs:
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
-          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+          docker buildx build --load --target tools -f docker/php/Dockerfile -t edufy/tools:local \
             --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
 
       - name: Install tools, packages/wire and apps/school (own locks)
@@ -541,7 +541,7 @@ jobs:
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
-          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+          docker buildx build --load --target tools -f docker/php/Dockerfile -t edufy/tools:local \
             --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
 
       - name: Install tools, service and declared fixture-owner apps (independent locks)
@@ -592,7 +592,7 @@ jobs:
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
-          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+          docker buildx build --load --target tools -f docker/php/Dockerfile -t edufy/tools:local \
             --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
 
       - name: Install QA tools
@@ -645,7 +645,7 @@ jobs:
         run: |
           echo "EDUFY_TOOLS_UID=$(id -u)" >> "$GITHUB_ENV"
           echo "EDUFY_TOOLS_GID=$(id -g)" >> "$GITHUB_ENV"
-          docker buildx build --load --target runtime -f docker/php/Dockerfile -t edufy/tools:local \
+          docker buildx build --load --target tools -f docker/php/Dockerfile -t edufy/tools:local \
             --label net.edufy.purpose=workspace-tools --label net.edufy.test-run=${TEST_RUN_ID:-none} --cache-from type=gha,scope=tools --cache-to type=gha,scope=tools,mode=max .
 
       - name: Install tools and apps/school (mirrored path repos)

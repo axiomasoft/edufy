@@ -18,6 +18,16 @@ RUN ln -sf /dev/stderr /var/log/nginx/error.log \
     && chmod 755 /var/cache/php-opcache
 USER www-data
 
+# The analysis and fixture runners use bind-mounted source and CLI tools.
+FROM runtime AS tools
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git jq python3 ripgrep rsync \
+    && rm -rf /var/lib/apt/lists/* \
+    && printf '%s\n' 'opcache.file_cache_read_only=0' 'opcache.file_cache=' 'opcache.validate_timestamps=1' \
+        > /usr/local/etc/php/conf.d/zzzz-tools.ini
+USER www-data
+
 FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS node
 FROM runtime AS application
 ARG APP_REVISION

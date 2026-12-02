@@ -1,5 +1,5 @@
 # Workspace tooling (ADR-006, P0). Replaces compose.hybrid-tooling.yaml.
-# PHP tools run in the pinned serversideup base from docker/php/Dockerfile (target runtime),
+# PHP tools run in the pinned serversideup base from docker/php/Dockerfile (target tools),
 # never with the dev .env, dev database or published ports.
 #
 #   export EDUFY_TOOLS_UID=$(id -u) EDUFY_TOOLS_GID=$(id -g)
@@ -19,7 +19,7 @@ services:
     build:
       context: ..
       dockerfile: docker/php/Dockerfile
-      target: runtime
+      target: tools
       labels: *labels
     image: edufy/tools:local
     pull_policy: never
