@@ -23,7 +23,7 @@ export RELEASE_OCI="$PWD/storage/hybrid/release-oci/$RELEASE_REVISION"
 )
 ```
 
-The Identity image also packages the release's private documentation. Its build runner needs Node.js 26.13.1, npm and the packages pinned by `docs/package-lock.json`. The builder installs them in a temporary workspace, runs VitePress with base `/documentation/`, and copies the generated site and file manifest into Identity's private application directory. Keep the release images in an access-controlled registry.
+The Identity and Student image builders use Node.js 26.13.1 and npm. Identity installs `docs/package-lock.json` in a temporary workspace, builds VitePress with base `/documentation/`, and copies the documentation into its private application directory. Student builds its login and workspace assets from the root `package-lock.json`. Keep the release images in an access-controlled registry.
 
 For an intermediate build, run `php tools/bin/impact <base> HEAD` and read `image_services`. A documentation page, site configuration or builder change selects Identity. Changes to service manifests, HTTP operation registries and versioned event schemas select it alongside their existing owners and consumers because those files feed the published catalog. A release candidate still requires the complete image set.
 
@@ -40,7 +40,7 @@ php tools/bin/image build school --tag="edufy/school:$RELEASE_REVISION" \
   --composer-cache="$COMPOSER_CACHE_DIR"
 ```
 
-The build tool stages production dependency ZIPs from the cache's `files/` directory using the application's lockfile. Composer credentials and the host's `vendor/` directory stay outside the build context. For a disconnected build, preload the Docker base images and transfer the populated cache and pinned source checkouts to the build runner. Identity additionally needs an npm cache populated for the documentation lockfile or access to your npm registry.
+The build tool stages production dependency ZIPs from the cache's `files/` directory using the application's lockfile. Composer credentials and the host's `vendor/` directory stay outside the build context. For a disconnected build, preload the Docker base images and transfer the populated cache and pinned source checkouts to the build runner. Populate the runner's npm cache from both the documentation and root lockfiles for Identity and Student.
 
 ## Assemble the image manifest
 
