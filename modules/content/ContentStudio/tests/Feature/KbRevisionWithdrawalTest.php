@@ -31,6 +31,7 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Outbox\FencedConsumer;
 use Edufy\Outbox\Relay;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\OwnerRuntimeFixture;
@@ -208,7 +209,7 @@ final class KbRevisionWithdrawalTest extends ServiceTestCase
             self::assertSame(0, KbRevisionWithdrawal::query()->count());
             self::assertSame(0, DB::table('carrier_inbox')->where('event_id', $event->eventId)->count());
             self::assertSame(0, DB::table('carrier_outbox')->whereRaw("payload->>'action' = ?", ['kb_entry.withdrawal_recorded'])->count());
-            for ($attempt = 2; $attempt <= 8; $attempt++) {
+            for ($attempt = 2; $attempt <= FencedConsumer::MAX_ATTEMPTS; $attempt++) {
                 OwnerRuntimeFixture::due($event->eventId);
                 self::assertSame(1, app(Relay::class)->consumeLocal(WithdrawKbRevision::CONSUMER, 1));
             }

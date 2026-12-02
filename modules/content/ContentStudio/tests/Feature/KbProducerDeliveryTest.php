@@ -24,6 +24,7 @@ use ContentStudio\Tests\Support\KbComponentCapabilities;
 use ContentStudio\Tests\Support\KbOwnerFixture;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Outbox\FencedConsumer;
 use Edufy\Outbox\Relay;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
@@ -195,19 +196,19 @@ final class KbProducerDeliveryTest extends ServiceTestCase
             $blocker->statement('LOCK TABLE carrier_audit IN ACCESS EXCLUSIVE MODE');
             DB::statement("SET lock_timeout = '150ms'");
             try {
-                for ($attempt = 1; $attempt <= 8; $attempt++) {
+                for ($attempt = 1; $attempt <= FencedConsumer::MAX_ATTEMPTS; $attempt++) {
                     if ($attempt > 1) {
                         OwnerRuntimeFixture::due($event); // Named clock fixture, no alteration of attempts/state/lease/recipients.
                     }
                     self::assertSame(1, app(Relay::class)->consumeLocal(WithdrawKbRevision::CONSUMER, 1));
                     $delivery = OwnerRuntimeFixture::deliveries($event)[0];
                     self::assertSame($attempt, $delivery->attempts);
-                    self::assertSame($attempt === 8 ? 'dead' : 'pending', $delivery->state);
+                    self::assertSame($attempt === FencedConsumer::MAX_ATTEMPTS ? 'dead' : 'pending', $delivery->state);
                     self::assertNull($this->publication($event)->delivered_at);
                     self::assertSame(KbEntryStatus::Published, $entry->fresh()->status);
                     self::assertSame(0, KbRevisionWithdrawal::query()->count());
                     self::assertSame(0, DB::table('carrier_inbox')->where('event_id', $event)->count());
-                    if ($attempt < 8) {
+                    if ($attempt < FencedConsumer::MAX_ATTEMPTS) {
                         self::assertGreaterThan(time(), strtotime($delivery->available_at));
                         self::assertSame(0, app(Relay::class)->consumeLocal(WithdrawKbRevision::CONSUMER, 1));
                     }
