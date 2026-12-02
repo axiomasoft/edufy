@@ -975,7 +975,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Timetable",
-                "reference": "f972373a993f9787aa4369dde69c279000621a9f"
+                "reference": "dede8c1a581c9a198b850df6f3ada538871c0aab"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -1003,6 +1003,9 @@
                         "Identity",
                         "SchoolOrg",
                         "Contingent"
+                    ],
+                    "runtime_providers": [
+                        "Contingent\\ContingentServiceProvider"
                     ],
                     "packages": []
                 },

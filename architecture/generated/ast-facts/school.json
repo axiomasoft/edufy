@@ -19,8 +19,8 @@
     },
     "fingerprints": {
         "sources_sha256": "50ba399267bb43ece53da58a7e307af0a55536cc572b14766dc3b34884d789f3",
-        "config_sha256": "7b987b3fdb8c6b4cc6196c29ce00ca053f80230d9abc79690a571be95689a9f0",
-        "vendor_sha256": "14c77cf62f2a58be49dd7d1a9d04db9cac5611c63320e13a305e0b9b1bdca11e"
+        "config_sha256": "f974e1f83a9e2412fa77e299254983bedeb80cbda9dfe247bff0a67427fc1ad7",
+        "vendor_sha256": "cfcb56b9840c44c0a81dfb91be0cf9e950e863bcf079a4fdd972a5dd2298b6b2"
     },
     "coverage": {
         "status": "complete",

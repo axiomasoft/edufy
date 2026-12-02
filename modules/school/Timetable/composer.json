@@ -40,6 +40,9 @@
                 "SchoolOrg",
                 "Contingent"
             ],
+            "runtime_providers": [
+                "Contingent\\ContingentServiceProvider"
+            ],
             "packages": []
         },
         "laravel": {

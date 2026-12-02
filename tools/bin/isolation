@@ -75,14 +75,38 @@ if (! is_file($root.'/tools/vendor/bin/phpstan')) {
 $modules = modules();
 $service = readJson($app.'/service.json');
 $requires = [];
+$providerPackages = [];
+$appProviders = require $app.'/bootstrap/providers.php';
 foreach ($service['modules'] as $module) {
     $m = $modules[$module];
     $requires[$m['name']] = $m['composer']['require'] ?? [];
+    foreach ($m['composer']['extra']['laravel']['providers'] ?? [] as $provider) {
+        $providerPackages[$provider] = $m['name'];
+    }
 }
 if (array_key_exists('edufy/contingent', $requires['edufy/school-org'] ?? [])) {
     fail('isolation: SchoolOrg requires Contingent in production');
 }
 assertAcyclicModuleRequires($requires);
+$runtimeProvidersByModule = [];
+foreach ($service['modules'] as $module) {
+    $composer = $modules[$module]['composer'];
+    // The app may select an implementation that the consuming module never references in PHP.
+    // Count only declared providers actually registered by the app and owned by direct dependencies.
+    $runtimeProviders = $composer['extra']['edufy']['runtime_providers'] ?? [];
+    if (! is_array($runtimeProviders) || ! array_is_list($runtimeProviders)) {
+        fail("isolation: {$module} runtime_providers must be a list of provider classes");
+    }
+    foreach ($runtimeProviders as $provider) {
+        if (! is_string($provider) || ! in_array($provider, $appProviders, true)) {
+            fail("isolation: {$module} runtime provider is not registered by the {$id} app: ".json_encode($provider));
+        }
+        if (! isset($providerPackages[$provider], $composer['require'][$providerPackages[$provider]])) {
+            fail("isolation: {$module} runtime provider {$provider} must belong to a direct module dependency");
+        }
+    }
+    $runtimeProvidersByModule[$module] = $runtimeProviders;
+}
 $owners = [
     'Packman\\' => 'private:packman', 'Tenant\\' => 'private:tenant', 'Vaulter\\' => 'private:vaulter',
     'ControLLM\\' => 'private:controllm', 'Tariffler\\' => 'private:tariffler', 'Billium\\' => 'private:billium',
@@ -285,21 +309,13 @@ foreach ($service['modules'] as $module) {
     }
     $relocated['config']['vendor-dir'] = $app.'/vendor';
     writeJson($tmp.'/composer.json', $relocated);
-    // Timetable resolves SchoolOrg's subject reader; only Contingent supplies its ActiveStudentRoster.
-    // ShipMonk scans module PHP, while apps/school composes this dependency in bootstrap/providers.php.
-    $runtimeProvider = null;
-    if ($module === 'Timetable') {
-        $runtimeProvider = 'Contingent\\ContingentServiceProvider';
-        if (! in_array($runtimeProvider, require $app.'/bootstrap/providers.php', true)) {
-            fail("isolation: {$runtimeProvider} is missing from the {$id} app");
-        }
-    }
+    $runtimeProviders = $runtimeProvidersByModule[$module];
     // The module's own classes are scanned from its app-vendor copy, which the analyser attributes to the
     // installed package of the same name; a package can never depend on itself, so self "shadow" findings are ignored.
     // The self ignore is dropped (and the module re-analysed) only when the analyser reports it as never
     // applied, i.e. a skeleton module whose classes never reference each other; every real finding still fails.
     $cfg = static fn (bool $self): string => "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())->setFileExtensions(['php'])"
-        .($runtimeProvider !== null ? '->addForceUsedSymbol('.var_export($runtimeProvider, true).')' : '')
+        .($runtimeProviders !== [] ? '->addForceUsedSymbols('.var_export($runtimeProviders, true).')' : '')
         .($self ? '->ignoreErrorsOnPackage('.var_export($m['name'], true).', [ErrorType::SHADOW_DEPENDENCY])' : '').";\n";
     $cmd = $phpBinary.' -d memory_limit=2G '.escapeshellarg($root.'/tools/vendor/bin/composer-dependency-analyser').' --composer-json='.escapeshellarg($tmp.'/composer.json')
         .' --config='.escapeshellarg($tmp.'/config.php')

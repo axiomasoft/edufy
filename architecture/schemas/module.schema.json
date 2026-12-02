@@ -31,6 +31,15 @@
         "pattern": "^[A-Z][A-Za-z0-9]*$"
       }
     },
+    "runtime_providers": {
+      "description": "Providers from required modules that supply container bindings through the service app's bootstrap/providers.php.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\\\[A-Za-z_][A-Za-z0-9_]*)+$"
+      }
+    },
     "packages": {
       "type": "array",
       "uniqueItems": true,
