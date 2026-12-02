@@ -9,7 +9,7 @@
 3. Экспортируйте `EDUFY_DB_HOST`, `EDUFY_DB_PORT`, `EDUFY_DB_DATABASE=edufy`, `EDUFY_DB_ADMIN_USER` и действующие секреты администратора и LOGIN-ролей (либо штатный файловый режим). Снимите на **PG16** `db catalog`, `db verify --catalog=…`, `db matrix`, полный снимок ACL и контрольные суммы таблиц командами ниже. Сохраните список расширений и версий. Снимите `pg_dumpall --roles-only` и `pg_dump -Fc` со всеми владельцами и ACL. Остановите PG16, отключите запись в старый том и храните его как read-only снимок. С этого момента исходное состояние зафиксировано.
 4. Инициализируйте права томов WAL и физического бэкапа как в фазе B. Поднимите только PG19 на новом пустом томе. Для Compose задайте в операционном override физический том через `volumes.pgsql_data.external: true` и `volumes.pgsql_data.name: pgsql19_data`. Добавьте к сервису тома архива и бэкапа, параметры архивирования из фазы B и сохраните эти настройки для последующих перезапусков. При первой инициализации укажите `POSTGRES_DB=postgres` **только сервису pgsql** и прежнего bootstrap-администратора. Имя прикладной БД в приложениях остаётся `edufy`. Проверьте результат `docker compose config` и фактический `docker inspect` перед восстановлением. Mount target PG19 равен `/var/lib/postgresql`, `PGDATA` наследуется из образа.
 5. Восстановите роли с атрибутами, паролями и членством, затем БД через `pg_restore --create -d postgres --exit-on-error`. В фазе B показано, как убрать единственную коллизию с уже созданным bootstrap-администратором. Ветка `--create` восстанавливает владельца и `pg_database.datacl`, включая отзыв у PUBLIC прав CONNECT и TEMPORARY. Выполните `REINDEX DATABASE` и `ANALYZE` двумя вызовами `psql -c`. При ошибке оставьте трафик закрытым, разберите причину и повторите восстановление в свежий том.
-6. Переключите **операторское** подключение непосредственно на восстановленную БД PG19. Из фазы C выполните проверку версии и каталога данных, запрос расширений и блок команд от первого `acl "$dst"` до сравнения контрольных сумм. Для этих команд задайте `dst` равным имени production-контейнера, а `db` — имени восстановленной БД. Используйте функции из фазы A и тот же список схем, что при съёме исходного снимка. Требуются PG19, ожидаемый каталог данных, расширения, идентичные ACL **до и после** `db grants all`, успешные `db verify` (V1–V6, в том числе владельцы, K1/K2, FK и триггеры) и `db matrix` для 51 роли. Для всех критичных таблиц должны совпасть число строк и SHA-256. Любое расхождение блокирует открытие трафика. Sentinel-строки и таблица пробы перезапуска ниже предназначены только для учебной БД.
+6. Переключите **операторское** подключение непосредственно на восстановленную БД PG19. Из фазы C выполните проверку версии и каталога данных, запрос расширений и блок команд от первого `acl "$dst"` до сравнения контрольных сумм. Для этих команд задайте `dst` равным имени production-контейнера, а `db` — имени восстановленной БД. Используйте функции из фазы A и тот же список схем, что при съёме исходного снимка. Требуются PG19, ожидаемый каталог данных, расширения, идентичные ACL **до и после** `db grants all`, успешные `db verify` (V1–V6, в том числе владельцы, K1/K2, FK и триггеры) и `db matrix` для 51 роли. Для всех критичных таблиц должны совпасть число строк и SHA-256. Любое расхождение блокирует открытие трафика. В PG19 владелец отношения получает дополнительное право MAINTAIN. При сравнении ACL функция `acl` опускает только MAINTAIN, выданное владельцем самому себе без grant option. При `NULL` в ACL функция раскрывает стандартные права соответствующего типа объекта через `acldefault`. Права прикладных ролей сверяются полностью. Sentinel-строки и таблица пробы перезапуска ниже предназначены только для учебной БД.
 7. До открытия записи снимите и проверьте физический `pg_basebackup` PG19, переключите WAL и убедитесь в поступлении сегмента в независимый архив по процедуре D. Сохраните бэкап и всю цепочку WAL вне домена отказа primary. Переключите endpoint приложений на проверенный PG19, запишите момент открытия writers, возобновите обработку очередей и HTTP. Наблюдайте за ошибками подключений, обработкой outbox и `pg_stat_archiver`.
 
 **Pre-write rollback.** Пока прикладная запись закрыта и на PG19 нет новых бизнес-транзакций, остановите PG19, верните прежние compose, образ PG16 и endpoint. Снимите защиту от записи со старого тома только для запуска прежнего PG16. На нём повторите `php tools/bin/db catalog --out="$LOG_DIR/rollback-catalog.json"` и `php tools/bin/db verify --catalog="$LOG_DIR/rollback-catalog.json" --out="$LOG_DIR/rollback-verify.json"`. После успешной проверки откройте writers. При соблюдении границы все исходные записи сохранены.
@@ -18,7 +18,7 @@
 
 ## Учебный прогон на хосте
 
-Выполните Bash-блоки A–D последовательно в одном отдельном shell из корня Edufy. Нужны Docker, PHP с `pdo_pgsql`, установленные зависимости приложений, `openssl`, `jq`, `sha256sum` и два свободных loopback-порта. Имена контейнеров уникальны для прогона, Docker выделяет свежие тома. Отчёты сохраняются в `storage/hybrid/packs-int/P0.2`. Дамп и роли лежат отдельно. Команды удаления в фазе D относятся исключительно к учебным ресурсам.
+Выполните Bash-блоки A–D последовательно в одном отдельном shell из корня Edufy. Нужны Docker, PHP 8.6 с `pdo_pgsql`, установленные зависимости приложений из текущего checkout, `openssl`, `jq`, `sha256sum` и два свободных loopback-порта. Имена контейнеров уникальны для прогона, Docker выделяет свежие тома. Отчёты сохраняются в `storage/hybrid/packs-int/P0.2`. Дамп и роли лежат отдельно. Команды удаления в фазе D относятся исключительно к учебным ресурсам.
 
 ### A. PG16, 12 owner-схем и исходное состояние
 
@@ -81,16 +81,24 @@ acl() {
   sql "$1" "$db" <<'SQL' | LC_ALL=C sort
 WITH ns AS (
   SELECT * FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema'
-), objects(kind, name, acl) AS (
-  SELECT 'database', datname::text, datacl FROM pg_database WHERE datname=current_database()
-  UNION ALL SELECT 'schema', nspname::text, nspacl FROM ns
-  UNION ALL SELECT 'relation', format('%I.%I', n.nspname,c.relname), c.relacl
+), objects(kind, name, owner_oid, acl) AS (
+  SELECT 'database', datname::text, datdba, coalesce(datacl, acldefault('d', datdba)) FROM pg_database WHERE datname=current_database()
+  UNION ALL SELECT 'schema', nspname::text, nspowner, coalesce(nspacl, acldefault('n', nspowner)) FROM ns
+  UNION ALL SELECT 'relation', format('%I.%I', n.nspname,c.relname), c.relowner,
+    coalesce(c.relacl, acldefault(CASE WHEN c.relkind='S' THEN 's' ELSE 'r' END::"char", c.relowner))
     FROM pg_class c JOIN ns n ON n.oid=c.relnamespace WHERE c.relkind IN ('r','p','v','m','f','S')
 )
-SELECT json_build_array(kind,name,
-  CASE WHEN acl IS NULL THEN NULL ELSE ARRAY(
-    SELECT a::text FROM unnest(acl) a ORDER BY a::text COLLATE "C"
-  ) END)::text FROM objects;
+SELECT json_build_array(kind, name, pg_get_userbyid(owner_oid),
+  ARRAY(
+    SELECT entry FROM (
+      SELECT jsonb_build_array(pg_get_userbyid(grantor),
+        CASE WHEN grantee <> 0 THEN pg_get_userbyid(grantee) END,
+        privilege_type, is_grantable) AS entry
+      FROM aclexplode(acl)
+      WHERE NOT (kind = 'relation' AND privilege_type = 'MAINTAIN'
+        AND grantee = owner_oid AND grantor = owner_oid AND NOT is_grantable)
+    ) AS privileges ORDER BY entry::text COLLATE "C"
+  ))::text FROM objects;
 SQL
 }
 # Хешируем поток строк в порядке UUID. Пустые таблицы тоже имеют имя, счётчик и хеш.
@@ -200,6 +208,16 @@ diff -u "$LOG_DIR/acl-pg16.txt" "$LOG_DIR/acl-pg19-after-grants.txt"
 php tools/bin/db matrix --out="$LOG_DIR/restored-pg19-matrix.json"
 checksums "$dst" > "$LOG_DIR/data-pg19.txt"
 diff -u "$LOG_DIR/data-pg16.txt" "$LOG_DIR/data-pg19.txt"
+# Только учебный инстанс. Проверяем, что сравнение замечает MAINTAIN у runtime-роли.
+sql "$dst" "$db" -c 'GRANT MAINTAIN ON school.org_school_types TO school_runtime'
+acl "$dst" > "$LOG_DIR/acl-unexpected-runtime-maintain.txt"
+sql "$dst" "$db" -c 'REVOKE MAINTAIN ON school.org_school_types FROM school_runtime'
+if cmp -s "$LOG_DIR/acl-pg16.txt" "$LOG_DIR/acl-unexpected-runtime-maintain.txt"; then
+  echo 'ACL check missed MAINTAIN granted to school_runtime' >&2
+  exit 1
+fi
+acl "$dst" > "$LOG_DIR/acl-after-negative-control.txt"
+diff -u "$LOG_DIR/acl-pg16.txt" "$LOG_DIR/acl-after-negative-control.txt"
 ```
 
 ### D. Подтверждённая запись на PG19, потеря primary и forward recovery
