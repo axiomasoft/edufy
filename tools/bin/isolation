@@ -285,11 +285,21 @@ foreach ($service['modules'] as $module) {
     }
     $relocated['config']['vendor-dir'] = $app.'/vendor';
     writeJson($tmp.'/composer.json', $relocated);
+    // Timetable resolves SchoolOrg's subject reader; only Contingent supplies its ActiveStudentRoster.
+    // ShipMonk scans module PHP, while apps/school composes this dependency in bootstrap/providers.php.
+    $runtimeProvider = null;
+    if ($module === 'Timetable') {
+        $runtimeProvider = 'Contingent\\ContingentServiceProvider';
+        if (! in_array($runtimeProvider, require $app.'/bootstrap/providers.php', true)) {
+            fail("isolation: {$runtimeProvider} is missing from the {$id} app");
+        }
+    }
     // The module's own classes are scanned from its app-vendor copy, which the analyser attributes to the
     // installed package of the same name; a package can never depend on itself, so self "shadow" findings are ignored.
     // The self ignore is dropped (and the module re-analysed) only when the analyser reports it as never
     // applied, i.e. a skeleton module whose classes never reference each other; every real finding still fails.
     $cfg = static fn (bool $self): string => "<?php\n\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\Configuration;\nuse ShipMonk\\ComposerDependencyAnalyser\\Config\\ErrorType;\n\nreturn (new Configuration())->setFileExtensions(['php'])"
+        .($runtimeProvider !== null ? '->addForceUsedSymbol('.var_export($runtimeProvider, true).')' : '')
         .($self ? '->ignoreErrorsOnPackage('.var_export($m['name'], true).', [ErrorType::SHADOW_DEPENDENCY])' : '').";\n";
     $cmd = $phpBinary.' -d memory_limit=2G '.escapeshellarg($root.'/tools/vendor/bin/composer-dependency-analyser').' --composer-json='.escapeshellarg($tmp.'/composer.json')
         .' --config='.escapeshellarg($tmp.'/config.php')

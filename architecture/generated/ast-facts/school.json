@@ -18,9 +18,9 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "3ba1e3f30e10bd204763ce89c3164cab01b025fb131891b9aa5cb66b86eb9ba6",
-        "config_sha256": "cad067a6f6a2bbe0fff331ea1de250400cc298b87a0bf9672530c6717f8c38e2",
-        "vendor_sha256": "5eb28a69ce20a8d994fad62dec30eaee79fa5ef7df7a769c084604644835653f"
+        "sources_sha256": "50ba399267bb43ece53da58a7e307af0a55536cc572b14766dc3b34884d789f3",
+        "config_sha256": "7b987b3fdb8c6b4cc6196c29ce00ca053f80230d9abc79690a571be95689a9f0",
+        "vendor_sha256": "14c77cf62f2a58be49dd7d1a9d04db9cac5611c63320e13a305e0b9b1bdca11e"
     },
     "coverage": {
         "status": "complete",
@@ -20618,7 +20618,15 @@
         },
         {
             "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
-            "line": 14,
+            "line": 16,
+            "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
+            "to": "Illuminate\\Support\\Facades\\DB::transaction",
+            "kind": "tx_boundary",
+            "commit_boundary": true
+        },
+        {
+            "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
+            "line": 18,
             "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
             "to": "Clubs\\Domain\\Models\\ClubStaff::query",
             "kind": "static",
@@ -20626,15 +20634,31 @@
         },
         {
             "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
-            "line": 14,
+            "line": 18,
             "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::orderBy",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
-            "line": 14,
+            "line": 18,
+            "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::pluck",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
+            "line": 18,
+            "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::sharedLock",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
+            "line": 18,
             "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -20642,7 +20666,7 @@
         },
         {
             "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
-            "line": 14,
+            "line": 18,
             "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -20650,7 +20674,7 @@
         },
         {
             "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
-            "line": 14,
+            "line": 18,
             "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -20658,15 +20682,39 @@
         },
         {
             "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
-            "line": 14,
+            "line": 18,
             "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::whereHas",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::whereNotNull",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
-            "line": 15,
+            "line": 20,
+            "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
+            "to": "Illuminate\\Support\\Collection::isEmpty",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
+            "line": 23,
+            "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
+            "to": "Clubs\\Domain\\Models\\ClubStaffVerification::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
+            "line": 23,
+            "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::pluck",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
+            "line": 23,
             "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -20674,9 +20722,33 @@
         },
         {
             "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
-            "line": 15,
+            "line": 23,
             "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
-            "to": "Illuminate\\Database\\Eloquent\\Builder::whereColumn",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::whereIn",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
+            "line": 23,
+            "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
+            "to": "Illuminate\\Support\\Collection::values",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
+            "line": 26,
+            "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
+            "to": "Illuminate\\Support\\Collection::contains",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Clubs/src/Infrastructure/Vetting/ClubLeadershipReader.php",
+            "line": 26,
+            "from": "Clubs\\Infrastructure\\Vetting\\ClubLeadershipReader::canLead",
+            "to": "Illuminate\\Support\\Collection::get",
             "kind": "method",
             "commit_boundary": false
         },
@@ -56979,7 +57051,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 248,
-            "from": "AnonymousClass3ebf34124b0aa3da215e0fd26f8e94b6::output",
+            "from": "AnonymousClass7189ad8286782ac9201895c858db583f::output",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -56987,7 +57059,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 253,
-            "from": "AnonymousClass3ebf34124b0aa3da215e0fd26f8e94b6::status",
+            "from": "AnonymousClass7189ad8286782ac9201895c858db583f::status",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -56995,7 +57067,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 258,
-            "from": "AnonymousClass3ebf34124b0aa3da215e0fd26f8e94b6::isAwaitingConfirmation",
+            "from": "AnonymousClass7189ad8286782ac9201895c858db583f::isAwaitingConfirmation",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -57003,7 +57075,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 263,
-            "from": "AnonymousClass3ebf34124b0aa3da215e0fd26f8e94b6::isCancellable",
+            "from": "AnonymousClass7189ad8286782ac9201895c858db583f::isCancellable",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -81804,7 +81876,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Reconcile/OrphanReferences.php",
             "line": 126,
             "from": "SchoolOrg\\Infrastructure\\Reconcile\\OrphanReferences::carrierQuery",
-            "to": "AnonymousClass69ffe73d1dd3bee1605c5f191503a1b1::newQuery",
+            "to": "AnonymousClass2470e2c14fa3382e3636fedb3f7b0bd9::newQuery",
             "kind": "method",
             "commit_boundary": false
         },
@@ -81812,7 +81884,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Reconcile/OrphanReferences.php",
             "line": 126,
             "from": "SchoolOrg\\Infrastructure\\Reconcile\\OrphanReferences::carrierQuery",
-            "to": "AnonymousClass69ffe73d1dd3bee1605c5f191503a1b1::setTable",
+            "to": "AnonymousClass2470e2c14fa3382e3636fedb3f7b0bd9::setTable",
             "kind": "method",
             "commit_boundary": false
         },

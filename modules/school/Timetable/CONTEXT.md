@@ -2,7 +2,7 @@
 
 **Registry:** `Timetable` · `timetable` · `Timetable\` · `modules/school/Timetable/src/`
 
-**Registry dependencies:** `Platform`, `Identity`, `SchoolOrg`
+**Registry dependencies:** `Platform`, `Identity`, `SchoolOrg`, `Contingent`
 
 ## Purpose
 
@@ -56,7 +56,7 @@ Owns `sch_*` tables.
 - `platform.settings.snapshot_v2` (`platform`): `Timetable\Application\Ports\Platform\SettingsPort::resolveMany`
 <!-- /generated:contracts -->
 
-**Зависимости.** Uses Platform, Identity and SchoolOrg Contracts.
+**Зависимости.** Uses Platform, Identity and SchoolOrg Contracts. Contingent supplies the active class roster used to detect student timetable conflicts.
 
 ## Authorization
 

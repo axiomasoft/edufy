@@ -975,9 +975,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Timetable",
-                "reference": "751e4fc7d53618a6fb806a71cf25a79fb889783f"
+                "reference": "f972373a993f9787aa4369dde69c279000621a9f"
             },
             "require": {
+                "edufy/contingent": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
@@ -988,7 +989,6 @@
                 "php": "^8.4"
             },
             "require-dev": {
-                "edufy/contingent": "dev-main",
                 "edufy/journal": "dev-main",
                 "pestphp/pest": "^5.0"
             },
@@ -1001,7 +1001,8 @@
                     "depends_on": [
                         "Platform",
                         "Identity",
-                        "SchoolOrg"
+                        "SchoolOrg",
+                        "Contingent"
                     ],
                     "packages": []
                 },

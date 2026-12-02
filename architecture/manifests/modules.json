@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "8b940a97ec18aec3ab9a831e1be3c25c62667ead0e47673de1fe35dc29917b30",
+    "sha256": "fc2a9cfee27413df8b00fbd4131ad4f12e8085ef0cf6107b6f6a37f97334dd69",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -376,7 +376,8 @@
       "depends_on": [
         "Platform",
         "Identity",
-        "SchoolOrg"
+        "SchoolOrg",
+        "Contingent"
       ],
       "owns_prefixes": [
         "sch_"
