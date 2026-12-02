@@ -75,6 +75,11 @@ write_manifest() {
       public:true,packages:[{name:$name,subdir:$subdir}]}]}' > "$manifest"
 }
 write_manifest "$pin"
+mkdir -p "$tmp/.private/fixture"
+touch "$tmp/.private/fixture/operator-file"
+expect protect-non-checkout 1 "refusing to replace non-checkout" fp
+expect preserve-non-checkout 0 "" test -f "$tmp/.private/fixture/operator-file"
+mv "$tmp/.private/fixture" "$tmp/non-checkout"
 echo dirty > "$source_dir/packages/core/composer.json"
 expect dirty-source-strict 1 "dirty" fp --strict-clean-source
 expect dirty-source-env 1 "dirty" env EDUFY_PRIVATE_REQUIRE_CLEAN_SOURCE=1 php "$tmp/tools/bin/fetch-private"

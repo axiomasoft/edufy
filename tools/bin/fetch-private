@@ -45,11 +45,16 @@ if ($check && $bump) {
 if (! is_file($manifestPath)) {
     fail("manifest not found: {$manifestPath}", 64);
 }
-$manifest = json_decode((string) file_get_contents($manifestPath), true);
+$manifestContents = file_get_contents($manifestPath);
+$manifest = json_decode((string) $manifestContents, true);
 if (! is_array($manifest) || ! is_array($manifest['repositories'] ?? null) || $manifest['repositories'] === []) {
     fail("manifest has no repositories: {$manifestPath}", 64);
 }
 $checkoutRoot = $root.'/'.($manifest['checkout_root'] ?? '.private');
+
+if (is_link($checkoutRoot)) {
+    fail("refusing symlinked {$checkoutRoot}");
+}
 
 $repositories = $manifest['repositories'];
 if (isset($options['only'])) {
@@ -125,6 +130,10 @@ function verify(array $repository, string $dir): array
 if ($check) {
     if (! is_dir($checkoutRoot) || (count(scandir($checkoutRoot) ?: []) <= 2)) {
         fail("{$checkoutRoot} is missing or empty (run php tools/bin/fetch-private with tokens)");
+    }
+    $lock = fopen($checkoutRoot, 'r');
+    if (! $lock || ! flock($lock, LOCK_SH) || file_get_contents($manifestPath) !== $manifestContents) {
+        fail('cannot verify a stable manifest and checkout; retry');
     }
     $problems = [];
     foreach ($repositories as $repository) {
@@ -236,6 +245,9 @@ $checkoutLock = fopen($checkoutRoot, 'r');
 if (! $checkoutLock || ! flock($checkoutLock, LOCK_EX)) {
     fail("cannot lock {$checkoutRoot}");
 }
+if (file_get_contents($manifestPath) !== $manifestContents) {
+    fail('manifest changed during fetch preparation; retry');
+}
 
 $failed = false;
 $bumped = [];
@@ -260,6 +272,9 @@ foreach ($repositories as $index => $repository) {
         fail("refusing symlinked checkout {$dir}");
     }
     if (is_dir($dir)) {
+        if (! is_dir($dir.'/.git') || is_link($dir.'/.git')) {
+            fail("refusing to replace non-checkout {$dir}");
+        }
         [$status, $dirty] = git(['status', '--porcelain', '--untracked-files=all'], $dir);
         if ($status !== 0 || $dirty !== '') {
             fail("{$repository['id']}: working tree modified or unreadable");
@@ -349,7 +364,15 @@ foreach ($bumped as $index => $bump) {
 }
 if ($written > 0) {
     $manifest['verified_at'] = gmdate('Y-m-d');
-    file_put_contents($manifestPath, json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL);
+    $contents = json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR).PHP_EOL;
+    $temp = tempnam(dirname($manifestPath), '.private-packages-');
+    if ($temp === false || file_put_contents($temp, $contents) !== strlen($contents)
+        || ! chmod($temp, fileperms($manifestPath) & 0777) || ! rename($temp, $manifestPath)) {
+        if (is_string($temp) && is_file($temp)) {
+            unlink($temp);
+        }
+        fail("cannot publish manifest {$manifestPath}");
+    }
     fwrite(STDOUT, "MANIFEST {$written} pin(s) updated in {$manifestPath}; regenerate the consuming composer.lock files\n");
 }
 
