@@ -131,11 +131,14 @@ final class EducationDocumentCaptureOwnerTest extends ServiceTestCase
             $counts = fn (): array => $facts->reportCounts($school->id, $year->id, '2026-06-30', '2025-09-01');
             self::assertSame(1, $counts()['certificates_issued_count']);
             self::assertSame(0, $counts()['certificates_with_honors_count']);
-            foreach (['with_honors' => true, 'issued_on' => '2026-07-01', 'blank_number' => 'PRIVATE-CORRECTION', 'received_at' => '2026-07-02', 'updated_at' => now()->addSecond()] as $field => $value) {
+            foreach (['with_honors' => true, 'issued_on' => '2026-07-01', 'blank_number' => 'PRIVATE-CORRECTION', 'received_at' => '2026-07-02'] as $field => $value) {
                 $cut = $this->cut();
                 $document->update([$field => $value]);
-                self::assertSame((string) ((int) $cut->cursor + 1), $this->cut()->cursor);
+                self::assertSame((string) ((int) $cut->cursor + 1), $this->cut()->cursor, $field);
             }
+            $cut = $this->cut();
+            $document->update(['updated_at' => $document->updated_at->addSecond()]);
+            self::assertSame((string) ((int) $cut->cursor + 1), $this->cut()->cursor, 'updated_at');
             self::assertSame(0, $counts()['certificates_issued_count']);
             $document->update(['issued_on' => '2026-06-20']);
             self::assertSame(1, $counts()['certificates_with_honors_count']);
