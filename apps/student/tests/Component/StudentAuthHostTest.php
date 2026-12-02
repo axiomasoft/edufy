@@ -76,6 +76,10 @@ final class StudentAuthHostTest extends ServiceTestCase
             'SESSION_HTTP_ONLY' => 'true', 'SESSION_SAME_SITE' => 'lax', 'SESSION_DOMAIN' => '',
             'PHP_CLI_SERVER_WORKERS' => false, 'EDUFY_STUDENT_TRACE_FILE' => $this->trace,
             'EDUFY_STUDENT_CLOCK_FILE' => $this->clock], router: 'modules/identity/Identity/tests/Fixtures/student-auth-router.php');
+        // The socket opens before the first Laravel boot. Verify the actual HTTP owner before starting the BFF.
+        $ready = (new Client(['timeout' => 10, 'allow_redirects' => false]))->get($this->identityUrl.'/up');
+        self::assertSame(200, $ready->getStatusCode());
+        self::assertSame('identity_runtime', $ready->getHeaderLine('X-Fixture-Runtime'));
         $this->address = OwnerApplications::address();
         $this->startServer($this->secret);
         $this->cookies = new CookieJar;
