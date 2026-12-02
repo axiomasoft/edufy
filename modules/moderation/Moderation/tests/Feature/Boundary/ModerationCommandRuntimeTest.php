@@ -127,10 +127,26 @@ final class ModerationCommandRuntimeTest extends ServiceTestCase
             self::assertTrue($b->isSuccessful(), $b->getErrorOutput());
             $left = json_decode($a->getOutput(), true, flags: JSON_THROW_ON_ERROR);
             $right = json_decode($b->getOutput(), true, flags: JSON_THROW_ON_ERROR);
-            self::assertSame([200, 200], [$left['status'], $right['status']]);
             self::assertNotSame($left['pid'], $right['pid']);
-            self::assertSame($this->canonical($left['body']), $this->canonical($right['body']));
-            self::assertSame(1, count(array_filter([$left, $right], fn ($r) => isset($r['headers']['Edufy-Idempotent-Replay']))));
+            self::assertContains(200, [$left['status'], $right['status']], json_encode([$left, $right]));
+            $committedEffects = $this->effects();
+            $completed = [];
+            foreach ([$left, $right] as $response) {
+                if ($response['status'] === 409) {
+                    self::assertSame(['conflict', 'command_in_progress', 'unknown', true, '1'], [
+                        $response['body']['code'], $response['body']['details'][0]['reason'], $response['body']['outcome'],
+                        $response['body']['retryable'], $response['headers']['Retry-After'],
+                    ]);
+                    $response = $this->invoke($input);
+                }
+                self::assertSame(200, $response['status'], json_encode($response));
+                $completed[] = $response;
+            }
+            self::assertSame($this->canonical($completed[0]['body']), $this->canonical($completed[1]['body']));
+            self::assertSame(1, count(array_filter($completed, fn (array $response): bool => isset($response['headers']['Edufy-Idempotent-Replay']))));
+            self::assertSame(1, $this->scope(fn (): int => Report::query()->count()));
+            self::assertSame(1, DB::table('mod_wire_commands')->count());
+            self::assertSame($committedEffects, $this->effects());
         } finally {
             touch($barrier);
             $a->stop();
