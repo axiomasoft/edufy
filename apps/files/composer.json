@@ -6,6 +6,7 @@
     "require": {
         "php": "~8.6.0",
         "ext-mbstring": "*",
+        "aws/aws-sdk-php": "^3.371.5",
         "axioma-studio/vaulter-core": "dev-main",
         "axioma-studio/vaulter-media": "dev-main",
         "edufy/files": "dev-main",
@@ -14,7 +15,10 @@
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
-        "nesbot/carbon": "^3.13"
+        "league/flysystem": "^3.10",
+        "league/flysystem-aws-s3-v3": "^3.35",
+        "nesbot/carbon": "^3.13",
+        "symfony/http-foundation": "^8.1"
     },
     "require-dev": {
         "edufy/testing": "dev-main",

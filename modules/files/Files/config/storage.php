@@ -9,7 +9,7 @@ return [
     'accel_redirect' => filter_var(env('FILES_X_ACCEL_REDIRECT', false), FILTER_VALIDATE_BOOLEAN),
     'accel_prefix' => env('FILES_X_ACCEL_PREFIX', '/_internal_files'),
 
-    // Used only after the D01 trigger for S3 is met and the adapter is installed.
+    // Used only when the deployment selects S3.
     's3' => [
         'bucket' => env('FILES_S3_BUCKET'),
         'region' => env('FILES_S3_REGION'),
