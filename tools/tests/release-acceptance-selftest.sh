@@ -214,7 +214,7 @@ foreach ($contours as $contour) {
                 exit(1);
             }
             $files = str_starts_with($scenario['path'], 'modules/files/Files/tests/');
-            $k2 = $scenario['path'] === 'tools/tests/k2-binding.php' && $scenario['command'] === 'bash tools/tests/k2-binding.sh';
+            $k2 = $scenario['path'] === 'tools/tests/k2-binding.php' && $scenario['command'] === 'php tools/bin/lib/probe-results.php k2-binding {receipt}';
             if (!$files && !$k2) {
                 fwrite(STDERR, "contour 07 path is not Files or k2: {$scenario['path']}\n");
                 exit(1);
@@ -421,6 +421,13 @@ exit 88
 EOF
 chmod +x "$tmp/path/docker"
 : >"$DOCKER_CALLS"
+php -r '
+    $inventory = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+    $host = $inventory["contours"][0];
+    $host["scenarios"][0]["scenario"] = "fake-host";
+    $inventory["host_contours"] = [$host];
+    file_put_contents($argv[1], json_encode($inventory, JSON_THROW_ON_ERROR));
+' "$tmp/tools/tests/release-acceptance.json" || exit 2
 env_del_dir="$tmp/env delegated"
 env_del_out="$tmp/env-del.out"
 env_del_rc=0
@@ -435,7 +442,13 @@ if [ "$env_del_rc" -eq 88 ] \
     bash "$tmp/tools/tests/release-acceptance.sh" "--receipts-dir=$env_del_dir" >"$tmp/handoff.out" 2>&1 || handoff_rc=$?
   if [ "$handoff_rc" -eq 0 ] && php -r '
     $s = json_decode((string) file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);
-    exit(($s["completed"] ?? null) === true && ($s["runtime"]["in_container"] ?? null) === true && ($s["failed"] ?? null) === 0 ? 0 : 1);
+    if ($s["completed"] !== true || $s["runtime"]["in_container"] !== true || $s["failed"] !== 0 || $s["scenarios"] !== 2
+        || array_column($s["verdicts"], "scenario") !== ["fake-host", "fake-default"]) { exit(1); }
+    $receipts = array_column($s["verdicts"], "receipt_file");
+    if (count(array_unique($receipts)) !== 2) { exit(2); }
+    foreach ($receipts as $relative) {
+        if (!is_file(dirname($argv[1])."/".$relative)) { exit(3); }
+    }
   ' "$env_del_dir/env_del_1/summary.json"; then
     ok "delegation passes /app receipts path and host-claimed container handoff finalizes summary"
   else

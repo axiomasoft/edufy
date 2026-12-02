@@ -275,9 +275,8 @@ if [ "$retaining" -eq 1 ]; then
   fi
 fi
 
-# The checked-in inventory needs the pinned PHP runtime and a disposable database.
-# Custom inventories stay local so the runner self-test can exercise fake commands.
-if [ "$is_delegating" -eq 1 ]; then
+# Run the module contours in the pinned PHP runtime with their disposable database.
+delegate_release() (
   cd "$canon_root" || exit 2
   export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}" EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
   project="edufy-release-${TEST_RUN_ID}-$RANDOM"
@@ -301,7 +300,7 @@ if [ "$is_delegating" -eq 1 ]; then
       --entrypoint bash test tools/tests/release-acceptance.sh
   fi
   exit $?
-fi
+)
 cd "$canon_root" || exit 2
 
 if ! command -v php >/dev/null 2>&1; then
@@ -331,6 +330,16 @@ if (!is_array($contours)) {
     fwrite(STDERR, "release-acceptance: contours missing\n");
     exit(2);
 }
+$hostContours = $data['host_contours'] ?? [];
+if (!is_array($hostContours)) {
+    fwrite(STDERR, "release-acceptance: invalid host contours\n");
+    exit(2);
+}
+$contours = match ($argv[2]) {
+    'host' => $hostContours,
+    'container' => $contours,
+    default => array_merge($contours, $hostContours),
+};
 foreach ($contours as $contour) {
     if (!is_array($contour)) {
         fwrite(STDERR, "release-acceptance: contour is not an object\n");
@@ -354,6 +363,8 @@ foreach ($contours as $contour) {
             (string) ($scenario['disposition'] ?? 'mapped'),
             (string) ($scenario['path'] ?? ''),
             (string) ($scenario['command'] ?? ''),
+            (string) ($scenario['required_binding_mode'] ?? ''),
+            json_encode($scenario['required_live_edges'] ?? [], JSON_THROW_ON_ERROR),
         ];
         foreach ($fields as $field) {
             if (str_contains($field, "\x1f") || str_contains($field, "\n")) {
@@ -369,10 +380,28 @@ foreach ($contours as $contour) {
     }
 }
 PHP
-rows=$(php "$work/load.php" "$inventory") || {
+phase=local
+scenario_group=scenarios
+if [ "$is_delegating" -eq 1 ]; then
+  phase=host
+  scenario_group=host-scenarios
+elif [ "$has_inventory" -eq 0 ]; then
+  phase=container
+fi
+rows=$(php "$work/load.php" "$inventory" "$phase") || {
   echo "release-acceptance: cannot read inventory" >&2
   exit 2
 }
+
+if [ "$phase" = host ]; then
+  if [ -z "$rows" ]; then
+    delegate_release
+    exit $?
+  fi
+  if [ "$retaining" -eq 1 ]; then
+    mkdir -- "$run_dir/$scenario_group" || exit 2
+  fi
+fi
 
 cat >"$work/classify.php" <<'PHP'
 <?php
@@ -403,10 +432,21 @@ if (is_array($json) && array_key_exists('status', $json)) {
         echo $tests < 1 ? "fail empty-receipt\n" : "fail failed\n";
         exit(0);
     }
+    if ($argv[3] !== '') {
+        require getcwd().'/tools/bin/lib/probe-results.php';
+        try {
+            EdufyTools\Probe\validateBindingEvidence($json, $argv[3], json_decode($argv[4], true, flags: JSON_THROW_ON_ERROR),
+                EdufyTools\Probe\acceptanceProbeRevision(getcwd()));
+        } catch (Throwable $e) {
+            fwrite(STDERR, $e->getMessage()."\n");
+            echo "fail binding-evidence\n";
+            exit(0);
+        }
+    }
     echo "pass {$tests}\n";
     exit(0);
 }
-if (preg_match('/k2-binding: ([0-9]+) passed, ([0-9]+) failed/', $raw, $match) === 1) {
+if ($argv[3] === '' && preg_match('/k2-binding: ([0-9]+) passed, ([0-9]+) failed/', $raw, $match) === 1) {
     $passed = (int) $match[1];
     $failed = (int) $match[2];
     if ($exit === 0 && $passed > 0 && $failed === 0) {
@@ -425,7 +465,7 @@ foreach (['no-tests', 'skipped', 'planned', 'uncovered'] as $status) {
 echo "fail bad-receipt\n";
 PHP
 classify() {
-  php "$work/classify.php" "$1" "$2"
+  php "$work/classify.php" "$@"
 }
 
 if [ "$retaining" -eq 1 ]; then
@@ -467,11 +507,13 @@ $summaryPath = $argv[1];
 $verdictsPath = $argv[2];
 $total = (int) $argv[3];
 $failed = (int) $argv[4];
-$exitCode = (int) $argv[5];
-$inContainer = $argv[6] === '1';
+$inContainer = $argv[5] === '1';
+$completed = $argv[6] !== 'host';
 
 $summary = json_decode((string) file_get_contents($summaryPath), true, 512, JSON_THROW_ON_ERROR);
-$verdicts = [];
+$verdicts = $summary['verdicts'];
+$total += $summary['scenarios'];
+$failed += $summary['failed'];
 if (is_file($verdictsPath)) {
     $lines = file($verdictsPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     if ($lines !== false) {
@@ -486,10 +528,10 @@ $summary['runtime'] = [
     'php_version' => PHP_VERSION,
     'in_container' => $inContainer,
 ];
-$summary['completed'] = true;
+$summary['completed'] = $completed;
 $summary['scenarios'] = $total;
 $summary['failed'] = $failed;
-$summary['exit_code'] = $exitCode;
+$summary['exit_code'] = $completed ? (int) ($failed > 0) : null;
 $summary['verdicts'] = $verdicts;
 
 $json = json_encode($summary, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
@@ -499,13 +541,14 @@ if (file_put_contents($tmp, $json, LOCK_EX) !== strlen($json) || ! rename($tmp, 
     fwrite(STDERR, "release-acceptance: failed to finalize summary.json\n");
     exit(2);
 }
+echo "$total $failed\n";
 PHP
   : >"$work/verdicts.jsonl" || exit 2
 fi
 
 total=0
 failed_n=0
-while IFS=$'\x1f' read -r contour scenario selector disposition path command || [ -n "${contour:-}" ]; do
+while IFS=$'\x1f' read -r contour scenario selector disposition path command required_mode required_edges || [ -n "${contour:-}" ]; do
   [ -n "${contour:-}" ] || continue
   total=$((total + 1))
   disposition=${disposition:-mapped}
@@ -526,7 +569,7 @@ while IFS=$'\x1f' read -r contour scenario selector disposition path command || 
   esac
 
   if [ "$retaining" -eq 1 ]; then
-    scenario_rel_dir="scenarios/scenario-$total"
+    scenario_rel_dir="$scenario_group/scenario-$total"
     scenario_dir="$run_dir/$scenario_rel_dir"
     mkdir -- "$scenario_dir" || exit 2
     stdout_file="$scenario_dir/stdout.log"
@@ -575,7 +618,7 @@ while IFS=$'\x1f' read -r contour scenario selector disposition path command || 
   if [[ "$command" != *'{receipt}'* ]]; then
     cp "$stdout_file" "$receipt"
   fi
-  result=$(classify "$receipt" "$rc") || result="fail bad-receipt"
+  result=$(classify "$receipt" "$rc" "$required_mode" "$required_edges" 2>>"$stderr_file") || result="fail bad-receipt"
   case "$result" in
     pass\ *)
       tests_n=${result#pass }
@@ -615,14 +658,15 @@ if [ "$total" -eq 0 ]; then
   echo "release-acceptance: no scenarios" >&2
   exit 1
 fi
-final_exit=0
-if [ "$failed_n" -ne 0 ]; then
-  final_exit=1
-fi
 if [ "$retaining" -eq 1 ]; then
   in_container_flag=0
   [ "${EDUFY_RELEASE_IN_CONTAINER:-}" = "1" ] && in_container_flag=1
-  php "$work/finalize.php" "$run_dir/summary.json" "$work/verdicts.jsonl" "$total" "$failed_n" "$final_exit" "$in_container_flag" || exit 2
+  counts=$(php "$work/finalize.php" "$run_dir/summary.json" "$work/verdicts.jsonl" "$total" "$failed_n" "$in_container_flag" "$phase") || exit 2
+  read -r total failed_n <<<"$counts"
 fi
-printf 'release-acceptance: scenarios=%s failed=%s\n' "$total" "$failed_n"
-exit "$final_exit"
+if [ "$phase" = host ]; then
+  delegate_release || exit $?
+else
+  printf 'release-acceptance: scenarios=%s failed=%s\n' "$total" "$failed_n"
+fi
+[ "$failed_n" -eq 0 ]

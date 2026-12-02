@@ -72,4 +72,17 @@ php -r '
         throw new RuntimeException("double receipt qualified for live admission");
     }
 ' "$root" "${receipts[@]}"
+# The release runner must fail the scenario when the receipt uses a test double
+# for a live binding required by the inventory.
+php -r '
+    $inventory = json_decode(file_get_contents($argv[1]), true, flags: JSON_THROW_ON_ERROR);
+    $inventory["contours"][0]["scenarios"][0]["required_binding_mode"] = "live";
+    file_put_contents($argv[2], json_encode($inventory, JSON_THROW_ON_ERROR));
+' "$tmp/inventory.json" "$tmp/live.json"
+if TEST_RUN_ID=unsatisfied TMPDIR="$tmp" bash "$root/tools/tests/release-acceptance.sh" --receipts-dir="$tmp/retained" "$tmp/live.json" >"$tmp/live.log" 2>&1; then
+    echo 'release runner accepted a double as a live binding' >&2
+    exit 1
+fi
+grep -Fqx 'verdict FAIL 01 first :: binding-evidence' "$tmp/live.log"
+grep -Fqx 'release-acceptance: scenarios=2 failed=1' "$tmp/live.log"
 printf 'release acceptance receipts: PASS (2 isolated scenarios retain raw receipts)\n'
