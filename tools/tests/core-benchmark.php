@@ -6,6 +6,8 @@ namespace EdufyTools\CoreBenchmark;
 
 use RuntimeException;
 
+use function EdufyTools\CalendarPlan\usesSchoolInitPlan;
+
 require __DIR__.'/../bin/lib/core-benchmark.php';
 
 function expectFailure(callable $action, string $message): void
@@ -22,6 +24,16 @@ function expectFailure(callable $action, string $message): void
 $scenarios = loadScenarioManifest(root().'/'.MANIFEST);
 requireCondition(array_keys($scenarios) === SCENARIOS, 'Unexpected scenario IDs or order');
 requireCondition(array_column($scenarios, 'seed') === range(1001, 1008), 'Unexpected default seeds');
+$index = ['Actual Rows' => 1.0, 'Index Name' => 'org_calendar_days_school_id_index',
+    'Index Cond' => '(school_id = (InitPlan expr_1).col1)', 'Plans' => [
+        ['Parent Relationship' => 'InitPlan', 'Subplan Name' => 'InitPlan expr_1', 'Actual Loops' => 1],
+    ]];
+requireCondition(usesSchoolInitPlan($index), 'Calendar index did not recognize the PostgreSQL 19 InitPlan output');
+$index['Plans'][0]['Actual Loops'] = 2;
+requireCondition(! usesSchoolInitPlan($index), 'A repeated InitPlan passed the calendar index check');
+$index['Plans'][0]['Actual Loops'] = 1;
+$index['Plans'][0]['Subplan Name'] = 'InitPlan expr_2';
+requireCondition(! usesSchoolInitPlan($index), 'An unrelated InitPlan passed the calendar index check');
 $bad = readJson(root().'/'.MANIFEST);
 $bad['scenarios'][0]['thresholds'][0]['op'] = '!=';
 temporary(static function (string $dir) use ($bad): void {

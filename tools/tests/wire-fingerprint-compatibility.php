@@ -48,6 +48,7 @@ use Government\Infrastructure\Time\SystemVettingClock;
 use Illuminate\Database\Capsule\Manager;
 use Illuminate\Database\Connection;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Facade;
 use Moderation\Application\Boundary\CommandAdmission;
 use PHPUnit\TextUI\Application as PHPUnit;
@@ -149,6 +150,7 @@ function reviewerPhases(Connection $db, object $envelope, string $accountId): ar
 function verifyFingerprintDatabase(PDO $pdo, string $root): void
 {
     $app = new Application($root.'/apps/government');
+    $app->instance('request', Request::create('/', 'POST'));
     $capsule = new Manager;
     $capsule->addConnection(['driver' => 'pgsql', 'database' => 'postgres']);
     $db = $capsule->getConnection();

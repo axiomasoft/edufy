@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once dirname(__DIR__).'/bin/lib/calendar-plan.php';
+
 /** Run in the disposable PG19 runner. An already provisioned database needs its two school LOGIN credentials. */
 function check(bool $ok, string $message): void
 {
@@ -53,31 +55,9 @@ function verifyRole(PDO $db, string $login, string $role): void
     check($actual->fetch(PDO::FETCH_NUM) === [$login, $role, false, false], "$login as $role, neither superuser nor BYPASSRLS");
 }
 
-function planNodes(array $node): Generator
-{
-    yield $node;
-    foreach ($node['Plans'] ?? [] as $child) {
-        yield from planNodes($child);
-    }
-}
-
 function verifyPlan(array $plan): void
 {
-    $params = $conditions = [];
-    foreach (planNodes($plan[0]['Plan']) as $node) {
-        if (($node['Parent Relationship'] ?? '') === 'InitPlan' && $node['Actual Loops'] === 1
-            && preg_match('/returns (\$\d+)/', $node['Subplan Name'], $matches)) {
-            $params[] = $matches[1];
-        }
-        if (in_array($node['Index Name'] ?? '', ['org_calendar_days_school_id_index', 'org_calendar_days_scope_uniq'], true)
-            && preg_match('/school_id = (\$\d+)/', $node['Index Cond'] ?? '', $matches)) {
-            $conditions[] = $matches[1];
-        }
-        if (str_contains($node['Filter'] ?? '', 'current_setting')) {
-            throw new RuntimeException('Per-row current_setting in scan filter');
-        }
-    }
-    check($plan[0]['Plan']['Actual Rows'] === 1 && array_intersect($params, $conditions) !== [],
+    check(\EdufyTools\CalendarPlan\usesSchoolInitPlan($plan[0]['Plan']),
         'One pilot row, school_id index condition uses the parameter of a once-executed InitPlan');
 }
 

@@ -45,6 +45,8 @@ use Random\Randomizer;
 use RuntimeException;
 use Throwable;
 
+require_once __DIR__.'/calendar-plan.php';
+
 const SCENARIOS = [
     'wire_duplicate_contention', 'ai_runs_request_budget', 'delivery_gap_throughput', 'rls_calendar_reader',
     'files_streaming_download', 'identity_docs_accel', 'agent_context_lookup', 'storage_init_parallel',
@@ -1211,14 +1213,6 @@ function deliveryGaps(int $seed, int $iteration): array
     }
 }
 
-function explainNodes(array $node): \Generator
-{
-    yield $node;
-    foreach ($node['Plans'] ?? [] as $child) {
-        yield from explainNodes($child);
-    }
-}
-
 function calendarReader(array $spec, Randomizer $random, int $iteration): array
 {
     serviceAutoload('school', [
@@ -1290,18 +1284,7 @@ function calendarReader(array $spec, Randomizer $random, int $iteration): array
                 $explain = 'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) '.$read;
                 $json = $runtime->sql($explain, [$date])->fetchColumn();
                 $plan = json_decode($json, true, flags: JSON_THROW_ON_ERROR)[0]['Plan'];
-                $params = $indexes = [];
-                foreach (explainNodes($plan) as $node) {
-                    if (($node['Parent Relationship'] ?? '') === 'InitPlan' && $node['Actual Loops'] === 1
-                        && preg_match('/returns (\$\d+)/', $node['Subplan Name'] ?? '', $match)) {
-                        $params[] = $match[1];
-                    }
-                    if (preg_match('/school_id = (\$\d+)/', $node['Index Cond'] ?? '', $match)) {
-                        $indexes[] = $match[1];
-                    }
-                }
-
-                return [$on, $off, $plan['Actual Rows'] === 1 && array_intersect($params, $indexes) !== []];
+                return [$on, $off, \EdufyTools\CalendarPlan\usesSchoolInitPlan($plan)];
             });
         });
         $connections = $admin->connections();

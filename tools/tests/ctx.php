@@ -244,7 +244,7 @@ function verifyCtx(string $root): void
     $scenario = $decode($mapped);
     $expect($mapped['exit'] === 0 && $scenario['target_kind'] === 'scenario' && $scenario['service'] === null && $scenario['module'] === null
         && $scenario['files_to_read_l3'] === ['tools/tests/k2-binding.php']
-        && $scenario['tests']['scoped_command'] === 'bash tools/tests/k2-binding.sh'
+        && $scenario['tests']['scoped_command'] === 'php tools/bin/lib/probe-results.php k2-binding {receipt}'
         && $scenario['coverage']['freshness'] === 'not_applicable', 'mapped acceptance without a module exposes its registered path and command');
 
     withFixture(static function (string $directory) use ($root, $expect, $journal, $decode): void {
