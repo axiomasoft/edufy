@@ -3,7 +3,7 @@
 Этот каталог содержит полностью детализированный, многократно проверенный против реального исходного кода и механически исполнимый план интеграции локальных пакетов **Axioma** в монорепозиторий **Edufy** (`/home/vostrikov/projects/edufy`), а также проектирования и выпуска отдельного переиспользуемого пакета **`ControLLM`** (`/home/vostrikov/projects/packages/controllm`) для универсального учёта AI-токенов/модальностей и кредитов в **Edufy** и **Agelto**.
 
 > [!IMPORTANT]
-> **Статус плана:** v6.0 (после пяти полных раундов независимого аудита **GPT-6.2-Astra** — Audit A/B, A2/B2, A3/B3, A4/B4, A5/B5 — с честным построчным реестром закрытия каждого ID в [AUDIT-CLOSURE-LEDGER.md](AUDIT-CLOSURE-LEDGER.md), полным включением всех 14 предсуществующих локальных репозиториев + создаваемого `controllm` = 15 репозиториев, всех 5 репозиториев линейки `vaulter*` и живой верификацией каждого SPI, DDL, SQL-триггера, JSON Schema, Ed25519-вектора, PHP-адаптера и Bash/`jq`-гейта против исходников).
+> **Состояние программы.** Кандидат `06b608c4f` содержит реализацию P0.1–P0.3. Фаза 0 также включает P0.4. При продолжении сверяйте результаты проверок каждой задачи с её карточкой и журналом `storage/hybrid/packs-int/PROGRESS.md`. Фазы 1–9 остаются в плане.
 
 ---
 
@@ -13,7 +13,6 @@
 |---|---|
 | [00-MASTER-PLAN.md](00-MASTER-PLAN.md) | Единая архитектура симбиоза, зафиксированные SHA всех 15 репозиториев (14 предсуществующих + новый `controllm`), 15-ячеечная матрица плательщиков, унифицированный D6 порядок блокировок, карта 12 схем БД + 2 BFF, полная матрица Wire/Event-контрактов, граф 10 фаз и 42 задач |
 | [EXECUTION-ROSTER-AND-HYDROGEN-PROMPT.md](EXECUTION-ROSTER-AND-HYDROGEN-PROMPT.md) | Полная матрица назначений (**42 задачи: 23 `gpt-6.2-astra` / 19 `gpt-6.2-sol`**), жёсткое правило `executor != reviewer`, read-only container/mount протокол для Neon, безамендная схема коммита `P9.4`, `PROGRESS.md`, готовый `/goal`-промпт для **Gemini 4 Hydrogen** |
-| [AUDIT-CLOSURE-LEDGER.md](AUDIT-CLOSURE-LEDGER.md) | Построчный прослеживаемый реестр закрытия КАЖДОГО замечания Audit B (#1–#65), A2 (#1–#45), B2 (#1–#54), A3 (#1–#26), B3 (#1–#34), A4 (#1–#22), B4 (#1–#22), A5 (#1–#28) и B5 (#1–#22) со ссылкой на конкретный файл, строку и живую проверку |
 | [specs/](specs/) | **11 архитектурных спецификаций** (runtime/Packman, tenancy/org/legal, `ControLLM`, `Vaulter` Core/Media/Drive, upstream PRs, `Billium`, `Tariffler`, `Commerz`, `Chatom`+`SocKit`+`Reverb`, BFF/CRM/Qualification, **`Vaulter` Satellites: AI/Collab/Editor-Pro/Sheets**) |
 | [examples/](examples/) | **Проверенные против реальных SPI эталонные материалы**: конфиги Laravel (`config/`), DDL/миграции (`migrations/`), JSON-схемы и записи `ContractCatalog` (`contracts/`, вкл. [ai_runs_v1_extensions.json](examples/contracts/ai_runs_v1_extensions.json) и [commerce_reservations_v2.json](examples/contracts/commerce_reservations_v2.json)), манифесты сервисов и JSON-файлы `suite --batch` (`manifests/`), компилируемые PHP-примеры адаптеров (`php/`) |
 | [phases/](phases/) | **10 фаз (`phase-00` .. `phase-09`)**: в каждой — `PHASE.md` + отдельные механические карточки на каждую из **42 подзадач (`P0.1` .. `P9.4`)** |

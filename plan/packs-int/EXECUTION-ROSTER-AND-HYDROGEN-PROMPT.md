@@ -158,7 +158,6 @@ bwrap --ro-bind /tmp/review-export-<TaskId> /review --ro-bind /usr /usr --ro-bin
 1. `plan/packs-int/README.md`
 2. `plan/packs-int/00-MASTER-PLAN.md`
 3. `plan/packs-int/EXECUTION-ROSTER-AND-HYDROGEN-PROMPT.md`
-4. `plan/packs-int/AUDIT-CLOSURE-LEDGER.md`
 
 ### Обязательный предполётный протокол (до P0.1)
 1. Проверь доступность `codex`, `agy`, `bwrap` и всех трёх моделей (`gpt-6.2-sol`, `gpt-6.2-astra`, `gemini-4-neon`). Если любая недоступна — ОСТАНОВИСЬ и сообщи пользователю; автоматический fallback на модель-автора СТРОГО ЗАПРЕЩЁН.
