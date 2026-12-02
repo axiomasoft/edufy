@@ -152,7 +152,17 @@ function build(string $service, string $tag, array $opts): int
     }
     @mkdir($ctx.'/contracts/'.$service, 0777, true);
     @mkdir($ctx.'/.private', 0777, true);
-    $exclude = ['--exclude=.git', '--exclude=vendor', '--exclude=node_modules', '--exclude=tests', '--exclude=.env', '--exclude=.env.*', '--exclude=auth.json', '--exclude=.npmrc', '--exclude=CONTEXT.md'];
+    $exclude = [
+        '--exclude=.git',
+        '--exclude=vendor',
+        '--exclude=node_modules',
+        '--exclude=tests',
+        '--exclude=.env',
+        '--exclude=.env.*',
+        '--exclude=auth.json',
+        '--exclude=.npmrc',
+        '--exclude=CONTEXT.md',
+    ];
     $copy = static function (string $rel) use ($root, $ctx, $exclude): void {
         @mkdir(dirname("{$ctx}/{$rel}"), 0777, true);
         $extra = str_starts_with($rel, 'apps/') ? ['--exclude=/storage/**', '--include=/storage/', '--exclude=/bootstrap/cache/*.php', '--exclude=/var/private-documentation/'] : [];

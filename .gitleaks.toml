@@ -21,3 +21,11 @@ condition = "AND"
 regexTarget = "secret"
 paths = ['''(?:^|/)contracts/platform/http/v1/operations\.json$''']
 regexes = ['''^4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945$''']
+
+[[allowlists]]
+description = "Synthetic key reference in the Messenger transcript fixture."
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)modules/community/Messenger/tests/Fixtures/transcript-text-fixture\.php$''']
+regexes = ['''^synthetic-p10$''']
