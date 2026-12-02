@@ -16,7 +16,7 @@ Use a lowercase English path with hyphenated words. Give the page one descriptiv
 
 ## Edit and preview on your workstation
 
-Run these commands from a trusted checkout with Node.js 24 and npm. Open the loopback URL in the terminal. VitePress reloads the page as you edit Markdown. The development server reads your local source files directly.
+Run these commands from a trusted checkout with Node.js 26.13.1 and npm. Open the loopback URL in the terminal. VitePress reloads the page as you edit Markdown. The development server reads your local source files directly.
 
 ```sh
 make docs-install

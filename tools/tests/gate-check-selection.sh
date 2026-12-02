@@ -75,6 +75,11 @@ $impactHash = hash_file('sha256', $seed.'/tools/bin/impact');
 $testHash = hash_file('sha256', $root.'/tools/tests/gate-check-selection.sh');
 put($seed.'/.gitignore', "/storage/\n/tools/vendor/\n");
 put($seed.'/contracts/_shared/marker.json', '{"base":"main"}');
+// The fixture has no OpenAPI artifacts. Verify the comparator gets the archived base and working tree.
+put($seed.'/tools/bin/lib/oasdiff-check.sh', <<<'SH'
+#!/usr/bin/env bash
+[[ "$1" == --base-dir=* && -f "${1#--base-dir=}/_shared/marker.json" && "$2" == --head-dir=contracts ]]
+SH);
 put($seed.'/tools/vendor/autoload.php', '<?php // control-flow fixture only');
 put($seed.'/tools/vendor/bin/pint', '#!/bin/sh'); chmod($seed.'/tools/vendor/bin/pint', 0755);
 git($seed, ['init', '--quiet', '--template=', '-b', 'main']);
@@ -368,7 +373,7 @@ SH);
 put($bin.'/docker', '#!'.$realPhp."\n". <<<'DOUBLE'
 <?php
 $a = array_slice($argv, 1);
-file_put_contents(getenv('CONTROL_LOG'), json_encode($a)."\n", FILE_APPEND);
+file_put_contents(getenv('CONTROL_LOG'), json_encode($a, JSON_UNESCAPED_SLASHES)."\n", FILE_APPEND);
 if (($a[0] ?? '') === 'inspect') { echo "true\n"; exit(0); }
 if (($a[0] ?? '') !== 'exec') { exit(0); }
 $line = implode(' ', $a); $step = getenv('CONTROL_FAIL');
@@ -475,7 +480,7 @@ SH);
 put($unionBin.'/docker', '#!'.$realPhp."\n". <<<'DOUBLE'
 <?php
 $a = array_slice($argv, 1); $line = implode(' ', $a); $fail = getenv('CONTROL_FAIL');
-file_put_contents(getenv('CONTROL_LOG'), json_encode($a)."\n", FILE_APPEND);
+file_put_contents(getenv('CONTROL_LOG'), json_encode($a, JSON_UNESCAPED_SLASHES)."\n", FILE_APPEND);
 if (($a[0] ?? '') === 'inspect') { echo "true\n"; exit(0); }
 if (($a[0] ?? '') === 'image') { exit(0); }
 echo 'CONTROL docker '.json_encode($a, JSON_UNESCAPED_SLASHES)."\n";

@@ -20,7 +20,7 @@ export RELEASE_REVISION="$(git rev-parse HEAD)"
 )
 ```
 
-The Identity image also packages the release's private documentation. Its build runner needs Node.js 24, npm and the packages pinned by `docs/package-lock.json`. The builder installs them in a temporary workspace, runs VitePress with base `/documentation/`, and copies the generated site and file manifest into Identity's private application directory. Keep the release images in an access-controlled registry.
+The Identity image also packages the release's private documentation. Its build runner needs Node.js 26.13.1, npm and the packages pinned by `docs/package-lock.json`. The builder installs them in a temporary workspace, runs VitePress with base `/documentation/`, and copies the generated site and file manifest into Identity's private application directory. Keep the release images in an access-controlled registry.
 
 For an intermediate build, run `php tools/bin/impact <base> HEAD` and read `image_services`. A documentation page, site configuration or builder change selects Identity. Changes to service manifests, HTTP operation registries and versioned event schemas select it alongside their existing owners and consumers because those files feed the published catalog. A release candidate still requires the complete image set.
 
