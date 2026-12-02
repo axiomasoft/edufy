@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $actor_account_id
  * @property string $purpose
  * @property int|null $expected_object_revision
+ * @property string|null $status_input_hash
  * @property string $scope_type
  * @property string|null $scope_id
  * @property CarbonImmutable $expires_at

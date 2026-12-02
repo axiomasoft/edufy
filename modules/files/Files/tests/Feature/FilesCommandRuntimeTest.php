@@ -274,12 +274,22 @@ final class FilesCommandRuntimeTest extends ServiceTestCase
             $this->assertTrue($b->isSuccessful(), $b->getErrorOutput().$b->getOutput());
             $left = json_decode($a->getOutput(), true, flags: JSON_THROW_ON_ERROR);
             $right = json_decode($b->getOutput(), true, flags: JSON_THROW_ON_ERROR);
-            $this->assertSame([200, 200], [$left['status'], $right['status']], json_encode([$left, $right]));
             $this->assertNotSame($left['pid'], $right['pid']);
-            $this->assertEquals($left['body'], $right['body']);
-            $this->assertSame(1, count(array_filter([$left, $right], fn (array $r): bool => isset($r['headers']['Edufy-Idempotent-Replay']))));
-            $this->assertAuthorityOutsideLocks($left, $input['path'] !== '/internal/v1/uploads/create');
-            $this->assertAuthorityOutsideLocks($right, $input['path'] !== '/internal/v1/uploads/create');
+            $this->assertContains(200, [$left['status'], $right['status']], json_encode([$left, $right]));
+            $completed = [];
+            foreach ([$left, $right] as $response) {
+                $this->assertAuthorityOutsideLocks($response, $input['path'] !== '/internal/v1/uploads/create');
+                if ($response['status'] === 409) {
+                    $this->assertSame(['conflict', 'command_in_progress', 'unknown', true, '1'],
+                        [$response['body']['code'], $response['body']['details'][0]['reason'], $response['body']['outcome'],
+                            $response['body']['retryable'], $response['headers']['Retry-After']]);
+                    $response = $this->invoke($input);
+                }
+                $this->assertSame(200, $response['status'], json_encode($response));
+                $completed[] = $response;
+            }
+            $this->assertEquals($completed[0]['body'], $completed[1]['body']);
+            $this->assertSame(1, count(array_filter($completed, fn (array $r): bool => isset($r['headers']['Edufy-Idempotent-Replay']))));
             $this->record('concurrent', ['left' => $left, 'right' => $right]);
         } finally {
             $a->stop();

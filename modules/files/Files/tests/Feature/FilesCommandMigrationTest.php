@@ -25,10 +25,13 @@ final class FilesCommandMigrationTest extends ServiceTestCase
 
     public function test_empty_migration_can_downgrade_and_reinstall_and_terminal_rows_are_immutable_beyond_retention(): void
     {
+        $statusMigration = $this->statusMigration();
+        $statusMigration->down();
         $migration = $this->migration();
         $migration->down();
         $this->assertFalse(Schema::hasTable('att_wire_commands'));
         $migration->up();
+        $statusMigration->up();
         $this->assertTrue(Schema::hasTable('att_wire_commands'));
         $operation = (string) Str::uuid7();
         // Historic terminal fixture: past the minimum window, with an unresolved owning obligation.
@@ -65,6 +68,12 @@ final class FilesCommandMigrationTest extends ServiceTestCase
             'object_type' => 'note', 'object_id' => (string) Str::uuid7(), 'actor_account_id' => (string) Str::uuid7(),
             'purpose' => 'attachments.prepare', 'scope_type' => 'school', 'scope_id' => (string) Str::uuid7(), 'expires_at' => now()->subDays(31),
         ])->save();
+        $digest = hash('sha256', 'retained v1 status');
+        $prepared->forceFill(['status_input_hash' => $digest])->save();
+        $this->custodyRefused(fn () => $prepared->newQuery()->whereKey($prepared->id)->update(['status_input_hash' => hash('sha256', 'changed')]));
+        $this->custodyRefused(fn () => $prepared->newQuery()->whereKey($prepared->id)->update(['status_input_hash' => null]));
+        $this->custodyRefused(fn () => $this->statusMigration()->down());
+        $this->assertSame($digest, $prepared->fresh()->status_input_hash);
         $this->custodyRefused(fn () => $this->migration()->down());
         $prepared->forceFill(['consumed_at' => now(), 'consumed_request_hash' => hash('sha256', 'used')])->save();
         $this->custodyRefused(fn () => $this->migration()->down());
@@ -77,6 +86,11 @@ final class FilesCommandMigrationTest extends ServiceTestCase
     private function migration(): object
     {
         return require dirname(__DIR__, 2).'/database/migrations/2026_10_17_003000_create_att_wire_commands.php';
+    }
+
+    private function statusMigration(): object
+    {
+        return require dirname(__DIR__, 2).'/database/migrations/2026_12_02_000100_retain_prepare_status_input_hash.php';
     }
 
     private function custodyRefused(callable $attempt): void

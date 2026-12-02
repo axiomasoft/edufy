@@ -226,8 +226,8 @@
         {
           "class": "Files\\Domain\\Models\\PreparedAttachment",
           "path": "modules/files/Files/src/Domain/Models/PreparedAttachment.php",
-          "line": 27,
-          "sha256": "105603cfc4f2d4cedc297be56486ad44ee08eb3c2a188c0168b70b0ef121f241"
+          "line": 28,
+          "sha256": "ec78181881848a197dc2c0fcdbcbf6734e01e78628e7bbb3440847c35d46d7a4"
         }
       ]
     },
@@ -552,6 +552,48 @@
         "tools/bin/db verify V1"
       ],
       "parent_object": "table:att_prepared_attachments"
+    },
+    {
+      "id": "constraint:att_prepare_status_hash_hex",
+      "name": "att_prepare_status_hash_hex",
+      "kind": "constraint",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_02_000100_retain_prepare_status_input_hash.php",
+        "target_role": "files_migrator"
+      },
+      "source": {
+        "path": "modules/files/Files/database/migrations/2026_12_02_000100_retain_prepare_status_input_hash.php",
+        "line": 14,
+        "sha256": "e2f25bfeb8934b8329886a73f7394918bed44806cb142dd828a0d459dde9a244"
+      },
+      "ownership_basis": "Files retains the immutable v1 prepare status digest for the issued receipt",
+      "status": "source_declared",
+      "parent_object": "table:att_prepared_attachments"
+    },
+    {
+      "id": "trigger:att_prepared_attachments.att_prepare_status_hash_custody",
+      "name": "att_prepared_attachments.att_prepare_status_hash_custody",
+      "kind": "trigger",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_02_000100_retain_prepare_status_input_hash.php",
+        "target_role": "files_migrator"
+      },
+      "source": {
+        "path": "modules/files/Files/database/migrations/2026_12_02_000100_retain_prepare_status_input_hash.php",
+        "line": 15,
+        "sha256": "e2f25bfeb8934b8329886a73f7394918bed44806cb142dd828a0d459dde9a244"
+      },
+      "ownership_basis": "Files retains the immutable v1 prepare status digest for the issued receipt",
+      "status": "source_declared",
+      "parent_object": "table:att_prepared_attachments"
     }
   ],
   "migrations": [
@@ -667,6 +709,30 @@
       "references": [
         "table:att_wire_commands",
         "table:att_prepared_attachments"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_12_02_000100_retain_prepare_status_input_hash.php",
+      "sha256": "e2f25bfeb8934b8329886a73f7394918bed44806cb142dd828a0d459dde9a244",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "constraint:att_prepare_status_hash_hex",
+        "trigger:att_prepared_attachments.att_prepare_status_hash_custody"
+      ],
+      "alters": [
+        "table:att_prepared_attachments"
+      ],
+      "references": [
+        "table:att_prepared_attachments",
+        "function:att_wire_command_custody"
       ],
       "candidates": [],
       "up_reachable_methods": [

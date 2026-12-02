@@ -58,7 +58,7 @@ final readonly class PrepareAttachments
      *
      * @param  list<string>  $fileVersionIds
      */
-    public function store(string $operationId, string $callerService, string $objectType, string $objectId, string $actorAccountId, array $fileVersionIds, ?int $expectedObjectRevision, string $purpose, string $scopeType, ?string $scopeId): PreparedAttachment
+    public function store(string $operationId, string $callerService, string $objectType, string $objectId, string $actorAccountId, array $fileVersionIds, ?int $expectedObjectRevision, string $purpose, string $scopeType, ?string $scopeId, ?string $statusInputHash = null): PreparedAttachment
     {
         if (count($fileVersionIds) > 100) {
             throw new PrepareRejected('bounded');
@@ -67,8 +67,8 @@ final readonly class PrepareAttachments
             throw new PrepareRejected('duplicate');
         }
 
-        return $this->scopes->run($scopeType, $scopeId, function () use ($operationId, $callerService, $objectType, $objectId, $actorAccountId, $fileVersionIds, $expectedObjectRevision, $purpose, $scopeType, $scopeId): PreparedAttachment {
-            return DB::transaction(function () use ($operationId, $callerService, $objectType, $objectId, $actorAccountId, $fileVersionIds, $expectedObjectRevision, $purpose, $scopeType, $scopeId): PreparedAttachment {
+        return $this->scopes->run($scopeType, $scopeId, function () use ($operationId, $callerService, $objectType, $objectId, $actorAccountId, $fileVersionIds, $expectedObjectRevision, $purpose, $scopeType, $scopeId, $statusInputHash): PreparedAttachment {
+            return DB::transaction(function () use ($operationId, $callerService, $objectType, $objectId, $actorAccountId, $fileVersionIds, $expectedObjectRevision, $purpose, $scopeType, $scopeId, $statusInputHash): PreparedAttachment {
                 $existing = PreparedAttachment::query()->where('caller_service', $callerService)->where('operation_id', $operationId)->first();
                 if ($existing instanceof PreparedAttachment) {
                     if ($existing->caller_service !== $callerService || $existing->actor_account_id !== $actorAccountId
@@ -81,6 +81,10 @@ final readonly class PrepareAttachments
                     if ($existing->expected_object_revision !== $expectedObjectRevision
                         || $existing->files()->orderBy('position')->pluck('file_version_id')->all() !== array_values($fileVersionIds)) {
                         throw new PrepareRejected('idempotency_conflict');
+                    }
+
+                    if ($existing->status_input_hash === null && $statusInputHash !== null) {
+                        $existing->forceFill(['status_input_hash' => $statusInputHash])->save();
                     }
 
                     return $existing;
@@ -114,6 +118,7 @@ final readonly class PrepareAttachments
                     'expected_object_revision' => $expectedObjectRevision,
                     'scope_type' => $scopeType,
                     'scope_id' => $scopeId,
+                    'status_input_hash' => $statusInputHash,
                     'expires_at' => CarbonImmutable::now('UTC')->addMinutes(15),
                 ])->save();
                 foreach ($rows as $row) {

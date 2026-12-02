@@ -14,6 +14,7 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Server\InputFingerprint;
 use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Vetting\VettingClock;
 use Government\Contracts\MinistryVettingProcess;
@@ -224,7 +225,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             'ministry', $this->v->ministry_id, 'attachments.prepare', 0, [$this->v->basis_file_id]],
             [$receipt['operation_id'], $receipt['caller_service'], $receipt['actor_account_id'], $receipt['object_type'], $receipt['object_id'],
                 $receipt['scope_type'], $receipt['scope_id'], $receipt['purpose'], $receipt['expected_object_revision'], $receipt['versions']]);
-        $this->assertSame($intent->prepare_input_hash, $actual['commands'][0]['input_hash']);
+        $this->assertSame($intent->prepare_input_hash, $receipt['status_input_hash']);
+        $this->assertStringStartsWith(InputFingerprint::JCS_V1_PREFIX, $actual['commands'][0]['input_hash']);
         $this->assertSame('approved', $this->v->fresh()->status);
         $this->assertSame(1, MinistryStaff::query()->where('verification_id', $this->v->id)->count());
         $this->assertSame(1, $actual['bindings']);
@@ -501,7 +503,11 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
         }
         $this->assertSame(0, $worker->getExitCode());
         $this->assertSame(200, json_decode($worker->getOutput(), true)['status']);
-        $this->assertSame('prepared', $this->filesStatus($pair, $p)['body']['data']['result']['state']);
+        $observed = $this->filesStatus($pair, $p);
+        $this->assertStatus(200, $observed);
+        $this->assertSame('prepared', $observed['body']['data']['result']['state']);
+        $this->assertSame(ReviewerPrepareClient::inputHash([$this->v->basis_file_id], $this->v->id, $this->v->ministry_id, 0),
+            $observed['body']['data']['result']['prepare_input_hash']);
         $this->assertSame('absent', $this->filesStatus($pair, CallContext::uuid())['body']['data']['result']['state']);
         $this->assertStatus(403, $this->filesStatus($this->identity('issue', ['account' => $this->candidate]), $p));
         $this->record('T10-fence', ['real_prepare_transaction_paused' => true, 'concurrent_status' => 'in_progress', 'after_commit' => 'prepared']);

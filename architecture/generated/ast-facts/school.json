@@ -18,7 +18,7 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "2c3c78e33fbfdc98790d6debe9a747ceb2b5355948eb10b765ccf5ee335eac49",
+        "sources_sha256": "3ba1e3f30e10bd204763ce89c3164cab01b025fb131891b9aa5cb66b86eb9ba6",
         "config_sha256": "cad067a6f6a2bbe0fff331ea1de250400cc298b87a0bf9672530c6717f8c38e2",
         "vendor_sha256": "5eb28a69ce20a8d994fad62dec30eaee79fa5ef7df7a769c084604644835653f"
     },
@@ -276,13 +276,13 @@
             },
             {
                 "file": "modules/school/Journal/src/Infrastructure/Clients/Ai/HttpAgentRuns.php",
-                "line": 160,
+                "line": 161,
                 "section": "capability_uses",
                 "reason": "dynamic capability ID"
             },
             {
                 "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-                "line": 73,
+                "line": 65,
                 "section": "capability_uses",
                 "reason": "dynamic capability ID"
             },
@@ -54378,7 +54378,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 29,
+            "line": 30,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Illuminate\\Database\\Eloquent\\Builder::firstOrFail",
             "kind": "method",
@@ -54386,7 +54386,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 29,
+            "line": 30,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -54394,7 +54394,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 29,
+            "line": 30,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Domain\\Models\\Submission::query",
             "kind": "static",
@@ -54402,7 +54402,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 30,
+            "line": 31,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Illuminate\\Database\\Eloquent\\Builder::findOrFail",
             "kind": "method",
@@ -54410,7 +54410,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 30,
+            "line": 31,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Domain\\Models\\Assignment::query",
             "kind": "static",
@@ -54418,7 +54418,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 31,
+            "line": 32,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Domain\\Models\\Assignment::classSubjectId",
             "kind": "method",
@@ -54426,7 +54426,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 31,
+            "line": 32,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Policies\\JournalPolicy::write",
             "kind": "method",
@@ -54434,7 +54434,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 33,
+            "line": 34,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Contracts\\JournalException::__construct",
             "kind": "new",
@@ -54442,7 +54442,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 36,
+            "line": 37,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Contracts\\JournalException::__construct",
             "kind": "new",
@@ -54450,7 +54450,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 38,
+            "line": 39,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
@@ -54458,7 +54458,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 39,
+            "line": 40,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -54466,7 +54466,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 41,
+            "line": 42,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Application\\Ports\\Ai\\AgentTaskReader::isAwaitingConfirmation",
             "kind": "method",
@@ -54474,7 +54474,15 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 42,
+            "line": 43,
+            "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
+            "to": "Journal\\Application\\Ports\\Ai\\AgentTaskReader::status",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
+            "line": 44,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Contracts\\JournalException::__construct",
             "kind": "new",
@@ -54482,17 +54490,9 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 45,
+            "line": 47,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Application\\Ports\\Ai\\AgentTaskReader::output",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 46,
-            "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
-            "to": "Journal\\Application\\Ports\\Ai\\TaskConfirmation::confirm",
             "kind": "method",
             "commit_boundary": false
         },
@@ -54500,21 +54500,21 @@
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
             "line": 48,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
-            "to": "Journal\\Application\\Ports\\Ai\\AgentTaskReader::output",
-            "kind": "method",
+            "to": "Ramsey\\Uuid\\Uuid::uuid5",
+            "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 50,
+            "line": 51,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
-            "to": "Journal\\Contracts\\JournalException::__construct",
-            "kind": "new",
+            "to": "Edufy\\Wire\\Server\\JsonCanonicalizer::canonicalize",
+            "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 53,
+            "line": 51,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Ramsey\\Uuid\\Uuid::uuid5",
             "kind": "static",
@@ -54522,7 +54522,39 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
+            "line": 51,
+            "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
+            "to": "Ramsey\\Uuid\\UuidInterface::toString",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
+            "line": 52,
+            "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
+            "to": "Journal\\Application\\Ports\\Ai\\TaskConfirmation::confirm",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
             "line": 54,
+            "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
+            "to": "Journal\\Application\\Ports\\Ai\\AgentTaskReader::output",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
+            "line": 56,
+            "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
+            "to": "Journal\\Contracts\\JournalException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
+            "line": 59,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Journal\\Application\\HomeworkDecision\\PersistHomeworkDecisionEffect::persist",
             "kind": "method",
@@ -54530,7 +54562,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 56,
+            "line": 61,
             "from": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm",
             "to": "Ramsey\\Uuid\\UuidInterface::toString",
             "kind": "method",
@@ -61684,7 +61716,7 @@
             "file": "modules/school/Journal/src/Infrastructure/Clients/Ai/HttpAgentRuns.php",
             "line": 145,
             "from": "Journal\\Infrastructure\\Clients\\Ai\\HttpAgentRuns::call",
-            "to": "Edufy\\Wire\\Client\\WireClient::call",
+            "to": "Edufy\\Wire\\Client\\CallContext::withOperationId",
             "kind": "method",
             "commit_boundary": false
         },
@@ -61692,7 +61724,7 @@
             "file": "modules/school/Journal/src/Infrastructure/Clients/Ai/HttpAgentRuns.php",
             "line": 146,
             "from": "Journal\\Infrastructure\\Clients\\Ai\\HttpAgentRuns::call",
-            "to": "Edufy\\Wire\\Client\\WireResult::ok",
+            "to": "Edufy\\Wire\\Client\\WireClient::call",
             "kind": "method",
             "commit_boundary": false
         },
@@ -61700,13 +61732,21 @@
             "file": "modules/school/Journal/src/Infrastructure/Clients/Ai/HttpAgentRuns.php",
             "line": 147,
             "from": "Journal\\Infrastructure\\Clients\\Ai\\HttpAgentRuns::call",
+            "to": "Edufy\\Wire\\Client\\WireResult::ok",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/Journal/src/Infrastructure/Clients/Ai/HttpAgentRuns.php",
+            "line": 148,
+            "from": "Journal\\Infrastructure\\Clients\\Ai\\HttpAgentRuns::call",
             "to": "Journal\\Infrastructure\\Clients\\Ai\\HttpAgentRuns::unavailable",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Ai/HttpAgentRuns.php",
-            "line": 160,
+            "line": 161,
             "from": "Journal\\Infrastructure\\Clients\\Ai\\HttpAgentRuns::unavailable",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -61716,13 +61756,13 @@
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
             "line": 30,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::archive",
-            "to": "Edufy\\Wire\\Client\\CallContext::__construct",
-            "kind": "new",
+            "to": "Edufy\\Wire\\Client\\CallContext::withOperationId",
+            "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 31,
+            "line": 30,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::archive",
             "to": "Ramsey\\Uuid\\Uuid::uuid5",
             "kind": "static",
@@ -61730,7 +61770,7 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 31,
+            "line": 30,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::archive",
             "to": "Ramsey\\Uuid\\UuidInterface::toString",
             "kind": "method",
@@ -61738,7 +61778,7 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 41,
+            "line": 33,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::archive",
             "to": "Edufy\\Wire\\Client\\WireClient::call",
             "kind": "method",
@@ -61746,7 +61786,7 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 41,
+            "line": 33,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::archive",
             "to": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::must",
             "kind": "method",
@@ -61754,7 +61794,7 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 49,
+            "line": 41,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::releaseExpired",
             "to": "Edufy\\Wire\\Client\\WireClient::call",
             "kind": "method",
@@ -61762,7 +61802,7 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 53,
+            "line": 45,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::releaseExpired",
             "to": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::must",
             "kind": "method",
@@ -61770,7 +61810,7 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 60,
+            "line": 52,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::archiveFileIfArchived",
             "to": "Edufy\\Wire\\Client\\WireClient::call",
             "kind": "method",
@@ -61778,7 +61818,7 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 65,
+            "line": 57,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::archiveFileIfArchived",
             "to": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::must",
             "kind": "method",
@@ -61786,7 +61826,7 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 72,
+            "line": 64,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::must",
             "to": "Edufy\\Wire\\Client\\WireResult::ok",
             "kind": "method",
@@ -61794,7 +61834,7 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 73,
+            "line": 65,
             "from": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::must",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -92019,7 +92059,7 @@
         },
         {
             "file": "modules/school/Journal/src/Application/Homework/ConfirmAiCheck.php",
-            "line": 39,
+            "line": 40,
             "kind": "unavailable_throw",
             "capability_id": "school.ai.task_confirmation.confirm",
             "caller": "Journal\\Application\\Homework\\ConfirmAiCheck::confirm"
@@ -92068,14 +92108,14 @@
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Ai/HttpAgentRuns.php",
-            "line": 160,
+            "line": 161,
             "kind": "unavailable_throw",
             "capability_id": null,
             "caller": "Journal\\Infrastructure\\Clients\\Ai\\HttpAgentRuns::unavailable"
         },
         {
             "file": "modules/school/Journal/src/Infrastructure/Clients/Files/HttpFilesArchiveAttachments.php",
-            "line": 73,
+            "line": 65,
             "kind": "unavailable_throw",
             "capability_id": null,
             "caller": "Journal\\Infrastructure\\Clients\\Files\\HttpFilesArchiveAttachments::must"

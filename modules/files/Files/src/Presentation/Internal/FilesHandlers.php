@@ -6,6 +6,7 @@ namespace Files\Presentation\Internal;
 
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\InputFingerprint;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Files\Application\ArchiveAttachments;
@@ -148,6 +149,8 @@ final readonly class FilesHandlers
                 purpose: $request->scope['purpose'],
                 scopeType: $request->scope['type'],
                 scopeId: $request->scope['id'],
+                statusInputHash: $request->fingerprint?->legacyV0 ?? InputFingerprint::legacyHash($request->operation->id,
+                    ['scope' => $request->scope, 'payload' => $request->payload, 'expected_revision' => $request->expectedRevision]),
             );
         } catch (PrepareRejected $e) {
             throw new WireException(match ($e->reason) {

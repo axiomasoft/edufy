@@ -6,6 +6,7 @@ namespace Files\Application\Prepare;
 
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\InputFingerprint;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Files\Application\Permissions\CanonicalActor;
@@ -68,10 +69,17 @@ final readonly class PreparedStatus
                 throw new WireException(ErrorCode::Conflict);
             }
             $result['state'] = $receipt->consumed_at !== null ? 'consumed' : ($receipt->expires_at->isPast() ? 'expired' : 'prepared');
-            $result['prepare_input_hash'] = $command->input_hash;
+            $result['prepare_input_hash'] = $receipt->status_input_hash ?? $this->historicStatusHash($command->input_hash);
             $result['expires_at'] = gmdate('Y-m-d\TH:i:s\Z', $receipt->expires_at->getTimestamp());
 
             return new HandlerResult(['result' => $result]);
         });
+    }
+
+    private function historicStatusHash(string $stored): string
+    {
+        // N-1 stored the public digest itself. Early JCS writes for this specific v1 ministry
+        // request have the same digest bytes: fixed ASCII keys and labels, UUIDs, lists and integer revisions.
+        return str_starts_with($stored, InputFingerprint::JCS_V1_PREFIX) ? substr($stored, strlen(InputFingerprint::JCS_V1_PREFIX)) : $stored;
     }
 }
