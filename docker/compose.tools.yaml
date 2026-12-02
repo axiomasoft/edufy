@@ -43,7 +43,7 @@ services:
         source: ..
         target: /app
     tmpfs:
-      - /tmp:mode=1777
+      - /tmp:mode=1777,exec
     networks: [tools]
 
   # Retired root suite compatibility: historical locks record path-dist /opt/<repo>;
