@@ -109,10 +109,12 @@ export default defineConfig({
           ['Production environment and secrets', 'environment'],
           ['Deployment', 'deployment'],
         ]),
+        { text: 'PostgreSQL 16 to 19 upgrade', link: '/operations/pg16-to-pg19-upgrade-runbook' },
         group('Runbooks', '/operations/runbooks/', [
           ['First administrator and school', 'bootstrap'],
           ['Runtime signals', 'runtime-signals'],
           ['Database access', 'database-access'],
+          ['Recover file storage after PITR', 'files-recovery'],
           ['Health and recovery', 'health-and-recovery'],
         ]),
       ],

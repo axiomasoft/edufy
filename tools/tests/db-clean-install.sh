@@ -55,7 +55,7 @@ as_role school_migrator 'CREATE TABLE public.catalog_probe (id int)'; [ $? -ne 0
 
 # C8 before the matrix: ai partitions — the runtime LOGIN is refused the DDL, the maintenance credential creates them
 as_runtime ai php apps/ai/artisan ai:ensure-partitions > "$out/maintenance-as-runtime.log" 2>&1; rc=$?
-[ $rc -ne 0 ] && grep -qiE 'permission denied|must be owner' "$out/maintenance-as-runtime.log"; ok $? "C8 ai:ensure-partitions as ai_runtime is denied by PostgreSQL"
+[ $rc -ne 0 ] && grep -Fq 'ai_runtime is refused before partition DDL.' "$out/maintenance-as-runtime.log"; ok $? "C8 ai:ensure-partitions refuses ai_runtime before DDL"
 php tools/bin/db maintenance ai ai:ensure-partitions > "$out/maintenance-ai.log" 2>&1; ok $? "C8 ai:ensure-partitions via db maintenance (ai_maintenance)"
 
 php tools/bin/db matrix --out="$out/matrix.json" > "$out/matrix.log" 2>&1; rc=$?; tail -1 "$out/matrix.log"; ok $rc "C7 privilege matrix under the real LOGINs"
