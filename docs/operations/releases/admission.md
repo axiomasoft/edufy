@@ -11,11 +11,14 @@ php tools/bin/fetch-private --check
 php tools/bin/compose-prod --check
 php tools/bin/compose-prod --check --files
 export RELEASE_REVISION="$(git rev-parse HEAD)"
+export RELEASE_OCI="$PWD/storage/hybrid/release-oci/$RELEASE_REVISION"
 (
   set -e
   for manifest in apps/*/service.json; do
     service=$(basename "$(dirname "$manifest")")
-    php tools/bin/image build "$service" --tag="edufy/$service:$RELEASE_REVISION"
+    php tools/bin/image build "$service" --tag="edufy/$service:$RELEASE_REVISION" \
+      --attest=required --oci-dir="$RELEASE_OCI/$service"
+    docker image load --input "$RELEASE_OCI/$service/image.tar"
   done
 )
 ```
@@ -41,7 +44,7 @@ The build tool stages production dependency ZIPs from the cache's `files/` direc
 
 ## Assemble the image manifest
 
-Load the tagged images into the Docker Engine that will run the release. Build the manifest there so each service resolves to the image that Engine holds. This example uses immutable local image IDs. A release from a registry can supply references in the form `repository@sha256:<64 hex characters>` instead.
+Use Docker Engine with the containerd image store for the OCI archives above. Each build receipt records the repository and digest of the image index that carries the SPDX and SLSA attestations. Check that the release Engine resolves each reference as you assemble the manifest.
 
 ```bash
 export RELEASE_MANIFEST="$PWD/storage/hybrid/release-manifests/$RELEASE_REVISION.json"
@@ -54,10 +57,11 @@ from pathlib import Path
 images = {}
 for manifest in sorted(Path("apps").glob("*/service.json")):
     service = json.loads(manifest.read_text())["id"]
-    tag = f"edufy/{service}:{os.environ['RELEASE_REVISION']}"
-    images[service] = subprocess.check_output(
-        ["docker", "image", "inspect", "--format", "{{.Id}}", tag], text=True
-    ).strip()
+    build = json.loads((Path("storage/hybrid/image") / service / "build.json").read_text())
+    if build["exit"] != 0 or build["git_sha"] != os.environ["RELEASE_REVISION"]:
+        raise SystemExit(f"{service} needs a successful build at the release revision")
+    images[service] = build["image_ref"]
+    subprocess.run(["docker", "image", "inspect", images[service]], stdout=subprocess.DEVNULL, check=True)
 target = Path(os.environ["RELEASE_MANIFEST"])
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(json.dumps(images, indent=2) + "\n")
@@ -66,12 +70,16 @@ PY
 
 ## Publish a bundle
 
-Select a new bundle directory. Admission checks the service, revision, base provenance, both Composer lock hashes and a fresh inventory including package discovery. It publishes the verified files together and rejects an existing destination.
+Run the release scenarios on the same clean revision. Keep their receipts with the OCI archives. Admission verifies every scenario and image, checks both Composer lock hashes and repeats package discovery before publishing the bundle in a new directory.
 
 ```bash
 export RELEASE_BUNDLE="storage/hybrid/release/$RELEASE_REVISION"
+export TEST_RUN_ID="release-${RELEASE_REVISION:0:12}-$(date -u +%s)"
+export RELEASE_RECEIPTS="$PWD/storage/hybrid/release-acceptance"
+bash tools/tests/release-acceptance.sh --receipts-dir="$RELEASE_RECEIPTS"
 mkdir -p "$(dirname "$RELEASE_BUNDLE")"
 php tools/bin/release-admit --manifest="$RELEASE_MANIFEST" \
+  --acceptance-receipt="$RELEASE_RECEIPTS/$TEST_RUN_ID/summary.json" --attestations-dir="$RELEASE_OCI" \
   --expected-revision="$RELEASE_REVISION" --out-bundle="$RELEASE_BUNDLE"
 ```
 
