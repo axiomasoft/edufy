@@ -18,7 +18,7 @@ final class TenantSqlTransaction
 
     public const string GUC_TENANT_ID = 'edufy.tenant_id';
 
-    /** @var SplObjectStorage<Connection, array{key: string, pdoId: ?int, depth: int}> */
+    /** @var SplObjectStorage<Connection, array{key: string, pdoId: ?int}> */
     private readonly SplObjectStorage $active;
 
     public function __construct(
@@ -42,6 +42,7 @@ final class TenantSqlTransaction
         ?TenantKey $expected = null,
         ?string $connectionName = null,
         ?string $isolationSql = null,
+        bool $joinExisting = false,
     ): mixed {
         if ($expected !== null) {
             $this->tenant->assertKey($expected);
@@ -63,38 +64,47 @@ final class TenantSqlTransaction
                 throw new LogicException('Database connection reconnected inside an active TenantSqlTransaction.');
             }
 
-            $this->active[$connection] = ['depth' => $state['depth'] + 1] + $state;
-            try {
-                return $connection->transaction(function (Connection $conn) use ($key, $callback): mixed {
-                    $this->applyLocalSettings($conn, $key);
+            return $connection->transaction(function (Connection $conn) use ($key, $callback): mixed {
+                $this->applyLocalSettings($conn, $key->type, $key->storedId());
 
-                    return $callback($conn);
-                });
-            } finally {
-                $this->active[$connection] = $state;
-            }
+                return $callback($conn);
+            });
         }
 
-        if ($connection->getDriverName() === 'pgsql' && $connection->transactionLevel() > 0) {
-            // A successful savepoint would leave our SET LOCAL settings in the caller's transaction.
+        $ambient = $connection->getDriverName() === 'pgsql' && $connection->transactionLevel() > 0;
+        if ($ambient && (! $joinExisting || $isolationSql !== null)) {
             throw new LogicException('TenantSqlTransaction must own the outer PostgreSQL transaction.');
         }
 
-        return $connection->transaction(function (Connection $conn) use ($key, $signature, $isolationSql, $callback): mixed {
+        return $connection->transaction(function (Connection $conn) use ($key, $signature, $isolationSql, $callback, $ambient): mixed {
+            // SET LOCAL survives a successful savepoint. Preserve the enclosing operation's scope.
+            $previous = $ambient ? $conn->selectOne(
+                'SELECT pg_catalog.current_setting(?, true) AS type, pg_catalog.current_setting(?, true) AS id',
+                [self::GUC_TENANT_TYPE, self::GUC_TENANT_ID],
+                false,
+            ) : null;
+            if ($previous !== null && (($previous->type ?? '') !== '' || ($previous->id ?? '') !== '')
+                && [$previous->type, $previous->id ?? ''] !== [$key->type, $key->storedId() ?? '']) {
+                throw new LogicException('Cross-tenant SQL transaction switch is forbidden.');
+            }
             if ($isolationSql !== null && $conn->getDriverName() === 'pgsql') {
                 $conn->statement($isolationSql);
             }
 
-            $this->applyLocalSettings($conn, $key);
+            $this->applyLocalSettings($conn, $key->type, $key->storedId());
             // Keep the original PDO alive so a replacement cannot reuse its spl_object_id during the callback.
             $pdo = $conn->getRawPdo();
             $this->active[$conn] = [
                 'key' => $signature,
                 'pdoId' => $pdo instanceof PDO ? spl_object_id($pdo) : null,
-                'depth' => 1,
             ];
             try {
-                return $callback($conn);
+                $result = $callback($conn);
+                if ($previous !== null) {
+                    $this->applyLocalSettings($conn, $previous->type ?? '', $previous->id);
+                }
+
+                return $result;
             } finally {
                 unset($this->active[$conn]);
             }
@@ -106,12 +116,12 @@ final class TenantSqlTransaction
         return isset($this->active[$this->db->connection($connectionName)]);
     }
 
-    private function applyLocalSettings(Connection $connection, TenantKey $key): void
+    private function applyLocalSettings(Connection $connection, string $type, ?string $id): void
     {
         if ($connection->getDriverName() === 'pgsql') {
             $connection->selectOne(
                 'SELECT pg_catalog.set_config(?, ?, true), pg_catalog.set_config(?, ?, true)',
-                [self::GUC_TENANT_TYPE, $key->type, self::GUC_TENANT_ID, $key->storedId() ?? ''],
+                [self::GUC_TENANT_TYPE, $type, self::GUC_TENANT_ID, $id ?? ''],
                 false,
             );
         }

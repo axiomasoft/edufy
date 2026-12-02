@@ -6,7 +6,6 @@ use AiCore\Application\Interactive\Consent\ApplyBiometricConsentRevocations;
 use AiCore\Application\Interactive\Consent\InteractiveConsentGate;
 use AiCore\Application\Interactive\Consent\ResolveConsentCeiling;
 use AiCore\Application\Interactive\StartSession;
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AvatarAdapterCatalog;
 use AiCore\Contracts\LibrarySegment;
@@ -18,6 +17,7 @@ use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\CommittedRunDatabase;
 use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -33,7 +33,7 @@ uses(ServiceTestCase::class, CommittedRunDatabase::class);
 beforeEach(function (): void {
     AiPolicy::forPlatform();
     $this->seed(AiAgentsSeeder::class);
-    app(EnsureTaskPartitions::class)->execute();
+    TaskPartitionFixture::maintenance()->execute();
     config(['aicore.llm.driver' => 'fake']);
 });
 

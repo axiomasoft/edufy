@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Lifecycle;
 
+use AiCore\Application\Maintenance\PartitionMaintenance;
 use AiCore\Application\Ports\Platform\PartitionRetentionPort;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionResult;
@@ -14,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 use LogicException;
 use Throwable;
 
-final readonly class LocalAiPartitionRetention implements PartitionRetentionPort
+final readonly class LocalAiPartitionRetention implements PartitionMaintenance, PartitionRetentionPort
 {
     private const JOURNAL = 'ai.ai_partition_maintenance_steps';
 

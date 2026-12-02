@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AiCore\Tests\Feature\Lifecycle;
 
 use AiCore\Application\Lifecycle\InteractiveErasureHandler;
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Database\Seeders\AiAgentsSeeder;
@@ -27,6 +26,7 @@ use AiCore\Infrastructure\Lifecycle\CrossBorderEvidenceRetentionPolicy;
 use AiCore\Infrastructure\Settings\PolicySnapshotSettings;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use AiCore\Tests\Support\UserRef;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
@@ -75,7 +75,7 @@ final class NativeInteractiveRetentionTest extends ServiceTestCase
         AiPolicy::forPlatform();
         $this->schools = [SchoolRef::create()->id, SchoolRef::create()->id];
         $this->seed(AiAgentsSeeder::class);
-        app(EnsureTaskPartitions::class)->execute();
+        TaskPartitionFixture::maintenance()->execute();
         OwnerRuntimeFixture::connect();
         self::assertSame('ai_runtime', DB::selectOne('SELECT session_user AS login')->login);
         self::assertSame(0, DB::transactionLevel());

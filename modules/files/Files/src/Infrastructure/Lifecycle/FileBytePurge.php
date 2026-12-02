@@ -8,7 +8,6 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\RetentionResult;
 use Files\Contracts\FileBytes;
 use Files\Domain\Models\File;
-use Files\Infrastructure\Storage\FilesDisk;
 use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -97,8 +96,7 @@ final readonly class FileBytePurge
 
     private function deleteBytes(File $file): void
     {
-        $canonicalDisk = $this->bytes instanceof FilesDisk ? $this->bytes->diskName() : FilesDisk::CANONICAL_DISK;
-        if ($file->disk === $canonicalDisk || $file->disk === FilesDisk::CANONICAL_DISK) {
+        if ($file->usesCanonicalDisk((string) config('files.storage.disk', FileBytes::CANONICAL_DISK))) {
             $this->bytes->delete($file->storage_key);
             if ($this->bytes->exists($file->storage_key)) {
                 throw new RuntimeException('Canonical file byte store failed to delete expired attachment bytes.');

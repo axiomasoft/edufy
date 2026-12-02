@@ -16,7 +16,8 @@ use Files\Application\Prepare\PrepareAttachments;
 use Files\Application\Uploads\AcceptBytes;
 use Files\Application\Uploads\CreateUpload;
 use Files\Application\Uploads\UploadRejected;
-use Files\Contracts\FileBytes;
+use Files\Contracts\ConditionalFileWrite;
+use Files\Contracts\ConditionalWriteResult;
 use Files\Contracts\FileVisibility;
 use Files\Domain\Models\DownloadReceipt;
 use Files\Domain\Models\File;
@@ -187,40 +188,42 @@ it('preserves pre-namespace receipts without adopting another callers raw operat
 });
 
 it('does storage IO outside SQL transactions and refuses an ambient transaction before storage', function (): void {
-    $disk = new class implements FileBytes
+    $disk = new class implements ConditionalFileWrite
     {
         public array $levels = [];
 
-        public function put(string $key, string $bytes): void
+        public function putIfAbsent(string $key, string $bytes, string $expectedSha256): ConditionalWriteResult
         {
             $this->levels[] = DB::transactionLevel();
-            (new FilesDisk)->put($key, $bytes);
-        }
 
-        public function get(string $key): string
-        {
-            return (new FilesDisk)->get($key);
-        }
-
-        public function exists(string $key): bool
-        {
-            return (new FilesDisk)->exists($key);
-        }
-
-        public function delete(string $key): void
-        {
-            (new FilesDisk)->delete($key);
+            return app(FilesDisk::class)->putIfAbsent($key, $bytes, $expectedSha256);
         }
     };
-    app()->instance(FileBytes::class, $disk);
+    app()->instance(ConditionalFileWrite::class, $disk);
     $upload = app(CreateUpload::class)->execute('school', 'proof', 'text/plain', 4, hash('sha256', 'abcd'), 'school', FILES_SCHOOL);
     expect(fn () => DB::transaction(fn () => app(AcceptBytes::class)->execute($upload->id, 'abcd', 'school')))->toThrow(LogicException::class);
     expect($disk->levels)->toBe([]);
     app(AcceptBytes::class)->execute($upload->id, 'abcd', 'school');
     expect($disk->levels)->toBe([0]);
     expect(fn () => app(AcceptBytes::class)->execute($upload->id, 'abce', 'school'))->toThrow(UploadRejected::class);
-    expect($disk->get('versions/'.$upload->id))->toBe('abcd');
+    expect(app(FilesDisk::class)->get('versions/'.$upload->id))->toBe('abcd');
 });
+
+it('recovers bytes published before SQL commit and preserves a conflicting object', function (string $published, bool $matches): void {
+    $upload = app(CreateUpload::class)->execute('school', 'proof', 'text/plain', 4, hash('sha256', 'abcd'), 'school', FILES_SCHOOL);
+    $key = 'versions/'.$upload->id;
+    $disk = app(FilesDisk::class);
+    $disk->put($key, $published);
+    $response = $this->call('POST', '/internal/v1/uploads/'.$upload->id.'/bytes', [], [], [], [
+        'HTTP_AUTHORIZATION' => 'Bearer '.FILES_BEARER,
+        'CONTENT_TYPE' => 'application/octet-stream',
+    ], 'abcd');
+
+    $response->assertStatus($matches ? 204 : 409);
+    expect($disk->get($key))->toBe($published)
+        ->and(app(TenantContext::class)->runFor(new TenantKey('school', FILES_SCHOOL),
+            fn () => File::query()->whereKey($upload->id)->exists()))->toBe($matches);
+})->with([['abcd', true], ['other bytes', false]]);
 
 it('keeps no version when declared bytes do not match and rejects a second different write', function (): void {
     $bytes = 'abcd';

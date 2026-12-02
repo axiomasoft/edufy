@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 require_once __DIR__.'/../../Support/voice-fixtures.php';
 
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Services\AiDisclosureService;
 use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\CommittedDatabase;
@@ -20,7 +20,7 @@ uses(ServiceTestCase::class, CommittedDatabase::class);
 beforeEach(function (): void {
     AiPolicy::forPlatform();
     $this->seed(AiAgentsSeeder::class);
-    app(EnsureTaskPartitions::class)->execute();
+    TaskPartitionFixture::maintenance()->execute();
     config(['aicore.llm.driver' => 'fake']);
 });
 

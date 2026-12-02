@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AiCore\Application\Maintenance;
 
 use AiCore\Infrastructure\Composition\OwnerAdmission;
-use AiCore\Infrastructure\Lifecycle\LocalAiPartitionRetention;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -16,19 +15,11 @@ final readonly class EnsureTaskPartitions
 {
     public const HORIZON_WEEKS = 4;
 
-    public function __construct(private LocalAiPartitionRetention $maintenance) {}
+    public function __construct(private PartitionMaintenance $maintenance) {}
 
     public function execute(?DateTimeImmutable $now = null): int
     {
         OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.execute');
-
-        // Existing fixture callers create the horizon inside their test database owner's transaction.
-        if (app()->runningUnitTests() && DB::scalar(<<<'SQL'
-            SELECT session_user NOT IN ('ai_runtime', 'ai_maintenance') AND pg_get_userbyid(datdba) = session_user
-            FROM pg_database WHERE datname = current_database()
-            SQL)) {
-            return $this->ensureHorizon($now);
-        }
 
         return $this->maintenance->withMaintenanceLock(fn (): int => $this->ensureHorizon($now));
     }

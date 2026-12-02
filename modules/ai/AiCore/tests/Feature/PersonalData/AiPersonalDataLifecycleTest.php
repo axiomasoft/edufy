@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Feature\PersonalData;
 
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Identity\ConsentRequest;
 use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
@@ -28,6 +27,7 @@ use AiCore\Infrastructure\Erasure\AiErasureHandler;
 use AiCore\Infrastructure\Lifecycle\ConsentRevocationHandler;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -89,7 +89,7 @@ final class AiPersonalDataLifecycleTest extends TestCase
         AiCrisisEvent::factory()->create(['student_id' => $this->student->id]);
 
         $this->seed(AiAgentsSeeder::class);
-        app(EnsureTaskPartitions::class)->execute();
+        TaskPartitionFixture::maintenance()->execute();
 
         $taskId = $tenant->runFor(new TenantKey('school', $this->schoolA->id), function (): string {
             $task = AiTask::factory()->create([

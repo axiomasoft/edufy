@@ -22,12 +22,6 @@ use Throwable;
  */
 final readonly class ApplyBiometricConsentRevocations
 {
-    /** @deprecated Legacy worker identifiers. Current workers coordinate through ConsentRevocationLease. */
-    public const int LOCK_CLASS_ID = 0x4149_434F;
-
-    /** @deprecated */
-    public const int LOCK_OBJ_ID = 0x4E53_454E;
-
     private const int MAX_BATCH = 20;
 
     private const int MAX_REASON_LENGTH = 500;
@@ -38,7 +32,7 @@ final readonly class ApplyBiometricConsentRevocations
         private InteractiveConsentGate $gate,
         private TenantContext $tenant,
         private AuditPort $audit,
-        private ConsentRevocationLease $lease = new ConsentRevocationLease(),
+        private ConsentRevocationLease $lease = new ConsentRevocationLease,
     ) {}
 
     /** @return array{applied: int, unresolved: int} */

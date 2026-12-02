@@ -10,6 +10,8 @@ use RuntimeException;
 /** Owner storage for immutable file bytes. Keys never leave Files. */
 interface FileBytes
 {
+    public const string CANONICAL_DISK = 'files';
+
     /**
      * @throws InvalidArgumentException If the key escapes the store or traverses a symbolic link.
      * @throws RuntimeException If the bytes cannot be written.

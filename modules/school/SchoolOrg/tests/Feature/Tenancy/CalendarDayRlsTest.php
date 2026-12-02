@@ -50,7 +50,13 @@ final class CalendarDayRlsTest extends ServiceTestCase
         $tenant = app(TenantContext::class);
         foreach (['event' => $a, 'holiday' => $b] as $type => $selection) {
             $tenant->runFor(new TenantKey('school', $selection->schoolId), function () use ($selection, $type): void {
-                $schedule = app(ScheduleSource::class)->calendar('2026-10-15');
+                // Timetable and Clubs both read this port inside their materialization transaction.
+                $schedule = DB::transaction(function (): array {
+                    $days = app(ScheduleSource::class)->calendar('2026-10-15');
+                    self::assertSame(0, (int) DB::connection()->getPdo()->query('SELECT count(*) FROM school.org_calendar_days')->fetchColumn());
+
+                    return $days;
+                });
                 self::assertSame([$type], array_column($schedule, 'type'));
                 $days = app(ClassTermContextReader::class)->read($selection)->facts['calendar'];
                 self::assertSame([$selection->schoolId, $selection->schoolId], array_column($days, 'school_id'));

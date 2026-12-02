@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use AiCore\AiCoreServiceProvider;
 use AiCore\Application\Interactive\Consent\ApplyBiometricConsentRevocations;
+use AiCore\Application\Interactive\Consent\ConsentRevocationLease;
 use AiCore\Application\Interactive\Consent\RecordBiometricConsentRevocation;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
@@ -238,7 +239,7 @@ it('rolls back carrier_intents confirmation atomically if audit write fails', fu
     expect($auditCount)->toBe(0);
 });
 
-it('fails closed on both execute and reconcile while a second PostgreSQL session holds the advisory lock', function (): void {
+it('fails closed on both execute and reconcile while a second PostgreSQL session holds the consent lease', function (): void {
     $pendingStudent = (string) Str::uuid7();
     $this->world->enroll($this->school, $pendingStudent);
     $this->world->consent($this->parent, $pendingStudent, null, 'ai_video_biometric', false);
@@ -254,13 +255,8 @@ it('fails closed on both execute and reconcile while a second PostgreSQL session
     $pendingId = biometricIntent(biometricEvent($pendingStudent), 'pending');
 
     config(['database.connections.biometric_lock_probe' => DB::connection()->getConfig()]);
-    $probe = DB::connection('biometric_lock_probe');
-    $acquired = $probe->selectOne(
-        'SELECT pg_try_advisory_lock(?, ?) AS acquired',
-        [ApplyBiometricConsentRevocations::LOCK_CLASS_ID, ApplyBiometricConsentRevocations::LOCK_OBJ_ID],
-        false,
-    );
-    expect((bool) $acquired->acquired)->toBeTrue();
+    $lease = app(ConsentRevocationLease::class);
+    $token = DB::usingConnection('biometric_lock_probe', fn () => $lease->acquire());
 
     try {
         expect(fn () => app(ApplyBiometricConsentRevocations::class)->execute())->toThrow(RuntimeException::class);
@@ -277,11 +273,7 @@ it('fails closed on both execute and reconcile while a second PostgreSQL session
                 ->and(AiSession::query()->findOrFail($pendingSession->id)->realtime_media_mode->value)->toBe('hybrid');
         });
     } finally {
-        $probe->selectOne(
-            'SELECT pg_advisory_unlock(?, ?)',
-            [ApplyBiometricConsentRevocations::LOCK_CLASS_ID, ApplyBiometricConsentRevocations::LOCK_OBJ_ID],
-            false,
-        );
+        DB::usingConnection('biometric_lock_probe', fn () => $lease->release($token));
         DB::purge('biometric_lock_probe');
     }
 
@@ -300,7 +292,7 @@ it('fails closed on both execute and reconcile while a second PostgreSQL session
     });
 });
 
-it('fails closed on both execute and reconcile when the pinned session disconnects and reconnects before mutating carrier_intents', function (): void {
+it('retains lease ownership across a database reconnect during apply and reconcile', function (): void {
     $pendingStudent = (string) Str::uuid7();
     $this->world->enroll($this->school, $pendingStudent);
     $this->world->consent($this->parent, $pendingStudent, null, 'ai_video_biometric', false);
@@ -315,38 +307,21 @@ it('fails closed on both execute and reconcile when the pinned session disconnec
     $pendingId = biometricIntent(biometricEvent($pendingStudent), 'pending');
     $uncertainId = biometricIntent(biometricEvent($this->student), 'uncertain');
 
-    $disconnectNextIntentUpdate = false;
-    DB::connection()->beforeExecuting(function (string $query) use (&$disconnectNextIntentUpdate): void {
-        if ($disconnectNextIntentUpdate && str_starts_with(strtolower(ltrim($query)), 'update "carrier_intents"')) {
-            $disconnectNextIntentUpdate = false;
-            DB::disconnect();
+    $reconnectBeforeRenew = true;
+    DB::connection()->beforeExecuting(function (string $query) use (&$reconnectBeforeRenew): void {
+        if ($reconnectBeforeRenew && str_starts_with(strtolower(ltrim($query)), 'update ai_consent_worker_leases')) {
+            $reconnectBeforeRenew = false;
+            DB::reconnect();
         }
     });
 
-    try {
-        $disconnectNextIntentUpdate = true;
-        expect(fn () => app(ApplyBiometricConsentRevocations::class)->execute())->toThrow(RuntimeException::class);
-
-        expect(DB::table('carrier_intents')->where('id', $pendingId)->value('state'))->toBe('pending');
-        $pendingMode = app(TenantContext::class)->runFor(new TenantKey('school', $this->school), fn () => AiSession::query()->findOrFail($pendingSession->id)->realtime_media_mode->value);
-        expect($pendingMode)->toBe('hybrid');
-
-        $disconnectNextIntentUpdate = true;
-        expect(fn () => app(ApplyBiometricConsentRevocations::class)->reconcile([$uncertainId], 'Reconnect fence check'))->toThrow(RuntimeException::class);
-
-        expect(DB::table('carrier_intents')->where('id', $uncertainId)->value('state'))->toBe('uncertain');
-        $auditCount = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => LocalAuditRow::query()
-            ->where('action', 'ai.biometric_consent.reconciled')
-            ->count());
-        expect($auditCount)->toBe(0);
-    } finally {
-        $disconnectNextIntentUpdate = false;
-    }
-
     expect(app(ApplyBiometricConsentRevocations::class)->execute())->toBe(['applied' => 1, 'unresolved' => 1]);
-    expect(DB::table('carrier_intents')->where('id', $pendingId)->value('state'))->toBe('confirmed');
+    expect($reconnectBeforeRenew)->toBeFalse()
+        ->and(DB::table('carrier_intents')->where('id', $pendingId)->value('state'))->toBe('confirmed');
 
+    $reconnectBeforeRenew = true;
     $reconciled = app(ApplyBiometricConsentRevocations::class)->reconcile([$uncertainId], 'Post-reconnect recovery succeeds');
+    expect($reconnectBeforeRenew)->toBeFalse();
     expect($reconciled)->toBe(['reconciled' => 1, 'failed' => 0, 'unresolved' => 0, 'failed_rows' => 0]);
     expect(DB::table('carrier_intents')->where('id', $uncertainId)->value('state'))->toBe('confirmed');
     app(TenantContext::class)->runFor(new TenantKey('school', $this->school), function () use ($pendingSession, $uncertainSession): void {

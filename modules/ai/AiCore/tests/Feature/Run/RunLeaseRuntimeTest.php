@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Feature\Run;
 
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Run\MaintainRunLeases;
@@ -23,6 +22,7 @@ use AiCore\Infrastructure\Clients\Platform\HttpAcknowledgedLifecycleSchoolDirect
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\LocalAuditRow;
 use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -76,7 +76,7 @@ final class RunLeaseRuntimeTest extends ServiceTestCase
         parent::setUp();
         AiPolicy::forPlatform();
         $this->seed(AiAgentsSeeder::class);
-        app(EnsureTaskPartitions::class)->execute();
+        TaskPartitionFixture::maintenance()->execute();
         $this->school = SchoolRef::create()->id;
         $this->owners = new OwnerApplications;
         $seed = $this->commerce(['action' => 'seed']);

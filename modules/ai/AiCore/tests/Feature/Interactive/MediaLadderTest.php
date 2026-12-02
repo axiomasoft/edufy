@@ -6,7 +6,6 @@ use AiCore\Application\Interactive\Media\DegradeMode;
 use AiCore\Application\Interactive\Media\ResolveStartMode;
 use AiCore\Application\Interactive\Media\UpgradeMode;
 use AiCore\Application\Interactive\StartSession;
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AvatarAdapterCatalog;
 use AiCore\Contracts\LibrarySegment;
@@ -22,6 +21,7 @@ use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\LocalAuditRow;
 use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -36,7 +36,7 @@ uses(ServiceTestCase::class, CommittedDatabase::class);
 beforeEach(function (): void {
     AiPolicy::forPlatform();
     $this->seed(AiAgentsSeeder::class);
-    app(EnsureTaskPartitions::class)->execute();
+    TaskPartitionFixture::maintenance()->execute();
     config(['aicore.llm.driver' => 'fake']);
 });
 

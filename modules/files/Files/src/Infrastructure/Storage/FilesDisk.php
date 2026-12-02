@@ -21,8 +21,6 @@ use RuntimeException;
 /** Bytes live only on the files disk. The key is never returned to a caller. */
 final class FilesDisk implements ConditionalFileWrite, ReadableFileBytes
 {
-    public const string CANONICAL_DISK = 'files';
-
     public function diskName(): string
     {
         return (string) config('files.storage.disk', self::CANONICAL_DISK);

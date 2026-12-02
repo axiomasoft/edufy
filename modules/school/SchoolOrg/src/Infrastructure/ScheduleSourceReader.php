@@ -79,7 +79,7 @@ final readonly class ScheduleSourceReader implements ScheduleSource
                 weekday: $day->moved_from_weekday === null ? null : (int) $day->moved_from_weekday,
                 grade: $day->grade === null ? null : (int) $day->grade,
                 classId: $day->class_id,
-            ))->values()->all());
+            ))->values()->all(), joinExisting: true);
     }
 
     public function assertRooms(array $roomIds): void

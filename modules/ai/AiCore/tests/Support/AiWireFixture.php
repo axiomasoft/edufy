@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Support;
 
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Identity\ActorPrincipal;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Domain\Models\AiAgent;
@@ -33,7 +32,7 @@ trait AiWireFixture
         CommerceEntitlements::bind();
         InteractiveWorld::bind();
         $this->seed(AiAgentsSeeder::class);
-        app(EnsureTaskPartitions::class)->execute();
+        TaskPartitionFixture::maintenance()->execute();
         $this->school = SchoolRef::create()->id;
         $this->actor = '01920000-0000-7000-8000-0000000000b1';
         $this->bearer = str_repeat('ai-owner-test-', 4);

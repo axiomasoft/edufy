@@ -7,9 +7,9 @@ namespace Files\Application\Recovery;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Files\Contracts\FileBytes;
 use Files\Contracts\ReadableFileBytes;
 use Files\Domain\Models\File;
-use Files\Infrastructure\Storage\FilesDisk;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -45,11 +45,11 @@ final readonly class VerifyFileRecovery
             'orphan_count' => 0,
         ];
 
-        $canonicalDisk = $this->bytes instanceof FilesDisk ? $this->bytes->diskName() : FilesDisk::CANONICAL_DISK;
+        $canonicalDisk = (string) config('files.storage.disk', FileBytes::CANONICAL_DISK);
         $verifyScope = function () use (&$report, $orphanCutoff, $canonicalDisk): void {
             foreach (File::query()->whereNull('bytes_purged_at')->orderBy('id')->lazyById(200) as $file) {
                 $report['checked']++;
-                $disk = $file->disk === $canonicalDisk || $file->disk === FilesDisk::CANONICAL_DISK
+                $disk = $file->usesCanonicalDisk($canonicalDisk)
                     ? $this->bytes
                     : $this->legacyDisk($file->disk);
                 if (! $disk->exists($file->storage_key)) {

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Run\ExecuteRunExecution;
 use AiCore\Contracts\AgentRunHandle;
 use AiCore\Contracts\AgentRunner;
@@ -18,6 +17,7 @@ use AiCore\Tests\Support\CommerceEntitlements;
 use AiCore\Tests\Support\ErasureRequests;
 use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use AiCore\Tests\Support\UserRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -28,7 +28,7 @@ function seedAiTaskLifecycle(): void
     AiPolicy::forPlatform();
     CommerceEntitlements::bind();
     test()->seed(AiAgentsSeeder::class);
-    app(EnsureTaskPartitions::class)->execute();
+    TaskPartitionFixture::maintenance()->execute();
     config(['aicore.llm.driver' => 'fake']);
 }
 

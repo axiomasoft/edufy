@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\ParentProgress\ReadParentProgressFacts;
 use AiCore\Contracts\ParentProgress\GuardianProgressAuthorityPort;
 use AiCore\Domain\Enums\AiTaskStatus;
@@ -13,6 +12,7 @@ use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -63,7 +63,7 @@ it('reads school-scoped factual progress slice from PG16 without leaking private
             'erasure_or_hold_blocked' => false,
         ];
 
-        app(EnsureTaskPartitions::class)->execute();
+        TaskPartitionFixture::maintenance()->execute();
         $task = AiTask::factory()->create([
             'school_id' => $schoolA,
             'student_id' => $studentId,

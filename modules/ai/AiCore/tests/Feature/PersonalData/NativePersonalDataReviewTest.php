@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Feature\PersonalData;
 
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Application\Ports\Identity\ConsentRecord;
 use AiCore\Application\Profile\ConsentExclusionReview;
 use AiCore\Application\Profile\ReadKnowledgeAggregate;
@@ -25,6 +24,7 @@ use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\NativePrivacyFacts;
 use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -190,7 +190,7 @@ final class NativePersonalDataReviewTest extends ServiceTestCase
     {
         $this->scope(null, function (): void {
             $this->seed(AiAgentsSeeder::class);
-            app(EnsureTaskPartitions::class)->execute();
+            TaskPartitionFixture::maintenance()->execute();
             $entry = KnowledgeMapEntry::factory()->create(['student_id' => $this->student]);
             $crisis = AiCrisisEvent::factory()->create(['student_id' => $this->student]);
             [$task, $recommendation, $summary] = $this->scope($this->schoolA, function (): array {

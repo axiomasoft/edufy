@@ -6,7 +6,8 @@ namespace Files\Application\Uploads;
 
 use Files\Application\ScopeTenant;
 use Files\Contracts\AttachmentKind;
-use Files\Contracts\FileBytes;
+use Files\Contracts\ConditionalFileWrite;
+use Files\Contracts\ConditionalWriteResult;
 use Files\Contracts\FileVisibility;
 use Files\Domain\Models\File;
 use Files\Domain\Models\UploadIntent;
@@ -17,7 +18,7 @@ use LogicException;
 final readonly class AcceptBytes
 {
     public function __construct(
-        private FileBytes $disk,
+        private ConditionalFileWrite $disk,
         private ScopeTenant $scopes,
     ) {}
 
@@ -48,10 +49,11 @@ final readonly class AcceptBytes
             if ($upload->expires_at->isPast()) {
                 throw new UploadRejected('expired');
             }
-            // All contenders write identical, declared bytes to the one durable intent's key. A crash here is
-            // reconciled by rewriting that same key; it never needs a second upload or a delete on rollback.
+            // A retry after a crash between storage and SQL must adopt the original, complete object.
             $key = $this->key($upload->id);
-            $this->disk->put($key, $bytes);
+            if ($this->disk->putIfAbsent($key, $bytes, $hash) === ConditionalWriteResult::Conflict409) {
+                throw new UploadRejected('immutable');
+            }
             $file = DB::transaction(function () use ($upload, $hash, $size, $key): File {
                 $locked = UploadIntent::query()->lockForUpdate()->find($upload->id);
                 if (! $locked instanceof UploadIntent) {

@@ -14,6 +14,7 @@ use AiCore\Domain\Models\TchReport;
 use AiCore\Tests\Support\ErasureRequests;
 use AiCore\Tests\Support\InteractiveWorld;
 use AiCore\Tests\Support\SchoolRef;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use AiCore\Tests\Support\UserRef;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -76,7 +77,7 @@ it('rolls back and reapplies the AiCore migration path', function (): void {
 });
 
 it('creates payload partitions through the horizon command idempotently', function (): void {
-    $maintenance = app(EnsureTaskPartitions::class);
+    $maintenance = TaskPartitionFixture::maintenance();
     $horizon = now('UTC')->addWeeks(EnsureTaskPartitions::HORIZON_WEEKS);
     $horizonStart = $horizon->copy()->startOfWeek();
     $partition = $maintenance->partitionName(start: $horizonStart->toImmutable());
@@ -101,7 +102,7 @@ it('creates payload partitions through the horizon command idempotently', functi
 
 it('creates a payload partition for a frozen ISO week that is not the wall-clock week', function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
-    $maintenance = app(EnsureTaskPartitions::class);
+    $maintenance = TaskPartitionFixture::maintenance();
     $weekStart = CarbonImmutable::parse('2026-09-14 00:00:00', 'UTC');
     $partition = $maintenance->partitionName(start: $weekStart);
 

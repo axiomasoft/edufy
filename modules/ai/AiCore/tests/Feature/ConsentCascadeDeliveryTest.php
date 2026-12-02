@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use AiCore\Application\Lifecycle\ConsentCascadeDelivery;
-use AiCore\Application\Maintenance\EnsureTaskPartitions;
 use AiCore\Contracts\Lifecycle\ConsentCascadeAuthorityPort;
 use AiCore\Contracts\Lifecycle\ContentTopicTombstonePort;
 use AiCore\Domain\Enums\AiTaskStatus;
@@ -16,6 +15,7 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
+use AiCore\Tests\Support\TaskPartitionFixture;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -35,7 +35,7 @@ it('binds fail-closed Unavailable consent cascade and content topic tombstone ad
 it('consent cascade anonymizes only payloads owned by the requested school', function (): void {
     $witness = new SyntheticP04DomainWitnesses;
     app()->instance(ConsentCascadeAuthorityPort::class, $witness);
-    app(EnsureTaskPartitions::class)->execute();
+    TaskPartitionFixture::maintenance()->execute();
     $student = (string) Str::uuid7();
     $school = (string) Str::uuid7();
     $other = (string) Str::uuid7();
@@ -158,7 +158,7 @@ it('executes PG16 consent revocation cascade (delayed revoke after regrant, lega
             ->and(KnowledgeMapEntry::query()->findOrFail($kControlId)->kb_topic_id)->toBe($topicControl);
 
         // Seed AiTask, AiTaskPayload, AiLessonSummary, AiRecommendation for consent cascade tests:
-        app(EnsureTaskPartitions::class)->execute();
+        TaskPartitionFixture::maintenance()->execute();
         $summaryId = (string) Str::uuid7();
         $recId = (string) Str::uuid7();
 

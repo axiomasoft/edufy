@@ -69,7 +69,7 @@ final class TenantSqlTransactionTest extends TestCase
                    shobj_description(oid, 'pg_database') AS marker
             FROM pg_database WHERE datname = current_database()
             SQL);
-        self::assertSame(16, (int) $session->major);
+        self::assertSame(19, (int) $session->major);
         if (! str_ends_with($session->login, '_runtime')) {
             $run = getenv('TEST_RUN_ID');
             self::assertNotEmpty($run, 'Use a runtime LOGIN or the run-owned runtime pgsql suite.');
@@ -191,6 +191,32 @@ final class TenantSqlTransactionTest extends TestCase
             self::assertSame(1, $this->db->transactionLevel());
             $this->assertSettings(null, null);
         });
+    }
+
+    public function test_joining_an_existing_transaction_restores_its_scope(): void
+    {
+        $school = new TenantKey('school', self::SCHOOL_A);
+        $this->tenant->runFor($school, fn () => $this->db->transaction(function (): void {
+            $this->tx->run(fn () => $this->assertSettings('school', self::SCHOOL_A), joinExisting: true);
+            $this->assertSettings(null, null);
+
+            $rollback = new RuntimeException('Calendar read failed.');
+            try {
+                $this->tx->run(fn () => throw $rollback, joinExisting: true);
+            } catch (RuntimeException $error) {
+                self::assertSame($rollback, $error);
+            }
+            $this->assertSettings(null, null);
+            $this->db->selectOne("SELECT set_config('edufy.tenant_type', 'school', true), set_config('edufy.tenant_id', ?, true)", [self::SCHOOL_B]);
+            try {
+                $this->tx->run(fn () => self::fail('Overwrote ambient tenancy.'), joinExisting: true);
+                self::fail('Expected a cross-tenant exception.');
+            } catch (LogicException $error) {
+                self::assertStringContainsString('Cross-tenant', $error->getMessage());
+            }
+            $this->assertSettings('school', self::SCHOOL_B);
+        }));
+        $this->assertFinished();
     }
 
     public function test_sqlite_enforces_tenant_and_pdo_identity_on_named_connection(): void

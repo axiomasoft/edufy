@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
 use Edufy\Kernel\Tenancy\BelongsToTenant;
 use Files\Contracts\AttachmentKind;
+use Files\Contracts\FileBytes;
 use Files\Contracts\FileData;
 use Files\Contracts\FileVisibility;
 use Files\Database\Factories\FileFactory;
@@ -70,6 +71,11 @@ final class File extends Model
     protected static function newFactory(): FileFactory
     {
         return FileFactory::new();
+    }
+
+    public function usesCanonicalDisk(string $configuredDisk): bool
+    {
+        return $this->disk === FileBytes::CANONICAL_DISK || $this->disk === $configuredDisk;
     }
 
     public function toData(): FileData
