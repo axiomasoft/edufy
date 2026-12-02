@@ -155,18 +155,14 @@ check "B5 pint --test fails on a badly formatted changed file" 1 $rc 'FAIL|"tool
 
 # ---- B6 workspace static architecture rules (ported root tests/Arch + TableOwnership) -----------------------------
 mkdir -p "$TMP/sa"
-find modules -mindepth 2 -maxdepth 2 -type d -exec cp -r --parents {} "$TMP/sa"/ \;
-cp -r --parents packages/kernel/src packages/runtime/src "$TMP/sa"/
-# NoSharedRolePasswordRotationTest (8bdd6e79) scans apps/*/tests too; an absent apps/ root is an error by design.
-for d in apps/*/tests; do [ -d "$d" ] && cp -r --parents "$d" "$TMP/sa"/; done
-cp -r --parents tools/bin/capabilities architecture/manifests/capabilities.json "$TMP/sa"/
-cp -r --parents architecture/manifests/data-ownership.json architecture/ledger/table-ownership-baseline.json architecture/ledger/test-migration.json "$TMP/sa"/
-cp --parents docs/architecture/reference/module-map.md deptrac.yaml "$TMP/sa"/
+# Static rules read source, catalogs and AST facts. Copy the tracked worktree without vendors.
+git ls-files -z | tar -c --null --no-recursion -T - | tar -x -C "$TMP/sa" || exit 2
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 static-arch copy passes" 0 $rc 'static-arch: [0-9]+ rules, 0 failed, 0 errors' "$out"
 printf '<?php\n\nnamespace Journal\\Application;\n\nuse OpenAI\\Client;\n\nfinal class A52LlmProbe {}\n' > "$TMP/sa/modules/school/Journal/src/Application/A52LlmProbe.php"
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 LLM SDK import outside AiCore Infrastructure/Llm fails" 1 $rc 'FAIL AiCoreLlmBoundaryTest.php.*' "$out"
+rm "$TMP/sa/modules/school/Journal/src/Application/A52LlmProbe.php"
 printf '<?php\n\ndeclare(strict_types=1);\n\nnamespace Journal\\Application;\n\nuse Illuminate\\Support\\Facades\\DB;\n\nfinal class A52ForeignTableProbe\n{\n    public function leak(): void\n    {\n        DB::table('\''users'\'');\n    }\n}\n' > "$TMP/sa/modules/school/Journal/src/Application/A52ForeignTableProbe.php"
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 foreign DB::table() fails TableOwnership" 1 $rc 'not in baseline: modules/school/Journal/src/Application/A52ForeignTableProbe.php:users' "$out"
