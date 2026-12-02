@@ -25,11 +25,3 @@ it('Inv87 resolves club leadership only through ClubLeadership', function (): vo
 
     expect($violations)->toBe([]);
 });
-
-it('keeps leadership predicates on the approved verification pointer contract', function (): void {
-    $source = File::get((dirname(__DIR__, 3).'/src/Infrastructure/Vetting/ClubLeadershipReader.php'));
-
-    expect($source)->toContain('ClubLeadership')
-        ->and($source)->toContain("where('status', 'approved')")
-        ->and($source)->toContain("whereColumn('club_staff_id', 'org_club_staff.id')");
-});

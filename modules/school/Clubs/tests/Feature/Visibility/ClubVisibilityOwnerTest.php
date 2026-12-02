@@ -15,6 +15,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\WireKernel;
 use Illuminate\Support\Facades\DB;
@@ -284,7 +285,9 @@ final class ClubVisibilityOwnerTest extends ServiceTestCase
         $school = $this->newSchool();
         $candidate = $this->account();
         $ids = $this->verificationOf($school, $candidate);
-        app(WireKernel::class); // built against the real contracts before the catalog is swapped
+        // Both HTTP admission and the owner kernel read the unchanged wire contracts.
+        app(ContractCatalog::class);
+        app(WireKernel::class);
         $real = base_path();
         $catalog = sys_get_temp_dir().'/club-visibility-admission-'.bin2hex(random_bytes(4));
         mkdir($catalog.'/bootstrap/catalog', 0o700, true);
