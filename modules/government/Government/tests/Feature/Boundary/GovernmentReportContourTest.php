@@ -482,7 +482,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             array_unshift($invalid, $unknownGeneration);
             foreach (['journal', 'contingent', 'school_org'] as $source) {
                 $missing = $complete;
-                unset($missing['meta']['source_coverage'][$source]);
+                $missing['meta']['source_coverage'][$source]['completeness'] = 'missing';
                 $invalid[] = $missing;
                 foreach (['completeness' => 'partial', 'school_id' => self::OTHER,
                     'period' => ['from' => '2026-10-09', 'to' => self::DAY],
@@ -511,9 +511,9 @@ final class GovernmentReportContourTest extends ServiceTestCase
             $invalid = [];
             foreach (['contingent', 'school_org'] as $source) {
                 $missing = $complete;
-                unset($missing['meta']['source_coverage'][$source]);
+                $missing['meta']['source_coverage'][$source]['completeness'] = 'missing';
                 $invalid[] = $missing;
-                foreach (['completeness' => 'missing', 'school_id' => self::OTHER,
+                foreach (['completeness' => 'partial', 'school_id' => self::OTHER,
                     'period' => ['from' => self::DAY, 'to' => self::DAY],
                     'facts_revision' => 'sha256:'.str_repeat('b', 64)] as $field => $value) {
                     $wrong = $complete;
@@ -548,17 +548,27 @@ final class GovernmentReportContourTest extends ServiceTestCase
     {
         $this->school(function (): void {
             $complete = $this->withSourceCoverage($this->factsEnvelope());
+            $invalidEnvelopes = [];
+            foreach (array_keys($complete['meta']['source_coverage']) as $source) {
+                $invalid = $complete;
+                unset($invalid['meta']['source_coverage'][$source]);
+                $invalidEnvelopes[] = $invalid;
+            }
             foreach (['source_revision', 'facts_revision', 'school_id', 'period'] as $field) {
                 $invalid = $complete;
                 unset($invalid['meta']['source_coverage']['journal'][$field]);
+                $invalidEnvelopes[] = $invalid;
+            }
+            foreach ($invalidEnvelopes as $invalid) {
                 try {
-                    app(SchoolFactInputs::class)->validate($invalid);
+                    $this->deliver($invalid);
                     self::fail('Unbound source proof must fail wire validation.');
                 } catch (LogicException $error) {
                     self::assertSame('Invalid school facts envelope.', $error->getMessage());
                 }
             }
         });
+        self::assertSame(0, DB::table('carrier_inbox')->where('consumer_key', SchoolFactsConsumer::CONSUMER_KEY)->count());
     }
 
     public function test_offline_only_provider_reads_complete_forms_and_preserves_suppression_and_year_binding(): void
@@ -625,7 +635,10 @@ final class GovernmentReportContourTest extends ServiceTestCase
                 $unproven = $complete;
                 unset($unproven['meta']['source_coverage']);
                 $invalid = [$unknownGeneration, $unknownFreshness, $unproven];
-                foreach (array_keys($complete['meta']['source_coverage']) as $source) {
+                foreach ($complete['meta']['source_coverage'] as $source => $proof) {
+                    if ($proof['completeness'] === 'missing') {
+                        continue;
+                    }
                     foreach (['completeness' => 'partial', 'school_id' => self::OTHER,
                         'period' => ['from' => '2026-09-02', 'to' => self::DAY],
                         'facts_revision' => 'sha256:'.str_repeat('b', 64)] as $field => $value) {
@@ -717,7 +730,7 @@ final class GovernmentReportContourTest extends ServiceTestCase
             $invalid = [$old, $unproven];
             foreach (['journal', 'contingent', 'school_org'] as $source) {
                 $missing = $complete;
-                unset($missing['meta']['source_coverage'][$source]);
+                $missing['meta']['source_coverage'][$source]['completeness'] = 'missing';
                 $invalid[] = $missing;
                 foreach (['completeness' => 'partial', 'school_id' => self::OTHER,
                     'period' => ['from' => self::DAY, 'to' => self::DAY],
@@ -841,14 +854,13 @@ final class GovernmentReportContourTest extends ServiceTestCase
     {
         $result['meta']['completeness'] = 'complete';
         $sources = match ($result['meta']['form']) {
-            'daily_dashboard' => ['journal', 'contingent', 'school_org'],
-            'contingent_counts' => ['contingent', 'school_org'],
-            'report_counts' => ['journal', 'contingent', 'school_org'],
+            'daily_dashboard', 'contingent_counts', 'report_counts' => ['journal', 'contingent', 'school_org'],
             default => [],
         };
         foreach ($sources as $source) {
             $result['meta']['source_coverage'][$source] = [
-                'school_id' => self::SCHOOL, 'period' => $result['meta']['period'], 'completeness' => 'complete',
+                'school_id' => self::SCHOOL, 'period' => $result['meta']['period'],
+                'completeness' => $source === 'journal' && $result['meta']['form'] === 'contingent_counts' ? 'missing' : 'complete',
                 'source_revision' => 'sha256:'.hash('sha256', 'test-only-'.$source), 'facts_revision' => $result['meta']['revision'],
             ];
         }
