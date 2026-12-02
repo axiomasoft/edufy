@@ -1284,6 +1284,7 @@ function calendarReader(array $spec, Randomizer $random, int $iteration): array
                 $explain = 'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) '.$read;
                 $json = $runtime->sql($explain, [$date])->fetchColumn();
                 $plan = json_decode($json, true, flags: JSON_THROW_ON_ERROR)[0]['Plan'];
+
                 return [$on, $off, \EdufyTools\CalendarPlan\usesSchoolInitPlan($plan)];
             });
         });
