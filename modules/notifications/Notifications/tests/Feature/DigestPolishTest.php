@@ -46,7 +46,8 @@ final class DigestPolishTest extends ServiceTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->travelTo(CarbonImmutable::parse('2026-11-14 08:00:00', 'UTC'));
+        // Migrations create the notification partition for the current UTC month.
+        $this->travelTo(CarbonImmutable::now('UTC')->day(14)->setTime(8, 0));
         app(SynchronizeCategoryCatalog::class)->synchronize();
         app(CategoryRegistry::class)->definition(NotificationCategory::Grades);
         // Only this isolated test opts into the closed legacy digest path; shipped approvals stay unchanged.
