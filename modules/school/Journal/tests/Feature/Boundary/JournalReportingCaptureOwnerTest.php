@@ -186,24 +186,37 @@ final class JournalReportingCaptureOwnerTest extends ServiceTestCase
         });
     }
 
+    public function test_failed_files_archive_preserves_the_homework_mark_and_capture_for_retry(): void
+    {
+        $f = $this->world();
+        JournalFixture::run($f, function () use ($f): void {
+            $submission = $this->submission($f, 'submitted');
+            $http = $this->configureFailingFiles($f['school']->id);
+            $cut = $this->cut();
+
+            app(ReviewAndReturn::class)->return($submission->id, $f['teacher']->id, '4');
+
+            self::assertCount(0, $http);
+            self::assertNotNull($submission->fresh()->mark_id);
+            $this->advanced($cut, ['mark'], ['INSERT']);
+            $effect = $this->pdo()->prepare('SELECT state, attempt_count FROM school.jrn_homework_effects WHERE school_id = ? AND submission_id = ?');
+            $effect->execute([$f['school']->id, $submission->id]);
+            self::assertSame([['archive_pending', 1]], $effect->fetchAll(PDO::FETCH_NUM));
+        });
+    }
+
     #[DataProvider('foreignPaths')]
     public function test_configured_foreign_paths_remain_unavailable_and_rollback_capture(string $path): void
     {
         $f = $this->world();
         JournalFixture::run($f, function () use ($f, $path): void {
             $submission = $this->submission($f, $path === 'ai' ? 'ai_checked' : 'submitted');
-            // Real wire adapters and transaction probe. The synthetic HTTP handler must never be entered.
-            $http = new MockHandler([new Response(500)]);
-            $client = new WireClient(new ContractCatalog($this->contracts()), new OwnerEndpoint('school', 'files', 'http://127.0.0.1:9', str_repeat('a', 32), true), http: new Client(['handler' => $http]));
-            $context = fn (string $purpose): CallContext => new CallContext((string) Str::uuid7(), (string) Str::uuid7(), ['type' => 'school', 'owner' => 'files', 'id' => $f['school']->id, 'purpose' => $purpose]);
-            app()->instance(ArchiveAttachments::class, new HttpFilesArchiveAttachments($client, $context));
-            app()->instance(AttachFile::class, new HttpFilesAttachFile($client, $context));
+            $http = $this->configureFailingFiles($f['school']->id);
             $cut = $this->cut();
             $markers = $this->markers();
             $counts = $this->localCounts();
             try {
                 match ($path) {
-                    'return' => app(ReviewAndReturn::class)->return($submission->id, $f['teacher']->id, '4'),
                     'statement' => app(FinalizeTerm::class)->finalize($f['student']->id, $f['term']->id, [$f['subject']->id], $f['teacher']->id, true),
                     'proof' => app(AttendanceWriter::class)->declare(new AbsenceInput(studentId: $f['student']->id, startsOn: '2026-09-14', endsOn: '2026-09-14', reason: 'sick', documentFileId: (string) Str::uuid7()), $f['teacher']->id),
                     'ai' => app(ConfirmAiCheck::class)->confirm($submission->id, $f['teacher']->id, '4'),
@@ -221,7 +234,7 @@ final class JournalReportingCaptureOwnerTest extends ServiceTestCase
 
     public static function foreignPaths(): array
     {
-        return [['return'], ['statement'], ['proof'], ['ai']];
+        return [['statement'], ['proof'], ['ai']];
     }
 
     public function test_raw_bulk_cte_upsert_copy_merge_school_move_and_delete_keep_only_institutions(): void
@@ -982,6 +995,17 @@ SQL);
         $assignment = Assignment::factory()->create(['school_id' => $f['school']->id, 'class_subject_id' => $f['subject']->id, 'class_session_id' => $f['session']->id, 'student_id' => $f['student']->id, 'created_by' => $f['teacher']->id, 'term_id' => $f['term']->id]);
 
         return Submission::factory()->create(['school_id' => $f['school']->id, 'assignment_id' => $assignment->id, 'student_id' => $f['student']->id, 'term_id' => $f['term']->id, 'status' => $status, 'ai_task_id' => $status === 'ai_checked' ? (string) Str::uuid7() : null, 'submitted_at' => now()]);
+    }
+
+    private function configureFailingFiles(string $schoolId): MockHandler
+    {
+        $http = new MockHandler([new Response(500)]);
+        $client = new WireClient(new ContractCatalog($this->contracts()), new OwnerEndpoint('school', 'files', 'http://127.0.0.1:9', str_repeat('a', 32), true), http: new Client(['handler' => $http]));
+        $context = fn (string $purpose): CallContext => new CallContext((string) Str::uuid7(), (string) Str::uuid7(), ['type' => 'school', 'owner' => 'files', 'id' => $schoolId, 'purpose' => $purpose]);
+        app()->instance(ArchiveAttachments::class, new HttpFilesArchiveAttachments($client, $context));
+        app()->instance(AttachFile::class, new HttpFilesAttachFile($client, $context));
+
+        return $http;
     }
 
     private function contracts(): string
