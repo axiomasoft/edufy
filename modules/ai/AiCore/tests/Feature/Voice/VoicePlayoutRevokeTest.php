@@ -18,10 +18,10 @@ final class VoicePlayoutRevokeTest extends ServiceTestCase
 {
     use CommittedDatabase;
 
-    public function test_aicore_voice_playout_portion_interrupt_and_revoke_preserve_text_and_unknown_heard_on_pg16(): void
+    public function test_aicore_voice_playout_portion_interrupt_and_revoke_preserve_text_and_unknown_heard_on_pg19(): void
     {
         $pgVersion = (string) (DB::selectOne('SHOW server_version')->server_version ?? '');
-        self::assertStringStartsWith('16.', $pgVersion);
+        self::assertStringStartsWith('19.', $pgVersion);
 
         $witness = new SyntheticP12VoiceWitnesses;
         $this->app->instance(LiveVoiceContinuityPort::class, $witness);

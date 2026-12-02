@@ -18,10 +18,10 @@ final class SocialPrivacyCascadeTest extends ServiceTestCase
 {
     use CommittedDatabase;
 
-    public function test_social_privacy_cascade_retracts_post_and_respects_undisclosed_hold_on_pg16(): void
+    public function test_social_privacy_cascade_retracts_post_and_respects_undisclosed_hold_on_pg19(): void
     {
         $pgVersion = (string) (DB::selectOne('SHOW server_version')->server_version ?? '');
-        self::assertStringStartsWith('16.', $pgVersion);
+        self::assertStringStartsWith('19.', $pgVersion);
 
         $witness = new SyntheticP12SocialWitnesses;
         $this->app->instance(SocialPrivacyCascadePort::class, $witness);

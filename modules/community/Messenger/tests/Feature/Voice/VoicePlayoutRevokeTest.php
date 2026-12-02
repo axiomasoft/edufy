@@ -18,10 +18,10 @@ final class VoicePlayoutRevokeTest extends ServiceTestCase
 {
     use CommittedDatabase;
 
-    public function test_messenger_barge_in_and_consent_revoke_fence_transcript_projection_on_pg16(): void
+    public function test_messenger_barge_in_and_consent_revoke_fence_transcript_projection_on_pg19(): void
     {
         $pgVersion = (string) (DB::selectOne('SHOW server_version')->server_version ?? '');
-        self::assertStringStartsWith('16.', $pgVersion);
+        self::assertStringStartsWith('19.', $pgVersion);
 
         $witness = new SyntheticP12MessengerVoiceWitnesses;
         $this->app->instance(VoiceTranscriptPlayoutPort::class, $witness);

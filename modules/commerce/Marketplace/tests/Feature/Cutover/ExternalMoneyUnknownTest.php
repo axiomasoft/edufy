@@ -18,10 +18,10 @@ final class ExternalMoneyUnknownTest extends ServiceTestCase
 {
     use CommittedDatabase;
 
-    public function test_marketplace_external_money_unknown_holds_payout_until_reconciled_on_pg16(): void
+    public function test_marketplace_external_money_unknown_holds_payout_until_reconciled_on_pg19(): void
     {
         $pgVersion = (string) (DB::selectOne('SHOW server_version')->server_version ?? '');
-        self::assertStringStartsWith('16.', $pgVersion);
+        self::assertStringStartsWith('19.', $pgVersion);
 
         $witness = new SyntheticP12MarketplaceCutoverWitnesses;
         $this->app->instance(MarketplaceMoneyCutoverPort::class, $witness);

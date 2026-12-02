@@ -18,10 +18,10 @@ final class SocialPrivacyCascadeTest extends ServiceTestCase
 {
     use CommittedDatabase;
 
-    public function test_moderation_post_publication_safety_cascade_revokes_target_on_pg16(): void
+    public function test_moderation_post_publication_safety_cascade_revokes_target_on_pg19(): void
     {
         $pgVersion = (string) (DB::selectOne('SHOW server_version')->server_version ?? '');
-        self::assertStringStartsWith('16.', $pgVersion);
+        self::assertStringStartsWith('19.', $pgVersion);
 
         $witness = new SyntheticP12ModerationSocialWitnesses;
         $this->app->instance(ModKitSocialSafetyQualificationPort::class, $witness);

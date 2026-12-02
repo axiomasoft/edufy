@@ -18,10 +18,10 @@ final class ExternalMoneyUnknownTest extends ServiceTestCase
 {
     use CommittedDatabase;
 
-    public function test_billing_external_money_unknown_and_reconciliation_on_pg16(): void
+    public function test_billing_external_money_unknown_and_reconciliation_on_pg19(): void
     {
         $pgVersion = (string) (DB::selectOne('SHOW server_version')->server_version ?? '');
-        self::assertStringStartsWith('16.', $pgVersion);
+        self::assertStringStartsWith('19.', $pgVersion);
 
         $witness = new SyntheticP12BilliumCutoverWitnesses;
         $this->app->instance(BilliumCutoverQualificationPort::class, $witness);

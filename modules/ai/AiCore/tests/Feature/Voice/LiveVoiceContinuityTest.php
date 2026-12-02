@@ -19,10 +19,10 @@ final class LiveVoiceContinuityTest extends ServiceTestCase
 {
     use CommittedDatabase;
 
-    public function test_aicore_container_fails_closed_by_default_and_qualifies_live_voice_continuity_on_pg16(): void
+    public function test_aicore_container_fails_closed_by_default_and_qualifies_live_voice_continuity_on_pg19(): void
     {
         $pgVersion = (string) (DB::selectOne('SHOW server_version')->server_version ?? '');
-        self::assertStringStartsWith('16.', $pgVersion);
+        self::assertStringStartsWith('19.', $pgVersion);
 
         $defaultService = $this->app->make(CoordinateLiveVoiceContinuity::class);
         try {
