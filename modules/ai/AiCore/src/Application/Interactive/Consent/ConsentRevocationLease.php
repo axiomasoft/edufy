@@ -113,8 +113,8 @@ final readonly class ConsentRevocationLease
             $sub->select(DB::raw('1'))
                 ->from('ai_consent_worker_leases')
                 ->where('lease_key', $leaseKey)
-                ->whereRaw('owner_token = ?::uuid', [$token])
-                ->whereRaw('lease_expires_at > clock_timestamp()')
+                ->where('owner_token', $token)
+                ->where('lease_expires_at', '>', DB::raw('clock_timestamp()'))
                 // Serialize takeover with this carrier update, including its reconciliation audit.
                 ->sharedLock();
         });

@@ -15,6 +15,10 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
         'packages/runtime/src/StateMachine/NamedStateMachine.php' => ['toBase'],
         // Session hygiene of a pooled PostgreSQL connection (RESET ALL / unlock / search_path); no tenant rows
         'packages/runtime/src/Database/ConnectionHygiene.php' => ['getRawPdo', 'unprepared', 'getPdo'],
+        // Compare connection identity before reusing a transaction-scoped tenant context.
+        'packages/runtime/src/Database/Tenancy/TenantSqlTransaction.php' => ['getRawPdo'],
+        // DETACH CONCURRENTLY must also reject a transaction started directly through PDO.
+        'modules/ai/AiCore/src/Infrastructure/Lifecycle/LocalAiPartitionRetention.php' => ['getPdo'],
         // Pins one PostgreSQL session across a retention resolution (same-session identity check); reads no tenant rows.
         'modules/platform/Platform/src/Application/Lifecycle/ResolveEffectiveRetention.php' => ['getPdo'],
         // Moderation-owned history projection: DISTINCT ON in the select list only, tenant scope stays in the WHERE builder.
@@ -47,7 +51,12 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
 
             $method = $node->name->toString();
 
-            if (in_array(strtolower($method), ['withoutglobalscope', 'withoutglobalscopes', 'alltenants', 'newquerywithoutscopes', 'newmodelquery', 'tobase', 'getquery', 'getpdo', 'getreadpdo', 'getrawpdo', 'unprepared', 'selectraw', 'whereraw', 'orwhereraw', 'joinraw'], true)
+            // A nullable retry timestamp requires a single conjunctive predicate on the school-scoped query.
+            $archiveRetryWindow = $path === 'modules/school/Journal/src/Application/HomeworkDecision/ApplyHomeworkArchiveIntent.php'
+                && $method === 'whereRaw' && ($node->args[0]->value ?? null) instanceof Node\Scalar\String_
+                && $node->args[0]->value->value === 'coalesce(next_retry_at, ?) <= ?';
+
+            if (! $archiveRetryWindow && in_array(strtolower($method), ['withoutglobalscope', 'withoutglobalscopes', 'alltenants', 'newquerywithoutscopes', 'newmodelquery', 'tobase', 'getquery', 'getpdo', 'getreadpdo', 'getrawpdo', 'unprepared', 'selectraw', 'whereraw', 'orwhereraw', 'joinraw'], true)
                 && ! in_array($method, $allowlist[$path] ?? [], true)) {
                 $violations[] = "{$path}: {$method} outside tenancy allowlist";
             }

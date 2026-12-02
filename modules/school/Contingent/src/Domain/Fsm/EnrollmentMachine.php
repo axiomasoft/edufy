@@ -27,7 +27,7 @@ final readonly class EnrollmentMachine
             to: 'enrolled',
             guard: fn (...$arguments) => $this->guard()->check(...$arguments),
             policy: fn (...$arguments) => $this->policy()->check(...$arguments),
-            action: fn (...$arguments) => $this->action()->persist(...$arguments),
+            action: fn (...$arguments) => $this->action()->persistEnrollment(...$arguments),
         );
     }
 

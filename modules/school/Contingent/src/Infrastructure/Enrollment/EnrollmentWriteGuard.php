@@ -86,7 +86,7 @@ final class EnrollmentWriteGuard
             if ($class === EnrollmentWriter::class && isset(self::EDGES[$method])) {
                 $writer ??= $method;
             }
-            if ($class === ActivateEnrollment::class && $method === 'persist' && $insert) {
+            if ($class === ActivateEnrollment::class && $method === 'persistEnrollment' && $insert) {
                 $writer ??= 'activate';
             }
             if (is_a($class, StateMachinePort::class, true) && $method === 'runAction') {

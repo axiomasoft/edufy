@@ -37,7 +37,7 @@ final readonly class ActivateEnrollment
      *
      * @param  array<string, mixed>  $payload
      */
-    public function persist(array $payload, ?string $actorId): string
+    public function persistEnrollment(array $payload, ?string $actorId): string
     {
         $this->writes->assertAllowed(insert: true, fixtures: false);
         TenantKey::assertColumn($this->tenant, TypedArray::string($payload, 'school_id'));

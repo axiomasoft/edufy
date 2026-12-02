@@ -73,13 +73,13 @@ function moduleWritePathViolations(): array
                     }
                 }
             }
-            if (($path !== 'modules/school/Contingent/src/Application/Enrollment/ActivateEnrollment.php' || $method->name->toString() !== 'persist')
+            if (($path !== 'modules/school/Contingent/src/Application/Enrollment/ActivateEnrollment.php' || $method->name->toString() !== 'persistEnrollment')
                 && ($path !== 'modules/school/Contingent/src/Application/Enrollment/EnrollmentWriter.php' || ! in_array($method->name->toString(), ['closeSchoolEpisode', 'openSchoolEpisode', 'markSchoolStatus', 'closeClassEnrollment', 'openClassEnrollment', 'openLeaveEpisode', 'extendLeaveEpisode', 'closeLeaveEpisode', 'changeEducationForm'], true))) {
                 foreach ($calls as $call) {
-                    if (! $call->name instanceof Node\Identifier || ! in_array(strtolower($call->name->toString()), ['persist', 'create', 'forcecreate', 'insert', 'insertgetid', 'insertorignore', 'upsert', 'update', 'delete', 'destroy', 'save'], true)) {
+                    if (! $call->name instanceof Node\Identifier || ! in_array(strtolower($call->name->toString()), ['persistenrollment', 'create', 'forcecreate', 'insert', 'insertgetid', 'insertorignore', 'upsert', 'update', 'delete', 'destroy', 'save'], true)) {
                         continue;
                     }
-                    if (strtolower($call->name->toString()) === 'persist') {
+                    if (strtolower($call->name->toString()) === 'persistenrollment') {
                         if ($path !== 'modules/school/Contingent/src/Domain/Fsm/EnrollmentMachine.php' || $method->name->toString() !== 'transition') {
                             $enrollment[] = $path.':'.$call->getStartLine();
                         }

@@ -164,7 +164,7 @@ it('inv95 denies model query raw SQL and direct Action writes outside the named 
     $result = activateEnrollmentFixture($f);
     app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f, $result): void {
         expect(fn () => SchoolEnrollment::query()->create(['student_id' => $f['student']->id, 'school_id' => $f['school']->id, 'enrolled_at' => now()->toDateString()]))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
-        expect(fn () => app(ActivateEnrollment::class)->persist(payload: ['school_id' => $f['school']->id, 'student_id' => UserRecords::create()->id, 'education_form' => 'family', 'class_id' => null, 'enrolled_at' => now()->toDateString()], actorId: $f['actor']->id))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
+        expect(fn () => app(ActivateEnrollment::class)->persistEnrollment(payload: ['school_id' => $f['school']->id, 'student_id' => UserRecords::create()->id, 'education_form' => 'family', 'class_id' => null, 'enrolled_at' => now()->toDateString()], actorId: $f['actor']->id))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(fn () => SchoolEnrollment::query()->whereKey($result->enrollmentId)->update(['status' => 'academic_leave']))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(fn () => DB::update(query: 'UPDATE "idt_school_enrollments" SET "status" = ? WHERE "school_id" = ? AND "id" = ?', bindings: ['academic_leave', $f['school']->id, $result->enrollmentId]))->toThrow(LogicException::class);
         $model = SchoolEnrollment::query()->findOrFail($result->enrollmentId);
@@ -189,7 +189,7 @@ it('inv95 rejects MERGE COPY and TRUNCATE before PostgreSQL executes them', func
 
 it('inv95 rejects calling activation Action from a different creation edge with permissive checks', function (): void {
     $f = enrollmentFixture(position: 'teacher');
-    app(StateMachinePort::class)->registerCreation(subjectType: 'enrollment', edge: 'enrollment.bypass', transitionFactory: fn () => new NamedCreationTransition(name: 'enrollment.bypass', from: 'approved', to: 'enrolled', guard: fn () => true, policy: fn () => true, action: app(ActivateEnrollment::class)->persist(...)));
+    app(StateMachinePort::class)->registerCreation(subjectType: 'enrollment', edge: 'enrollment.bypass', transitionFactory: fn () => new NamedCreationTransition(name: 'enrollment.bypass', from: 'approved', to: 'enrolled', guard: fn () => true, policy: fn () => true, action: app(ActivateEnrollment::class)->persistEnrollment(...)));
     app(TenantContext::class)->runFor(new TenantKey('school', $f['school']->id), function () use ($f): void {
         expect(fn () => app(StateMachinePort::class)->create(edge: 'enrollment.bypass', subjectType: 'enrollment', payload: ['school_id' => $f['school']->id, 'student_id' => $f['student']->id, 'education_form' => 'full_time', 'class_id' => $f['class']->id, 'enrolled_at' => now()->toDateString()], actorId: $f['actor']->id))->toThrow(LogicException::class, 'enrollment-write-outside-named-edge');
         expect(SchoolEnrollment::query()->count())->toBe(0)->and(StudentEnrollment::query()->count())->toBe(0)->and(AuditLog::query()->count())->toBe(0)->and(DomainEventOutbox::query()->count())->toBe(0);
