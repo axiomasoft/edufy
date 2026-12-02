@@ -66,9 +66,7 @@ RUN --mount=type=bind,source=docker/nginx/files-internal.conf,target=/tmp/files-
       install -D -m 644 /tmp/files-internal.conf /etc/nginx/edufy-snippets/files-internal.conf \
       && sed -i '/^server {/a\    include /etc/nginx/edufy-snippets/files-internal.conf;' /etc/nginx/conf.d/default.conf \
       && grep -Fq 'include /etc/nginx/edufy-snippets/files-internal.conf;' /etc/nginx/conf.d/default.conf \
-      && printf '%s\n' '[www]' 'env[FILES_X_ACCEL_REDIRECT] = ${FILES_X_ACCEL_REDIRECT:-1}' > /usr/local/etc/php-fpm.d/zz-files-accel.conf \
-      && php-fpm -t \
-      && nginx -t; \
+      && printf '%s\n' '[www]' 'env[FILES_X_ACCEL_REDIRECT] = ${FILES_X_ACCEL_REDIRECT:-1}' > /usr/local/etc/php-fpm.d/zz-files-accel.conf; \
     fi
 LABEL net.edufy.service="${SERVICE}" \
       net.edufy.runtime-secret-files="1" \
@@ -76,6 +74,7 @@ LABEL net.edufy.service="${SERVICE}" \
       net.edufy.composer-lock-hash="${LOCK_HASH}" \
       net.edufy.base-digest="${BASE_DIGEST}"
 USER www-data
+RUN if [ "${SERVICE}" = "files" ]; then php-fpm -t && nginx -t; fi
 
 FROM runtime AS identity-with-documentation
 USER root
