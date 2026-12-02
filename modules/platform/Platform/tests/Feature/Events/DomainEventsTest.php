@@ -10,6 +10,7 @@ use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Outbox\FencedConsumer;
 use Edufy\Outbox\Jobs\OutboxPublishedJob;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Illuminate\Database\Schema\Blueprint;
@@ -172,13 +173,18 @@ final class DomainEventsTest extends TestCase
         self::assertSame(0, DB::table('carrier_inbox')->where('consumer_key', 'platform.first')->count());
         self::assertSame(1, DB::table('fixture_event_effects')->count());
         self::assertSame(0, app(OutboxRelay::class)->sweep());
-        for ($attempt = 2; $attempt <= 8; $attempt++) {
+        for ($attempt = 2; $attempt < FencedConsumer::MAX_ATTEMPTS; $attempt++) {
             OwnerRuntimeFixture::due($event->eventId);
             app(OutboxRelay::class)->sweep();
         }
         $delivery = OwnerRuntimeFixture::deliveries($event->eventId);
+        self::assertSame(['pending', 'completed'], array_column($delivery, 'state'));
+        self::assertSame(FencedConsumer::MAX_ATTEMPTS - 1, (int) $delivery[0]->attempts);
+        OwnerRuntimeFixture::due($event->eventId);
+        app(OutboxRelay::class)->sweep();
+        $delivery = OwnerRuntimeFixture::deliveries($event->eventId);
         self::assertSame(['dead', 'completed'], array_column($delivery, 'state'));
-        self::assertSame(8, (int) $delivery[0]->attempts);
+        self::assertSame(FencedConsumer::MAX_ATTEMPTS, (int) $delivery[0]->attempts);
         self::assertSame(1, DB::table('fixture_event_effects')->count());
         self::assertStringNotContainsString('private-value', (string) $delivery[0]->last_error);
         self::assertSame(0, app(OutboxRelay::class)->sweep());

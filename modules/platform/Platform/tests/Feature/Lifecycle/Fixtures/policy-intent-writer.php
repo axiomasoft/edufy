@@ -17,6 +17,9 @@ $statement->execute(['policy-intent-'.$argv[1]]);
 $pdo->exec("SET statement_timeout = '5s'");
 echo "READY\n";
 flush();
+if (fgets(STDIN) !== "write\n") {
+    throw new RuntimeException('The test coordinator did not release the writer.');
+}
 try {
     // Direct owner SQL deliberately bypasses SettingsPort: the database must enforce the barrier too.
     $pdo->exec("UPDATE set_definitions SET description = 'racing writer' WHERE key = 'ntf.retention_days'");

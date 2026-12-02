@@ -22,6 +22,7 @@ use Platform\Application\Settings\SettingsCatalog;
 use Platform\Contracts\SettingsPort;
 use Platform\Database\Seeders\SetScopeLevelsSeeder;
 use RuntimeException;
+use Symfony\Component\Process\InputStream;
 use Symfony\Component\Process\Process;
 
 final class PolicyDestructiveIntentsTest extends ServiceTestCase
@@ -142,14 +143,16 @@ final class PolicyDestructiveIntentsTest extends ServiceTestCase
     public function test_writer_waiting_inside_sql_statement_sees_the_committed_intent(): void
     {
         $token = bin2hex(random_bytes(6));
-        $worker = new Process([PHP_BINARY, __DIR__.'/Fixtures/policy-intent-writer.php', $token], timeout: 10);
+        $input = new InputStream;
+        $worker = new Process([PHP_BINARY, __DIR__.'/Fixtures/policy-intent-writer.php', $token], input: $input, timeout: 30);
         $started = false;
-        Event::listen(QueryExecuted::class, function (QueryExecuted $event) use ($worker, $token, &$started): void {
+        Event::listen(QueryExecuted::class, function (QueryExecuted $event) use ($input, $worker, $token, &$started): void {
             if ($started || ! str_starts_with($event->sql, 'insert into "retention_policy_intents"')) {
                 return;
             }
             $started = true;
-            $worker->start();
+            $input->write("write\n");
+            $input->close();
             $deadline = microtime(true) + 5;
             do {
                 $row = $this->peer()->selectOne("SELECT count(*) AS n FROM pg_stat_activity WHERE application_name = ? AND wait_event = 'advisory'", ['policy-intent-'.$token]);
@@ -161,6 +164,13 @@ final class PolicyDestructiveIntentsTest extends ServiceTestCase
             self::fail('The competing SQL writer did not reach the advisory-lock wait: '.$worker->getOutput().$worker->getErrorOutput());
         });
         try {
+            // Boot the independent owner connection before holding the policy lock.
+            $worker->start();
+            while ($worker->isRunning() && ! str_contains($worker->getOutput(), "READY\n")) {
+                $worker->checkTimeout();
+                usleep(10000);
+            }
+            self::assertStringContainsString("READY\n", $worker->getOutput(), $worker->getErrorOutput());
             $this->acquire();
             self::assertTrue($started);
             self::assertSame(0, $worker->wait(), $worker->getErrorOutput());
