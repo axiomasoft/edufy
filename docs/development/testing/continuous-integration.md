@@ -24,7 +24,7 @@ For a documentation-only change, the local gate checks the source and reports Id
 | Contracts | Schema examples, producer and consumer inventories, generated exports and compatibility with the base revision. |
 | Isolation | Affected app's PHPStan and Composer dependency analysis report. |
 | Service suites | Service matrix entry, test counts, result status and failing case. |
-| DB clean install | Fresh PostgreSQL 16 migrations, schema ownership, role grants and negatives. |
+| DB clean install | Fresh PostgreSQL 19 migrations, schema ownership, role grants and negatives. |
 | Quality and architecture | Deptrac layer rules, static architecture checks, Pint and the target architecture oracle. |
 | Supply chain | Affected lockfile's Composer audit or redacted secret scan findings. |
 

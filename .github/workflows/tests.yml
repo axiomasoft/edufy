@@ -101,13 +101,15 @@ jobs:
           tools: composer:v2
 
       # Workspace checks every app, including the private Chatom path in Community.
-      - name: Fetch pinned AzGuard and Chatom
+      - name: Fetch pinned workspace dependencies
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
+          PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
+          VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
         run: |
-          php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
-          php tools/bin/fetch-private --check --only=azguard-private,chatom,agentools-platform
+          php tools/bin/fetch-private
+          php tools/bin/fetch-private --check
 
       - name: Verify production secret files and Compose definitions
         run: |
@@ -184,13 +186,9 @@ jobs:
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
-        run: |
-          case "${{ matrix.service }}" in
-            identity|school|government) php tools/bin/fetch-private --only=azguard-private ;;
-            community) php tools/bin/fetch-private --only=chatom ;;
-            ai) php tools/bin/fetch-private --only=agentools-platform ;;
-            *) echo "no private packages" ;;
-          esac
+          PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
+          VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
+        run: php tools/bin/fetch-private --services="${{ matrix.service }}"
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -255,11 +253,13 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - name: Fetch pinned AzGuard and Chatom
+      - name: Fetch pinned workspace dependencies
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
-        run: php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
+          PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
+          VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
+        run: php tools/bin/fetch-private
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -338,11 +338,13 @@ jobs:
       - name: Host PHP version and extensions
         run: php -v && php -m | tr '\n' ' '; echo
 
-      - name: Fetch pinned AzGuard and Chatom
+      - name: Fetch pinned workspace dependencies
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
-        run: php tools/bin/fetch-private --only=azguard-private,chatom,agentools-platform
+          PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
+          VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
+        run: php tools/bin/fetch-private
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -425,8 +427,10 @@ jobs:
       - name: Host PHP version and extensions
         run: php -v && php -m | tr '\n' ' '; echo
 
-      - name: Fetch pinned AzGuard (apps/school for the pilot consumer test)
-        run: php tools/bin/fetch-private --only=azguard-private
+      - name: Fetch pinned school dependencies
+        env:
+          PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
+        run: php tools/bin/fetch-private --services=school
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -516,12 +520,12 @@ jobs:
         env:
           CHATOM_TOKEN: ${{ secrets.CHATOM_TOKEN }}
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
+          PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
+          VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
         run: |
-          php tools/bin/fetch-private --only=azguard-private
-          if [ "${{ matrix.service }}" = community ]; then php tools/bin/fetch-private --only=chatom; fi
-          if [ "${{ matrix.service }}" = ai ] || [[ " $(php tools/tests/owner-fixture-apps.php '${{ matrix.service }}') " = *" ai "* ]]; then
-            php tools/bin/fetch-private --only=agentools-platform
-          fi
+          owners=$(php tools/tests/owner-fixture-apps.php "${{ matrix.service }}")
+          services="${{ matrix.service }}${owners:+ ${owners}}"
+          php tools/bin/fetch-private --services="${services// /,}"
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -622,8 +626,10 @@ jobs:
       - name: Host PHP version and extensions
         run: php -v && php -m | tr '\n' ' '; echo
 
-      - name: Fetch pinned AzGuard
-        run: php tools/bin/fetch-private --only=azguard-private
+      - name: Fetch pinned school dependencies
+        env:
+          PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
+        run: php tools/bin/fetch-private --services=school
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4

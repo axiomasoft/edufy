@@ -24,9 +24,9 @@ declare(strict_types=1);
  */
 
 $root = dirname(__DIR__, 2);
-$options = getopt('', ['check', 'bump', 'only:', 'manifest:', 'strict-clean-source', 'allow-remote-fallback', 'help']);
+$options = getopt('', ['check', 'bump', 'only:', 'services:', 'manifest:', 'strict-clean-source', 'allow-remote-fallback', 'help']);
 if (isset($options['help'])) {
-    fwrite(STDOUT, "Usage: php tools/bin/fetch-private [--check|--bump] [--only=<id>,...] [--manifest=<path>] [--strict-clean-source] [--allow-remote-fallback]\n");
+    fwrite(STDOUT, "Usage: php tools/bin/fetch-private [--check|--bump] [--only=<id>,...|--services=<service>,...] [--manifest=<path>] [--strict-clean-source] [--allow-remote-fallback]\n");
     exit(0);
 }
 $check = isset($options['check']);
@@ -57,6 +57,18 @@ if (is_link($checkoutRoot)) {
 }
 
 $repositories = $manifest['repositories'];
+if (isset($options['services'])) {
+    if (isset($options['only']) || $bump) {
+        fail('--services cannot be combined with --only or --bump', 64);
+    }
+    $services = explode(',', (string) $options['services']);
+    foreach ($services as $service) {
+        if (! preg_match('/^[a-z][a-z0-9_-]*$/D', $service) || ! is_file($root.'/apps/'.$service.'/service.json')) {
+            fail("unknown service: {$service}", 64);
+        }
+    }
+    $repositories = array_filter($repositories, static fn (array $repo): bool => array_intersect($services, $repo['consumers'] ?? []) !== []);
+}
 if (isset($options['only'])) {
     $only = array_filter(explode(',', (string) $options['only']));
     $known = array_column($repositories, 'id');
