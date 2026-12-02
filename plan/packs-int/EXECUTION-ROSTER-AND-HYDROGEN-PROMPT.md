@@ -24,9 +24,9 @@
 
 | ID | Файл задачи | Репозиторий(и) | Зависимости | Исполнитель | Ревьюер |
 |---|---|---|---|---|---|
-| `P0.1` | [P0.1-php86-runtime-and-docker.md](phases/phase-00-runtime-and-packman/P0.1-php86-runtime-and-docker.md) | `edufy` | `—` | `gpt-6.2-sol` | `GPT-6.2-Astra` |
-| `P0.2` | [P0.2-pg19-docker-and-clean-install.md](phases/phase-00-runtime-and-packman/P0.2-pg19-docker-and-clean-install.md) | `edufy` | `P0.1` | `gpt-6.2-astra` | `Gemini 4 Neon` |
-| `P0.3` | [P0.3-packman-and-private-pins-governance.md](phases/phase-00-runtime-and-packman/P0.3-packman-and-private-pins-governance.md) | `edufy` | `P0.2` | `gpt-6.2-astra` | `Gemini 4 Neon` |
+| `P0.1` | Перевод на PHP 8.6 и Node 26.13.1 (выполнено) | `edufy` | `—` | `gpt-6.2-sol` | `GPT-6.2-Astra` |
+| `P0.2` | Перевод на PostgreSQL 19 (выполнено) | `edufy` | `P0.1` | `gpt-6.2-astra` | `Gemini 4 Neon` |
+| `P0.3` | Подключение Packman и управление приватными пинами (выполнено) | `edufy` | `P0.2` | `gpt-6.2-astra` | `Gemini 4 Neon` |
 | `P0.4` | [P0.4-upstream-php86-and-brick-math-alignment.md](phases/phase-00-runtime-and-packman/P0.4-upstream-php86-and-brick-math-alignment.md) | `tenant`, `tariffler*` (2 compat-ветки), `chatom`, `sockit`, `commerz`, `vaulter*` (5) | `P0.3` | `gpt-6.2-sol` | `GPT-6.2-Astra` |
 | `P1.1` | [P1.1-tenant-laravel-scoped-chassis.md](phases/phase-01-tenancy-org-and-legal-entities/P1.1-tenant-laravel-scoped-chassis.md) | `edufy` | `P0.3`, `P0.4` | `gpt-6.2-astra` | `Gemini 4 Neon` |
 | `P1.2` | [P1.2-school-ownership-and-hierarchy-contracts.md](phases/phase-01-tenancy-org-and-legal-entities/P1.2-school-ownership-and-hierarchy-contracts.md) | `edufy` | `P1.1` | `gpt-6.2-sol` | `GPT-6.2-Astra` |
