@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SchoolOrg\Tests\Feature\Reports;
+namespace Contingent\Tests\Feature\Reporting;
 
 use Contingent\Tests\Support\RosterAdmissionFixture;
 use Contingent\Tests\Support\RosterWorld;

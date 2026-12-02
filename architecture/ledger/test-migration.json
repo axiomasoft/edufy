@@ -18797,6 +18797,186 @@
     },
     "files": [
       {
+        "file": "modules/ai/AiCore/tests/Feature/Interactive/ConsentWorkerRecoveryTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "run_id": "accept_runtime_ai2",
+            "application": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/ai2.json",
+            "junit_sha256": "08fcacf09553bb7696654191f64bf21d2565e39d39e6aef379b210e6eb8f8e18"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Lifecycle/AiPartitionMaintenanceTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "run_id": "accept_runtime_ai2",
+            "application": {
+              "passed": 15,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/ai2.json",
+            "junit_sha256": "08fcacf09553bb7696654191f64bf21d2565e39d39e6aef379b210e6eb8f8e18"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/Run/RunRequestBudgetTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "run_id": "accept_runtime_ai2",
+            "application": {
+              "passed": 3,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/ai2.json",
+            "junit_sha256": "08fcacf09553bb7696654191f64bf21d2565e39d39e6aef379b210e6eb8f8e18"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/CanonicalBytePurgeTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "run_id": "accept_runtime_files2",
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/files2.json",
+            "junit_sha256": "8e740eb119199f1a959e7d70a0ebf6c7624cc6c5c63c0c1307e7073729488a22"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/DownloadStreamingTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "run_id": "accept_runtime_files2",
+            "application": {
+              "passed": 7,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/files2.json",
+            "junit_sha256": "8e740eb119199f1a959e7d70a0ebf6c7624cc6c5c63c0c1307e7073729488a22"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/FileRecoveryVerificationTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "run_id": "accept_runtime_files2",
+            "application": {
+              "passed": 15,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/files2.json",
+            "junit_sha256": "8e740eb119199f1a959e7d70a0ebf6c7624cc6c5c63c0c1307e7073729488a22"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Contingent/tests/Feature/Reporting/AttendanceReportRosterConsumerTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "run_id": "s140513985881",
+            "integration": {
+              "passed": 2,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/suite/s140513985881.json",
+            "junit_sha256": "bebcb7947c749e3cc0d2b51749bd02cf08b042d9cd07cfbdae35476fae90063c"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/Journal/tests/Feature/HomeworkDecision/HomeworkEffectRecoveryTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "run_id": "s1411001108912_1",
+            "integration": {
+              "passed": 8,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/suite/s1411001108912/tuple-1.json",
+            "junit_sha256": "4898b45f715775aaa7a5522f70835f4a61820364821f5aa8162157f6de3f523d"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/Tenancy/CalendarDayRlsTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "run_id": "accept_runtime_school",
+            "integration": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/school.json",
+            "junit_sha256": "8817607cea376e6f02b3242a929bb74104c1f9613868e2efa1dfa0eb597fbc40"
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/ai/AiCore/resources/eval/tutor/code_complete.json",
         "status": "moved",
         "runner_results": [],
@@ -41326,7 +41506,7 @@
       },
       {
         "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportRosterConsumerTest.php",
-        "status": "moved",
+        "status": "replaced_by:modules/school/Contingent/tests/Feature/Reporting/AttendanceReportRosterConsumerTest.php",
         "runner_results": [
           {
             "application": {
