@@ -612,8 +612,8 @@ not source tree/Git commit digests.
 The root uses `axiomasoft/chatom: dev-main as 1.0.0` because Messenger currently
 requires `dev-main`, while the candidate transcript adapter requires `^1.0`.
 This is an explicit local test alias, not a release/version compatibility claim.
-Laravel 13.35.0 and Opis 2.6.0 are pinned in this profile. The ordinary declared
-Edufy PostgreSQL 16 environment is not qualified by the PostgreSQL 17 profile.
+Laravel 13.35.0 and Opis 2.6.0 are pinned in this profile. The host checks in this profile cover PostgreSQL 17. Edufy qualifies PostgreSQL 19
+through its service suites.
 
 The passing checks cover installed class origins, a pre-delivery schema prefix
 upgraded to the candidate, schema doctor, rollback/reapply and the adapter
