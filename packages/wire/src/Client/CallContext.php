@@ -33,6 +33,12 @@ final readonly class CallContext
         }
     }
 
+    public function withOperationId(string $operationId): self
+    {
+        return new self($operationId, $this->correlationId, $this->scope, $this->actorCredential, $this->causationId,
+            $this->expectedRevision, $this->reason, $this->deadline, $this->traceparent);
+    }
+
     public function childTraceparent(): string
     {
         $parent = $this->traceparent;

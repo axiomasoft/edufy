@@ -175,6 +175,21 @@ final class ConfiguredAgentRunsTest extends ServiceTestCase
         self::assertInstanceOf(AiAgentRunner::class, app(AgentRunner::class));
     }
 
+    public function test_confirmation_reuses_its_owner_receipt_after_the_request_context_changes(): void
+    {
+        $this->configure();
+        $this->inSchool(function (): void {
+            $operationId = CallContext::uuid();
+            $confirm = fn (string $id) => app()->makeWith(TaskConfirmation::class, ['context' => $this->context('runs.decide')])
+                ->confirm(self::TASK, self::ACTOR, $id);
+            $this->server->plan(['ai.runs.decide' => ['scenario' => 'success', 'data' => ['task_id' => self::TASK, 'status' => 'completed']]]);
+            $confirm($operationId);
+            $this->server->plan(['ai.runs.decide' => ['scenario' => 'success', 'data' => ['task_id' => self::TASK, 'status' => 'rejected']]]);
+            $confirm($operationId);
+            $this->unavailable(fn () => $confirm(CallContext::uuid()), 'wire:contract_violation:unknown');
+        });
+    }
+
     private function configure(): void
     {
         putenv('SCHOOL_AI_URL='.$this->server->endpoint()->baseUrl);

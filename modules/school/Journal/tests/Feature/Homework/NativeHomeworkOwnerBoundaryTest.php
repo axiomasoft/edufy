@@ -209,12 +209,12 @@ final class NativeHomeworkOwnerBoundaryTest extends ServiceTestCase
         });
     }
 
-    public function test_confirm_winner_serializes_reject_on_the_journal_row(): void
+    public function test_confirm_winner_prevents_rejection_before_the_journal_commit(): void
     {
         $this->race('confirm');
     }
 
-    public function test_reject_winner_serializes_confirm_on_the_journal_row(): void
+    public function test_reject_winner_prevents_confirmation_before_the_journal_commit(): void
     {
         $this->race('reject');
     }
@@ -247,12 +247,6 @@ final class NativeHomeworkOwnerBoundaryTest extends ServiceTestCase
             [$submission, $facts] = $this->submission($f);
             OwnerRuntimeFixture::connect();
             self::assertSame('school_runtime', DB::selectOne('SELECT session_user AS login')->login);
-            DB::beginTransaction();
-            if ($winner === 'confirm') {
-                app(ConfirmAiCheck::class)->confirm($submission->id, $f['teacher']->id, '5');
-            } else {
-                app(RejectAiCheck::class)->reject($submission->id, $f['teacher']->id, 'decline');
-            }
             $script = <<<'WORKER'
 require getenv('EDUFY_TEST_APP').'/vendor/autoload.php';
 \Edufy\Testing\ServiceWorker::boot([
@@ -262,12 +256,14 @@ require getenv('EDUFY_TEST_APP').'/vendor/autoload.php';
 \Edufy\Testing\OwnerRuntimeFixture::connect();
 if (\Illuminate\Support\Facades\DB::selectOne('SELECT session_user AS login')->login !== 'school_runtime') { throw new \RuntimeException('Worker is not runtime LOGIN.'); }
 $facts = new \Journal\Tests\Support\HomeworkOwnerFacts($argv[5]);
+$facts->state = $argv[6] === 'confirm' ? 'rejected' : 'completed';
 $facts->bind();
 \Journal\Tests\Support\ScriptedFiles::current();
 \Journal\Tests\Support\ScriptedAccountHistory::current();
 \SchoolOrg\Tests\Support\SchoolPolicy::forEverySchool();
-\Illuminate\Support\Facades\DB::select("SELECT set_config('application_name', 'edufy-native-homework-worker', false)");
+
 app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor(new \Edufy\Kernel\Tenancy\TenantKey('school', $argv[2]), function () use ($argv, $facts): void {
+    $before = \Journal\Domain\Models\Submission::query()->findOrFail($argv[3])->status->value;
     try {
         if ($argv[6] === 'confirm') {
             app(\Journal\Application\Homework\ConfirmAiCheck::class)->confirm($argv[3], $argv[4], '5');
@@ -276,51 +272,39 @@ app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor(new \Edufy\Kernel\Tenanc
         }
         throw new \RuntimeException('Losing command unexpectedly succeeded.');
     } catch (\Journal\Contracts\JournalException $error) {
-        echo json_encode(['login' => 'school_runtime', 'calls' => $facts->calls, 'denied' => $error->getMessage()], JSON_THROW_ON_ERROR);
+        echo json_encode(['login' => 'school_runtime', 'before' => $before, 'calls' => $facts->calls, 'denied' => $error->getMessage()], JSON_THROW_ON_ERROR);
     }
 });
 WORKER;
             $worker = new Process([PHP_BINARY, '-r', $script, dirname(base_path(), 2), $f['school']->id, $submission->id, $f['teacher']->id, $submission->ai_task_id, $winner === 'confirm' ? 'reject' : 'confirm'], base_path(), timeout: 30);
-            $worker->start();
-            try {
-                $blocked = false;
-                $deadline = microtime(true) + 15;
-                do {
-                    DB::select('SELECT pg_stat_clear_snapshot()');
-                    $blocked = DB::selectOne("SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND application_name = 'edufy-native-homework-worker' AND wait_event_type = 'Lock') AS waiting")->waiting;
-                    if ($blocked || ! $worker->isRunning()) {
-                        break;
-                    }
-                    usleep(10000);
-                } while (microtime(true) < $deadline);
-                self::assertTrue($blocked, $worker->getErrorOutput().$worker->getOutput());
-                DB::commit();
-                self::assertSame(0, $worker->wait(), $worker->getErrorOutput());
+            // AI has answered while Journal still contains its previous committed state.
+            $facts->afterCommand = function () use ($worker): void {
+                self::assertSame(0, DB::transactionLevel());
+                $worker->mustRun();
                 $answer = json_decode($worker->getOutput(), true, flags: JSON_THROW_ON_ERROR);
                 self::assertSame('school_runtime', $answer['login']);
+                self::assertSame('ai_checked', $answer['before']);
                 self::assertSame([], $answer['calls']);
                 self::assertNotEmpty($answer['denied']);
-                self::assertCount(1, $facts->calls);
-                $fresh = $submission->fresh();
-                $marks = Mark::query()->where('submission_id', $submission->id)->get();
-                self::assertSame($winner === 'confirm' ? 'returned' : 'teacher_reviewed', $fresh->status->value);
-                self::assertSame($winner === 'confirm' ? $submission->ai_task_id : null, $fresh->ai_task_id);
-                self::assertCount($winner === 'confirm' ? 1 : 0, $marks);
-                if ($winner === 'confirm') {
-                    self::assertSame($marks->first()->id, $fresh->mark_id);
-                    self::assertSame('ai_confirmed', $marks->first()->source->value);
-                    self::assertSame($submission->ai_task_id, $marks->first()->ai_task_id);
-                }
-                self::assertSame([], app(HomeworkIntegrityScan::class)->returnedSubmissionIdsMissingMark());
-                self::assertSame([], app(HomeworkIntegrityScan::class)->brokenAiConfirmedMarkIds());
-            } finally {
-                if (DB::transactionLevel() > 0) {
-                    DB::rollBack();
-                }
-                if ($worker->isRunning()) {
-                    $worker->stop();
-                }
+            };
+            if ($winner === 'confirm') {
+                app(ConfirmAiCheck::class)->confirm($submission->id, $f['teacher']->id, '5');
+            } else {
+                app(RejectAiCheck::class)->reject($submission->id, $f['teacher']->id, 'decline');
             }
+            self::assertCount(1, $facts->calls);
+            $fresh = $submission->fresh();
+            $marks = Mark::query()->where('submission_id', $submission->id)->get();
+            self::assertSame($winner === 'confirm' ? 'returned' : 'teacher_reviewed', $fresh->status->value);
+            self::assertSame($winner === 'confirm' ? $submission->ai_task_id : null, $fresh->ai_task_id);
+            self::assertCount($winner === 'confirm' ? 1 : 0, $marks);
+            if ($winner === 'confirm') {
+                self::assertSame($marks->first()->id, $fresh->mark_id);
+                self::assertSame('ai_confirmed', $marks->first()->source->value);
+                self::assertSame($submission->ai_task_id, $marks->first()->ai_task_id);
+            }
+            self::assertSame([], app(HomeworkIntegrityScan::class)->returnedSubmissionIdsMissingMark());
+            self::assertSame([], app(HomeworkIntegrityScan::class)->brokenAiConfirmedMarkIds());
         });
     }
 }

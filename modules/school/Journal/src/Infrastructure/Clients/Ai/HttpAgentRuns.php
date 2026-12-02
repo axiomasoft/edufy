@@ -79,9 +79,9 @@ final readonly class HttpAgentRuns implements AgentRunCancellation, AgentRunner,
         return $this->read($taskId, 'flags', 'isCancellable')['cancellable'];
     }
 
-    public function confirm(string $taskId, string $actorId): void
+    public function confirm(string $taskId, string $actorId, ?string $operationId = null): void
     {
-        $this->decide($taskId, $actorId, 'confirm', null, 'school.ai.task_confirmation.confirm');
+        $this->decide($taskId, $actorId, 'confirm', null, 'school.ai.task_confirmation.confirm', $operationId);
     }
 
     public function reject(string $taskId, string $actorId, string $reason): void
@@ -111,14 +111,14 @@ final readonly class HttpAgentRuns implements AgentRunCancellation, AgentRunner,
         return $runs[0];
     }
 
-    private function decide(string $taskId, ?string $actorId, string $decision, ?string $reason, string $capability): void
+    private function decide(string $taskId, ?string $actorId, string $decision, ?string $reason, string $capability, ?string $operationId = null): void
     {
         if (! self::uuid($actorId)) {
             throw $this->unavailable($capability, 'forbidden:not_applied');
         }
         $reply = $this->call('runs.decide', [
             'task_id' => $taskId, 'decision' => $decision, 'actor_id' => $actorId, 'reason' => $reason,
-        ], $capability);
+        ], $capability, $operationId);
         $expected = match ($decision) {
             'confirm' => 'completed', 'reject' => 'rejected', 'cancel' => 'cancelled',
         };
@@ -128,7 +128,7 @@ final readonly class HttpAgentRuns implements AgentRunCancellation, AgentRunner,
     }
 
     /** @param array<string, mixed> $payload */
-    private function call(string $purpose, array $payload, string $capability): WireResult
+    private function call(string $purpose, array $payload, string $capability, ?string $operationId = null): WireResult
     {
         $scope = $this->context->scope;
         if ($this->tenant !== null) {
@@ -142,7 +142,8 @@ final readonly class HttpAgentRuns implements AgentRunCancellation, AgentRunner,
             || $this->context->actorCredential === null || trim($this->context->actorCredential) === '') {
             throw $this->unavailable($capability, 'forbidden:not_applied');
         }
-        $reply = $this->client->call('ai.'.$purpose, $payload, $this->context);
+        $context = $operationId === null ? $this->context : $this->context->withOperationId($operationId);
+        $reply = $this->client->call('ai.'.$purpose, $payload, $context);
         if (! $reply->ok()) {
             throw $this->unavailable($capability, $reply->error->value.':'.$reply->outcome->value);
         }

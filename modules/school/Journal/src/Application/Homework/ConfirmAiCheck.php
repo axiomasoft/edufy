@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Journal\Application\Homework;
 
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Wire\Server\JsonCanonicalizer;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\HomeworkDecision\PersistHomeworkDecisionEffect;
 use Journal\Application\Ports\Ai\AgentTaskReader;
@@ -38,19 +39,23 @@ final readonly class ConfirmAiCheck
         if (DB::transactionLevel() > 0) {
             throw new CapabilityUnavailable('school.ai.task_confirmation.confirm', 'ai', 'wire:in_transaction');
         }
-        if (! $this->tasks->isAwaitingConfirmation(taskId: $submission->ai_task_id)) {
+        if (! $this->tasks->isAwaitingConfirmation(taskId: $submission->ai_task_id)
+            && $this->tasks->status(taskId: $submission->ai_task_id) !== 'completed') {
             throw new JournalException('Прогон AI должен ожидать подтверждения.');
         }
 
         $outputBefore = $this->tasks->output(taskId: $submission->ai_task_id);
-        $this->confirmation->confirm(taskId: $submission->ai_task_id, actorId: $actorId);
+        $operation = Uuid::uuid5(Uuid::NAMESPACE_DNS, "jrn.confirm_ai_check:{$submission->school_id}:{$submissionId}:{$submission->ai_task_id}");
+        // A completed task must replay this teacher's exact decision at AI before a lost Journal commit can be recovered.
+        $decision = json_decode(json_encode([$actorId, $value, $feedback, $outputBefore], JSON_THROW_ON_ERROR), flags: JSON_THROW_ON_ERROR);
+        $confirmationId = Uuid::uuid5($operation, JsonCanonicalizer::canonicalize($decision))->toString();
+        $this->confirmation->confirm(taskId: $submission->ai_task_id, actorId: $actorId, operationId: $confirmationId);
 
         $outputAfter = $this->tasks->output(taskId: $submission->ai_task_id);
         if ($outputAfter !== $outputBefore) {
             throw new JournalException('Подтверждение не должно изменять ai_tasks.output.');
         }
 
-        $operation = Uuid::uuid5(Uuid::NAMESPACE_DNS, "jrn.confirm_ai_check:{$submission->school_id}:{$submissionId}:{$submission->ai_task_id}");
         $this->effects->persist(
             schoolId: $submission->school_id, submissionId: $submissionId, actorId: $actorId, aiTaskId: $submission->ai_task_id,
             decisionOperationId: $operation->toString(), decisionKind: 'confirm_ai_check',

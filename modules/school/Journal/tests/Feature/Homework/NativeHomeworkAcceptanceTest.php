@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Journal\Tests\Feature\Homework;
 
 use Carbon\CarbonImmutable;
+use Contingent\Domain\Models\SchoolStaff;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
@@ -155,7 +156,8 @@ final class NativeHomeworkAcceptanceTest extends ServiceTestCase
             $before = $submission->getAttributes();
             $events = OutboxEvent::query()->count();
             $audits = AuditRecord::query()->count();
-            app()->instance(MarkWriter::class, new class(app(MarkWriter::class)) implements MarkWriter
+            $writer = app(MarkWriter::class);
+            app()->instance(MarkWriter::class, new class($writer) implements MarkWriter
             {
                 public function __construct(private MarkWriter $inner) {}
 
@@ -190,6 +192,22 @@ final class NativeHomeworkAcceptanceTest extends ServiceTestCase
             self::assertSame($events, OutboxEvent::query()->count());
             self::assertSame($audits, AuditRecord::query()->count());
             self::assertSame('completed', $facts->state);
+            self::assertCount(1, $facts->calls);
+            app()->instance(MarkWriter::class, $writer);
+            $replacement = CanonicalAccount::factory()->create()->id;
+            SchoolStaff::factory()->create(['school_id' => $f['school']->id, 'user_id' => $replacement, 'position' => 'admin']);
+            foreach ([[$f['teacher']->id, '4'], [$replacement, '5']] as [$actor, $value]) {
+                try {
+                    app(ConfirmAiCheck::class)->confirm($submission->id, $actor, $value);
+                    self::fail('A different decision applied the previous AI confirmation.');
+                } catch (JournalException $error) {
+                    self::assertSame('AI has no confirmation receipt for this operation.', $error->getMessage());
+                    self::assertSame(0, Mark::query()->count());
+                }
+            }
+            app(ConfirmAiCheck::class)->confirm($submission->id, $f['teacher']->id, '5');
+            self::assertSame('returned', $submission->fresh()->status->value);
+            self::assertSame($submission->fresh()->mark_id, Mark::query()->sole()->id);
             self::assertCount(1, $facts->calls);
         });
     }

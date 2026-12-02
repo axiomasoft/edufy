@@ -27,15 +27,7 @@ final readonly class HttpFilesArchiveAttachments implements ArchiveAttachments
     {
         $context = ($this->context)('archive_attachments.archive');
         if ($idempotencyKey !== null) {
-            $context = new CallContext(
-                Uuid::uuid5(Uuid::NAMESPACE_OID, $idempotencyKey)->toString(),
-                $context->correlationId,
-                $context->scope,
-                $context->actorCredential,
-                $context->causationId,
-                $context->expectedRevision,
-                $context->reason,
-            );
+            $context = $context->withOperationId(Uuid::uuid5(Uuid::NAMESPACE_OID, $idempotencyKey)->toString());
         }
 
         $this->must($this->client->call(self::ARCHIVE, [

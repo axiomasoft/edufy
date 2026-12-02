@@ -8,6 +8,7 @@ use Closure;
 use Journal\Application\Ports\Ai\AgentRunCancellation;
 use Journal\Application\Ports\Ai\AgentTaskReader;
 use Journal\Application\Ports\Ai\TaskConfirmation;
+use Journal\Contracts\JournalException;
 
 /** Named component answers, never an AI implementation or proof of remote delivery/authority. */
 final class HomeworkOwnerFacts implements AgentRunCancellation, AgentTaskReader, TaskConfirmation
@@ -15,6 +16,8 @@ final class HomeworkOwnerFacts implements AgentRunCancellation, AgentTaskReader,
     public string $state = 'awaiting_confirmation';
 
     public array $calls = [];
+
+    private ?string $confirmedOperationId = null;
 
     public ?Closure $afterCommand = null;
 
@@ -55,8 +58,15 @@ final class HomeworkOwnerFacts implements AgentRunCancellation, AgentTaskReader,
         return in_array($this->status($taskId), ['queued', 'running', 'awaiting_confirmation'], true);
     }
 
-    public function confirm(string $taskId, string $actorId): void
+    public function confirm(string $taskId, string $actorId, ?string $operationId = null): void
     {
+        if ($operationId !== null && $operationId === $this->confirmedOperationId) {
+            return;
+        }
+        if ($this->state !== 'awaiting_confirmation') {
+            throw new JournalException('AI has no confirmation receipt for this operation.');
+        }
+        $this->confirmedOperationId = $operationId;
         $this->answer('confirm', $taskId, $actorId, 'completed');
     }
 

@@ -10,7 +10,7 @@ use Journal\Application\Ports\Ai\TaskConfirmation;
 /** Foreign capability adapter: calls refuse before IO until the owning protocol is configured. */
 final class AiTaskConfirmation implements TaskConfirmation
 {
-    public function confirm(string $taskId, string $actorId): void
+    public function confirm(string $taskId, string $actorId, ?string $operationId = null): void
     {
         throw new CapabilityUnavailable('school.ai.task_confirmation.confirm', 'ai', 'pending:school.ai.task_confirmation.confirm');
     }

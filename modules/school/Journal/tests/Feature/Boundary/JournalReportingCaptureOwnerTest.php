@@ -176,7 +176,7 @@ final class JournalReportingCaptureOwnerTest extends ServiceTestCase
             $tasks->shouldReceive('output')->twice()->with($ai->ai_task_id)->andReturn(['preview' => ['ai_suggested_value' => '5']]);
             $tasks->shouldReceive('isAttested')->once()->with($ai->ai_task_id)->andReturnTrue();
             $confirmation = Mockery::mock(TaskConfirmation::class);
-            $confirmation->shouldReceive('confirm')->once()->with($ai->ai_task_id, $f['teacher']->id);
+            $confirmation->shouldReceive('confirm')->once()->with($ai->ai_task_id, $f['teacher']->id, Mockery::on(Str::isUuid(...)));
             app()->instance(AgentTaskReader::class, $tasks);
             app()->instance(TaskConfirmation::class, $confirmation);
             $cut = $this->cut();
