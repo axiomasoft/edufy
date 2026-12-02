@@ -108,8 +108,8 @@ $busy = $post();
 $elapsed = (hrtime(true) - $start) / 1_000_000;
 check($elapsed < 250, "Contender took {$elapsed} ms");
 check($busy->status === 409 && $busy->body === [
-    'code' => 'command_in_progress', 'operation_id' => $envelope->operation_id, 'correlation_id' => $envelope->correlation_id,
-    'retryable' => true, 'outcome' => 'unknown', 'details' => [],
+    'code' => 'conflict', 'operation_id' => $envelope->operation_id, 'correlation_id' => $envelope->correlation_id,
+    'retryable' => true, 'outcome' => 'unknown', 'details' => [['reason' => 'command_in_progress']],
 ] && $busy->headers === ['Retry-After' => '1'], 'Unexpected contention response');
 check($rows() === 0 && $effects === 0 && ! $db->inTransaction(), 'Busy attempt left effects or an open transaction');
 

@@ -204,12 +204,15 @@ final class WireKernel
     /** @param list<array{pointer?: string, reason: string}> $details */
     private function error(ErrorCode $code, ?string $operationId, ?string $correlationId, array $details = [], ?Outcome $outcome = null, ?int $retryAfterSeconds = null): WireResponse
     {
+        $wireCode = $code;
         if ($code === ErrorCode::CommandInProgress) {
             $retryAfterSeconds ??= 1;
+            $wireCode = ErrorCode::Conflict;
+            array_unshift($details, ['reason' => $code->value]);
         }
 
         return new WireResponse((int) $code->http(), [
-            'code' => $code->value, 'operation_id' => $operationId, 'correlation_id' => $correlationId,
+            'code' => $wireCode->value, 'operation_id' => $operationId, 'correlation_id' => $correlationId,
             'retryable' => $code->retryable(), 'outcome' => ($outcome ?? $code->defaultOutcome())->value, 'details' => array_slice($details, 0, 50),
         ], $retryAfterSeconds === null ? [] : ['Retry-After' => (string) max(1, $retryAfterSeconds)]);
     }

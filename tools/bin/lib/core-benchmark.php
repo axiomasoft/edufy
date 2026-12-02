@@ -1060,7 +1060,8 @@ function wireContention(int $seed, int $iteration): array
         $busy = $post();
         $latency = elapsed($start);
         $busyWrites = (int) $db->sql('SELECT count(*) FROM benchmark_wire_commands')->fetchColumn();
-        requireCondition($busy->status === 409 && ($busy->body['code'] ?? null) === 'command_in_progress' && $effects === 0,
+        requireCondition($busy->status === 409 && ($busy->body['code'] ?? null) === 'conflict'
+            && ($busy->body['details'][0]['reason'] ?? null) === 'command_in_progress' && $effects === 0,
             'Contended command did not return 409 command_in_progress without effects');
     } finally {
         @fwrite($pipes[0], "release\n");

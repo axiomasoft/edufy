@@ -121,8 +121,8 @@ final class ContractsTest extends WireTestCase
 
     public function test_command_in_progress_envelope_validates(): void
     {
-        $error = (object) ['code' => 'command_in_progress', 'operation_id' => self::uuid(1), 'correlation_id' => self::uuid(2),
-            'retryable' => true, 'outcome' => 'unknown', 'details' => []];
+        $error = (object) ['code' => 'conflict', 'operation_id' => self::uuid(1), 'correlation_id' => self::uuid(2),
+            'retryable' => true, 'outcome' => 'unknown', 'details' => [['reason' => 'command_in_progress']]];
         self::assertSame([], self::catalog()->validator()->validate($error, SchemaValidator::BASE.'_shared/error.schema.json'));
     }
 

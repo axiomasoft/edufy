@@ -375,7 +375,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $this->assertTrue($probe->selectOne('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 6051)) AS acquired', [$lockKey])->acquired);
             $fresh = $this->local($pair, $operation);
             $this->assertStatus(409, $fresh);
-            $this->assertSame('command_in_progress', $fresh['body']['code']);
+            $this->assertSame('conflict', $fresh['body']['code']);
+            $this->assertSame('command_in_progress', $fresh['body']['details'][0]['reason']);
             $this->assertSame('1', $fresh['retry_after']);
             $this->assertTrue($fresh['body']['retryable']);
             $this->assertSame('unknown', $fresh['body']['outcome']);
@@ -395,7 +396,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
             $this->assertTrue($probe->selectOne('SELECT pg_try_advisory_xact_lock(hashtextextended(?, 6051)) AS acquired', [$lockKey])->acquired);
             $busy = $this->local($pair, $operation);
             $this->assertStatus(409, $busy);
-            $this->assertSame('command_in_progress', $busy['body']['code']);
+            $this->assertSame('conflict', $busy['body']['code']);
+            $this->assertSame('command_in_progress', $busy['body']['details'][0]['reason']);
             $this->assertSame('1', $busy['retry_after']);
             $this->assertTrue($busy['body']['retryable']);
             $this->assertSame('unknown', $busy['body']['outcome']);

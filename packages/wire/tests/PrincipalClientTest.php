@@ -67,7 +67,7 @@ final class PrincipalClientTest extends TestCase
     public function test_busy_command_signals_reconciliation_without_an_automatic_retry(): void
     {
         $calls = 0;
-        $mock = new MockHandler([new Response(409, ['Retry-After' => '1'], $this->error('command_in_progress', 'unknown', true))]);
+        $mock = new MockHandler([new Response(409, ['Retry-After' => '1'], $this->error('conflict', 'unknown', true, [['reason' => 'command_in_progress']]))]);
         $wire = $this->wire($mock, $calls, 'commerce');
         $context = new CallContext(self::id(1), self::id(2), ['type' => 'platform', 'owner' => 'commerce',
             'id' => null, 'purpose' => 'reservations.release']);
@@ -120,7 +120,7 @@ final class PrincipalClientTest extends TestCase
         ], $credential);
     }
 
-    private function error(string $code, string $outcome = 'not_applied', bool $retryable = false): string
+    private function error(string $code, string $outcome = 'not_applied', bool $retryable = false, array $details = []): string
     {
         return json_encode([
             'code' => $code,
@@ -128,7 +128,7 @@ final class PrincipalClientTest extends TestCase
             'correlation_id' => self::id(2),
             'retryable' => $retryable,
             'outcome' => $outcome,
-            'details' => [],
+            'details' => $details,
         ], JSON_THROW_ON_ERROR);
     }
 

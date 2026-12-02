@@ -302,7 +302,7 @@ it('fast-fails during capture and recovers after the holder finishes', function 
         $start = hrtime(true);
         $busy = durableWire($operation, 'capture', $body);
         expect(hrtime(true) - $start)->toBeLessThan(250_000_000);
-        $busy->assertStatus(409)->assertHeader('Retry-After', '1')->assertJsonPath('code', 'command_in_progress')
+        $busy->assertStatus(409)->assertHeader('Retry-After', '1')->assertJsonPath('code', 'conflict')->assertJsonPath('details.0.reason', 'command_in_progress')
             ->assertJsonPath('retryable', true)->assertJsonPath('outcome', 'unknown');
         expect(DB::transactionLevel())->toBe(0)
             ->and(DB::table('bil_wire_commands')->where('operation_id', $operation)->count())->toBe(0)

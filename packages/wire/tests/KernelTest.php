@@ -238,8 +238,8 @@ final class KernelTest extends WireTestCase
         foreach ([1, 2] as $attempt) {
             $response = $this->post($kernel, $this->envelope());
             self::assertSame(409, $response->status);
-            self::assertSame(['code' => 'command_in_progress', 'operation_id' => self::uuid(1),
-                'correlation_id' => self::uuid(900), 'retryable' => true, 'outcome' => 'unknown', 'details' => []], $response->body);
+            self::assertSame(['code' => 'conflict', 'operation_id' => self::uuid(1),
+                'correlation_id' => self::uuid(900), 'retryable' => true, 'outcome' => 'unknown', 'details' => [['reason' => 'command_in_progress']]], $response->body);
             self::assertSame(['Retry-After' => '1'], $response->headers);
             self::assertSame($attempt, $calls);
         }
@@ -279,10 +279,10 @@ final class KernelTest extends WireTestCase
         self::assertFalse($inside);
         $acquired = 't';
         $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage('A command in progress has no terminal outcome.');
+        $this->expectExceptionMessage('A retryable response has no terminal outcome.');
         $registry->runCommand('government', self::uuid(1), static function () use ($registry): void {
             $registry->remember('government', self::uuid(1), new StoredOutcome('hash', 409,
-                ['code' => 'command_in_progress'], 'actor:owner'), 1);
+                ['code' => 'conflict', 'retryable' => true], 'actor:owner'), 1);
         });
     }
 

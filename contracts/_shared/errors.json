@@ -45,6 +45,8 @@
     },
     {
       "code": "command_in_progress",
+      "wire_code": "conflict",
+      "reason": "command_in_progress",
       "http": 409,
       "retryable": true,
       "outcome": "unknown",

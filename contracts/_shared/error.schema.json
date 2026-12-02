@@ -22,7 +22,6 @@
         "conflict",
         "stale_revision",
         "idempotency_conflict",
-        "command_in_progress",
         "invalid",
         "rate_limited",
         "unavailable",

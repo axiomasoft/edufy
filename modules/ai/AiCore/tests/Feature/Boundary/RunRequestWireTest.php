@@ -132,7 +132,7 @@ final class RunRequestWireTest extends ServiceTestCase
         try {
             $probe->select('SELECT pg_advisory_xact_lock(hashtextextended(?, 6051))', [hash('sha256', "ai\0content\0".$operation)]);
             $this->wire('runs.request', $payload, $operation)->assertConflict()
-                ->assertJsonPath('code', 'command_in_progress')->assertHeader('Retry-After', '1');
+                ->assertJsonPath('code', 'conflict')->assertJsonPath('details.0.reason', 'command_in_progress')->assertHeader('Retry-After', '1');
         } finally {
             $probe->rollBack();
             DB::purge('run_replay_probe');

@@ -105,8 +105,8 @@ final class PostgresIdempotencyRegistry implements AtomicIdempotencyRegistry
             || $outcome->authorizationBinding === null || $retentionDays < 1) {
             throw new LogicException('Command outcome requires the active atomic command and retained authority binding.');
         }
-        if (($outcome->body['code'] ?? null) === ErrorCode::CommandInProgress->value) {
-            throw new LogicException('A command in progress has no terminal outcome.');
+        if (($outcome->body['retryable'] ?? false) === true) {
+            throw new LogicException('A retryable response has no terminal outcome.');
         }
         $written = ($this->query)('INSERT INTO "'.$this->table.'" (caller_service, operation_id, input_hash, authorization_binding, http_status, response_body, retain_until, created_at)
             VALUES (?, ?::uuid, ?, ?, ?, ?::jsonb, statement_timestamp() + CAST(? AS integer) * interval \'1 day\', statement_timestamp()) RETURNING operation_id', [$caller, $operationId, $outcome->inputHash, $outcome->authorizationBinding, $outcome->status,

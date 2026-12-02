@@ -25,12 +25,12 @@ After current authorization, a fresh command runs `prepare` outside the transact
 An exact retained command runs the optional read-only `observeReplay` callback there.
 Under the command lock, both paths revalidate authority and check the receipt again.
 
-With fast-fail enabled, a held command lock returns HTTP 409 `command_in_progress`,
+With fast-fail enabled, a held command lock returns HTTP 409 `conflict` with reason `command_in_progress`,
 `retryable=true`, `outcome=unknown` and `Retry-After: 1`. This response never enters
 `*_wire_commands`. `WireClient` exposes the delay as `retryAfterSeconds` and makes
 one attempt. The caller can reconcile or retry with the same operation ID.
 Set `WIRE_IDEMPOTENCY_FAIL_FAST=0` during a rolling deployment to retain blocking
-locks until every client understands the new code. Unset it to enable fast-fail.
+locks while rolling out fast-fail. Unset it to enable fast-fail.
 
 Commerce registers this adapter and an owner-local table. Other mutable owners
 still require owner-local atomic registry integration: owner IO/preparation must precede the transaction.

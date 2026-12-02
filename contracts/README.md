@@ -155,10 +155,10 @@ not activate them or replace the legacy `SessionKnowledgePort` binding.
 A command keeps one operation ID and immutable input binding across retries. Another actor or changed input cannot adopt it. The owner registry commits the outcome with its local domain effect, audit and outbox. Owner IO/preparation happens before SQL locks; a network handler must not be wrapped in a registry transaction. Local rollback does not undo another owner commit. Missing providers and unknown authority fail closed.
 
 When another transaction holds the command lock, the owner returns HTTP 409
-`command_in_progress` with `retryable=true`, `outcome=unknown` and `Retry-After: 1`.
+`conflict` with reason `command_in_progress`, `retryable=true`, `outcome=unknown` and `Retry-After: 1`.
 The owner never records this reply in `*_wire_commands`. WireClient exposes the delay
 without retrying. Reuse the same operation ID. During reader-first rollout set
-`WIRE_IDEMPOTENCY_FAIL_FAST=0` until all clients understand the new code, then unset it.
+`WIRE_IDEMPOTENCY_FAIL_FAST=0` to keep blocking locks, then unset it.
 
 Connect failure is not_applied; a timeout or lost/malformed reply is unknown. The client does not retry automatically. Reconcile the same operation before repeating an effect; unknown does not release custody or authorize a new operation. The [error catalogue](_shared/errors.json) defines HTTP/outcome/retryability; client-only errors are never asserted as an owner response.
 

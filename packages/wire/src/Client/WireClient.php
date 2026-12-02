@@ -143,6 +143,9 @@ final class WireClient
         $retryAfter = $seconds === false ? null : $seconds;
         if (is_array($body) && $validator->validate($json, SchemaValidator::BASE.'_shared/error.schema.json') === []) {
             $code = ErrorCode::from($body['code']);
+            if ($code === ErrorCode::Conflict && ($body['details'][0]['reason'] ?? null) === ErrorCode::CommandInProgress->value) {
+                $code = ErrorCode::CommandInProgress;
+            }
             if ($code->http() !== $status) {
                 return WireResult::failure($context->operationId, $status, ErrorCode::ContractViolation, Outcome::Unknown, false, retryAfterSeconds: $retryAfter);
             }
