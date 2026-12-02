@@ -1226,6 +1226,10 @@ function serviceCommand(string $service, string $suite, array $opts): never
             'APP_ROUTES_CACHE' => 'routes-v7.php', 'APP_EVENTS_CACHE' => 'events.php'] as $key => $file) {
             $env[$key] = $storage['root'].'/bootstrap/cache/'.$file;
         }
+        if ($service === 'student' && $suite === 'component'
+            && runProcess(['node', root().'/scripts/build-student-assets.mjs', $storage['root'].'/public/build'], root(), childEnv([])) !== 0) {
+            refuse('Student Vite asset build failed');
+        }
         if ($fixtureOnly) {
             // A schema-less BFF keeps SQL disabled. Only declared companion owners get real PG runtime LOGINs.
             $cluster = pdo($db, 'postgres');

@@ -60,6 +60,9 @@ abstract class ServiceTestCase extends TestCase
 
         $storage = TestResourceGuard::storageRoot();
         $app->useStoragePath($storage);
+        if (is_dir($storage.'/public')) {
+            $app->usePublicPath($storage.'/public');
+        }
         $config = $app['config'];
         $config->set('filesystems.default', 'testing');
         foreach (['testing' => 'app/testing', 'local' => 'app/private', 'public' => 'app/public'] as $disk => $path) {

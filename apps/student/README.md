@@ -42,19 +42,17 @@ only an acknowledged Identity logout is shown as revoked. CSRF/session refresh a
 held proof, requiring an explicit new exchange. Account changes rotate the BFF session. Multiple
 instances/shared session storage and production TLS are rollout qualification work.
 
-Use the existing root Node lock and Vite installation:
+The image build and component suite compile the Student Vite entries from the root npm lock in an isolated directory. To build a distribution directly, run this from the checkout with Node.js 26.13.1 and choose a new output directory.
 
 ```sh
-npm ci --ignore-scripts
-npm run build -- --config apps/student/vite.config.js
-node --check apps/student/resources/js/auth.js
+node scripts/build-student-assets.mjs storage/hybrid/student-dist
 ```
 
 Owning checks are `tools/bin/test service student --suite boot` and `--suite component`
 in the guarded tools environment; host wrapper `tools/bin/suite student` runs these plus the
 service container sweep. Component companion fixtures declare only Identity as a foreign
 runtime app. Student SQL remains disabled, including during owner fixture setup. Identity
-native migrations and writer run under `identity_runtime` on disposable PostgreSQL16.
+native migrations and writer run under `identity_runtime` on disposable PostgreSQL 19.
 `StudentAuthHostTest` uses actual HTTP and a Secure CookieJar on a logical HTTPS origin;
 its terminal transport is explicitly loopback HTTP. This is not production TLS or Chromium E2E.
 `StudentAuthTransportTest` injects explicit pending/unknown/invalid response fixtures and is

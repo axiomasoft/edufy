@@ -18,8 +18,17 @@ RUN ln -sf /dev/stderr /var/log/nginx/error.log \
     && chmod 755 /var/cache/php-opcache
 USER www-data
 
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS node
+FROM runtime AS node-runtime
+USER root
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+USER www-data
+
 # The analysis and fixture runners use bind-mounted source and CLI tools.
-FROM runtime AS tools
+FROM node-runtime AS tools
 USER root
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git jq python3 ripgrep rsync \
@@ -28,7 +37,6 @@ RUN apt-get update \
         > /usr/local/etc/php/conf.d/zzzz-tools.ini
 USER www-data
 
-FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS node
 FROM runtime AS application
 ARG APP_REVISION
 ARG APP_RUNTIME
@@ -42,10 +50,4 @@ COPY --chown=www-data:www-data --from=owner_artifact / /var/www/html/
 USER www-data
 
 # Default target keeps the existing development Compose contract.
-FROM runtime AS development
-USER root
-COPY --from=node /usr/local/bin/node /usr/local/bin/node
-COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
-RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
-    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
-USER www-data
+FROM node-runtime AS development

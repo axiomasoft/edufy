@@ -37,6 +37,7 @@ services:
       COMPOSER_HOME: /app/storage/hybrid/tools/composer-home
       COMPOSER_CACHE_DIR: /app/storage/hybrid/tools/composer-cache
       COMPOSER_MIRROR_PATH_REPOS: '1'
+      npm_config_cache: /app/storage/hybrid/tools/npm-cache
     volumes:
       - type: bind
         source: ..

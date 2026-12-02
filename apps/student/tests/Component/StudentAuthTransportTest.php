@@ -6,6 +6,7 @@ namespace Tests\Component;
 
 use App\Auth\IdentityRelay;
 use Edufy\Testing\ServiceTestCase;
+use Illuminate\Foundation\Vite;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -142,6 +143,11 @@ final class StudentAuthTransportTest extends ServiceTestCase
     public function test_blade_shows_only_auth_controls_and_serves_no_private_bootstrap_payload(): void
     {
         $reply = $this->get('/')->assertOk();
+        foreach (['apps/student/resources/css/auth.css', 'apps/student/resources/js/auth.js'] as $entry) {
+            $url = app(Vite::class)->asset($entry);
+            $reply->assertSee($url, false);
+            self::assertFileExists(public_path(ltrim(parse_url($url, PHP_URL_PATH), '/')));
+        }
         $reply->assertSee('Войдите в учебное пространство')->assertSee('type="password"', false)
             ->assertDontSee('fixture-machine-secret')->assertDontSee('actor_credential');
     }

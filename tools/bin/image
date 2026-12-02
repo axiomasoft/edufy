@@ -166,6 +166,9 @@ function build(string $service, string $tag, array $opts): int
     $copy = static function (string $rel) use ($root, $ctx, $exclude): void {
         @mkdir(dirname("{$ctx}/{$rel}"), 0777, true);
         $extra = str_starts_with($rel, 'apps/') ? ['--exclude=/storage/**', '--include=/storage/', '--exclude=/bootstrap/cache/*.php', '--exclude=/var/private-documentation/'] : [];
+        if ($rel === 'apps/student') {
+            array_push($extra, '--exclude=/public/build/', '--exclude=/public/hot');
+        }
         if (sh(array_merge(['rsync', '-a', '--delete'], $exclude, $extra, ["{$root}/{$rel}/", "{$ctx}/{$rel}/"]), $out) !== 0) {
             fail("image: staging {$rel} failed: {$out}");
         }
@@ -201,6 +204,10 @@ function build(string $service, string $tag, array $opts): int
         @mkdir("{$ctx}/modules/{$service}", 0777, true); // service without modules (admin skeleton); COPY needs the dir
     }
     $copy("apps/{$service}");
+    if ($service === 'student' && sh(['node', $root.'/scripts/build-student-assets.mjs',
+        $ctx.'/apps/student/public/build'], $out, true) !== 0) {
+        fail('image: failed to build Student Vite assets');
+    }
     foreach (['docker/php', 'docker/nginx'] as $assetDir) {
         @mkdir("{$ctx}/{$assetDir}", 0777, true);
         if (sh(['rsync', '-a', '--exclude=Dockerfile', "{$root}/{$assetDir}/", "{$ctx}/{$assetDir}/"], $out) !== 0) {
@@ -294,6 +301,9 @@ function build(string $service, string $tag, array $opts): int
         'tools/bin/lib/image-attestations.php', 'architecture/manifests/image-build-policy.json'];
     if ($service === 'identity') {
         array_push($inputs, 'docs', 'apps/*/service.json', 'modules/*/*/composer.json', 'architecture/manifests/modules.json', 'scripts/build-private-documentation.mjs');
+    }
+    if ($service === 'student') {
+        array_push($inputs, 'package.json', 'package-lock.json', 'scripts/build-student-assets.mjs');
     }
     sh(['git', '-C', $root, 'status', '--porcelain', '--', ...$inputs], $dirty);
     $gitSha = trim((string) $sha).(trim((string) $dirty) !== '' ? '-dirty' : '');
@@ -491,6 +501,19 @@ function inventory(string $service, string $tag, array $opts): int
         $r['classmap'] = is_array($map) ? array_keys($map) : null;
         $r['authoritative'] = str_contains((string) @file_get_contents('/var/www/html/vendor/composer/autoload_real.php'), 'setClassMapAuthoritative(true)');
         foreach (['/var/www/html/.env', '/var/www/html/auth.json', '/var/www/html/.npmrc', '/var/www/html/.private', '/var/www/html/tests', '/var/www/html/phpunit.xml', '/repo'] as $f) { $r['files'][$f] = file_exists($f); }
+        if ($argv[1] === 'student') {
+            $directory = '/var/www/html/public/build/';
+            $manifest = json_decode((string) @file_get_contents($directory.'manifest.json'), true);
+            $r['student_assets'] = ! file_exists('/var/www/html/public/hot');
+            foreach (['css', 'js'] as $type) {
+                $entry = $manifest["apps/student/resources/{$type}/auth.{$type}"] ?? [];
+                $path = $entry['file'] ?? '';
+                if (($entry['isEntry'] ?? null) !== true || ! is_string($path)
+                    || ! preg_match("~^assets/[A-Za-z0-9_-]+[.]{$type}$~D", $path) || ! is_file($directory.$path) || ! filesize($directory.$path)) {
+                    $r['student_assets'] = false;
+                }
+            }
+        }
         $r['package_discover'] = trim((string) @file_get_contents('/var/www/html/var/edufy-build/package-discover.status'));
         try {
             $r['documentation_files'] = inspectPrivateDocumentation($argv[1]);
@@ -520,6 +543,9 @@ function inventory(string $service, string $tag, array $opts): int
         $allowed[$p['name']] = $p['version'];
     }
     $violations = [];
+    if ($service === 'student' && ($data['student_assets'] ?? null) !== true) {
+        $violations[] = 'Student Vite assets are missing or invalid';
+    }
     if (($data['package_discover'] ?? null) !== 'ok') {
         $violations[] = 'Package discovery did not pass';
     }
