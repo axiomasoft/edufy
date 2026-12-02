@@ -55,7 +55,7 @@ function inventory(string $directory): array {
 }
 $snapshot = git($root, ['rev-parse', '--verify', 'HEAD^{commit}']);
 $seed = $tmp.'/seed'; mkdir($seed);
-$paths = ['tools/bin/gate', 'tools/bin/impact', 'tools/bin/lib/workspace.php', 'tools/bin/lib/test-ledger.php', 'architecture/ledger/test-migration.json'];
+$paths = ['tools/bin/gate', 'tools/bin/impact', 'tools/bin/lib/workspace.php', 'tools/bin/lib/impact-shadow.php', 'tools/bin/lib/ast-facts.php', 'tools/bin/lib/test-ledger.php', 'architecture/ledger/test-migration.json'];
 foreach (explode("\n", git($root, ['ls-tree', '-r', '--name-only', $snapshot, '--', 'apps', 'modules'])) as $path) {
     if (preg_match('#^(apps/[^/]+/service\.json|modules/[^/]+/[^/]+/composer\.json)$#D', $path)) { $paths[] = $path; }
 }
@@ -241,7 +241,14 @@ foreach ([['--only=school'], ['--only='], ['--item-base='.$item], ['--item-base=
 $r = gate('full-main', $module, ['--full', '--dry-run']); selection($r, $all, $allModules, true, true);
 $old = gate('full-main-before', $module, ['--full', '--dry-run'], true); selection($old, $all, $allModules, true, true);
 $a = $r['stages']; $b = $old['stages']; sort($a); sort($b); need($a === $b && count(array_filter($a, fn ($s) => str_starts_with($s, 'suites-'))) === count($all), 'full stages lost or duplicated'); ok('original final main full coverage retained, all service suites/negatives/DB');
-need(count($a) === 39 && count($all) === 14, 'full main must retain 39 stages and 14 services'); ok('full main retains 39 stages and 14 services');
+$expectedFull = ['tools-image', 'tools-install', 'workspace', 'contracts', 'ledger', 'pint', 'deptrac', 'static-arch',
+    'locks', 'negatives', 'pgsql', 'pgsql-db', 'db'];
+foreach ($all as $service) {
+    $expectedFull[] = 'isolation-'.$service;
+    $expectedFull[] = 'suites-'.$service;
+}
+sort($expectedFull);
+need($a === $expectedFull && count($all) === 14, 'unexpected full gate stages: '.implode(', ', $a)); ok('full main rebuilds tools and covers all services');
 $clean = fixture('clean');
 foreach ([$clean, $docs] as $i => $d) {
     // main points at the item baseline in this isolated control, removing all prior branch work.
