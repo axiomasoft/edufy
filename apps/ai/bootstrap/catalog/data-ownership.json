@@ -2428,6 +2428,246 @@
       "status": "source_declared",
       "owning_slice": "F03",
       "availability": "source declaration only; no live database inspected or production activation claimed"
+    },
+    {
+      "id": "table:ai_consent_worker_leases",
+      "name": "ai_consent_worker_leases",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "line": 17,
+        "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_consent_worker_leases_pkey",
+      "name": "ai_consent_worker_leases_pkey",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "line": 18,
+        "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_consent_worker_leases_expiry_chk",
+      "name": "ai_consent_worker_leases_expiry_chk",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "line": 24,
+        "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "index:ai_consent_worker_leases_expires_idx",
+      "name": "ai_consent_worker_leases_expires_idx",
+      "kind": "index",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "line": 28,
+        "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "table:ai_partition_maintenance_steps",
+      "name": "ai_partition_maintenance_steps",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 17,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_partition_maintenance_steps_pkey",
+      "name": "ai_partition_maintenance_steps_pkey",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 18,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_part_steps_parent_chk",
+      "name": "ai_part_steps_parent_chk",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 32,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_part_steps_status_chk",
+      "name": "ai_part_steps_status_chk",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 34,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_part_steps_bounds_chk",
+      "name": "ai_part_steps_bounds_chk",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 36,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_part_steps_identity_uniq",
+      "name": "ai_part_steps_identity_uniq",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 38,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "index:ai_part_steps_parent_status_idx",
+      "name": "ai_part_steps_parent_status_idx",
+      "kind": "index",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 42,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "sequence:ai_partition_maintenance_steps_id_seq",
+      "name": "ai_partition_maintenance_steps_id_seq",
+      "kind": "sequence",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 18,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
     }
   ],
   "migrations": [
@@ -3112,6 +3352,52 @@
       "references": [
         "table:ai_sessions"
       ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+      "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_consent_worker_leases",
+        "constraint:ai_consent_worker_leases_pkey",
+        "constraint:ai_consent_worker_leases_expiry_chk",
+        "index:ai_consent_worker_leases_expires_idx"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+      "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_partition_maintenance_steps",
+        "constraint:ai_partition_maintenance_steps_pkey",
+        "constraint:ai_part_steps_parent_chk",
+        "constraint:ai_part_steps_status_chk",
+        "constraint:ai_part_steps_bounds_chk",
+        "constraint:ai_part_steps_identity_uniq",
+        "index:ai_part_steps_parent_status_idx",
+        "sequence:ai_partition_maintenance_steps_id_seq"
+      ],
+      "alters": [],
+      "references": [],
       "candidates": [],
       "up_reachable_methods": [
         "up"

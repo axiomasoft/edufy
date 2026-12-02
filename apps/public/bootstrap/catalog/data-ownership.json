@@ -145,8 +145,8 @@
         {
           "class": "Showcase\\Domain\\Models\\EnrollmentRequest",
           "path": "modules/public/Showcase/src/Domain/Models/EnrollmentRequest.php",
-          "line": 36,
-          "sha256": "d6de97b2df4fa452c47e7a1ba489f401ae61f6f8fb92bb4afc29a1adc6919967"
+          "line": 40,
+          "sha256": "75f7456b9c5820aa1da0b9348b628b5ecc5d27413b90482c2880f2ca654015dc"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",

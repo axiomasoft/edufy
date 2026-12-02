@@ -213,6 +213,10 @@ function check(string $root): array
         $errors[] = 'W3 architecture/manifests/data-ownership.json is missing (owned-table rule cannot run)';
     }
     foreach ((is_file($ownership) ? json_decode((string) file_get_contents($ownership), true)['objects'] ?? [] : []) as $object) {
+        // Integration provides SQL functions to chassis clients while retaining ownership of its tables.
+        if (($object['schema'] ?? null) === 'integration' && ($object['kind'] ?? null) === 'function') {
+            continue;
+        }
         $name = (string) ($object['name'] ?? '');
         if (! in_array($object['owner_service'] ?? null, [null, 'runtime'], true) && preg_match('/^[a-z][a-z0-9]*_[a-z0-9_]+$/', $name) === 1) {
             $ownedTables[$name] = true;

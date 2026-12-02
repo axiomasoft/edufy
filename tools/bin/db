@@ -1701,8 +1701,7 @@ function verify(array $catalog): array
             if (($f['owner'] ?? null) !== role($f['schema'], 'owner')) {
                 $add('V6', "{$f['schema']}.{$f['name']}({$f['args']})", 'owned by '.($f['owner'] ?? '?').', expected '.role($f['schema'], 'owner'));
             }
-            // The built-in diagnostics function can ship before its manifest entry.
-            if (($owners === null && ! $consumerDiagnostics) || ($owners !== null && ! in_array('integration', $owners, true))) {
+            if ($owners === null || ! in_array('integration', $owners, true)) {
                 $add('V1', "{$f['schema']}.{$f['name']}({$f['args']})", 'technical function is not classified as integration');
             }
         } elseif ($service === null) {

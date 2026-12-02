@@ -13205,6 +13205,186 @@
           "sha256": "f5f3f33379b6234f1a35ed1c8ac52c23f748f7863088ee3d5ccb5188afc2e97b"
         }
       ]
+    },
+    {
+      "id": "table:jrn_homework_effects",
+      "name": "jrn_homework_effects",
+      "kind": "table",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 14,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_pkey",
+      "name": "jrn_homework_effects_pkey",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 15,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_decision_kind_chk",
+      "name": "jrn_homework_effects_decision_kind_chk",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 35,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_state_chk",
+      "name": "jrn_homework_effects_state_chk",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 41,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_attempt_count_chk",
+      "name": "jrn_homework_effects_attempt_count_chk",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 47,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_archive_key_chk",
+      "name": "jrn_homework_effects_archive_key_chk",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 53,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "index:jrn_homework_effects_archive_sweep_idx",
+      "name": "jrn_homework_effects_archive_sweep_idx",
+      "kind": "index",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 61,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_school_decision_uniq",
+      "name": "jrn_homework_effects_school_decision_uniq",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 29,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "index:jrn_homework_effects_school_submission_idx",
+      "name": "jrn_homework_effects_school_submission_idx",
+      "kind": "index",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 30,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
     }
   ],
   "migrations": [
@@ -15826,6 +16006,32 @@
         "table:org_public_school_cards",
         "table:org_public_school_card_journal",
         "table:org_public_school_card_commands"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+      "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5",
+      "module": "Journal",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:jrn_homework_effects",
+        "constraint:jrn_homework_effects_pkey",
+        "constraint:jrn_homework_effects_decision_kind_chk",
+        "constraint:jrn_homework_effects_state_chk",
+        "constraint:jrn_homework_effects_attempt_count_chk",
+        "constraint:jrn_homework_effects_archive_key_chk",
+        "index:jrn_homework_effects_archive_sweep_idx",
+        "constraint:jrn_homework_effects_school_decision_uniq",
+        "index:jrn_homework_effects_school_submission_idx"
       ],
       "alters": [],
       "references": [],

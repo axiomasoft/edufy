@@ -12231,8 +12231,8 @@
         {
           "class": "Files\\Domain\\Models\\File",
           "path": "modules/files/Files/src/Domain/Models/File.php",
-          "line": 43,
-          "sha256": "9055eaffcce89c86c53c5426c530926d529b640865e28168dc7ac55ecc0fe122"
+          "line": 48,
+          "sha256": "a9db61457e0fedfb70299033fbc5146ad7aef5cfe1fa3da6dc8f581cc4e41efa"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -19766,8 +19766,8 @@
         {
           "class": "Showcase\\Domain\\Models\\EnrollmentRequest",
           "path": "modules/public/Showcase/src/Domain/Models/EnrollmentRequest.php",
-          "line": 36,
-          "sha256": "d6de97b2df4fa452c47e7a1ba489f401ae61f6f8fb92bb4afc29a1adc6919967"
+          "line": 40,
+          "sha256": "75f7456b9c5820aa1da0b9348b628b5ecc5d27413b90482c2880f2ca654015dc"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
@@ -34678,6 +34678,438 @@
           "sha256": "f5f3f33379b6234f1a35ed1c8ac52c23f748f7863088ee3d5ccb5188afc2e97b"
         }
       ]
+    },
+    {
+      "id": "table:ai_consent_worker_leases",
+      "name": "ai_consent_worker_leases",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "line": 17,
+        "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_consent_worker_leases_pkey",
+      "name": "ai_consent_worker_leases_pkey",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "line": 18,
+        "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_consent_worker_leases_expiry_chk",
+      "name": "ai_consent_worker_leases_expiry_chk",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "line": 24,
+        "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "index:ai_consent_worker_leases_expires_idx",
+      "name": "ai_consent_worker_leases_expires_idx",
+      "kind": "index",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+        "line": 28,
+        "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "table:ai_partition_maintenance_steps",
+      "name": "ai_partition_maintenance_steps",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 17,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_partition_maintenance_steps_pkey",
+      "name": "ai_partition_maintenance_steps_pkey",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 18,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_part_steps_parent_chk",
+      "name": "ai_part_steps_parent_chk",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 32,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_part_steps_status_chk",
+      "name": "ai_part_steps_status_chk",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 34,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_part_steps_bounds_chk",
+      "name": "ai_part_steps_bounds_chk",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 36,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:ai_part_steps_identity_uniq",
+      "name": "ai_part_steps_identity_uniq",
+      "kind": "constraint",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 38,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "index:ai_part_steps_parent_status_idx",
+      "name": "ai_part_steps_parent_status_idx",
+      "kind": "index",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 42,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "sequence:ai_partition_maintenance_steps_id_seq",
+      "name": "ai_partition_maintenance_steps_id_seq",
+      "kind": "sequence",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+        "line": 18,
+        "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "table:jrn_homework_effects",
+      "name": "jrn_homework_effects",
+      "kind": "table",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 14,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_pkey",
+      "name": "jrn_homework_effects_pkey",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 15,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_decision_kind_chk",
+      "name": "jrn_homework_effects_decision_kind_chk",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 35,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_state_chk",
+      "name": "jrn_homework_effects_state_chk",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 41,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_attempt_count_chk",
+      "name": "jrn_homework_effects_attempt_count_chk",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 47,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_archive_key_chk",
+      "name": "jrn_homework_effects_archive_key_chk",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 53,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "index:jrn_homework_effects_archive_sweep_idx",
+      "name": "jrn_homework_effects_archive_sweep_idx",
+      "kind": "index",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 61,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "constraint:jrn_homework_effects_school_decision_uniq",
+      "name": "jrn_homework_effects_school_decision_uniq",
+      "kind": "constraint",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 29,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "index:jrn_homework_effects_school_submission_idx",
+      "name": "jrn_homework_effects_school_submission_idx",
+      "kind": "index",
+      "owner_module": "Journal",
+      "owner_service": "school",
+      "schema": "school",
+      "creator": {
+        "migration_owner": "Journal",
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "target_role": "school_migrator"
+      },
+      "source": {
+        "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+        "line": 30,
+        "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+      },
+      "ownership_basis": "Creating migration in the owning module",
+      "status": "source_declared"
+    },
+    {
+      "id": "function:consumer_diagnostics_v1",
+      "name": "consumer_diagnostics_v1",
+      "kind": "function",
+      "owner_module": null,
+      "owner_service": "integration",
+      "schema": "integration",
+      "creator": {
+        "path": "tools/bin/db"
+      },
+      "status": "source_declared"
     }
   ],
   "migrations": [
@@ -42026,6 +42458,78 @@
         "table:org_public_school_cards",
         "table:org_public_school_card_journal",
         "table:org_public_school_card_commands"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_11_30_000600_add_consent_worker_lease.php",
+      "sha256": "4fae1363a3a16abe72056561d1d3fae6fed18e7b4f390e99f312096f3e88d0ae",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_consent_worker_leases",
+        "constraint:ai_consent_worker_leases_pkey",
+        "constraint:ai_consent_worker_leases_expiry_chk",
+        "index:ai_consent_worker_leases_expires_idx"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/ai/AiCore/database/migrations/2026_11_30_000700_create_ai_partition_maintenance_steps.php",
+      "sha256": "229ccb8c6be4a02a903b5c704f85c02ee693106ddec939fb88c4ea710f8425c4",
+      "module": "AiCore",
+      "service": "ai",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:ai_partition_maintenance_steps",
+        "constraint:ai_partition_maintenance_steps_pkey",
+        "constraint:ai_part_steps_parent_chk",
+        "constraint:ai_part_steps_status_chk",
+        "constraint:ai_part_steps_bounds_chk",
+        "constraint:ai_part_steps_identity_uniq",
+        "index:ai_part_steps_parent_status_idx",
+        "sequence:ai_partition_maintenance_steps_id_seq"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+      "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5",
+      "module": "Journal",
+      "service": "school",
+      "origin": "module",
+      "load_state": "module_discovery",
+      "creates": [
+        "table:jrn_homework_effects",
+        "constraint:jrn_homework_effects_pkey",
+        "constraint:jrn_homework_effects_decision_kind_chk",
+        "constraint:jrn_homework_effects_state_chk",
+        "constraint:jrn_homework_effects_attempt_count_chk",
+        "constraint:jrn_homework_effects_archive_key_chk",
+        "index:jrn_homework_effects_archive_sweep_idx",
+        "constraint:jrn_homework_effects_school_decision_uniq",
+        "index:jrn_homework_effects_school_submission_idx"
       ],
       "alters": [],
       "references": [],

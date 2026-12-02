@@ -333,8 +333,8 @@
         {
           "class": "Files\\Domain\\Models\\File",
           "path": "modules/files/Files/src/Domain/Models/File.php",
-          "line": 43,
-          "sha256": "9055eaffcce89c86c53c5426c530926d529b640865e28168dc7ac55ecc0fe122"
+          "line": 48,
+          "sha256": "a9db61457e0fedfb70299033fbc5146ad7aef5cfe1fa3da6dc8f581cc4e41efa"
         }
       ],
       "ownership_basis": "creating migration module; model corroboration, never prefix",
