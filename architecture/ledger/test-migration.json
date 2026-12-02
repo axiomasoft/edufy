@@ -36092,7 +36092,7 @@
       },
       {
         "file": "modules/school/Contingent/tests/Feature/Boundary/SchoolAudienceWireTest.php",
-        "status": "replaced_by:modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php + modules/school/Contingent/tests/Feature/Boundary/EnrollmentVerifyWireTest.php + modules/school/SchoolOrg/tests/Feature/Boundary/StructureWireTest.php",
+        "status": "replaced_by:modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php + modules/school/Contingent/tests/Feature/Boundary/EnrollmentVerifyWireTest.php + modules/school/SchoolOrg/tests/Integration/Boundary/StructureWireTest.php",
         "runner_results": [],
         "dependency_scan_exempt": true,
         "original_sha256": "238f889ddf6579dacccc4b137167de0320532b9d19b0c411b57d00854084f615"
@@ -40323,9 +40323,21 @@
         "note": "T.2 Journal retained class/org_term inventory: registered before discovery. Explicit SessionAdmissionFixture positives; actual default unavailable, no report authority or historical closure qualification."
       },
       {
-        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/AcademicStructureCaptureOwnerTest.php",
+        "file": "modules/school/SchoolOrg/tests/Integration/Boundary/AcademicStructureCaptureOwnerTest.php",
         "status": "moved",
         "runner_results": [
+          {
+            "run_id": "accept_runtime_schoolorg8int",
+            "integration": {
+              "passed": 13,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/SchoolOrg8-int.json",
+            "junit_sha256": "7ecaebfb52975bb46f06a163e6184e9d8712318bf710b91676b03e3c87f4510e"
+          },
           {
             "integration": {
               "passed": 0,
@@ -40768,9 +40780,21 @@
         "original_sha256": "7823c5e729d6335a667c3ad93a01c1c3c78152961b694cfdb71b2c441f262518"
       },
       {
-        "file": "modules/school/SchoolOrg/tests/Feature/Boundary/StructureWireTest.php",
+        "file": "modules/school/SchoolOrg/tests/Integration/Boundary/StructureWireTest.php",
         "status": "moved",
         "runner_results": [
+          {
+            "run_id": "accept_runtime_schoolorg8int",
+            "integration": {
+              "passed": 6,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/SchoolOrg8-int.json",
+            "junit_sha256": "7ecaebfb52975bb46f06a163e6184e9d8712318bf710b91676b03e3c87f4510e"
+          },
           {
             "application": {
               "passed": 6,
@@ -40945,9 +40969,21 @@
         ]
       },
       {
-        "file": "modules/school/SchoolOrg/tests/Feature/ClassGroupMembershipConcurrencyTest.php",
+        "file": "modules/school/SchoolOrg/tests/Integration/ClassGroupMembershipConcurrencyTest.php",
         "status": "moved",
         "runner_results": [
+          {
+            "run_id": "accept_runtime_schoolorg8int",
+            "integration": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/SchoolOrg8-int.json",
+            "junit_sha256": "7ecaebfb52975bb46f06a163e6184e9d8712318bf710b91676b03e3c87f4510e"
+          },
           {
             "application": {
               "passed": 0,
@@ -41400,9 +41436,21 @@
         ]
       },
       {
-        "file": "modules/school/SchoolOrg/tests/Feature/Reports/AttendanceReportCountsTest.php",
+        "file": "modules/school/SchoolOrg/tests/Integration/Reports/AttendanceReportCountsTest.php",
         "status": "moved",
         "runner_results": [
+          {
+            "run_id": "accept_runtime_schoolorg8int",
+            "integration": {
+              "passed": 1,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            },
+            "binding_mode": "double",
+            "evidence": "storage/hybrid/runtime-review/SchoolOrg8-int.json",
+            "junit_sha256": "7ecaebfb52975bb46f06a163e6184e9d8712318bf710b91676b03e3c87f4510e"
+          },
           {
             "application": {
               "passed": 1,
@@ -46167,7 +46215,7 @@
       "modules/school/Journal/tests/Feature/TermMark/FinalMarkBoundaryTest.php",
       "modules/school/Journal/tests/Feature/TermMark/FinalizeTermTest.php",
       "modules/school/Journal/tests/Feature/TransferLearningFactsTest.php",
-      "modules/school/SchoolOrg/tests/Feature/ClassGroupMembershipConcurrencyTest.php",
+      "modules/school/SchoolOrg/tests/Integration/ClassGroupMembershipConcurrencyTest.php",
       "modules/school/SchoolOrg/tests/Feature/Installation/OnboardSchoolCommandTest.php",
       "modules/school/SchoolOrg/tests/Feature/Models/SchoolOrgSchemaTest.php",
       "modules/school/SchoolOrg/tests/Feature/SchoolEventsTest.php",
@@ -46501,7 +46549,7 @@
         "replacements": [
           "modules/school/Contingent/tests/Feature/Boundary/AudienceWireTest.php",
           "modules/school/Contingent/tests/Feature/Boundary/EnrollmentVerifyWireTest.php",
-          "modules/school/SchoolOrg/tests/Feature/Boundary/StructureWireTest.php"
+          "modules/school/SchoolOrg/tests/Integration/Boundary/StructureWireTest.php"
         ],
         "reason": "P4.1 retires the old HTTP operation; the consolidated owner producer tests cover its surviving behavior."
       },
