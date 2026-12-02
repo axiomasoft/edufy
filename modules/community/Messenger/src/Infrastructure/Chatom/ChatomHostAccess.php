@@ -45,6 +45,11 @@ final readonly class ChatomHostAccess implements AuthenticatedChannelAccess
         private MessengerGate $gate, private ChannelMetaStoreRepository $metadata,
         private ClassStudentReader $classStudents, private ParentRelationshipReader $parentLinks) {}
 
+    public function accountId(): string
+    {
+        return $this->actor()->id;
+    }
+
     public function actor(): ActorRef
     {
         $principal = Auth::guard('principal')->user();
@@ -136,11 +141,11 @@ final readonly class ChatomHostAccess implements AuthenticatedChannelAccess
     /** An assistant identity is visible only inside its current explicitly bound private transcript. */
     public function transcriptMember(ChannelMeta $meta, MessengerChannelRef $channel, ActorRef $viewer, ActorRef $member): bool
     {
-        if (! app()->bound(TranscriptMemberAccess::class)) {
+        if ($viewer->type !== 'account' || $member->type !== 'agentools' || ! app()->bound(TranscriptMemberAccess::class)) {
             return false;
         }
 
-        return app(TranscriptMemberAccess::class)->allows($meta, $channel, $viewer, $member);
+        return app(TranscriptMemberAccess::class)->allows($meta, $channel, $viewer->id, $member->id);
     }
 
     /** @param list<string> $members */

@@ -6,6 +6,8 @@ namespace Messenger\Infrastructure\Chatom;
 
 use Chatom\Documents\Data\MessageDocument;
 use Chatom\Documents\Exceptions\NodePayloadException;
+use InvalidArgumentException;
+use Messenger\Domain\Support\FileReferences;
 
 final class FileReferenceDocument
 {
@@ -13,25 +15,11 @@ final class FileReferenceDocument
      * @return list<array{file_id: string}> */
     public static function normalize(?array $attachments): array
     {
-        $attachments ??= [];
-
-        if (! array_is_list($attachments) || count($attachments) > 10) {
-            throw new NodePayloadException('invalid_file_references');
+        try {
+            return FileReferences::normalize($attachments ?? []);
+        } catch (InvalidArgumentException $exception) {
+            throw new NodePayloadException($exception->getMessage());
         }
-        $refs = [];
-        foreach ($attachments as $attachment) {
-            if (! is_array($attachment)) {
-                throw new NodePayloadException('invalid_file_references');
-            }
-            $ref = FileReferencePayload::fromArray($attachment);
-
-            if (isset($refs[$ref->fileId])) {
-                throw new NodePayloadException('duplicate_file_reference');
-            }
-            $refs[$ref->fileId] = $ref->toArray();
-        }
-
-        return array_values($refs);
     }
 
     /** @param list<array{file_id: string}> $attachments */

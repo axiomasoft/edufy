@@ -20,6 +20,7 @@ use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
+use Messenger\Domain\Support\HeldMessageIdentity;
 use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
 
 /** Channel/held locks, native send/receipt and local release commit share the owning connection. */

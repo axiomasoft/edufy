@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Messenger\Application\Ports\Files\FileReferenceVisibility;
 use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Models\HeldMessage;
+use Messenger\Domain\Support\HeldMessageIdentity;
 
 /** Programmatic approval of one stored proposal; no client deserializer or durable grant cache. */
 final readonly class ApprovedHeldFiles

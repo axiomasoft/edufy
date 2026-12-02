@@ -6,6 +6,8 @@ namespace Messenger\Infrastructure\Chatom;
 
 use Chatom\Documents\Contracts\MessageNodePayload;
 use Chatom\Documents\Exceptions\NodePayloadException;
+use InvalidArgumentException;
+use Messenger\Domain\Support\FileReferences;
 
 final readonly class FileReferencePayload implements MessageNodePayload
 {
@@ -14,12 +16,11 @@ final readonly class FileReferencePayload implements MessageNodePayload
     /** @param array<array-key, mixed> $data */
     public static function fromArray(array $data): self
     {
-        if (array_keys($data) !== ['file_id'] || ! is_string($data['file_id'])
-            || preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $data['file_id']) !== 1) {
-            throw new NodePayloadException('invalid_file_reference');
+        try {
+            return new self(FileReferences::fileId($data));
+        } catch (InvalidArgumentException $exception) {
+            throw new NodePayloadException($exception->getMessage());
         }
-
-        return new self($data['file_id']);
     }
 
     /** @return array{file_id: string} */

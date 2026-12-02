@@ -12,7 +12,7 @@ use Messenger\Application\Ports\Moderation\HeldMessageReports;
 use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
 use Messenger\Domain\Models\HeldMessage;
-use Messenger\Infrastructure\Chatom\HeldMessageIdentity;
+use Messenger\Domain\Support\HeldMessageIdentity;
 use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final class HeldMessageStoreRepository

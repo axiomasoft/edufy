@@ -50,6 +50,7 @@ use Messenger\Domain\Enums\HeldMessageStatus;
 use Messenger\Domain\Enums\HeldMessageVerdict;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
+use Messenger\Domain\Support\HeldMessageIdentity;
 use Messenger\Infrastructure\Clients\Moderation\HttpPrescreenGate;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Messenger\Infrastructure\Persistence\HeldMessageStoreRepository;
