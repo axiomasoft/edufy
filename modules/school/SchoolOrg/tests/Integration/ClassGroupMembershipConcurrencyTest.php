@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SchoolOrg\Tests\Feature;
+namespace SchoolOrg\Tests\Integration;
 
 use Contingent\Contracts\EnrollmentService;
 use Contingent\Domain\Models\EnrollmentOrder;

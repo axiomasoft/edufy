@@ -17,6 +17,8 @@ use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use SchoolOrg\Application\Government\ApplyJurisdictionChanged;
+use SchoolOrg\Contracts\SchoolMembershipData;
+use SchoolOrg\Contracts\SchoolMembershipReader;
 use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
 use SchoolOrg\Contracts\SchoolPermissionReader;
 use SchoolOrg\Domain\Models\School;
@@ -212,6 +214,12 @@ final class JurisdictionChangedTest extends ServiceTestCase
         $school = School::factory()->create();
         $event = $this->event($school->id);
         $actor = (string) Str::uuid7();
+        app()->bindIf(SchoolMembershipReader::class, function (): SchoolMembershipReader {
+            $memberships = $this->createStub(SchoolMembershipReader::class);
+            $memberships->method('inSchool')->willReturn(new SchoolMembershipData(false, false, [], []));
+
+            return $memberships;
+        });
         app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($event, $actor): void {
             $permissions = app(SchoolPermissionReader::class);
             self::assertNull($permissions->roleFor($actor, 'app.contingent.vetting.review'));

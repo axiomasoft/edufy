@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SchoolOrg\Tests\Feature\Boundary;
+namespace SchoolOrg\Tests\Integration\Boundary;
 
 use Closure;
 use Contingent\Domain\Models\SchoolStaff;
@@ -402,7 +402,7 @@ SQL);
     private function worker(string $sql, array $bindings): Process
     {
         $input = ['connection' => DB::connection()->getConfig(), 'sql' => $sql, 'bindings' => $bindings, 'slot' => 'academic'];
-        $worker = new Process([PHP_BINARY, dirname(__DIR__).'/Fixtures/registry-capture-worker.php'], getenv('EDUFY_TEST_APP'),
+        $worker = new Process([PHP_BINARY, dirname(__DIR__, 2).'/Feature/Fixtures/registry-capture-worker.php'], getenv('EDUFY_TEST_APP'),
             ['EDUFY_REGISTRY_CAPTURE_WORKER' => json_encode($input, JSON_THROW_ON_ERROR)], timeout: 30);
         $worker->start();
         $this->processes[] = $worker;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace SchoolOrg\Tests\Feature\Reports;
+namespace SchoolOrg\Tests\Integration\Reports;
 
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\StudentEnrollment;
