@@ -62,7 +62,7 @@ if ($argc === 1) {
             echo "isolation-gate rejects {$label}\n";
         }
         // Even an explicit grant cannot admit tenant-postgres. Unknown Axioma packages fail closed.
-        $pins = EdufyTools\pinnedSubpackages();
+        $pins = EdufyTools\privatePackages();
         $pins['axiomasoft/tenant-postgres'] = ['consumers' => ['ai']];
         mkdir($tmp.'/vendor/composer', 0700, true);
         file_put_contents($tmp.'/composer.lock', json_encode([

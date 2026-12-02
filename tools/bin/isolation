@@ -28,7 +28,6 @@ use PhpParser\ParserFactory;
 
 require_once __DIR__.'/lib/workspace.php';
 require_once __DIR__.'/lib/ast-facts.php';
-require_once __DIR__.'/new-service';
 
 if (realpath($_SERVER['SCRIPT_FILENAME']) !== __FILE__) {
     return;
@@ -113,7 +112,7 @@ $ownerOf = static function (string $class) use ($owners, $service, $id): string 
 $result = ['service' => $id, 'modules' => $service['modules'], 'level' => $level, 'phpstan' => null, 'dependency_analyser' => []];
 
 try {
-    $result['package_allowlist_violations'] = packageAllowlistViolations($app, $id, pinnedSubpackages());
+    $result['package_allowlist_violations'] = packageAllowlistViolations($app, $id, privatePackages());
 } catch (\RuntimeException|\JsonException $exception) {
     fail('isolation: '.$exception->getMessage());
 }

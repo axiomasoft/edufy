@@ -498,29 +498,76 @@ function chassis(): array
     return $out;
 }
 
-/**
- * Pinned private packages (architecture/manifests/private-packages.json): package name => checkout subdir + consumers.
- *
- * @return array<string, array{id: string, name: string, path: string, commit: string, consumers: list<string>}>
- */
+/** Index the effective version and consumer policy of each Composer package. */
 function privatePackages(): array
 {
     $manifest = readJson(root().'/architecture/manifests/private-packages.json');
-    $out = [];
+    $pins = [];
     foreach ($manifest['repositories'] as $repo) {
         foreach ($repo['packages'] as $package) {
-            $out[$package['name']] = [
-                'id' => $repo['id'],
-                'name' => $package['name'],
+            $name = $package['name'];
+            if (array_key_exists('version', $package) && (! is_string($package['version']) || ! preg_match('/^\d+\.\d+\.\d+$/D', $package['version']))) {
+                throw new \RuntimeException("private-packages.json: invalid version for {$name}");
+            }
+            $consumers = array_key_exists('consumers', $package) ? $package['consumers'] : $repo['consumers'];
+            if (! is_array($consumers) || ! array_is_list($consumers)
+                || array_filter($consumers, static fn ($id): bool => ! is_string($id) || ! in_array($id, $repo['consumers'], true)) !== []) {
+                throw new \RuntimeException("private-packages.json: invalid consumers for {$name}");
+            }
+            if (isset($pins[$name])) {
+                throw new \RuntimeException("private-packages.json: duplicate package {$name}");
+            }
+            $pins[$name] = [
                 'path' => rtrim($manifest['checkout_root'], '/').'/'.$repo['id'].'/'.$package['subdir'],
-                'commit' => $repo['commit'],
-                'consumers' => $repo['consumers'],
-                'providers_deferred' => $package['providers_deferred'] ?? [],
+                'version' => $package['version'] ?? INTERNAL_VERSION, 'consumers' => $consumers, 'providers_deferred' => $package['providers_deferred'] ?? [],
             ];
         }
     }
 
-    return $out;
+    return $pins;
+}
+
+/** Follow Composer require edges from the app's chassis and modules, including private-to-private edges. */
+function servicePrivateClosure(string $id, array $service, array $modules, array $chassis, array $pins): array
+{
+    $pending = ['edufy/kernel', 'edufy/runtime', 'edufy/testing'];
+    if ($service['kind'] === 'owner' && is_string($service['db']['schema'] ?? null)) {
+        $pending[] = 'edufy/outbox';
+    }
+    foreach ($service['modules'] as $module) {
+        $composer = $modules[$module]['composer'] ?? [];
+        // Module production requirements and their external test dependencies are promoted to the app root.
+        array_push($pending, ...array_keys($composer['require'] ?? []));
+        array_push($pending, ...array_keys(array_intersect_key($composer['require-dev'] ?? [], $pins)));
+    }
+    $used = [];
+    $visited = [];
+    for ($i = 0; $i < count($pending); $i++) {
+        $name = $pending[$i];
+        if (isset($visited[$name])) {
+            continue;
+        }
+        $visited[$name] = true;
+        if (isset($pins[$name])) {
+            $package = $pins[$name];
+            if (! in_array($id, $package['consumers'], true)) {
+                throw new \RuntimeException("{$name} is not pinned for consumer '{$id}' in architecture/manifests/private-packages.json");
+            }
+            $composer = readJson(root().'/'.$package['path'].'/composer.json');
+            if (($composer['name'] ?? null) !== $name) {
+                throw new \RuntimeException("{$package['path']}/composer.json must declare {$name}");
+            }
+            $used[$name] = $package;
+        } elseif (isset($chassis[$name])) {
+            $composer = $chassis[$name]['composer'];
+        } else {
+            continue;
+        }
+        array_push($pending, ...array_keys($composer['require'] ?? []));
+    }
+    ksort($used);
+
+    return $used;
 }
 
 /** @return array<string, array<mixed>> service id => service.json */

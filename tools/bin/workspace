@@ -120,9 +120,8 @@ function check(string $root): array
     $errors = [];
     $modules = modules();
     $chassis = chassis();
-    require_once __DIR__.'/new-service';
     try {
-        $private = pinnedSubpackages();
+        $private = privatePackages();
     } catch (\RuntimeException|\JsonException $exception) {
         return ['W4 '.$exception->getMessage()];
     }

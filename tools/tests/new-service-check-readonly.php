@@ -225,12 +225,15 @@ try {
     foreach (glob(root().'/modules/community/*/composer.json') as $file) {
         $put(substr($file, strlen(root()) + 1), file_get_contents($file));
     }
-    $target = readJson(root().'/plan/packs-int/examples/manifests/private-packages.target.json');
-    $overlay = array_column($target['repositories_add_or_update'], null, 'id');
     $pins = readJson(root().'/architecture/manifests/private-packages.json');
     $repos = array_column($pins['repositories'], null, 'id');
     $chatom = $repos['chatom'];
-    $chatom['packages'] = $overlay['chatom']['packages'];
+    $chatom['packages'] = [];
+    foreach (['core', 'forum', 'poll', 'voice-message'] as $directory) {
+        $subdir = 'packages/'.$directory;
+        $package = readJson(root().'/.private/chatom/'.$subdir.'/composer.json');
+        $chatom['packages'][] = ['name' => $package['name'], 'subdir' => $subdir, 'version' => '1.0.0'];
+    }
     $fixturePins = ['checkout_root' => '.private', 'repositories' => [$repos['packman'], $chatom]];
     $put('architecture/manifests/private-packages.json', encodeJson($fixturePins));
     foreach ($fixturePins['repositories'] as $repo) {

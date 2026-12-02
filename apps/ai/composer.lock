@@ -12,10 +12,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/agentools-platform/packages/agentools-core",
-                "reference": "79532771b41bba1652a9849ae136ee5ac77a1e1f"
+                "reference": "2286caec913aaf3dca8e45bda0a52f469beb804c"
             },
             "require": {
-                "php": ">=8.4 <8.7"
+                "php": ">=8.3"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.2"
