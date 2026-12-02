@@ -40,7 +40,8 @@ final class WireDeadline
     {
         if ($this->deadline !== null && $conn->transactionLevel() > 0 && $conn->getDriverName() === 'pgsql') {
             $timeout = $this->deadline->sqlStatementTimeoutMs($timeoutClass ?? $this->timeoutClass);
-            $conn->selectOne("SELECT pg_catalog.set_config('statement_timeout', ?, true)", [$timeout.'ms'], useReadPdo: false);
+            // A SELECT here takes a snapshot before the owner can choose its transaction isolation.
+            $conn->statement("SET LOCAL statement_timeout = '{$timeout}ms'");
         }
     }
 }
