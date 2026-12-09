@@ -5,19 +5,22 @@
     "symfony/uid": {
       "versions": [
         "v7.4.21",
-        "v8.1.8"
+        "v8.2.0"
       ],
       "services": {
-        "ai": "v7.4.21"
+        "ai": "v7.4.21",
+        "content": "v7.4.21",
+        "government": "v7.4.21",
+        "identity": "v7.4.21",
+        "moderation": "v7.4.21",
+        "notifications": "v7.4.21",
+        "platform": "v7.4.21",
+        "public": "v7.4.21",
+        "school": "v7.4.21",
+        "student": "v7.4.21"
       },
-      "reason": "N1.3 pinned agentools/sdk at c35c2762 requires symfony/uid ^7.4; Laravel 13 permits this Ai-only graph. Actual compiler consumer and native UUID7 operation-binding checks qualify this subset. Other app locks remain unchanged.",
-      "remove_in": "Incoming AgenTools SDK accepts Symfony uid 8, followed by Ai consumer compatibility qualification"
-    },
-    "brick/math": {
-      "versions": ["0.18.0", "1.0.0"],
-      "services": {"platform": "0.18.0"},
-      "reason": "modules/platform/Platform requires brick/math ^0.18 (constraint taken from the legacy root lock); every other app resolves 1.0.0 through laravel/framework. Moving Platform to ^1.0 is a behaviour change of the owner and is checked with its tests.",
-      "remove_in": "Platform math compatibility migration, validated by owning tests"
+      "reason": "The pinned agentools/sdk requires symfony/uid ^7.4 in AI. The listed app locks use 7.4.21, and Admin, Commerce, Community and Files resolve 8.2.0.",
+      "remove_in": "AgenTools SDK accepts Symfony uid 8 and the listed app locks align on that version"
     }
   }
 }

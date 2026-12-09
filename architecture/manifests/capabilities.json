@@ -151,6 +151,11 @@
       "owner": "admin",
       "reason": "compiled_view_seal_pending"
     },
+    "school.migrations.execute": {
+      "available": true,
+      "owner": "school",
+      "reason": "Owner schema installed by tools/bin/db migrate as school_migrator (search_path = own schema)"
+    },
     "school.business": {
       "available": false,
       "owner": "school",
@@ -1037,19 +1042,19 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.package.sockit": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.business": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.infrastructure.drivers.socialdrivermanager.erase": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.infrastructure.drivers.fakesocialdriver.erase": {
       "available": false,
@@ -1067,19 +1072,19 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.application.groups.groupmembershipgate.authorizeJoin": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.actorresolver.resolve": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.actorresolver.ageBand": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.actorresolver.assertServiceActorGrant": {
       "available": false,
@@ -1087,9 +1092,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.application.resolvers.contourresolver.classAudience": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.resolvers.contourresolver.schoolAudience": {
       "available": false,
@@ -1097,9 +1102,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.application.resolvers.contourresolver.parentIdsForStudents": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.surfaces.archiveclasssurface.execute": {
       "available": false,
@@ -1167,9 +1172,9 @@
       "reason": "Owner integration pending; business protocols are unavailable."
     },
     "community.infrastructure.chatom.chatommessengerdriver.erase": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Chatom subject erasure requires a Platform-authorized request and commits a Messenger completion receipt."
     },
     "community.infrastructure.lifecycle.messengerretentionholdreader.skipReason": {
       "available": false,
@@ -1225,6 +1230,16 @@
       "available": false,
       "owner": "community",
       "reason": "Owner integration pending; business protocols are unavailable."
+    },
+    "community.realtime.authorize_channel": {
+      "available": true,
+      "owner": "community",
+      "reason": "Audience-bound authorization for Community Reverb private and presence subscriptions."
+    },
+    "community.realtime.publish_alert": {
+      "available": true,
+      "owner": "community",
+      "reason": "Durable publish intents in msg_realtime_publish_intents are committed before acknowledging Notifications."
     },
     "community.migrations.execute": {
       "available": true,
@@ -1287,9 +1302,9 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.infrastructure.persistence.moderationrecordstorerepository.hideByModerator": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "The authorized Chatom moderation pipeline writes the Messenger hide record."
     },
     "community.infrastructure.persistence.moderationrecordstorerepository.hiddenByMessageRefs": {
       "available": false,
@@ -1337,9 +1352,9 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.application.bridge.bridgeinbox.ingest": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Community SocKit integration with school-scoped owner authorization."
     },
     "community.application.policies.connectionpolicyresolver.findPolicy": {
       "available": false,
@@ -1402,9 +1417,9 @@
       "reason": "Owner schema and business operation unavailable pending owner integration."
     },
     "community.infrastructure.persistence.heldmessagestorerepository.markReleased": {
-      "available": false,
+      "available": true,
       "owner": "community",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "The authorized Chatom release pipeline commits the held-message release reference."
     },
     "moderation.package.modkit": {
       "available": false,
@@ -1682,9 +1697,24 @@
       "reason": "Owner implementation behind the moderation wire boundary (contracts/moderation/http/v1); foreign collaborators stay explicit CapabilityUnavailable adapters."
     },
     "commerce.package.tariffler": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Pinned Tariffler providers, catalog and commerce-owned schema."
+    },
+    "commerce.billing.billium_cutover_qualification": {
       "available": false,
       "owner": "commerce",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "P5.4 production adapter pending integration acceptance."
+    },
+    "commerce.marketplace.billium_cutover_qualification": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "P5.4 production adapter pending integration acceptance."
+    },
+    "commerce.package_usage.settlement": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce package usage admission and settlement bound to the account writer."
     },
     "commerce.business": {
       "available": false,
@@ -2111,10 +2141,15 @@
       "owner": "commerce",
       "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
+    "commerce.billium.financial_session": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billium financial admission additionally requires independent host authority."
+    },
     "commerce.migrations.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+      "reason": "Commerce owner migrations install Billing and Marketplace objects, including Commerz, mkt_payment_group_allocations, mkt_payment_refund_bindings and mkt_order_line_fulfillments, as commerce_migrator."
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.entriesFor": {
       "available": true,
@@ -2642,9 +2677,9 @@
       "reason": "Package source absent; owning business slice remains unavailable."
     },
     "ai.package.controllm": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "AiCore owns ControLLM metering and rate cards in the ai schema."
     },
     "ai.package.loqum": {
       "available": false,
@@ -3351,6 +3386,11 @@
       "owner": "identity",
       "reason": "owner_grant_scope_pending"
     },
+    "files.migrations.execute": {
+      "available": true,
+      "owner": "files",
+      "reason": "Owner schema installed by tools/bin/db migrate as files_migrator"
+    },
     "files.business": {
       "available": false,
       "owner": "files",
@@ -3360,6 +3400,46 @@
       "available": true,
       "owner": "files",
       "reason": "Owner authorization API is available. Approval binds with files.commit_binding_v1."
+    },
+    "files.commerce_assets.issue_read_grant": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.crm_vault.ensure_folder": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.apply_legal_hold": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.issue_read_grant": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.store_immutable": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.uploads.init": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.documents.verify_integrity": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
+    },
+    "files.drive.nodes.list": {
+      "available": true,
+      "owner": "files",
+      "reason": "Files owner Wire operation is available."
     },
     "files.retention.settings": {
       "available": false,
@@ -3410,6 +3490,11 @@
       "available": true,
       "owner": "notifications",
       "reason": "Recipient ids come from the owner payload. Journal, Clubs and School are not read."
+    },
+    "notifications.realtime.delivery": {
+      "available": true,
+      "owner": "notifications",
+      "reason": "Schedules durable recipient delivery via ntf_realtime_delivery_intents."
     },
     "notifications.events.route": {
       "available": false,
@@ -3665,6 +3750,36 @@
       "available": true,
       "owner": "community",
       "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+    },
+    "commerce.billing_profiles.read": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+    },
+    "commerce.billing_profiles.upsert": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+    },
+    "commerce.quota.delegations.assign": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "commerce.quota.delegations.sublimit": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "commerce.quota.delegations.transfer": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "community.platform.subject_erasure.authorize": {
+      "available": true,
+      "owner": "community",
+      "reason": "Dedicated Platform subject-erasure authorization for the Messenger driver."
     }
   }
 }

@@ -79,6 +79,48 @@ final readonly class PrincipalHandlers
         return new HandlerResult(['result' => $result]);
     }
 
+    public function bindRunDelegations(\Edufy\Wire\Server\HandlerRegistry $handlers): void
+    {
+        $handlers->bind('identity.principals.validate_run_delegation', $this->validateRunDelegation(...));
+        $handlers->bind('identity.principals.delegate_async_run', $this->delegateAsyncRun(...));
+        $handlers->bind('identity.principals.revoke_delegation', $this->revokeDelegation(...), $this->delegationBinding(...));
+    }
+
+    public function validateRunDelegation(OperationRequest $request): HandlerResult
+    {
+        $p = $request->payload;
+        if ($request->caller->service !== 'ai' || $request->scope['type'] !== 'platform') {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        $facts = $this->validate->validateRunDelegation($request->actorCredential ?? '', $p['audience'], $p['school_id'], $p['run_id'], $p['operation']);
+        return new HandlerResult(['result' => $facts ?? throw new WireException(ErrorCode::Forbidden)]);
+    }
+
+    public function delegateAsyncRun(OperationRequest $request): HandlerResult
+    {
+        if ($request->scope['type'] !== 'school' || $request->scope['id'] !== $request->payload['school_id']) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        $grant = $this->validate->delegateAsyncRun($request->actorCredential ?? '', $request->caller->service, $request->payload);
+        return new HandlerResult(['result' => $grant ?? throw new WireException(ErrorCode::Forbidden)]);
+    }
+
+    public function delegationBinding(OperationRequest $request): string
+    {
+        if ($request->caller->service !== 'files' || $request->scope['type'] !== 'school' || ! is_string($request->scope['id'])) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+        return 'files:'.$request->scope['id'].':'.$request->payload['run_id'];
+    }
+
+    public function revokeDelegation(OperationRequest $request): HandlerResult
+    {
+        $this->delegationBinding($request);
+        $result = $this->validate->revokeDelegation($request->payload['delegation_id'], $request->scope['id'],
+            $request->payload['run_id'], $request->caller->service);
+        return new HandlerResult(['result' => $result ?? throw new WireException(ErrorCode::NotFound)]);
+    }
+
     public function resolve(OperationRequest $request): HandlerResult
     {
         // Platform facts only: a foreign or school envelope is refused before any read.

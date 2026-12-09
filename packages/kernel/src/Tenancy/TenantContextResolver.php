@@ -5,23 +5,43 @@ declare(strict_types=1);
 namespace Edufy\Kernel\Tenancy;
 
 use LogicException;
+use UnderflowException;
 
 final class TenantContextResolver implements TenantContext
 {
-    private ?TenantKey $key = null;
+    /** @var list<TenantKey> */
+    private array $stack = [];
+
+    public function push(TenantKey $key): void
+    {
+        $this->stack[] = $key;
+    }
+
+    public function pop(): void
+    {
+        if (array_pop($this->stack) === null) {
+            throw new UnderflowException('tenant_context_stack_empty');
+        }
+    }
+
+    public function depth(): int
+    {
+        return count($this->stack);
+    }
+
+    public function currentOrNull(): ?TenantKey
+    {
+        return $this->stack[array_key_last($this->stack)] ?? null;
+    }
 
     public function key(): TenantKey
     {
-        if ($this->key === null) {
-            throw new LogicException('Школьный или платформенный контекст должен быть задан явно.');
-        }
-
-        return $this->key;
+        return $this->currentOrNull() ?? throw new LogicException('Школьный или платформенный контекст должен быть задан явно.');
     }
 
     public function isPlatform(): bool
     {
-        return $this->key?->isPlatform() ?? false;
+        return $this->currentOrNull()?->isPlatform() ?? false;
     }
 
     public function assertKey(TenantKey $key): void
@@ -34,18 +54,22 @@ final class TenantContextResolver implements TenantContext
 
     public function runFor(TenantKey $key, callable $operation): mixed
     {
-        $previous = $this->key;
-        $this->key = $key;
+        $previous = $this->stack;
+        $this->push($key);
 
         try {
             return $operation();
         } finally {
-            $this->key = $previous;
+            if ($this->stack !== []) {
+                $this->pop();
+            }
+            // Legacy operations may call clear() while the temporary key is installed.
+            $this->stack = $previous;
         }
     }
 
     public function clear(): void
     {
-        $this->key = null;
+        $this->stack = [];
     }
 }

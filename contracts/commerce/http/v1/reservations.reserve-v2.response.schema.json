@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.reserve-v2.response.schema.json",
+  "title": "commerce.reservations.reserve_v2 response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "reservation_id",
+            "lease_expires_at",
+            "state",
+            "snapshot_id",
+            "state_version",
+            "fence",
+            "granted_credits_minor",
+            "max_allowed_credits_minor",
+            "included_max_minor",
+            "billable_max_minor",
+            "hard_stop",
+            "overage_ux_mode",
+            "financial_owner",
+            "funding_sources"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "lease_expires_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "state": {
+              "enum": [
+                "held",
+                "dispatching",
+                "pending_reconciliation",
+                "settled",
+                "released",
+                "expired"
+              ]
+            },
+            "snapshot_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "state_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "granted_credits_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "max_allowed_credits_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "included_max_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "billable_max_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+            },
+            "hard_stop": {
+              "type": "boolean"
+            },
+            "overage_ux_mode": {
+              "enum": [
+                "hard_stop",
+                "prompt_topup",
+                "postpaid",
+                "request_ministry_quota"
+              ]
+            },
+            "financial_owner": {
+              "enum": [
+                "legacy",
+                "tariffler"
+              ]
+            },
+            "funding_sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "pool_id",
+                  "role",
+                  "reserved_minor"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "pool_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "role": {
+                    "enum": [
+                      "primary_included",
+                      "secondary_topup",
+                      "postpaid_overage"
+                    ]
+                  },
+                  "reserved_minor": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

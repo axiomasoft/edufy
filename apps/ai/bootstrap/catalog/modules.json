@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "0745ddb97c7e077517ffc04d097fa72298ce9aad38a911612488317559a59a8c",
+    "sha256": "bef8ee5b2698d2475066fff0230e384dc62fa459b5ce7dc38a9e61eea56ae8a0",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -25,7 +25,8 @@
         "Billing"
       ],
       "owns_prefixes": [
-        "tch_"
+        "tch_",
+        "cllm_"
       ],
       "owns_tables": [
         "ai_privacy_review_resolutions",
@@ -45,7 +46,15 @@
         "ai_wire_commands",
         "ai_run_request_admissions",
         "ai_run_intents",
-        "ai_run_executions"
+        "ai_run_executions",
+        "cllm_rate_cards",
+        "cllm_credit_policies",
+        "cllm_policy_accounts",
+        "cllm_metering_records",
+        "cllm_external_effect_intents",
+        "cllm_reconciliation_events",
+        "ai_consent_worker_leases",
+        "ai_partition_maintenance_steps"
       ],
       "not_owned": [],
       "packages": [

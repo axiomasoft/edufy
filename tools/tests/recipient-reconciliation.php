@@ -101,7 +101,7 @@ $append = static function (PDO $db, string $producer, string $name, string $keys
 [$exit, $roleJson, $err] = $command(['roles']);
 $check($exit === 0, 'planned LOGIN inventory is available: '.$err);
 $roles = json_decode($roleJson, true, flags: JSON_THROW_ON_ERROR)['roles'];
-$allowed = ['school_maintenance', 'government_maintenance', 'moderation_maintenance'];
+$allowed = ['school_maintenance', 'government_maintenance', 'moderation_maintenance', 'commerce_maintenance'];
 $truth = static fn (mixed $value): bool => in_array($value, [true, 't', '1', 1], true);
 // Resolve as admin so LOGINs without schema USAGE can inspect the exact function's ACL by OID.
 $functionOid = (int) $admin->query("SELECT 'integration.reconcilerecipients(text,text,integer,text[],boolean)'::regprocedure::oid")->fetchColumn();
@@ -148,6 +148,23 @@ foreach ($roles as $role) {
     $as = null;
 }
 
+// The first publication pins the owner registry and creates a pending Commerce delivery.
+foreach ([
+    ['school', 'Contingent', 'contingent.school_enrollment.closed'],
+    ['school', 'SchoolOrg', 'school.billing_profile.changed'],
+    ['government', 'Government', $jurisdiction],
+] as [$service, $module, $name]) {
+    $registry = json_decode(file_get_contents(__DIR__."/../../modules/{$service}/{$module}/resources/events-registry.json"), true, flags: JSON_THROW_ON_ERROR);
+    $entry = array_find($registry['events'], static fn (array $event): bool => $event['name'] === $name && $event['schema_version'] === 1);
+    $admin->beginTransaction();
+    $admin->exec("SET LOCAL SESSION AUTHORIZATION {$service}_runtime");
+    $append($admin, explode('.', $name)[0], $name, '{'.implode(',', $entry['subscribers']).'}', 1);
+    $admin->exec('RESET SESSION AUTHORIZATION');
+    $check((int) $admin->query("SELECT count(*) FROM integration.deliveries WHERE consumer_key = 'commerce.tariffler_authority' AND state = 'pending'")->fetchColumn() === 1,
+        $name.' creates a pending Commerce authority delivery');
+    $admin->rollBack();
+}
+
 // Both empty catalogs stay empty, including an explicitly requested apply.
 $empty = $cli('school', 'analytics', $facts, [$factKey]);
 $emptyApply = $cli('government', 'gov', $jurisdiction, [$projection], ['--apply']);
@@ -165,10 +182,12 @@ $history = $historicalState();
 [$exit, , $err] = $command(['provision']);
 $check($exit === 0 && $catalog() === $before && $historicalState() === $history, 'provisioning installs idempotently without reconciling data: '.$err);
 
-// Exercise all six existing rollout rows directly, including both Government keys and every Moderation version.
+// Exercise each authorized producer/name/version and its allowed recipients.
 $cases = [
     ['school', 'analytics', $facts, 1, [$factKey]],
-    ['government', 'gov', $jurisdiction, 1, [$recalculate, $projection]],
+    ['government', 'gov', $jurisdiction, 1, ['commerce.tariffler_authority', $recalculate, $projection]],
+    ['school', 'contingent', 'contingent.school_enrollment.closed', 1, ['commerce.tariffler_authority']],
+    ['school', 'school', 'school.billing_profile.changed', 1, ['commerce.tariffler_authority']],
     ['moderation', 'moderation', 'moderation.sanction.issued', 2, ['contingent.staff_sanctions']],
     ['moderation', 'moderation', 'moderation.sanction.revoked', 1, ['contingent.staff_sanctions']],
     ['moderation', 'moderation', 'moderation.sanction.expired', 1, ['contingent.staff_sanctions']],
@@ -176,7 +195,7 @@ $cases = [
 ];
 $seed = $admin->prepare("INSERT INTO integration.catalog (producer, name, version, recipients, status) VALUES (?, ?, ?, '{}'::text[], 'active')");
 foreach ($cases as [$service, $producer, $name, $version, $requested]) {
-    if ($service === 'moderation') {
+    if (! in_array($name, [$facts, $jurisdiction], true)) {
         $seed->execute([$producer, $name, $version]);
     }
 }
@@ -305,4 +324,23 @@ $check($config['owner'] === 'integration_owner' && $truth($config['prosecdef']) 
     && $config['result'] === 'jsonb' && (int) $config['defaults'] === 1 && $config['default_expr'] === 'false',
     'reconciliation retains a dedicated definer owner and trusted search path');
 $refuse(fn () => $school->query('SELECT * FROM integration.catalog'), '42501', 'runtime still cannot access catalog tables');
+
+$commerce = $login('commerce_runtime');
+$commerceOperator = $operator('commerce');
+foreach ([
+    ['commerce', 'commerce.order.paid'],
+    ['commerce', 'commerce.subscription.changed'],
+    ['billing', 'billing.invoice.issued'],
+] as $offset => [$producer, $name]) {
+    $legacy = 100 + 2 * $offset;
+    $append($commerce, $producer, $name, '{}', $legacy);
+    $check($keys($legacy) === [], "{$name} initially has a pinned empty catalog");
+    $check($cli('commerce', $producer, $name, ['notify.route_event'], ['--apply'])['added'] === ['notify.route_event'],
+        "{$name} can add Notifications through the Commerce maintenance login");
+    $append($commerce, $producer, $name, '{}', $legacy + 1);
+    $check($keys($legacy) === [] && $keys($legacy + 1) === ['notify.route_event'],
+        "{$name} reconciliation only changes future delivery");
+}
+$refuse(fn () => $reconcile($commerceOperator, 'billing', 'billing.invoice.issued', '{notify.other}', true),
+    '22023', 'Commerce maintenance cannot attach an unapproved subscriber');
 echo 'recipient reconciliation: '.$passed.' pass'.PHP_EOL;

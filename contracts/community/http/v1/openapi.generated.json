@@ -51,6 +51,94 @@
                 "x-edufy-timeout-class": "default"
             }
         },
+        "/internal/v1/realtime/authorize-channel": {
+            "post": {
+                "operationId": "community.realtime.authorize_channel",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "realtime.authorize_channel.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "realtime.authorize_channel.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "query",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
+        "/internal/v1/realtime/publish-alert": {
+            "post": {
+                "operationId": "community.realtime.publish_alert",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "realtime.publish_alert.request.schema.json"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "realtime.publish_alert.response.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Success"
+                    },
+                    "default": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../_shared/error.schema.json"
+                                }
+                            }
+                        },
+                        "description": "Error"
+                    }
+                },
+                "x-edufy-consumers": [
+                    "notifications/Notifications"
+                ],
+                "x-edufy-idempotency-retention-days": 7,
+                "x-edufy-idempotent": true,
+                "x-edufy-kind": "command",
+                "x-edufy-status": "active",
+                "x-edufy-timeout-class": "default"
+            }
+        },
         "/internal/v1/visibility/check": {
             "post": {
                 "operationId": "community.visibility.check",

@@ -74,7 +74,6 @@ final class WireKernel
         }
         /** @var string $operationId */
         $fingerprint = InputFingerprint::forWireEnvelope($op->id, $json, $envelope);
-        $hash = $fingerprint->forStorage();
         $handler = $this->handlers->handler($op->id);
         if ($handler === null) {
             return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
@@ -82,30 +81,8 @@ final class WireKernel
         $request = new OperationRequest($op, $caller, $operationId, (string) $correlationId, $envelope['causation_id'] ?? null,
             $envelope['actor_credential'] ?? null, $envelope['scope'], $envelope['expected_revision'] ?? null, $envelope['reason'] ?? null,
             is_array($envelope['payload']) ? $envelope['payload'] : [], fingerprint: $fingerprint);
-        $binding = null;
-        $stored = null;
         try {
-            if ($op->isCommand()) {
-                $binding = $this->handlers->authorizationBinding($request);
-                if ($binding === null || $binding === '') {
-                    return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
-                }
-                $stored = self::initialOutcome($this->registry, $request);
-                if ($stored === null) {
-                    $this->handlers->prepareCommand($request, $hash, $binding);
-                } else {
-                    $refusal = $this->replayRefusal($stored, $fingerprint, $binding);
-                    if ($refusal !== null) {
-                        return $this->error($refusal, $operationId, $correlationId);
-                    }
-                    $this->handlers->observeReplay($request, $hash, $binding);
-                }
-            }
-            $execute = fn (): WireResponse => $this->dispatch($op, $request, $fingerprint, $binding, $handler, $stored !== null);
-
-            return $op->isCommand() && $this->registry instanceof AtomicIdempotencyRegistry
-                ? $this->registry->runCommand($caller->service, $operationId, $execute)
-                : $execute();
+            return $this->handlers->inScope($request, fn () => $this->handleInScope($request, $fingerprint, $handler));
         } catch (WireException $error) {
             return $this->error($error->error, $operationId, $correlationId, $error->details, $error->outcome, $error->retryAfterSeconds);
         } catch (Throwable $error) {
@@ -113,6 +90,38 @@ final class WireKernel
 
             return $this->error(ErrorCode::Unavailable, $operationId, $correlationId, [], $op->isCommand() ? Outcome::Unknown : Outcome::NotApplied);
         }
+    }
+
+    /** @param callable(OperationRequest): HandlerResult $handler */
+    private function handleInScope(OperationRequest $request, InputFingerprint $fingerprint, callable $handler): WireResponse
+    {
+        $correlationId = $request->correlationId;
+        $op = $request->operation;
+        $operationId = $request->operationId;
+        $hash = $fingerprint->forStorage();
+        $binding = null;
+        $stored = null;
+        if ($op->isCommand()) {
+            $binding = $this->handlers->authorizationBinding($request);
+            if ($binding === null || $binding === '') {
+                return $this->error(ErrorCode::NotImplemented, $operationId, $correlationId);
+            }
+            $stored = self::initialOutcome($this->registry, $request);
+            if ($stored === null) {
+                $this->handlers->prepareCommand($request, $hash, $binding);
+            } else {
+                $refusal = $this->replayRefusal($stored, $fingerprint, $binding);
+                if ($refusal !== null) {
+                    return $this->error($refusal, $operationId, $correlationId);
+                }
+                $this->handlers->observeReplay($request, $hash, $binding);
+            }
+        }
+        $execute = fn (): WireResponse => $this->dispatch($op, $request, $fingerprint, $binding, $handler, $stored !== null);
+
+        return $op->isCommand() && $this->registry instanceof AtomicIdempotencyRegistry
+            ? $this->registry->runCommand($request->caller->service, $operationId, $execute)
+            : $execute();
     }
 
     /** @param callable(OperationRequest): HandlerResult $handler */
@@ -150,7 +159,13 @@ final class WireKernel
             }
 
             return $response;
+        } catch (RetryableTransactionException $e) {
+            throw $e;
         } catch (Throwable $e) {
+            if ($this->registry instanceof RetryableAtomicIdempotencyRegistry && $op->isCommand()
+                && ($retryable = RetryableTransactionException::fromThrowable($e)) !== null) {
+                throw $retryable;
+            }
             $this->report('wire.handler_failed', ['operation' => $op->id, 'caller' => $caller->service, 'exception' => $e::class]);
 
             return $this->error(ErrorCode::Unavailable, $operationId, $correlationId, [], $op->isCommand() ? Outcome::Unknown : Outcome::NotApplied);

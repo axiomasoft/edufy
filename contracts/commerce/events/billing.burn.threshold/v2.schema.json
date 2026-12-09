@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/billing.burn.threshold/v2.schema.json",
+  "title": "billing.burn.threshold",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "billing.burn.threshold"
+    },
+    "version": {
+      "const": 2
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "account_ref",
+        "window_id",
+        "threshold_percent",
+        "granted_minor",
+        "consumed_minor",
+        "overage_ux_mode",
+        "account_id",
+        "period_start",
+        "percent_used",
+        "grant_amount",
+        "consumed_amount"
+      ],
+      "properties": {
+        "account_ref": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "window_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "threshold_percent": {
+          "enum": [
+            80,
+            95,
+            100
+          ]
+        },
+        "granted_minor": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "consumed_minor": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,37})$"
+        },
+        "overage_ux_mode": {
+          "enum": [
+            "hard_stop",
+            "prompt_topup",
+            "postpaid",
+            "request_ministry_quota"
+          ]
+        },
+        "account_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "period_start": {
+          "type": "string",
+          "format": "date"
+        },
+        "percent_used": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]+$"
+        },
+        "grant_amount": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]+$"
+        },
+        "consumed_amount": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]+$"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "billing.burn.threshold",
+      "version": 2,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "account_ref": "01920000-0000-7000-8000-00000000e001",
+        "window_id": "01920000-0000-7000-8000-00000000e001",
+        "threshold_percent": 80,
+        "granted_minor": "10000",
+        "consumed_minor": "8000",
+        "overage_ux_mode": "hard_stop",
+        "account_id": "01920000-0000-7000-8000-00000000e001",
+        "period_start": "2026-10-01",
+        "percent_used": "80.0000",
+        "grant_amount": "1.0000",
+        "consumed_amount": "0.8000"
+      }
+    }
+  ]
+}

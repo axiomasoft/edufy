@@ -43,7 +43,7 @@ final class VoiceContinuityController
 
     public function submitUtterance(Request $request, string $sessionId): JsonResponse
     {
-        $allowed = ['operation_id', 'school_id', 'input_key', 'input_item_id', 'audio_hash', 'final_segments', 'is_interim', 'auth_revision', 'context_revision'];
+        $allowed = ['operation_id', 'school_id', 'input_key', 'input_item_id', 'audio_hash', 'final_segments', 'is_interim', 'auth_revision', 'context_revision', 'service_context'];
         if ($guard = $this->precheck($request, [], allowBody: true, allowedBodyKeys: $allowed)) {
             return $guard;
         }
@@ -64,13 +64,15 @@ final class VoiceContinuityController
         $isInterim = (bool) $request->input('is_interim', false);
         $authRevision = (int) $request->input('auth_revision', 1);
         $contextRevision = (int) $request->input('context_revision', 1);
+        $serviceContext = $request->input('service_context', 'school_lesson');
 
         if (! is_string($operationId) || ! Str::isUuid($operationId)
             || ! is_string($schoolId) || ! Str::isUuid($schoolId)
             || ! is_string($inputKey) || trim($inputKey) === ''
             || ! is_string($inputItemId) || trim($inputItemId) === ''
             || ! is_string($audioHash) || preg_match('/^sha-256:[0-9a-f]{64}$/', $audioHash) !== 1
-            || ! is_array($finalSegments) || $finalSegments === []) {
+            || ! is_array($finalSegments) || $finalSegments === []
+            || ! in_array($serviceContext, ['school_lesson', 'home_homework'], true)) {
             return $this->reply('invalid_input', 422, ['reason' => 'invalid_voice_utterance_envelope']);
         }
         if ($isInterim) {
@@ -86,6 +88,9 @@ final class VoiceContinuityController
             'auth_revision' => $authRevision,
             'context_revision' => $contextRevision,
         ];
+        if ($serviceContext === 'home_homework') {
+            $payload['service_context'] = $serviceContext;
+        }
         $digest = hash('sha256', json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 
         $result = $this->relay->submitVoiceUtterance($proof, $sessionId, $operationId, $payload, $digest);

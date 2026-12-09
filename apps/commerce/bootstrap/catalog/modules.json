@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "0745ddb97c7e077517ffc04d097fa72298ce9aad38a911612488317559a59a8c",
+    "sha256": "bef8ee5b2698d2475066fff0230e384dc62fa459b5ce7dc38a9e61eea56ae8a0",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -24,12 +24,17 @@
         "Identity"
       ],
       "owns_prefixes": [
-        "bil_"
+        "bil_",
+        "billium_",
+        "trf_"
       ],
-      "owns_tables": [],
+      "owns_tables": [
+        "bil_reservation_routing"
+      ],
       "not_owned": [],
       "packages": [
-        "Tariffler"
+        "Tariffler",
+        "Billium"
       ],
       "service": "commerce",
       "schema": "commerce",
@@ -61,11 +66,14 @@
         "Files"
       ],
       "owns_prefixes": [
-        "mkt_"
+        "mkt_",
+        "cmz_"
       ],
       "owns_tables": [],
       "not_owned": [],
-      "packages": [],
+      "packages": [
+        "Commerz"
+      ],
       "service": "commerce",
       "schema": "commerce",
       "process_roles": [

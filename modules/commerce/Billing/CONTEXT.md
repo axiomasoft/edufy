@@ -73,23 +73,33 @@ Owns `bil_*` tables.
 <!-- generated:contracts -->
 ## Public commands
 
+- `commerce.billing_profiles.upsert`
+- `commerce.payments.reconcile`
 - `commerce.reservations.capture`
 - `commerce.reservations.release`
 - `commerce.reservations.renew`
 - `commerce.reservations.reserve`
+- `commerce.reservations.reserve_v2`
 
 ## Public queries
 
+- `commerce.billing_profiles.read`
 - `commerce.credit_accounts.resolve`
+- `commerce.documents.list`
 - `commerce.entitlements.check`
+- `commerce.entitlements.check_many`
 - `commerce.ledger.read`
+- `commerce.reservations.budget_preview`
 - `commerce.reservations.status`
+- `commerce.reservations.status_v2`
 
 ## Published events
 
 - `billing.balance.low`
 - `billing.burn.threshold`
 - `billing.chain.break`
+- `billing.invoice.issued`
+- `billing.overage.billed`
 - `billing.reservation.expired`
 
 ## Consumed contracts

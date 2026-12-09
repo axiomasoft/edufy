@@ -7,6 +7,8 @@ namespace Files\Application\Prepare;
 use Carbon\CarbonImmutable;
 use Files\Application\Permissions\ObjectPermission;
 use Files\Application\ScopeTenant;
+use Files\Application\Downloads\DownloadDenied;
+use Files\Application\Downloads\ServeReceipt;
 use Files\Domain\Models\File;
 use Files\Domain\Models\PreparedAttachment;
 use Files\Domain\Models\PreparedAttachmentFile;
@@ -87,18 +89,14 @@ final readonly class PrepareAttachments
                         $existing->forceFill(['status_input_hash' => $statusInputHash])->save();
                     }
 
+                    $this->versions($fileVersionIds, $scopeType, $scopeId);
                     return $existing;
                 }
                 $orderedIds = array_values($fileVersionIds);
-                $files = File::query()->whereIn('id', $orderedIds)->get()->keyBy(
-                    static fn (File $file): string => strtolower((string) $file->id),
-                );
+                $files = $this->versions($orderedIds, $scopeType, $scopeId);
                 $rows = [];
                 foreach ($orderedIds as $position => $fileVersionId) {
                     $file = $files->get(strtolower((string) $fileVersionId));
-                    if (! $file instanceof File || $file->sha256 === null) {
-                        throw new PrepareRejected('missing_version');
-                    }
                     $rows[] = [
                         'id' => (string) Str::uuid7(),
                         'file_version_id' => $file->id,
@@ -129,5 +127,25 @@ final readonly class PrepareAttachments
                 return $prepared;
             });
         });
+    }
+
+    /** @param list<string> $ids */
+    private function versions(array $ids, string $scopeType, ?string $scopeId): \Illuminate\Support\Collection
+    {
+        $files = File::query()->whereIn('id', $ids)->orderBy('id')->sharedLock()->get()->keyBy('id');
+        if ($files->count() !== count($ids)) {
+            throw new PrepareRejected('missing_version');
+        }
+        foreach ($files as $file) {
+            if ($file->sha256 === null) {
+                throw new PrepareRejected('missing_version');
+            }
+            try {
+                ServeReceipt::requireClean($file, $scopeType, $scopeId);
+            } catch (DownloadDenied $error) {
+                throw new PrepareRejected($error->reason);
+            }
+        }
+        return $files;
     }
 }

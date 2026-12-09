@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.renew-v2.response.schema.json",
+  "title": "commerce.reservations.renew_v2 response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "reservation_id",
+            "lease_expires_at",
+            "state_version",
+            "fence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "lease_expires_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "state_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "fence": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

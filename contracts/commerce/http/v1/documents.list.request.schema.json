@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/documents.list.request.schema.json",
+  "title": "commerce.documents.list request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "billing_account_ref",
+        "document_types",
+        "period_from",
+        "period_to",
+        "cursor",
+        "limit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "billing_account_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "document_types": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "invoice",
+              "act",
+              "upd",
+              "credit_note",
+              "correction"
+            ]
+          }
+        },
+        "period_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "period_to": {
+          "type": "string",
+          "format": "date"
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

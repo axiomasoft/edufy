@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/identity/http/v1/principals.delegate-async-run.response.schema.json",
+  "title": "identity.principals.delegate_async_run response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "delegation_id",
+            "actor_credential",
+            "credential_type",
+            "audience",
+            "school_id",
+            "run_id",
+            "account_id",
+            "operations",
+            "expires_at"
+          ],
+          "properties": {
+            "delegation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "actor_credential": {
+              "type": "string",
+              "minLength": 16,
+              "maxLength": 4096,
+              "writeOnly": true
+            },
+            "credential_type": {
+              "const": "async_run_delegation"
+            },
+            "audience": {
+              "const": "ai"
+            },
+            "school_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "run_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "account_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "operations": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "ai.runs.request",
+                  "ai.runs.read",
+                  "ai.runs.events.read"
+                ]
+              }
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    }
+  }
+}

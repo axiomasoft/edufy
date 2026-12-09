@@ -158,7 +158,7 @@ use AiCore\Infrastructure\Unavailable\ContentLibrarySegmentUnavailable;
 use AiCore\Infrastructure\Unavailable\ContentSessionKnowledgeUnavailable;
 use AiCore\Infrastructure\Unavailable\ContentTopicResolutionUnavailable;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailableAgentRuntimeUsageFeed;
-use AiCore\Infrastructure\Unavailable\Domain\UnavailableProviderMonetaryCost;
+use AiCore\Infrastructure\ControLLM\ControLlmMonetaryCostReader;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailableSchoolAiUsageReadAuthority;
 use AiCore\Infrastructure\Unavailable\IdentityConsentHistory;
 use AiCore\Infrastructure\Unavailable\IdentityConsentService;
@@ -218,6 +218,43 @@ final class AiCoreServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->extend(\Edufy\Kernel\Events\EventRegistry::class, static function ($registry) {
+            return new readonly class($registry) implements \Edufy\Kernel\Events\EventRegistry {
+                public function __construct(private \Edufy\Kernel\Events\EventRegistry $owner) {}
+
+                public function definition(string $name, int $version): array
+                {
+                    if ($name === 'ai.usage.window_closed' && $version === 1) {
+                        return ['name' => $name, 'schema_version' => 1, 'owner_module' => 'AiCore', 'scope' => 'platform',
+                            'class' => \Edufy\Kernel\Events\EventEnvelopeData::class, 'payload_fields' => [], 'emitters' => ['AiCore'],
+                            'subscribers' => ['commerce.source_window_close'], 'status' => 'active', 'cancellable' => false,
+                            'deprecated_since' => null, 'replaced_by' => null];
+                    }
+                    return $this->owner->definition($name, $version);
+                }
+
+                public function all(): array
+                {
+                    return [...$this->owner->all(), $this->definition('ai.usage.window_closed', 1)];
+                }
+
+                public function validate(\Edufy\Kernel\Events\DomainEvent $event): array
+                {
+                    return $this->owner->validate($event);
+                }
+
+                public function subscriber(string $consumerKey): callable
+                {
+                    return $this->owner->subscriber($consumerKey);
+                }
+            };
+        });
+        config(['packman.schema.auto_load_migrations' => false]);
+        $this->app->singleton(Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::class, fn ($app) =>
+            new Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter($this->commerceClient($app)));
+        $this->app->scoped(Infrastructure\Voice\Drivers\LoqumVoiceSessionDriver::class);
+        $this->app->singleton(\ControLLM\Receipts\ReceiptStore::class, fn () =>
+            new \ControLLM\Receipts\ReceiptStore(config('controllm.receipts_path'), DB::connection()));
         $this->app->bind(PersonalArtifactLock::class, SerializePersonalArtifacts::class);
         $this->app->scoped(PersonalArtifactWriter::class, AuthorizedPersonalArtifactWriter::class);
         $this->registerUnavailableAdapters();
@@ -304,6 +341,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(AiCoreApplication\Journey\QualifyTextJourneySafetyAndRecovery::class, AiCoreApplication\Journey\QualifyTextJourneySafetyAndRecovery::class);
         $this->app->scoped(AiCoreApplication\Journey\ManageTextPilotAdmission::class, AiCoreApplication\Journey\ManageTextPilotAdmission::class);
         $this->app->scoped(AiCoreApplication\Routing\RouteMultiDeploymentInvocation::class, AiCoreApplication\Routing\RouteMultiDeploymentInvocation::class);
+        $this->app->bindIf(Contracts\Voice\LiveVoiceContinuityPort::class, Infrastructure\Voice\DatabaseLiveVoiceContinuity::class);
         $this->app->scoped(AiCoreApplication\Voice\CoordinateLiveVoiceContinuity::class, AiCoreApplication\Voice\CoordinateLiveVoiceContinuity::class);
         $this->app->scoped(AiCoreApplication\Actions\ConfirmedActionEffectOrchestrator::class, AiCoreApplication\Actions\ConfirmedActionEffectOrchestrator::class);
         $this->app->scoped(AiCoreApplication\AssistedProcess\AssistedProcessProposalService::class, AiCoreApplication\AssistedProcess\AssistedProcessProposalService::class);
@@ -370,6 +408,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                Presentation\Console\CloseUsageWindowCommand::class,
                 EnsureAiPartitionsCommand::class,
                 RunAiDetectorsCommand::class,
                 SweepAiTasksCommand::class,
@@ -387,6 +426,10 @@ final class AiCoreServiceProvider extends ServiceProvider
             ]);
         }
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            foreach (AiCoreApplication\Usage\CloseSourceUsageWindow::windows() as $window => $registration) {
+                $schedule->command('ai:close-usage-window', [$window, $registration['source_generation'] ?? 1])
+                    ->everyFiveMinutes()->withoutOverlapping()->when(static fn () => now()->gte($registration['ends_at']));
+            }
             $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:runs:leases')->everyMinute()->withoutOverlapping()->runInBackground();
             $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
@@ -454,6 +497,10 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->singleton(WireKernel::class, function () {
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'ai');
+            (new Presentation\Internal\ControLlmHandlers(
+                $this->identityClient($this->app), $this->schoolClient($this->app), $this->governmentClient($this->app),
+            ))->bind($handlers);
+            $handlers->bind('ai.runs.events.read', fn ($r) => $this->app->make(Presentation\Internal\RunEventsHandlers::class)->read($r));
             $runs = $this->app->make(Presentation\Internal\RunsHandlers::class);
             $requests = $this->app->make(Presentation\Internal\RunRequestsHandlers::class);
             $handlers->bind('ai.runs.request',
@@ -545,6 +592,8 @@ final class AiCoreServiceProvider extends ServiceProvider
 
             return $client === null ? new SchoolCrisisStakeholderReader : new HttpCrisisStakeholderReader($client, $app->make(TenantContext::class));
         });
+        $this->app->when(\AiCore\Application\Run\MaintainRunLeases::class)->needs(CommerceReservations::class)->give(fn ($app) =>
+            new Infrastructure\ControLLM\RunLeaseReservations($app->make(CommerceReservations::class), $app->make(Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::class)));
         $this->app->bind(CommerceReservations::class, fn (Application $app): CommerceReservations => $this->billingClient($app) ?? new CommerceReservationsUnavailable);
         // Paid runs always use intents; an unconfigured Commerce client refuses admission.
         $this->app->bind(RunIntentGate::class, fn (Application $app): RunIntentGate => new RunIntentGate(
@@ -571,7 +620,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(LibrarySegmentPort::class, ContentLibrarySegmentUnavailable::class);
         $this->app->bindIf(SchoolAiUsageReadAuthorityPort::class, UnavailableSchoolAiUsageReadAuthority::class);
         $this->app->bindIf(AgentRuntimeUsageFeedPort::class, UnavailableAgentRuntimeUsageFeed::class);
-        $this->app->bindIf(ProviderMonetaryCostPort::class, UnavailableProviderMonetaryCost::class);
+        $this->app->bindIf(ProviderMonetaryCostPort::class, ControLlmMonetaryCostReader::class);
         $this->app->bindIf(Contracts\Lessons\LessonPackProducerPort::class, Infrastructure\Unavailable\Domain\UnavailableLessonPackProducer::class);
         $this->app->bindIf(Contracts\Lessons\LessonSubjectAudiencePort::class, Infrastructure\Unavailable\Domain\UnavailableLessonSubjectAudience::class);
         $this->app->bindIf(Contracts\Lessons\LessonTimetableSlotPort::class, Infrastructure\Unavailable\Domain\UnavailableLessonTimetableSlot::class);
@@ -594,8 +643,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\Journey\TextLearningJourneyPort::class, Infrastructure\Unavailable\Domain\UnavailableTextLearningJourney::class);
         $this->app->bindIf(Contracts\Journey\TextJourneyRecoveryPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneyRecovery::class);
         $this->app->bindIf(Contracts\Journey\TextPilotAdmissionPort::class, Infrastructure\Unavailable\Domain\UnavailableTextPilotAdmission::class);
-        $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\Unavailable\Domain\UnavailableMultiDeploymentRouting::class);
-        $this->app->bindIf(Contracts\Voice\LiveVoiceContinuityPort::class, Infrastructure\Unavailable\Domain\UnavailableLiveVoiceContinuity::class);
+        $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\ControLLM\ControLlmMultiDeploymentRouter::class);
         $this->app->bindIf(Contracts\Corpus\CorpusRetrievalInvalidationPort::class, Infrastructure\Unavailable\Domain\UnavailableCorpusRetrievalInvalidation::class);
         $this->app->scoped(AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class, AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class);
         $this->app->bindIf(Contracts\Actions\ConfirmedActionEffectPort::class, Infrastructure\Unavailable\Domain\UnavailableConfirmedActionEffect::class);
@@ -687,6 +735,18 @@ final class AiCoreServiceProvider extends ServiceProvider
         }
 
         return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'school', $url, $secret, ! $app->environment('production')));
+    }
+
+    private function governmentClient(Application $app): ?WireClient
+    {
+        $url = getenv('AI_GOVERNMENT_URL');
+        $secret = getenv('AI_GOVERNMENT_CREDENTIAL');
+
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            return null;
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('ai', 'government', $url, $secret, ! $app->environment('production')));
     }
 
     private function identityClient(Application $app): ?WireClient

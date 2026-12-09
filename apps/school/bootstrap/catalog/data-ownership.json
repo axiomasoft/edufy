@@ -3,9 +3,9 @@
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
-    "module_migrations": 207,
+    "module_migrations": 212,
     "root_migrations": 2,
-    "package_migrations": 19,
+    "package_migrations": 8,
     "models": 162,
     "module_models": 147,
     "excluded_analysis_fixtures": 1,
@@ -13,11 +13,11 @@
       "absent_table_reference": 2,
       "constraint": 266,
       "extension": 1,
-      "function": 15,
+      "function": 134,
       "partition_family": 3,
-      "sequence": 12,
-      "table": 168,
-      "trigger": 99
+      "sequence": 130,
+      "table": 368,
+      "trigger": 106
     },
     "links": 3805,
     "foreign_keys": 425,
@@ -13223,8 +13223,21 @@
         "line": 14,
         "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
       },
-      "ownership_basis": "Creating migration in the owning module",
-      "status": "source_declared"
+      "ownership_basis": "creating migration module",
+      "status": "source_declared",
+      "creation_sources": [
+        {
+          "path": "modules/school/Journal/database/migrations/2026_11_30_000400_create_jrn_homework_effects.php",
+          "line": 14,
+          "sha256": "9b1c494548c9f64b75c32f46b90e16baa3997690e734f22286eb92ad4b4588c5"
+        }
+      ],
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
     },
     {
       "id": "constraint:jrn_homework_effects_pkey",

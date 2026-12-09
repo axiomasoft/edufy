@@ -4,6 +4,186 @@
   "version": "v1",
   "operations": [
     {
+      "id": "commerce.billing_profiles.read",
+      "method": "POST",
+      "path": "/internal/v1/billing-profiles/read",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 7,
+      "timeout_class": "default",
+      "request": "billing-profiles.read.request.schema.json",
+      "responses": {
+        "200": "billing-profiles.read.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.billing_profiles.read",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "example-actor-credential",
+          "scope": {
+            "type": "person",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "billing_profiles.read"
+          },
+          "reason": null,
+          "payload": {
+            "owner_type": "parent",
+            "owner_id": "01920000-0000-7000-8000-000000000001"
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "legal_entity_id": "01920000-0000-7000-8000-000000000002",
+              "billing_profile_id": "01920000-0000-7000-8000-000000000003",
+              "owner_type": "parent",
+              "owner_id": "01920000-0000-7000-8000-000000000001",
+              "status": "active_individual",
+              "version": 1,
+              "billium_account_ref": "acct:parent:01920000-0000-7000-8000-000000000001",
+              "requisites": {
+                "entity_kind": "individual",
+                "legal_name": "Example buyer",
+                "short_name": null,
+                "inn": null,
+                "kpp": null,
+                "ogrn": null,
+                "legal_address": null,
+                "postal_address": null,
+                "signatory_name": null,
+                "signatory_title": null,
+                "signatory_basis": null,
+                "edu_license_number": null,
+                "bank_name": null,
+                "bik": null,
+                "account_number": null,
+                "corr_account_number": null,
+                "eks_account_number": null,
+                "treasury_personal_account": null,
+                "kbk": null,
+                "oktmo": null,
+                "ikz": null,
+                "contract_number": null,
+                "edo_box_id": null,
+                "contact_phone": null,
+                "tax_regime": "individual_none",
+                "edu_license_issued_at": null,
+                "payment_terms_days": 0,
+                "account_kind": null,
+                "contract_date": null,
+                "edo_operator": null,
+                "contact_email": "buyer@example.com"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.billing_profiles.upsert",
+      "method": "POST",
+      "path": "/internal/v1/billing-profiles/upsert",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "billing-profiles.upsert.request.schema.json",
+      "responses": {
+        "200": "billing-profiles.upsert.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.billing_profiles.upsert",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": "example-actor-credential",
+          "scope": {
+            "type": "person",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "billing_profiles.upsert"
+          },
+          "reason": null,
+          "payload": {
+            "owner_type": "parent",
+            "owner_id": "01920000-0000-7000-8000-000000000001",
+            "action": "upsert",
+            "expected_version": null,
+            "requisites": {
+              "entity_kind": "individual",
+              "legal_name": "Example buyer",
+              "tax_regime": "individual_none",
+              "contact_email": "buyer@example.com"
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "legal_entity_id": "01920000-0000-7000-8000-000000000002",
+              "billing_profile_id": "01920000-0000-7000-8000-000000000003",
+              "owner_type": "parent",
+              "owner_id": "01920000-0000-7000-8000-000000000001",
+              "status": "active_individual",
+              "version": 1,
+              "billium_account_ref": "acct:parent:01920000-0000-7000-8000-000000000001",
+              "requisites": {
+                "entity_kind": "individual",
+                "legal_name": "Example buyer",
+                "short_name": null,
+                "inn": null,
+                "kpp": null,
+                "ogrn": null,
+                "legal_address": null,
+                "postal_address": null,
+                "signatory_name": null,
+                "signatory_title": null,
+                "signatory_basis": null,
+                "edu_license_number": null,
+                "bank_name": null,
+                "bik": null,
+                "account_number": null,
+                "corr_account_number": null,
+                "eks_account_number": null,
+                "treasury_personal_account": null,
+                "kbk": null,
+                "oktmo": null,
+                "ikz": null,
+                "contract_number": null,
+                "edo_box_id": null,
+                "contact_phone": null,
+                "tax_regime": "individual_none",
+                "edu_license_issued_at": null,
+                "payment_terms_days": 0,
+                "account_kind": null,
+                "contract_date": null,
+                "edo_operator": null,
+                "contact_email": "buyer@example.com"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "commerce.entitlement_port.credit_grant",
       "method": "POST",
       "path": "/internal/v1/entitlement-port/credit-grant",
@@ -561,6 +741,1917 @@
               "next_after_seq": null,
               "consume_entry_id": null,
               "school_holder_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.entitlements.check_many",
+      "method": "POST",
+      "path": "/internal/v1/entitlements/check-many",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "entitlements.check_many.request.schema.json",
+      "responses": {
+        "200": "entitlements.check_many.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.entitlements.check_many",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "entitlements.check_many"
+          },
+          "payload": {
+            "actor_ref": "user:01920000-0000-7000-8000-000000000001",
+            "beneficiary_ref": "school:01920000-0000-7000-8000-000000000001",
+            "service_contexts": [
+              "school_lesson"
+            ],
+            "feature_keys": [
+              "ai.credits"
+            ],
+            "include_wallets": true
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "evaluated_at": "2026-11-30T00:00:00Z",
+              "features": {
+                "ai.credits": {
+                  "outcome": "deny",
+                  "reason": "authority_unavailable",
+                  "evaluated_attributes": {},
+                  "meter_policy_ref": null
+                }
+              },
+              "wallets": {
+                "school_lesson": {
+                  "unit": "credit",
+                  "scale": 4,
+                  "available_credits_minor": "0",
+                  "reserved_credits_minor": "0",
+                  "included_remaining_minor": "0",
+                  "topup_remaining_minor": "0",
+                  "overage_ux_mode": "hard_stop"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.overage_consents.manage",
+      "method": "POST",
+      "path": "/internal/v1/overage-consents/manage",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "overage_consents.manage.request.schema.json",
+      "responses": {
+        "200": "overage_consents.manage.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.overage_consents.manage",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "overage_consents.manage"
+          },
+          "payload": {
+            "action": "upsert",
+            "payer_ref": "school:01920000-0000-7000-8000-000000000001",
+            "feature_key": "ai.credits",
+            "billing_profile_id": "01920000-0000-7000-8000-000000000001",
+            "cap_minor": "10000",
+            "overage_ux_mode": "postpaid",
+            "valid_from": "2026-11-30T00:00:00Z",
+            "valid_to": "2027-11-30T00:00:00Z",
+            "price_ref": "ai-credit-postpaid-v1"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "consent_id": "01920000-0000-7000-8000-000000000001",
+              "status": "active",
+              "cap_minor": "10000",
+              "overage_ux_mode": "postpaid"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.documents.list",
+      "method": "POST",
+      "path": "/internal/v1/documents/list",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "documents.list.request.schema.json",
+      "responses": {
+        "200": "documents.list.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.documents.list",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "documents.list"
+          },
+          "payload": {
+            "billing_account_ref": "school:01920000-0000-7000-8000-000000000001",
+            "document_types": [
+              "invoice"
+            ],
+            "period_from": "2026-11-01",
+            "period_to": "2026-11-30",
+            "cursor": null,
+            "limit": 50
+          }
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "items": [],
+              "next_cursor": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.payments.reconcile",
+      "method": "POST",
+      "path": "/internal/v1/payments/reconcile",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "payments.reconcile.request.schema.json",
+      "responses": {
+        "200": "payments.reconcile.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.payments.reconcile",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "payments.reconcile"
+          },
+          "payload": {
+            "mode": "bank_transfer_confirm",
+            "invoice_ref": "01920000-0000-7000-8000-000000000001",
+            "bank_statement_doc_id": "01920000-0000-7000-8000-000000000001",
+            "payer_inn": "7701234567",
+            "amount_minor": 10000,
+            "currency": "RUB",
+            "value_date": "2026-11-30"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "payment_operation_ref": "01920000-0000-7000-8000-000000000001",
+              "outcome": "pending",
+              "allocated_invoice_ref": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.credit_policies.manage",
+      "method": "POST",
+      "path": "/internal/v1/credit-policies/manage",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "credit_policies.manage.request.schema.json",
+      "responses": {
+        "200": "credit_policies.manage.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.credit_policies.manage",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "credit_policies.manage"
+          },
+          "payload": {
+            "action": "set_rate_card",
+            "subject_ref": "school:01920000-0000-7000-8000-000000000001",
+            "feature_key": "ai.credits",
+            "rate_card_slug": "school-v1",
+            "plan_version_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "plan_version_id": "01920000-0000-7000-8000-000000000001",
+              "rate_card_slug": "school-v1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.tariffs.manage",
+      "method": "POST",
+      "path": "/internal/v1/tariffs/manage",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "tariffs.manage.request.schema.json",
+      "responses": {
+        "200": "tariffs.manage.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.tariffs.manage",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "tariffs.manage"
+          },
+          "payload": {
+            "action": "list"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "plans": [],
+              "assignments": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.quota.delegations.assign",
+      "method": "POST",
+      "path": "/internal/v1/quota-delegations/assign",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "quota.delegations.assign.request.schema.json",
+      "responses": {
+        "200": "quota.delegations.assign.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.quota.delegations.assign",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000d000",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "quota.delegations.assign"
+          },
+          "payload": {
+            "owner_ref": "ministry:01920000-0000-7000-8000-000000000001",
+            "service_context": "school_lesson",
+            "assignment_id": "01920000-0000-7000-8000-000000000001",
+            "effective_at": "2026-12-01T00:00:00Z",
+            "action": "ministry_year",
+            "quantity_minor": "1000"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000d000",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.quota.delegations.sublimit",
+      "method": "POST",
+      "path": "/internal/v1/quota-delegations/sublimit",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "quota.delegations.sublimit.request.schema.json",
+      "responses": {
+        "200": "quota.delegations.sublimit.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.quota.delegations.sublimit",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000d001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "quota.delegations.sublimit"
+          },
+          "payload": {
+            "owner_ref": "ministry:01920000-0000-7000-8000-000000000001",
+            "service_context": "school_lesson",
+            "assignment_id": "01920000-0000-7000-8000-000000000001",
+            "effective_at": "2026-12-01T00:00:00Z",
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "from_ref": "ministry:01920000-0000-7000-8000-000000000001",
+            "beneficiary_ref": "school:01920000-0000-7000-8000-000000000001",
+            "cadence": "monthly",
+            "limit_minor": "300"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000d001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.quota.delegations.transfer",
+      "method": "POST",
+      "path": "/internal/v1/quota-delegations/transfer",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "quota.delegations.transfer.request.schema.json",
+      "responses": {
+        "200": "quota.delegations.transfer.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.quota.delegations.transfer",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000d002",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "quota.delegations.transfer"
+          },
+          "payload": {
+            "owner_ref": "ministry:01920000-0000-7000-8000-000000000001",
+            "service_context": "school_lesson",
+            "assignment_id": "01920000-0000-7000-8000-000000000001",
+            "effective_at": "2026-12-01T00:00:00Z",
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "quantity_minor": "50"
+          },
+          "expected_revision": 0,
+          "reason": "Billing administration"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000d002",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.budget_preview",
+      "method": "POST",
+      "path": "/internal/v1/reservations/budget-preview",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "reservations.budget-preview.request.schema.json",
+      "responses": {
+        "200": "reservations.budget-preview.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.budget_preview",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter",
+          "method": "budgetPreview",
+          "adapter": "AiCore\\Infrastructure\\ControLLM\\CommerceWireQuotaDebitAdapter"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b101",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.budget_preview"
+          },
+          "reason": null,
+          "payload": {
+            "account_ref": "school:01920000-0000-7000-8000-000000000001",
+            "service_context": "school_lesson",
+            "feature_key": "ai.credits",
+            "beneficiary_ref": "student:01920000-0000-7000-8000-000000000055",
+            "actor_ref": "user:01920000-0000-7000-8000-000000000055"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b101",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "max_allowed_credits_minor": "2500",
+              "hard_stop": true,
+              "overage_ux_mode": "request_ministry_quota",
+              "remaining_included_minor": "2500",
+              "remaining_topup_minor": "0",
+              "remaining_overage_minor": "0",
+              "allowed_models": [
+                "gpt-4.1-mini",
+                "gemini-2.5-flash"
+              ],
+              "rate_card_slug": "ru-school-standard-2026"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.reserve_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/reserve-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.reserve-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.reserve-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.reserve_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter",
+          "method": "reserveV2",
+          "adapter": "AiCore\\Infrastructure\\ControLLM\\CommerceWireQuotaDebitAdapter"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b102",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.reserve_v2"
+          },
+          "reason": null,
+          "expected_revision": null,
+          "payload": {
+            "external_reserve_key": "cllm:reserve:01940000-0000-7000-8000-00000000e001:1",
+            "account_ref": "school:01920000-0000-7000-8000-000000000001",
+            "amount": {
+              "minor_units": "2500",
+              "unit": "credit"
+            },
+            "purpose": "ai.run.execution",
+            "lease_seconds": 30,
+            "service_context": "school_lesson",
+            "feature_key": "ai.credits",
+            "beneficiary_ref": "student:01920000-0000-7000-8000-000000000055",
+            "actor_ref": "user:01920000-0000-7000-8000-000000000055",
+            "credit_policy_digest": "554046245bc14f6fe36cab66c8cbb7c3828a0df2b5c7c26d82cd4bdfff4d5c95",
+            "rate_card_snapshot_signed": {
+              "issuer_id": "edufy-ai-core",
+              "issuer_key_id": "edufy-rate-issuer-test-v1",
+              "issued_at": "2026-01-01T00:00:00Z",
+              "valid_until": "2027-01-01T00:00:00Z",
+              "snapshot_sha256": "fc4d1cfd38606caf2490c4441a396866995cf2303801d1e92bd018729904cef3",
+              "canonical_snapshot_json": "{\"bound_evidence\":\"edufy:rate_card:ru-school-standard-2026:v1\",\"credit_policy\":{\"conversion_mode\":\"cost_multiplier\",\"credit_price_micros\":1000,\"credit_scale\":4,\"markup_bps\":2500,\"version\":1},\"currency\":\"RUB\",\"entry\":{\"audio_input_per_minute_micros\":0,\"audio_output_per_minute_micros\":0,\"billing_mode\":\"metered_api\",\"cache_create_micros\":0,\"cache_write_per_million_micros\":50000000,\"cached_input_per_million_micros\":10000000,\"embedding_per_million_micros\":0,\"fixed_call_micros\":0,\"input_per_million_micros\":40000000,\"model\":\"gpt-4.1-mini\",\"output_per_million_micros\":160000000,\"per_image_micros\":0,\"per_ocr_page_micros\":0,\"provider\":\"openai\",\"reasoning_per_million_micros\":160000000,\"storage_per_token_hour_micros\":0,\"supports_max_output_tokens\":true,\"supports_max_reasoning_tokens\":true,\"thinking_included_in_output\":false},\"issuer_key_id\":\"edufy-rate-issuer-test-v1\",\"schema_version\":1,\"signature\":\"ed25519:edufy-rate-issuer-test-v1:zS9k5S4ibN43wmu04IrqnP4+5I7BYzzzX+VLLW6bwEPBo5nuvKb/MwOhGZHycoJTiYYkuIIuxJ5VIz4cYPJZBA==\",\"slug\":\"ru-school-standard-2026\",\"valid_from\":\"2026-01-01T00:00:00Z\",\"valid_until\":\"2027-01-01T00:00:00Z\",\"version\":1}",
+              "signature_base64": "2wSa9GfxlD0Ke+vB+lEqr2cV+0gwtrXQumqDGPxpyXeehSK537eX53WwAuc7wMrJXkcps4luoOJX3RS2yFmgDQ=="
+            },
+            "upper_bounds": {
+              "uncached_input_tokens": 1200,
+              "cached_input_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 512,
+              "reasoning_tokens": 256,
+              "audio_input_ms": 0,
+              "audio_output_ms": 0,
+              "image_units": 0,
+              "embedding_tokens": 0,
+              "ocr_pages": 0,
+              "cache_storage_token_hours": 0
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b102",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "lease_expires_at": "2026-12-01T12:00:30Z",
+              "state": "held",
+              "snapshot_id": "01940000-0000-7000-8000-00000000d001",
+              "state_version": 1,
+              "fence": 1,
+              "granted_credits_minor": "2500",
+              "max_allowed_credits_minor": "2500",
+              "included_max_minor": "2000",
+              "billable_max_minor": "500",
+              "hard_stop": true,
+              "overage_ux_mode": "prompt_topup",
+              "financial_owner": "tariffler",
+              "funding_sources": [
+                {
+                  "pool_id": "01940000-0000-7000-8000-00000000f001",
+                  "role": "primary_included",
+                  "reserved_minor": "2000"
+                },
+                {
+                  "pool_id": "01940000-0000-7000-8000-00000000f002",
+                  "role": "secondary_topup",
+                  "reserved_minor": "500"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.authorize_dispatch",
+      "method": "POST",
+      "path": "/internal/v1/reservations/authorize-dispatch",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.authorize-dispatch.request.schema.json",
+      "responses": {
+        "200": "reservations.authorize-dispatch.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.authorize_dispatch",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter",
+          "method": "authorizeDispatch",
+          "adapter": "AiCore\\Infrastructure\\ControLLM\\CommerceWireQuotaDebitAdapter"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b103",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": "01940000-0000-7000-8000-00000000b102",
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.authorize_dispatch"
+          },
+          "reason": null,
+          "expected_revision": 1,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a001",
+            "state_version": 1,
+            "fence": 1,
+            "attempt": "exec:01940000-0000-7000-8000-00000000e001:1"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b103",
+          "status": "done",
+          "revision": 2,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "dispatch_authorized": true,
+              "state": "dispatching",
+              "state_version": 2,
+              "fence": 2,
+              "attempt": "exec:01940000-0000-7000-8000-00000000e001:1",
+              "lease_expires_at": "2026-12-01T12:01:05Z"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.capture_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/capture-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.capture-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.capture-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.capture_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter",
+          "method": "captureV2",
+          "adapter": "AiCore\\Infrastructure\\ControLLM\\CommerceWireQuotaDebitAdapter"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b104",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": "01940000-0000-7000-8000-00000000b103",
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.capture_v2"
+          },
+          "reason": null,
+          "expected_revision": 2,
+          "payload": {
+            "settlement_mode": "confirmed",
+            "reservation_id": "01940000-0000-7000-8000-00000000a001",
+            "external_capture_key": "cllm:capture:01940000-0000-7000-8000-00000000e001:1",
+            "state_version": 2,
+            "fence": 2,
+            "attempt": "exec:01940000-0000-7000-8000-00000000e001:1",
+            "actual_credits_minor": "1840",
+            "overdraft_allowed": false,
+            "overdraft_follows": false,
+            "provider_receipt_proof": {
+              "provider_receipt_ref": "provider:openai:chatcmpl-98765",
+              "raw_receipt_sha256": "f0a6fbf05f111d36928a82451e4de544b82fdd39594695ff5a581c90867c0894",
+              "usage_digest": "1911023e31f2ce6a77eb04653e8bb2dded83fc740547130c08192cd082fb43d4",
+              "provider_attempt_id": "exec:01940000-0000-7000-8000-00000000e001:1",
+              "attestation_signature": "ed25519:edufy-ai-core:receipt-attestation-v1"
+            },
+            "confirmed_breakdown": {
+              "uncached_input_tokens": 1100,
+              "cached_input_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 310,
+              "reasoning_tokens": 120,
+              "audio_input_ms": 0,
+              "audio_output_ms": 0,
+              "image_units": 0,
+              "embedding_tokens": 0,
+              "ocr_pages": 0,
+              "cache_storage_token_hours": 0
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b104",
+          "status": "done",
+          "revision": 3,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "state": "settled",
+              "state_version": 3,
+              "settled_credits_minor": "1840",
+              "released_credits_minor": "660",
+              "overdraft_credits_minor": "0",
+              "allocation_id": "01940000-0000-7000-8000-00000000a901",
+              "fact_id": "cllm:fact:01940000-0000-7000-8000-00000000a001",
+              "usage_revision": 1,
+              "usage_revision_digest": "3a4f7c10e8b92041d5f6a7c8b90123456789abcdef0123456789abcdef012345"
+            }
+          }
+        },
+        "conservative_request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b114",
+          "correlation_id": "01940000-0000-7000-8000-00000000c102",
+          "causation_id": "01940000-0000-7000-8000-00000000b113",
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.capture_v2"
+          },
+          "reason": "unknown_outcome_conservative_capture",
+          "expected_revision": 2,
+          "payload": {
+            "settlement_mode": "conservative",
+            "reservation_id": "01940000-0000-7000-8000-00000000a002",
+            "external_capture_key": "cllm:capture:01940000-0000-7000-8000-00000000e002:1",
+            "state_version": 2,
+            "fence": 2,
+            "attempt": "exec:01940000-0000-7000-8000-00000000e002:1",
+            "actual_credits_minor": "100",
+            "overdraft_allowed": false,
+            "conservative_reason": "unknown_outcome"
+          }
+        },
+        "conservative_response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b114",
+          "status": "done",
+          "revision": 3,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a002",
+              "state": "settled_conservative",
+              "state_version": 3,
+              "settled_credits_minor": "100",
+              "released_credits_minor": "0",
+              "overdraft_credits_minor": "0",
+              "allocation_id": "01940000-0000-7000-8000-00000000a902",
+              "fact_id": "cllm:fact:01940000-0000-7000-8000-00000000a002",
+              "usage_revision": 1,
+              "usage_revision_digest": "7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4"
+            }
+          }
+        },
+        "overdraft_step1_request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b124",
+          "correlation_id": "01940000-0000-7000-8000-00000000c103",
+          "causation_id": "01940000-0000-7000-8000-00000000b123",
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.capture_v2"
+          },
+          "reason": "overdraft_step1_capture_reserved_portion",
+          "expected_revision": 2,
+          "payload": {
+            "settlement_mode": "confirmed",
+            "reservation_id": "01940000-0000-7000-8000-00000000a003",
+            "external_capture_key": "cllm:capture:01940000-0000-7000-8000-00000000e003:1",
+            "state_version": 2,
+            "fence": 2,
+            "attempt": "exec:01940000-0000-7000-8000-00000000e003:1",
+            "actual_credits_minor": "2500",
+            "overdraft_allowed": true,
+            "overdraft_follows": true,
+            "provider_receipt_proof": {
+              "provider_receipt_ref": "provider:openai:chatcmpl-overdraft-2850",
+              "raw_receipt_sha256": "c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2",
+              "usage_digest": "2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f00f1e",
+              "provider_attempt_id": "exec:01940000-0000-7000-8000-00000000e003:1",
+              "attestation_signature": "ed25519:edufy-ai-core:receipt-attestation-v1"
+            },
+            "confirmed_breakdown": {
+              "uncached_input_tokens": 1200,
+              "cached_input_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 640,
+              "reasoning_tokens": 310,
+              "audio_input_ms": 0,
+              "audio_output_ms": 0,
+              "image_units": 0,
+              "embedding_tokens": 0,
+              "ocr_pages": 0,
+              "cache_storage_token_hours": 0
+            }
+          }
+        },
+        "overdraft_step1_response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b124",
+          "status": "done",
+          "revision": 3,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a003",
+              "state": "captured_for_overdraft",
+              "state_version": 3,
+              "settled_credits_minor": "2500",
+              "released_credits_minor": "0",
+              "overdraft_credits_minor": "0",
+              "allocation_id": "01940000-0000-7000-8000-00000000a903",
+              "fact_id": "cllm:fact:01940000-0000-7000-8000-00000000a003",
+              "usage_revision": 1,
+              "usage_revision_digest": "4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.record_overdraft_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/record-overdraft-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.record-overdraft-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.record-overdraft-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.record_overdraft_v2",
+      "tariffler_spi": "SettleUsage::prepareRecord() (Tx0) + SettleUsage::executePreparedRecord() (Wire TX)",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter",
+          "method": "recordOverdraftV2",
+          "adapter": "AiCore\\Infrastructure\\ControLLM\\CommerceWireQuotaDebitAdapter"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b125",
+          "correlation_id": "01940000-0000-7000-8000-00000000c103",
+          "causation_id": "01940000-0000-7000-8000-00000000b124",
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.record_overdraft_v2"
+          },
+          "reason": "verified_actual_usage_exceeds_reserved_bound",
+          "expected_revision": 3,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a003",
+            "overdraft_key": "cllm:overdraft:01940000-0000-7000-8000-00000000e003:1",
+            "state_version": 3,
+            "fence": 2,
+            "attempt": "exec:01940000-0000-7000-8000-00000000e003:1",
+            "overdraft_credits_minor": "350",
+            "actual_total_credits_minor": "2850",
+            "provider_receipt_proof": {
+              "provider_receipt_ref": "provider:openai:chatcmpl-overdraft-2850",
+              "raw_receipt_sha256": "c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2",
+              "usage_digest": "2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f00f1e",
+              "provider_attempt_id": "exec:01940000-0000-7000-8000-00000000e003:1",
+              "attestation_signature": "ed25519:edufy-ai-core:receipt-attestation-v1"
+            },
+            "confirmed_breakdown": {
+              "uncached_input_tokens": 1200,
+              "cached_input_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 640,
+              "reasoning_tokens": 310,
+              "audio_input_ms": 0,
+              "audio_output_ms": 0,
+              "image_units": 0,
+              "embedding_tokens": 0,
+              "ocr_pages": 0,
+              "cache_storage_token_hours": 0
+            },
+            "reason": "verified_actual_usage_2850_over_2500_reserve"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b125",
+          "status": "done",
+          "revision": 4,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a003",
+              "state": "reconciled_overdraft",
+              "state_version": 4,
+              "overdraft_credits_minor": "350",
+              "actual_total_credits_minor": "2850",
+              "settled_credits_minor": "2850",
+              "allocation_id": "01940000-0000-7000-8000-00000000a904",
+              "overdraft_fact_id": "cllm:overdraft_fact:01940000-0000-7000-8000-00000000a003",
+              "usage_revision": 1,
+              "usage_revision_digest": "8a9b0c1d2e3f405162738495a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f",
+              "effect_key": "trf:record_overdraft:01940000-0000-7000-8000-00000000a003:1",
+              "replayed": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.refund_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/refund-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.refund-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.refund-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.refund_v2",
+      "tariffler_spi": "CorrectUsage::prepareCorrection() (Tx0) + CorrectUsage::executePreparedCorrection() (Wire TX)",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter",
+          "method": "refundV2",
+          "adapter": "AiCore\\Infrastructure\\ControLLM\\CommerceWireQuotaDebitAdapter"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b115",
+          "correlation_id": "01940000-0000-7000-8000-00000000c102",
+          "causation_id": "01940000-0000-7000-8000-00000000b114",
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.refund_v2"
+          },
+          "reason": "late_verified_receipt_lower_than_conservative_capture",
+          "expected_revision": 3,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a002",
+            "refund_key": "cllm:refund:01940000-0000-7000-8000-00000000e002:1",
+            "fact_id": "cllm:fact:01940000-0000-7000-8000-00000000a002",
+            "predecessor_revision": 1,
+            "predecessor_digest": "7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4",
+            "final_actual_credits_minor": "60",
+            "refund_credits_minor": "40",
+            "provider_receipt_proof": {
+              "provider_receipt_ref": "provider:openai:chatcmpl-late-100-to-60",
+              "raw_receipt_sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+              "usage_digest": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+              "provider_attempt_id": "exec:01940000-0000-7000-8000-00000000e002:1",
+              "attestation_signature": "ed25519:edufy-ai-core:receipt-attestation-v1"
+            },
+            "confirmed_breakdown": {
+              "uncached_input_tokens": 300,
+              "cached_input_tokens": 0,
+              "cache_write_tokens": 0,
+              "output_tokens": 90,
+              "reasoning_tokens": 0,
+              "audio_input_ms": 0,
+              "audio_output_ms": 0,
+              "image_units": 0,
+              "embedding_tokens": 0,
+              "ocr_pages": 0,
+              "cache_storage_token_hours": 0
+            },
+            "reason": "late_verified_receipt_100_to_60"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b115",
+          "status": "done",
+          "revision": 4,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a002",
+              "state": "settled",
+              "refunded_credits_minor": "40",
+              "settled_credits_minor": "60",
+              "usage_revision": 2,
+              "usage_revision_digest": "9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0",
+              "effect_key": "trf:correct:cllm:fact:01940000-0000-7000-8000-00000000a002:rev:2",
+              "replayed": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.release_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/release-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.release-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.release-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.release_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter",
+          "method": "releaseV2",
+          "adapter": "AiCore\\Infrastructure\\ControLLM\\CommerceWireQuotaDebitAdapter"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b105",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.release_v2"
+          },
+          "reason": "hard_stop_unclampable",
+          "expected_revision": 1,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a001",
+            "state_version": 1,
+            "fence": 1,
+            "attempt": null,
+            "no_effect_ref": "edufy:pre_dispatch_cancel:01940000-0000-7000-8000-00000000a001"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b105",
+          "status": "done",
+          "revision": 2,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "state": "released",
+              "state_version": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.renew_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/renew-v2",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "reservations.renew-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.renew-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.renew_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter",
+          "method": "renewV2",
+          "adapter": "AiCore\\Infrastructure\\ControLLM\\CommerceWireQuotaDebitAdapter"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b106",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.renew_v2"
+          },
+          "reason": null,
+          "expected_revision": 2,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a001",
+            "lease_seconds": 60,
+            "state_version": 2,
+            "fence": 2
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b106",
+          "status": "done",
+          "revision": 3,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "lease_expires_at": "2026-12-01T12:02:05Z",
+              "state_version": 3,
+              "fence": 2
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.reservations.status_v2",
+      "method": "POST",
+      "path": "/internal/v1/reservations/status-v2",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "reservations.status-v2.request.schema.json",
+      "responses": {
+        "200": "reservations.status-v2.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.reservations.status_v2",
+      "ports": [
+        {
+          "consumer_service": "ai",
+          "consumer_module": "AiCore",
+          "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter",
+          "method": "statusV2",
+          "adapter": "AiCore\\Infrastructure\\ControLLM\\CommerceWireQuotaDebitAdapter"
+        }
+      ],
+      "examples": {
+        "request": {
+          "operation_id": "01940000-0000-7000-8000-00000000b107",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.status_v2"
+          },
+          "reason": null,
+          "payload": {
+            "reservation_id": "01940000-0000-7000-8000-00000000a001"
+          }
+        },
+        "response": {
+          "operation_id": "01940000-0000-7000-8000-00000000b107",
+          "status": "done",
+          "revision": 2,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "external_reserve_key": "cllm:reserve:01940000-0000-7000-8000-00000000e001:1",
+              "external_capture_key": null,
+              "external_overdraft_key": null,
+              "external_refund_key": null,
+              "state": "dispatching",
+              "lease_expires_at": "2026-12-01T12:01:05Z",
+              "state_version": 2,
+              "fence": 2,
+              "attempt": "exec:01940000-0000-7000-8000-00000000e001:1",
+              "financial_owner": "tariffler",
+              "effects": {
+                "reserve_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:reserve:01940000-0000-7000-8000-00000000e001:1",
+                  "credits_minor": "2500"
+                },
+                "capture_effect": {
+                  "status": "not_started",
+                  "effect_key": null,
+                  "credits_minor": null
+                },
+                "overdraft_effect": {
+                  "status": "not_started",
+                  "effect_key": null,
+                  "credits_minor": null
+                },
+                "refund_effect": {
+                  "status": "not_started",
+                  "effect_key": null,
+                  "credits_minor": null
+                }
+              }
+            }
+          }
+        },
+        "request_by_external_reserve_key": {
+          "operation_id": "01940000-0000-7000-8000-00000000b108",
+          "correlation_id": "01940000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.status_v2"
+          },
+          "reason": "reserve_timeout_recovery",
+          "payload": {
+            "external_reserve_key": "cllm:reserve:01940000-0000-7000-8000-00000000e001:1"
+          }
+        },
+        "response_by_external_reserve_key": {
+          "operation_id": "01940000-0000-7000-8000-00000000b108",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a001",
+              "external_reserve_key": "cllm:reserve:01940000-0000-7000-8000-00000000e001:1",
+              "external_capture_key": null,
+              "external_overdraft_key": null,
+              "external_refund_key": null,
+              "state": "held",
+              "lease_expires_at": "2026-12-01T12:00:30Z",
+              "state_version": 1,
+              "fence": 1,
+              "attempt": null,
+              "financial_owner": "tariffler",
+              "effects": {
+                "reserve_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:reserve:01940000-0000-7000-8000-00000000e001:1",
+                  "credits_minor": "2500"
+                },
+                "capture_effect": {
+                  "status": "not_started",
+                  "effect_key": null,
+                  "credits_minor": null
+                },
+                "overdraft_effect": {
+                  "status": "not_started",
+                  "effect_key": null,
+                  "credits_minor": null
+                },
+                "refund_effect": {
+                  "status": "not_started",
+                  "effect_key": null,
+                  "credits_minor": null
+                }
+              }
+            }
+          }
+        },
+        "request_by_external_capture_key": {
+          "operation_id": "01940000-0000-7000-8000-00000000b109",
+          "correlation_id": "01940000-0000-7000-8000-00000000c103",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.status_v2"
+          },
+          "reason": "capture_timeout_recovery_before_overdraft",
+          "payload": {
+            "external_capture_key": "cllm:capture:01940000-0000-7000-8000-00000000e003:1"
+          }
+        },
+        "response_by_external_capture_key": {
+          "operation_id": "01940000-0000-7000-8000-00000000b109",
+          "status": "done",
+          "revision": 3,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a003",
+              "external_reserve_key": "cllm:reserve:01940000-0000-7000-8000-00000000e003:1",
+              "external_capture_key": "cllm:capture:01940000-0000-7000-8000-00000000e003:1",
+              "external_overdraft_key": null,
+              "external_refund_key": null,
+              "state": "captured_for_overdraft",
+              "lease_expires_at": "2026-12-01T12:01:05Z",
+              "state_version": 3,
+              "fence": 2,
+              "attempt": "exec:01940000-0000-7000-8000-00000000e003:1",
+              "financial_owner": "tariffler",
+              "fact_id": "cllm:fact:01940000-0000-7000-8000-00000000a003",
+              "usage_revision": 1,
+              "usage_revision_digest": "4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091",
+              "effects": {
+                "reserve_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:reserve:01940000-0000-7000-8000-00000000e003:1",
+                  "credits_minor": "2500"
+                },
+                "capture_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:capture:01940000-0000-7000-8000-00000000e003:1",
+                  "credits_minor": "2500"
+                },
+                "overdraft_effect": {
+                  "status": "not_started",
+                  "effect_key": null,
+                  "credits_minor": null
+                },
+                "refund_effect": {
+                  "status": "not_applicable",
+                  "effect_key": null,
+                  "credits_minor": null
+                }
+              }
+            }
+          }
+        },
+        "request_by_external_overdraft_key": {
+          "operation_id": "01940000-0000-7000-8000-00000000b110",
+          "correlation_id": "01940000-0000-7000-8000-00000000c103",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.status_v2"
+          },
+          "reason": "overdraft_timeout_recovery",
+          "payload": {
+            "external_overdraft_key": "cllm:overdraft:01940000-0000-7000-8000-00000000e003:1"
+          }
+        },
+        "response_by_external_overdraft_key": {
+          "operation_id": "01940000-0000-7000-8000-00000000b110",
+          "status": "done",
+          "revision": 4,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a003",
+              "external_reserve_key": "cllm:reserve:01940000-0000-7000-8000-00000000e003:1",
+              "external_capture_key": "cllm:capture:01940000-0000-7000-8000-00000000e003:1",
+              "external_overdraft_key": "cllm:overdraft:01940000-0000-7000-8000-00000000e003:1",
+              "external_refund_key": null,
+              "state": "reconciled_overdraft",
+              "lease_expires_at": "2026-12-01T12:01:05Z",
+              "state_version": 4,
+              "fence": 2,
+              "attempt": "exec:01940000-0000-7000-8000-00000000e003:1",
+              "financial_owner": "tariffler",
+              "fact_id": "cllm:overdraft_fact:01940000-0000-7000-8000-00000000a003",
+              "usage_revision": 1,
+              "usage_revision_digest": "8a9b0c1d2e3f405162738495a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f",
+              "effects": {
+                "reserve_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:reserve:01940000-0000-7000-8000-00000000e003:1",
+                  "credits_minor": "2500"
+                },
+                "capture_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:capture:01940000-0000-7000-8000-00000000e003:1",
+                  "credits_minor": "2500"
+                },
+                "overdraft_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:overdraft:01940000-0000-7000-8000-00000000e003:1",
+                  "credits_minor": "350"
+                },
+                "refund_effect": {
+                  "status": "not_applicable",
+                  "effect_key": null,
+                  "credits_minor": null
+                }
+              }
+            }
+          }
+        },
+        "request_by_external_refund_key": {
+          "operation_id": "01940000-0000-7000-8000-00000000b111",
+          "correlation_id": "01940000-0000-7000-8000-00000000c102",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "platform",
+            "owner": "commerce",
+            "id": null,
+            "purpose": "reservations.status_v2"
+          },
+          "reason": "refund_timeout_recovery",
+          "payload": {
+            "external_refund_key": "cllm:refund:01940000-0000-7000-8000-00000000e002:1"
+          }
+        },
+        "response_by_external_refund_key": {
+          "operation_id": "01940000-0000-7000-8000-00000000b111",
+          "status": "done",
+          "revision": 4,
+          "data": {
+            "result": {
+              "reservation_id": "01940000-0000-7000-8000-00000000a002",
+              "external_reserve_key": "cllm:reserve:01940000-0000-7000-8000-00000000e002:1",
+              "external_capture_key": "cllm:capture:01940000-0000-7000-8000-00000000e002:1",
+              "external_overdraft_key": null,
+              "external_refund_key": "cllm:refund:01940000-0000-7000-8000-00000000e002:1",
+              "state": "settled",
+              "lease_expires_at": "2026-12-01T12:01:05Z",
+              "state_version": 4,
+              "fence": 2,
+              "attempt": "exec:01940000-0000-7000-8000-00000000e002:1",
+              "financial_owner": "tariffler",
+              "fact_id": "cllm:fact:01940000-0000-7000-8000-00000000a002",
+              "usage_revision": 2,
+              "usage_revision_digest": "9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c5b4a39281706f5e4d3c2b1a0",
+              "effects": {
+                "reserve_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:reserve:01940000-0000-7000-8000-00000000e002:1",
+                  "credits_minor": "100"
+                },
+                "capture_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:capture:01940000-0000-7000-8000-00000000e002:1",
+                  "credits_minor": "100"
+                },
+                "overdraft_effect": {
+                  "status": "not_applicable",
+                  "effect_key": null,
+                  "credits_minor": null
+                },
+                "refund_effect": {
+                  "status": "applied",
+                  "effect_key": "cllm:refund:01940000-0000-7000-8000-00000000e002:1",
+                  "credits_minor": "40"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.storefront.catalog",
+      "method": "POST",
+      "path": "/internal/v1/storefront/catalog",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "storefront.catalog.request.schema.json",
+      "responses": {
+        "200": "storefront.catalog.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.storefront.catalog",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "storefront.catalog"
+          },
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "channel_id": "01920000-0000-7000-8000-000000000001",
+              "items": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.storefront.cart",
+      "method": "POST",
+      "path": "/internal/v1/storefront/cart",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "storefront.cart.request.schema.json",
+      "responses": {
+        "200": "storefront.cart.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.storefront.cart",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "storefront.cart"
+          },
+          "payload": {
+            "lines": [
+              {
+                "sellable_ref": "edufy.listing:01920000-0000-7000-8000-000000000001",
+                "quantity": 1
+              }
+            ]
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "cart_id": "01920000-0000-7000-8000-000000000001",
+              "version": 1,
+              "lines": [
+                {
+                  "sellable_ref": "edufy.listing:01920000-0000-7000-8000-000000000001",
+                  "quantity": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.storefront.checkout",
+      "method": "POST",
+      "path": "/internal/v1/storefront/checkout",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "storefront.checkout.request.schema.json",
+      "responses": {
+        "200": "storefront.checkout.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.storefront.checkout",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "storefront.checkout"
+          },
+          "payload": {
+            "cart_id": "01920000-0000-7000-8000-000000000001",
+            "expected_total_minor": 500
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "order_group_id": "01920000-0000-7000-8000-000000000001",
+              "order_ids": [
+                "01920000-0000-7000-8000-000000000001"
+              ],
+              "total_minor": 500
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.storefront.orders",
+      "method": "POST",
+      "path": "/internal/v1/storefront/orders",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "storefront.orders.request.schema.json",
+      "responses": {
+        "200": "storefront.orders.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.storefront.orders",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "storefront.orders"
+          },
+          "payload": {}
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "orders": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.b2b.quotes.request",
+      "method": "POST",
+      "path": "/internal/v1/b2b-quotes/request",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "b2b.quotes.request.request.schema.json",
+      "responses": {
+        "200": "b2b.quotes.request.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.b2b.quotes.request",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "school",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "b2b.quotes.request"
+          },
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "lines": [
+              {
+                "line_id": "01920000-0000-7000-8000-000000000001",
+                "sellable_ref": "edufy.listing:01920000-0000-7000-8000-000000000001",
+                "quantity": 1
+              }
+            ]
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "quote_request_id": "01920000-0000-7000-8000-000000000001",
+              "quote_id": "01920000-0000-7000-8000-000000000001",
+              "flow_id": "01920000-0000-7000-8000-000000000001"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.b2b.quotes.approve",
+      "method": "POST",
+      "path": "/internal/v1/b2b-quotes/approve",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "b2b.quotes.approve.request.schema.json",
+      "responses": {
+        "200": "b2b.quotes.approve.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.b2b.quotes.approve",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "ministry",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "b2b.quotes.approve"
+          },
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "quote_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "flow_id": "01920000-0000-7000-8000-000000000001",
+              "status": "approved"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "commerce.b2b.quotes.convert",
+      "method": "POST",
+      "path": "/internal/v1/b2b-quotes/convert",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "b2b.quotes.convert.request.schema.json",
+      "responses": {
+        "200": "b2b.quotes.convert.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:commerce.b2b.quotes.convert",
+      "examples": {
+        "request": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "correlation_id": "01920000-0000-7000-8000-00000000c001",
+          "causation_id": null,
+          "actor_credential": null,
+          "scope": {
+            "type": "ministry",
+            "owner": "commerce",
+            "id": "01920000-0000-7000-8000-000000000001",
+            "purpose": "b2b.quotes.convert"
+          },
+          "payload": {
+            "school_id": "01920000-0000-7000-8000-000000000001",
+            "quote_id": "01920000-0000-7000-8000-000000000001"
+          },
+          "expected_revision": 0,
+          "reason": "Storefront order processing"
+        },
+        "response": {
+          "operation_id": "01920000-0000-7000-8000-00000000a001",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "order_ref": "order:01920000-0000-7000-8000-000000000001",
+              "order_number": "1001"
             }
           }
         }

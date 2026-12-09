@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/learning_sessions.create.request.schema.json",
+  "title": "ai.learning_sessions.create request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "school_id",
+        "service_context",
+        "context_payload"
+      ],
+      "properties": {
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "service_context": {
+          "type": "string",
+          "enum": [
+            "school_lesson",
+            "home_homework",
+            "tutor_workspace"
+          ]
+        },
+        "context_payload": {
+          "type": "object",
+          "required": [
+            "version",
+            "goal",
+            "mode",
+            "checkpoint",
+            "next_step"
+          ],
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "goal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "explain",
+                "guide",
+                "check",
+                "practice"
+              ]
+            },
+            "checkpoint": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "next_step": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "additionalProperties": false
+        },
+        "topic_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "module_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "selection_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "body_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/public/events/showcase.enrollment.activated/v1.schema.json",
+  "title": "showcase.enrollment.activated",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "showcase.enrollment.activated"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "public"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "enrollment_request_id",
+        "enrollment_id",
+        "school_id",
+        "student_id",
+        "vault_folder_node_id",
+        "paid_service_ref",
+        "order_operation_id",
+        "invoice_operation_id"
+      ],
+      "properties": {
+        "enrollment_request_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "enrollment_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "school_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "student_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "vault_folder_node_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "paid_service_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 191,
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}:[a-zA-Z0-9_.:-]{1,120}$"
+        },
+        "order_operation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "invoice_operation_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "showcase.enrollment.activated",
+      "version": 1,
+      "producer": "public",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "public",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "enrollment.activated"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "enrollment_request_id": "01920000-0000-7000-8000-000000000002",
+        "enrollment_id": "01920000-0000-7000-8000-000000000003",
+        "school_id": "01920000-0000-7000-8000-000000000001",
+        "student_id": "01920000-0000-7000-8000-000000000005",
+        "vault_folder_node_id": "01920000-0000-7000-8000-000000000006",
+        "paid_service_ref": null,
+        "order_operation_id": "01920000-0000-7000-8000-000000000008",
+        "invoice_operation_id": "01920000-0000-7000-8000-000000000009"
+      }
+    }
+  ]
+}

@@ -10,15 +10,20 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use LogicException;
 use Showcase\Application\Ports\School\EnrollmentData;
 use Showcase\Application\Ports\School\EnrollmentService;
 
 /** One activation attempt; unknown outcomes must never be retried under a new intent automatically. */
 final readonly class HttpEnrollmentService implements EnrollmentService
 {
-    /** @param null|Closure(string, ?string): CallContext $context Optional factory for the command context. */
-    public function __construct(private WireClient $client, private TenantContext $tenant, private ?Closure $context = null) {}
+    /**
+     * @param WireClient|Closure(): WireClient $client
+     * @param null|Closure(string, ?string): CallContext $context
+     */
+    public function __construct(private WireClient|Closure $client, private TenantContext $tenant, private ?Closure $context = null) {}
 
     public function activate(
         string $studentId,
@@ -30,6 +35,9 @@ final readonly class HttpEnrollmentService implements EnrollmentService
         ?string $entryOrderId = null,
         ?string $operationId = null,
     ): EnrollmentData {
+        if (DB::transactionLevel() !== 0) {
+            throw new LogicException('School enrollment activation requires no enclosing transaction.');
+        }
         $this->tenant->assertKey(new TenantKey('school', $schoolId));
         foreach ([$studentId, $actorId, $classId, $entryOrderId, $operationId] as $id) {
             if ($id !== null && ! Str::isUuid($id)) {
@@ -46,7 +54,8 @@ final readonly class HttpEnrollmentService implements EnrollmentService
         if ($context->scope !== ['type' => 'school', 'owner' => 'school', 'id' => $schoolId, 'purpose' => 'enrollment.activate']) {
             throw new CapabilityUnavailable('public.school.enrollment_service.activate', 'school', 'wire:scope_mismatch');
         }
-        $reply = $this->client->call('school.enrollment.activate', [
+        $client = $this->client instanceof WireClient ? $this->client : ($this->client)();
+        $reply = $client->call('school.enrollment.activate', [
             'student_id' => $studentId, 'school_id' => $schoolId, 'education_form' => $educationForm,
             'enrolled_at' => $enrolledAt, 'actor_id' => $actorId, 'class_id' => $classId, 'entry_order_id' => $entryOrderId,
         ], $context);

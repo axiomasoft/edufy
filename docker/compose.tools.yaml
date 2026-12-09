@@ -93,6 +93,7 @@ services:
     command: []
     depends_on:
       pgsql: { condition: service_healthy }
+      redis: { condition: service_healthy }
     environment:
       <<: *tools-env
       TEST_RUN_ID: ${TEST_RUN_ID:-}
@@ -100,6 +101,7 @@ services:
       DB_PORT: '5432'
       DB_USERNAME: edufy_baseline
       DB_PASSWORD: disposable-baseline-only
+      TEST_REVERB_REDIS_HOST: redis
 
   # Profile "db": the same disposable PostgreSQL for tools/bin/db (owner schemas) with a per-run project
   # name; data on tmpfs, no published ports, removed with `down -v`.
@@ -121,6 +123,19 @@ services:
     networks:
       tools:
         aliases: [pgsql]
+
+  redis:
+    profiles: [baseline, db]
+    image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
+    labels: *labels
+    tmpfs:
+      - /data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 1s
+      timeout: 5s
+      retries: 20
+    networks: [tools]
 
 networks:
   tools:

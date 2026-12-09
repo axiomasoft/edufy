@@ -7,6 +7,7 @@ namespace Billing\Presentation\Internal;
 use Billing\Application\Ledger\ReadSchoolCreditActivity;
 use Billing\Contracts\CreditEntryData;
 use Billing\Contracts\CreditEntryType;
+use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Closure;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -37,6 +38,11 @@ final readonly class SchoolCreditReadHandlers
 
     public function read(OperationRequest $request): HandlerResult
     {
+        // Background School and AI reads retain their service-only authorization.
+        if ($request->actorCredential !== null || ! in_array($request->caller->service, ['school', 'ai'], true)) {
+            app(EdufyAuthorityVerifier::class)->actor($request, $request->scope['id']);
+        }
+
         return $this->within($request, function (string $school) use ($request): HandlerResult {
             $p = $request->payload;
             $from = $p['from'] === null ? null : new DateTimeImmutable($p['from']);

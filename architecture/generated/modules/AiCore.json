@@ -13,10 +13,40 @@
       "port": "AiCore\\Application\\Ports\\Commerce\\CreditLedgerQuery"
     },
     {
+      "method": "authorizeDispatch",
+      "operation": "commerce.reservations.authorize_dispatch",
+      "owner": "commerce",
+      "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+    },
+    {
+      "method": "budgetPreview",
+      "operation": "commerce.reservations.budget_preview",
+      "owner": "commerce",
+      "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+    },
+    {
       "method": "capture",
       "operation": "commerce.reservations.capture",
       "owner": "commerce",
       "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+    },
+    {
+      "method": "captureV2",
+      "operation": "commerce.reservations.capture_v2",
+      "owner": "commerce",
+      "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+    },
+    {
+      "method": "recordOverdraftV2",
+      "operation": "commerce.reservations.record_overdraft_v2",
+      "owner": "commerce",
+      "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+    },
+    {
+      "method": "refundV2",
+      "operation": "commerce.reservations.refund_v2",
+      "owner": "commerce",
+      "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
     },
     {
       "method": "release",
@@ -25,10 +55,22 @@
       "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
     },
     {
+      "method": "releaseV2",
+      "operation": "commerce.reservations.release_v2",
+      "owner": "commerce",
+      "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+    },
+    {
       "method": "renew",
       "operation": "commerce.reservations.renew",
       "owner": "commerce",
       "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+    },
+    {
+      "method": "renewV2",
+      "operation": "commerce.reservations.renew_v2",
+      "owner": "commerce",
+      "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
     },
     {
       "method": "reserve",
@@ -37,10 +79,22 @@
       "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
     },
     {
+      "method": "reserveV2",
+      "operation": "commerce.reservations.reserve_v2",
+      "owner": "commerce",
+      "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
+    },
+    {
       "method": "status",
       "operation": "commerce.reservations.status",
       "owner": "commerce",
       "port": "AiCore\\Application\\Ports\\Commerce\\CommerceReservations"
+    },
+    {
+      "method": "statusV2",
+      "operation": "commerce.reservations.status_v2",
+      "owner": "commerce",
+      "port": "AiCore\\Infrastructure\\ControLLM\\EdufyTarifflerQuotaDebitAdapter"
     },
     {
       "method": "read",
@@ -77,6 +131,12 @@
       "operation": "identity.principal.resolve",
       "owner": "identity",
       "port": "AiCore\\Application\\Ports\\Identity\\StudentAgeReader"
+    },
+    {
+      "method": "accountIdForRun",
+      "operation": "identity.principals.validate_run_delegation",
+      "owner": "identity",
+      "port": "AiCore\\Application\\Ports\\Identity\\ActorPrincipal"
     },
     {
       "method": "requests",
@@ -142,8 +202,11 @@
     "ai.agents.read",
     "ai.artifacts.visibility",
     "ai.chat_transcript.authority",
+    "ai.controllm.rate_cards.upsert",
+    "ai.controllm.reconciliations.resolve",
     "ai.crisis_detection_parser.parse",
     "ai.runs.decide",
+    "ai.runs.events.read",
     "ai.runs.read",
     "ai.runs.request"
   ],
@@ -169,6 +232,12 @@
     "ai_tasks",
     "ai_vlm_results",
     "ai_wire_commands",
+    "cllm_credit_policies",
+    "cllm_external_effect_intents",
+    "cllm_metering_records",
+    "cllm_policy_accounts",
+    "cllm_rate_cards",
+    "cllm_reconciliation_events",
     "idt_knowledge_map",
     "tch_reports"
   ],
@@ -180,7 +249,7 @@
   },
   "service": "ai",
   "tests": {
-    "Feature": 132,
+    "Feature": 134,
     "Integration": 0,
     "Unit": 44
   }

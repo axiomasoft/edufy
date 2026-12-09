@@ -488,6 +488,11 @@ function childEnv(array $extra, bool $fakeDrivers = true): array
         }
     }
 
+    // Files validates its scanner queue while the service providers boot.
+    if (($extra['EDUFY_TEST_APP'] ?? null) === root().'/apps/files') {
+        $extra['TEST_QUEUE_MODE'] = 'database';
+    }
+
     return array_merge($env, ['APP_ENV' => 'testing', 'APP_KEY' => TEST_APP_KEY, 'APP_DEBUG' => 'false'], $fakeDrivers ? FAKE_DRIVERS : [], $extra);
 }
 
@@ -970,7 +975,7 @@ function ownerBoundaryFixturesUntimed(array $manifest, array $selected, array $d
                 }
             }
         }
-        $fixtureEnv = childEnv(['TEST_RUN_ID' => runId(), 'LARAVEL_STORAGE_PATH' => $storage['root'],
+        $fixtureEnv = childEnv(['TEST_RUN_ID' => runId(), 'LARAVEL_STORAGE_PATH' => $storage['root'], 'QUEUE_CONNECTION' => 'database',
             'EDUFY_DB_HOST' => $db['host'], 'EDUFY_DB_PORT' => $db['port'], 'EDUFY_DB_DATABASE' => databaseName(),
             'EDUFY_DB_ADMIN_USER' => $db['user'], 'EDUFY_DB_ADMIN_PASSWORD' => $db['password']] + $passwords);
         $owners = [];
@@ -1257,7 +1262,7 @@ function serviceCommand(string $service, string $suite, array $opts): never
             $dbEnv = array_merge(childEnv(['TEST_RUN_ID' => runId(), 'LARAVEL_STORAGE_PATH' => $storage['root'], 'LOG_CHANNEL' => 'stderr',
                 'APP_SERVICES_CACHE' => $env['APP_SERVICES_CACHE'], 'APP_PACKAGES_CACHE' => $env['APP_PACKAGES_CACHE'],
                 'APP_CONFIG_CACHE' => $env['APP_CONFIG_CACHE'], 'APP_ROUTES_CACHE' => $env['APP_ROUTES_CACHE'], 'APP_EVENTS_CACHE' => $env['APP_EVENTS_CACHE'],
-                'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'sync']), $passwords, [
+                'CACHE_STORE' => 'array', 'SESSION_DRIVER' => 'array', 'QUEUE_CONNECTION' => 'database']), $passwords, [
                     'EDUFY_DB_HOST' => $db['host'], 'EDUFY_DB_PORT' => $db['port'], 'EDUFY_DB_DATABASE' => databaseName(),
                     'EDUFY_DB_ADMIN_USER' => $db['user'], 'EDUFY_DB_ADMIN_PASSWORD' => $db['password'],
                 ]);

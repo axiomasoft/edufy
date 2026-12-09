@@ -1,6 +1,25 @@
 {
     "asyncapi": "3.0.0",
     "channels": {
+        "showcase.enrollment.activated.v1": {
+            "address": "showcase.enrollment.activated",
+            "messages": {
+                "showcase.enrollment.activated.v1": {
+                    "contentType": "application/json",
+                    "name": "showcase.enrollment.activated",
+                    "payload": {
+                        "schema": {
+                            "$ref": "showcase.enrollment.activated/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "commerce",
+                "school"
+            ]
+        },
         "showcase.enrollment_request.created.v1": {
             "address": "showcase.enrollment_request.created",
             "messages": {
@@ -43,6 +62,17 @@
         "version": "v1"
     },
     "operations": {
+        "showcase.enrollment.activated.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/showcase.enrollment.activated.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/showcase.enrollment.activated.v1/messages/showcase.enrollment.activated.v1"
+                }
+            ]
+        },
         "showcase.enrollment_request.created.v1": {
             "action": "send",
             "channel": {

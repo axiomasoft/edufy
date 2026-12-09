@@ -16,15 +16,18 @@ use Chatom\Messages\Enums\MessageReadVisibility;
 use Chatom\Spaces\Data\SpaceId;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Auth\PrincipalDirectory;
+use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\WireException;
 use Illuminate\Support\Facades\DB;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Infrastructure\Chatom\ChatomHostAccess;
 use Messenger\Infrastructure\Chatom\TranscriptChannelAccess;
 use Throwable;
 
-/** Files asks about an exact owning message; no body, reference or credential leaves this handler. */
+/** Checks visibility of an exact message or transcript channel. */
 final readonly class MessengerVisibilityHandler
 {
     public const string OBJECT_TYPE = 'messenger_message';
@@ -44,13 +47,23 @@ final readonly class MessengerVisibilityHandler
         }
         $messageId = $request->payload['object_id'] ?? null;
         $accountId = $request->payload['account_id'] ?? null;
+        $admin = $request->caller->service === 'admin';
+        $purposes = $admin ? ['visibility.check'] : [...self::VIEW_PURPOSES, ...self::WRITE_PURPOSES];
 
         if (config('messenger.chatom.enabled') !== true || DB::transactionLevel() !== 0
-            || $request->caller->service !== 'files' || $request->scope['owner'] !== 'community'
+            || (! $admin && $request->caller->service !== 'files') || $request->scope['owner'] !== 'community'
             || $request->scope['type'] !== 'school' || $request->scope['id'] === null
             || ($request->payload['object_type'] ?? null) !== self::OBJECT_TYPE || ! is_string($messageId) || ! is_string($accountId)
-            || ! in_array($request->scope['purpose'], [...self::VIEW_PURPOSES, ...self::WRITE_PURPOSES], true)) {
+            || ! in_array($request->scope['purpose'], $purposes, true)) {
             return $denied;
+        }
+
+        if ($admin) {
+            $principal = $request->actorCredential === null ? null
+                : app(PrincipalDirectory::class)->validate($request->actorCredential, 'community');
+            if (($principal['account_id'] ?? null) !== $accountId) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
         }
 
         try {

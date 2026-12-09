@@ -226,7 +226,7 @@ PHP;
     // executed here; its boot is checked by apps/<s>/tests/Boot and the image boot.
     $lines = [];
     $cmd = 'cd '.escapeshellarg($work).' && APP_PACKAGES_CACHE='.escapeshellarg($work.'/packages.php')
-        .' APP_SERVICES_CACHE='.escapeshellarg($work.'/services.php').' '.$phpBinary.' -d memory_limit=3G '.escapeshellarg($runner)
+        .' APP_SERVICES_CACHE='.escapeshellarg($work.'/services.php').' '.$phpBinary.' -d opcache.enable_cli=0 -d opcache.file_cache_read_only=0 -d memory_limit=3G '.escapeshellarg($runner)
         .' analyse --no-progress --error-format=json -c '.escapeshellarg($work.'/phpstan.neon').' 2>'.escapeshellarg($work.'/phpstan.stderr');
     if (is_file($stagingPath) && ! unlink($stagingPath)) {
         fail('Cannot discard previous AST staging document');
@@ -306,6 +306,9 @@ foreach ($service['modules'] as $module) {
     unset($relocated['autoload-dev'], $relocated['require-dev']);
     foreach ($relocated['autoload']['psr-4'] ?? [] as $ns => $dir) {
         $relocated['autoload']['psr-4'][$ns] = $copy.'/'.$dir;
+    }
+    foreach ($relocated['autoload']['classmap'] ?? [] as $index => $path) {
+        $relocated['autoload']['classmap'][$index] = $copy.'/'.$path;
     }
     $relocated['config']['vendor-dir'] = $app.'/vendor';
     writeJson($tmp.'/composer.json', $relocated);

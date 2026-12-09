@@ -56,6 +56,7 @@ Owns `ntf_*`, `notifications` and `notification_delivery_intents`.
 
 ## Consumed contracts
 
+- `community.realtime.publish_alert` (`community`): `Notifications\Application\Ports\Community\RealtimeAlertPort::publish`
 - `identity.principal.resolve` (`identity`): `Notifications\Application\Ports\Identity\AccountReader::notificationRecipientIds`
 - `platform.lifecycle_school_directory.read` (`platform`): `Notifications\Application\Ports\Platform\LifecycleSchoolDirectory::schoolIds`
 - `platform.partition_retention_port.account_groups` (`platform`): `Notifications\Application\Ports\Platform\PartitionRetentionPort::accountGroups`
@@ -91,6 +92,21 @@ Contingent tables or broaden the reverse-port exception.
 **Публичные порты.** `modules/notifications/Notifications/src/Contracts/`; `NotificationBus`, `ChannelDriver`,
 `PreferenceResolver`, `CategoryRegistry` and delivery/category DTOs. Module owners declare release JSON in `contracts/<service>/notifications/v1/categories.json`;
 `notifications:catalog:sync` updates the owner-local projection after migrations and before HTTP/workers switch.
+
+Realtime billing alerts use the Notifications-local `NOTIFICATIONS_BILLING_ALERT_RECIPIENTS` JSON directory.
+Deploy verified recipient UUIDs under the matching tenant key (`platform:installation` or `school:<uuid>`).
+Under each tenant, `credit` maps credit-account UUIDs to recipient arrays. Under `billium`, each seller reference
+maps its billing account references to recipient arrays. Replace the directory when billing access changes.
+Personal Billium references in the form `acct:<parent|student|tutor>:<uuid>` can resolve directly to their owner.
+
+For an existing carrier catalog, provision the updated integration functions and use the Commerce maintenance
+login to reconcile the three routes before enabling Notifications realtime processing.
+
+```bash
+php tools/bin/db reconcile-recipients commerce commerce commerce.order.paid 1 notify.route_event --apply
+php tools/bin/db reconcile-recipients commerce commerce commerce.subscription.changed 1 notify.route_event --apply
+php tools/bin/db reconcile-recipients commerce billing billing.invoice.issued 1 notify.route_event --apply
+```
 New keys use `CategoryKey`, while the twelve starter enum cases remain compatible.
 Category rows control activity, defaults, allowed channels and mandatory floors.
 Emission derives the producer from an owned source class or the event registry; it

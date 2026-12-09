@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/crm-vault.ensure-folder.request.schema.json",
+  "title": "files.crm_vault.ensure_folder request",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "scope": {
+      "$ref": "../../../_shared/scope.schema.json",
+      "description": "Use the operation purpose with a .test suffix for the test vault. The unsuffixed purpose or .live addresses the live vault."
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drive_profile",
+        "owner_ref",
+        "folder_path",
+        "properties"
+      ],
+      "properties": {
+        "drive_profile": {
+          "const": "crm-school-vault"
+        },
+        "owner_ref": {
+          "type": "string",
+          "pattern": "^school_crm:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "folder_path": {
+          "type": "string",
+          "pattern": "^/[a-zA-Z0-9/_.-]{1,240}$"
+        },
+        "properties": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

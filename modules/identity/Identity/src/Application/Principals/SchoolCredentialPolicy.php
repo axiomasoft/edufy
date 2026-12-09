@@ -12,6 +12,18 @@ use Illuminate\Support\Str;
 /** School owns permissions. Neither membership nor a requested AI operation creates a grant. */
 final readonly class SchoolCredentialPolicy
 {
+    private const array DELEGATED_STAFF_AUDIENCES = ['school', 'commerce', 'files', 'ai', 'moderation', 'community'];
+
+    public static function allowsAudience(string $audience, mixed $permissions): bool
+    {
+        if (! in_array($audience, self::DELEGATED_STAFF_AUDIENCES, true) || ! self::validPermissions($permissions)) {
+            return false;
+        }
+
+        // The original school credential also carries non-admin permissions used for run delegation.
+        return $audience === 'school' || array_all($permissions, static fn (string $permission): bool => str_starts_with($permission, 'app.admin.'));
+    }
+
     public function __construct(private TenantContext $tenant, private SchoolPermissionReader $permissions) {}
 
     public function allows(string $accountId, string $schoolId, mixed $permissions): bool

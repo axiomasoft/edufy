@@ -3,9 +3,9 @@
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
-    "module_migrations": 207,
+    "module_migrations": 212,
     "root_migrations": 2,
-    "package_migrations": 19,
+    "package_migrations": 8,
     "models": 162,
     "module_models": 147,
     "excluded_analysis_fixtures": 1,
@@ -13,11 +13,11 @@
       "absent_table_reference": 2,
       "constraint": 266,
       "extension": 1,
-      "function": 15,
+      "function": 134,
       "partition_family": 3,
-      "sequence": 12,
-      "table": 168,
-      "trigger": 99
+      "sequence": 130,
+      "table": 368,
+      "trigger": 106
     },
     "links": 3805,
     "foreign_keys": 425,
@@ -211,6 +211,12 @@
           "line": 25,
           "sha256": "7c622e8b0236d2091664541b8eb8371a3bd3cc2e7f79f640a98b48c0995f81d7"
         }
+      ],
+      "altering_migrations": [
+        {
+          "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+          "sha256": "58fc192d8394dfc022d93653ea6df9a4a991e5b1a2236f45fe4c6343a6cf591a"
+        }
       ]
     },
     {
@@ -327,6 +333,10 @@
         {
           "path": "modules/files/Files/database/migrations/2026_09_14_052010_add_file_purge_acknowledgement.php",
           "sha256": "7fdff6ffc9df690dd9b2a8b74a43fd04bae57c0b40c2f1a5640fff96d54f7bef"
+        },
+        {
+          "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+          "sha256": "58fc192d8394dfc022d93653ea6df9a4a991e5b1a2236f45fe4c6343a6cf591a"
         }
       ],
       "models": [
@@ -594,6 +604,1645 @@
       "ownership_basis": "Files retains the immutable v1 prepare status digest for the issued receipt",
       "status": "source_declared",
       "parent_object": "table:att_prepared_attachments"
+    },
+    {
+      "id": "table:v_outbox",
+      "name": "v_outbox",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_outbox_consumers",
+      "name": "v_outbox_consumers",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_outbox_deliveries",
+      "name": "v_outbox_deliveries",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_idempotency_keys",
+      "name": "v_idempotency_keys",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_blobs",
+      "name": "v_blobs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_blob_references",
+      "name": "v_blob_references",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_drives",
+      "name": "v_drives",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_nodes",
+      "name": "v_nodes",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_files",
+      "name": "v_files",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_file_revisions",
+      "name": "v_file_revisions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_file_revision_blobs",
+      "name": "v_file_revision_blobs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_policy_states",
+      "name": "v_scan_policy_states",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_obligations",
+      "name": "v_scan_obligations",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_backfill_runs",
+      "name": "v_scan_backfill_runs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_requests",
+      "name": "v_scan_requests",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_scan_evidence",
+      "name": "v_scan_evidence",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_node_grants",
+      "name": "v_node_grants",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_node_shares",
+      "name": "v_node_shares",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_node_user_states",
+      "name": "v_node_user_states",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_upload_sessions",
+      "name": "v_upload_sessions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_upload_parts",
+      "name": "v_upload_parts",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_activity",
+      "name": "v_activity",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_drive_change_heads",
+      "name": "v_drive_change_heads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_drive_changes",
+      "name": "v_drive_changes",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_node_comments",
+      "name": "v_node_comments",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_documents",
+      "name": "v_documents",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_revisions",
+      "name": "v_document_revisions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_payloads",
+      "name": "v_document_payloads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_sync_states",
+      "name": "v_document_sync_states",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_revision_payloads",
+      "name": "v_document_revision_payloads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_revision_sync_states",
+      "name": "v_document_revision_sync_states",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:att_legal_holds",
+      "name": "att_legal_holds",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:att_document_stream_grants",
+      "name": "att_document_stream_grants",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_exchange_jobs",
+      "name": "v_document_exchange_jobs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_sections",
+      "name": "v_document_sections",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_revision_pins",
+      "name": "v_document_revision_pins",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_comment_anchors",
+      "name": "v_document_comment_anchors",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_suggestions",
+      "name": "v_document_suggestions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_document_comment_states",
+      "name": "v_document_comment_states",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_commands",
+      "name": "v_sheets_commands",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_exchange_jobs",
+      "name": "v_sheets_exchange_jobs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_exchange_admissions",
+      "name": "v_sheets_exchange_admissions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_collaboration_client_ids",
+      "name": "v_collaboration_client_ids",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_collaboration_commands",
+      "name": "v_collaboration_commands",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_text_commands",
+      "name": "v_ai_text_commands",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_text_projection_heads",
+      "name": "v_ai_text_projection_heads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_text_blocks",
+      "name": "v_ai_text_blocks",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_run_delegations",
+      "name": "v_ai_run_delegations",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_read_tokens",
+      "name": "v_ai_read_tokens",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_search_pages",
+      "name": "v_ai_search_pages",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_proposals",
+      "name": "v_ai_proposals",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_owner_routes",
+      "name": "v_ai_owner_routes",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_runs",
+      "name": "v_ai_runs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_chat_sessions",
+      "name": "v_ai_chat_sessions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_channel_sessions",
+      "name": "v_ai_channel_sessions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_provider_secrets",
+      "name": "v_ai_provider_secrets",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_projection_builds",
+      "name": "v_sheets_projection_builds",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_projection_heads",
+      "name": "v_sheets_projection_heads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_collaboration_heads",
+      "name": "v_collaboration_heads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_collaboration_updates",
+      "name": "v_collaboration_updates",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_collaboration_receipts",
+      "name": "v_collaboration_receipts",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_realtime_links",
+      "name": "v_sheets_realtime_links",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_projection_sheets",
+      "name": "v_sheets_projection_sheets",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_projection_tables",
+      "name": "v_sheets_projection_tables",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_projection_columns",
+      "name": "v_sheets_projection_columns",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_projection_rows",
+      "name": "v_sheets_projection_rows",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_sheets_projection_cells",
+      "name": "v_sheets_projection_cells",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_search_items",
+      "name": "v_ai_search_items",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_proposal_payloads",
+      "name": "v_ai_proposal_payloads",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_dispatches",
+      "name": "v_ai_dispatches",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_run_inputs",
+      "name": "v_ai_run_inputs",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_run_steps",
+      "name": "v_ai_run_steps",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_tool_calls",
+      "name": "v_ai_tool_calls",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_chat_messages",
+      "name": "v_ai_chat_messages",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_chat_events",
+      "name": "v_ai_chat_events",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_ai_text_command_evidence",
+      "name": "v_ai_text_command_evidence",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "table:v_collaboration_permission_versions",
+      "name": "v_collaboration_permission_versions",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "function:v_ai_dispatches_tenant_guard_fn",
+      "name": "v_ai_dispatches_tenant_guard_fn",
+      "kind": "function",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "ownership_basis": "Vaulter AI dispatch tenant trigger",
+      "status": "installed"
+    },
+    {
+      "id": "table:att_retiring_permission_scopes",
+      "name": "att_retiring_permission_scopes",
+      "kind": "table",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "installed"
+    },
+    {
+      "id": "function:att_track_retiring_permission_scope",
+      "name": "att_track_retiring_permission_scope",
+      "kind": "function",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "status": "installed",
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": ""
+    },
+    {
+      "kind": "trigger",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "status": "installed",
+      "name": "v_nodes.att_retire_node_scope",
+      "id": "trigger:v_nodes.att_retire_node_scope",
+      "parent_object": "table:v_nodes",
+      "function_owner": "Files",
+      "function_object": "function:att_track_retiring_permission_scope"
+    },
+    {
+      "kind": "trigger",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "status": "installed",
+      "name": "v_node_grants.att_retire_subject_scope",
+      "id": "trigger:v_node_grants.att_retire_subject_scope",
+      "parent_object": "table:v_node_grants",
+      "function_owner": "Files",
+      "function_object": "function:att_track_retiring_permission_scope"
+    },
+    {
+      "kind": "trigger",
+      "owner_module": "Files",
+      "owner_service": "files",
+      "schema": "files",
+      "creator": {
+        "migration_owner": "Files",
+        "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+        "target_role": "files_migrator"
+      },
+      "status": "installed",
+      "name": "att_retiring_permission_scopes.att_clear_retiring_scope",
+      "id": "trigger:att_retiring_permission_scopes.att_clear_retiring_scope",
+      "parent_object": "table:att_retiring_permission_scopes",
+      "function_owner": "Files",
+      "function_object": "function:att_track_retiring_permission_scope"
     }
   ],
   "migrations": [
@@ -734,6 +2383,180 @@
         "table:att_prepared_attachments",
         "function:att_wire_command_custody"
       ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_12_01_000001_install_vaulter_core_media_and_att_cas.php",
+      "sha256": "58fc192d8394dfc022d93653ea6df9a4a991e5b1a2236f45fe4c6343a6cf591a",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:v_outbox",
+        "table:v_outbox_consumers",
+        "table:v_outbox_deliveries",
+        "table:v_idempotency_keys",
+        "table:v_blobs",
+        "table:v_blob_references"
+      ],
+      "alters": [
+        "table:att_files",
+        "table:att_uploads"
+      ],
+      "references": [
+        "table:v_blobs"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "requireFilesMigrator",
+        "packageMigrations"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_12_01_000010_install_vaulter_drive_documents_and_holds.php",
+      "sha256": "7324c6c7a86642696c42c561774f5f5cb693e1d21495ecc4b5874f73a337d420",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:v_drives",
+        "table:v_nodes",
+        "table:v_files",
+        "table:v_file_revisions",
+        "table:v_file_revision_blobs",
+        "table:v_scan_policy_states",
+        "table:v_scan_obligations",
+        "table:v_scan_backfill_runs",
+        "table:v_scan_requests",
+        "table:v_scan_evidence",
+        "table:v_node_grants",
+        "table:v_node_shares",
+        "table:v_node_user_states",
+        "table:v_upload_sessions",
+        "table:v_upload_parts",
+        "table:v_activity",
+        "table:v_drive_change_heads",
+        "table:v_drive_changes",
+        "table:v_node_comments",
+        "table:v_documents",
+        "table:v_document_revisions",
+        "table:v_document_payloads",
+        "table:v_document_sync_states",
+        "table:v_document_revision_payloads",
+        "table:v_document_revision_sync_states",
+        "table:att_legal_holds",
+        "table:att_document_stream_grants"
+      ],
+      "alters": [],
+      "references": [
+        "table:v_blobs"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "requireFilesSchema",
+        "packageMigrations",
+        "installTenantPolicies",
+        "installTenantPolicy"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_12_01_000020_install_vaulter_satellites_schema.php",
+      "sha256": "ddf88d029ec7f5d51dec0fd2231386be390abddf2ba04286c48b50f34e0cd8a0",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:v_document_exchange_jobs",
+        "table:v_document_sections",
+        "table:v_document_revision_pins",
+        "table:v_document_comment_anchors",
+        "table:v_document_suggestions",
+        "table:v_document_comment_states",
+        "table:v_sheets_commands",
+        "table:v_sheets_exchange_jobs",
+        "table:v_sheets_exchange_admissions",
+        "table:v_collaboration_client_ids",
+        "table:v_collaboration_commands",
+        "table:v_ai_text_commands",
+        "table:v_ai_text_projection_heads",
+        "table:v_ai_text_blocks",
+        "table:v_ai_run_delegations",
+        "table:v_ai_read_tokens",
+        "table:v_ai_search_pages",
+        "table:v_ai_proposals",
+        "table:v_ai_owner_routes",
+        "table:v_ai_runs",
+        "table:v_ai_chat_sessions",
+        "table:v_ai_channel_sessions",
+        "table:v_ai_provider_secrets",
+        "table:v_sheets_projection_builds",
+        "table:v_sheets_projection_heads",
+        "table:v_collaboration_heads",
+        "table:v_collaboration_updates",
+        "table:v_collaboration_receipts",
+        "table:v_sheets_realtime_links",
+        "table:v_sheets_projection_sheets",
+        "table:v_sheets_projection_tables",
+        "table:v_sheets_projection_columns",
+        "table:v_sheets_projection_rows",
+        "table:v_sheets_projection_cells",
+        "table:v_ai_search_items",
+        "table:v_ai_proposal_payloads",
+        "table:v_ai_dispatches",
+        "table:v_ai_run_inputs",
+        "table:v_ai_run_steps",
+        "table:v_ai_tool_calls",
+        "table:v_ai_chat_messages",
+        "table:v_ai_chat_events",
+        "table:v_ai_text_command_evidence",
+        "table:v_collaboration_permission_versions",
+        "function:v_ai_dispatches_tenant_guard_fn"
+      ],
+      "alters": [],
+      "references": [
+        "table:v_ai_runs"
+      ],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up",
+        "requireFilesSchema",
+        "packageMigrations",
+        "installTenantPolicies",
+        "predicates"
+      ],
+      "effect": "schema"
+    },
+    {
+      "path": "modules/files/Files/database/migrations/2026_12_01_000030_authorize_vaulter_revocation_after_delete.php",
+      "sha256": "6150649f5adc21875a1b0d503d1fb719d0b576c11eae1dba0596dc8ed9b4de09",
+      "module": "Files",
+      "service": "files",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:att_retiring_permission_scopes",
+        "function:att_track_retiring_permission_scope",
+        "trigger:v_nodes.att_retire_node_scope",
+        "trigger:v_node_grants.att_retire_subject_scope",
+        "trigger:att_retiring_permission_scopes.att_clear_retiring_scope"
+      ],
+      "alters": [
+        "table:v_collaboration_permission_versions",
+        "table:v_nodes",
+        "table:v_node_grants"
+      ],
+      "references": [],
       "candidates": [],
       "up_reachable_methods": [
         "up"

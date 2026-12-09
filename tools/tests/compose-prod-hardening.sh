@@ -53,7 +53,13 @@ for caller in AI SCHOOL GOVERNMENT NOTIFICATIONS COMMUNITY; do
   export "${caller}_PLATFORM_ACK_DIRECTORY_CREDENTIAL=$credential" \
     "PLATFORM_${caller}_ACK_DIRECTORY_CREDENTIAL_SHA256=${hash%% *}"
 done
+export REVERB_ALLOWED_ORIGINS=student.example.invalid,admin.example.invalid
+export VAULTER_COLLAB_JWT_KEYS=jwt-key-probe VAULTER_COLLAB_WEBHOOK_SECRET=collab-webhook-probe
+for image in FILES_EXCHANGE VAULTER_COLLAB_HUB VAULTER_SHEETS_RUNTIME VAULTER_SHEETS_REALTIME; do
+  export "EDUFY_${image}_IMAGE=example.invalid/edufy/${image,,}@sha256:$(printf '%064d' 1)"
+done
 
+export EDUFY_SECRETS_DIR="$tmp/secrets"
 compose=(docker compose --env-file /dev/null -f "$compose_file")
 if ! "${compose[@]}" config --format json >"$tmp/default.json" 2>"$tmp/error" ||
    ! "${compose[@]}" --profile realtime config --format json >"$tmp/realtime.json" 2>"$tmp/error"; then
@@ -62,16 +68,19 @@ if ! "${compose[@]}" config --format json >"$tmp/default.json" 2>"$tmp/error" ||
 fi
 
 # Both credential modes must retain the same process, health and resource model.
-export EDUFY_SECRETS_DIR="$tmp/secrets"
 for profile in default realtime; do
   options=()
   if [ "$profile" = realtime ]; then options+=(--profile realtime); fi
   docker compose --env-file /dev/null -f "$files_compose_file" "${options[@]}" config --format json >"$tmp/$profile-files.json"
-  "$php_bin" tools/bin/lib/secret-mount-check.php --compose-json="$tmp/$profile-files.json"
 done
 python3 - "$tmp" "$php_bin" <<'PYTHON'
 import copy, json, pathlib, subprocess, sys
 root = pathlib.Path(sys.argv[1])
+vaulter_mounts = {
+    'vaulter-collab-hub': 'VAULTER_COLLAB_WEBHOOK_SECRET',
+    'vaulter-sheets-runtime': 'SHEETS_RUNTIME_TOKEN',
+    'vaulter-sheets-realtime': 'SHEETS_REALTIME_OWNER_TOKEN',
+}
 for profile in ['default', 'realtime']:
     traditional = json.loads((root / (profile + '.json')).read_bytes())
     mounted = json.loads((root / (profile + '-files.json')).read_bytes())
@@ -83,6 +92,28 @@ for profile in ['default', 'realtime']:
             assert not mounts
             continue
         service = role.split('-')[0]
+        if role in vaulter_mounts:
+            secret = vaulter_mounts[role]
+            assert len(mounts) == 1 and mounts[0]['target'] == '/run/secrets/files/' + secret, role
+            assert mounts[0]['source'] == str(root / 'secrets' / 'files' / secret), role
+            assert mounts[0]['read_only'] and not mounts[0]['bind']['create_host_path'], role
+            assert app['read_only'] and app['cap_drop'] == ['ALL'], role
+            assert 'no-new-privileges:true' in app['security_opt'], role
+            assert secret not in env, role
+            continue
+        if service == 'files':
+            original = traditional['services'][role]
+            for mount in [volume for volume in original['volumes'] if volume['type'] == 'bind']:
+                assert mount['read_only'] and mount['target'].startswith('/run/secrets/files/'), role
+                original['volumes'].remove(mount)
+            for key in ('VAULTER_COLLAB_JWT_KEYS', 'VAULTER_COLLAB_WEBHOOK_SECRET'):
+                assert key not in env, role
+                del other[key]
+        if service == 'community':
+            original_mounts = [mount for mount in traditional['services'][role]['volumes'] if mount['type'] == 'bind']
+            assert len(mounts) == 1 and mounts == original_mounts, role
+            assert env == other, role
+            continue
         if role == 'pgsql':
             assert env.pop('POSTGRES_PASSWORD_FILE') == '/run/secrets/pgsql/POSTGRES_PASSWORD'
             del other['POSTGRES_PASSWORD']
@@ -105,7 +136,16 @@ for profile in ['default', 'realtime']:
                 del model[key]
     assert mounted == traditional, [k for k in mounted if mounted[k] != traditional.get(k)]
 
-model = json.loads((root / 'default-files.json').read_bytes())
+for profile in ('default', 'realtime'):
+    model = json.loads((root / (profile + '-files.json')).read_bytes())
+    # Vaulter sidecars use the separately verified individual Files secret mounts above.
+    for role in vaulter_mounts:
+        del model['services'][role]
+    chassis = root / (profile + '-files-chassis.json')
+    chassis.write_text(json.dumps(model))
+    subprocess.run([sys.argv[2], 'tools/bin/lib/secret-mount-check.php', f'--compose-json={chassis}'], check=True)
+
+model = json.loads((root / 'default-files-chassis.json').read_bytes())
 fixture = root / 'invalid-files.json'
 for case in ('legacy', 'writable', 'missing', 'create', 'file', 'root', 'release', 'foreign'):
     mutated = copy.deepcopy(model)
@@ -143,7 +183,7 @@ require $argv[1].'/tools/bin/lib/workspace.php';
 
 function mountedVolume(array $role, string $volume, string $target, bool $nocopy = false): bool
 {
-    $mounts = $role['volumes'] ?? [];
+    $mounts = array_values(array_filter($role['volumes'] ?? [], static fn (array $mount): bool => ($mount['type'] ?? null) === 'volume'));
     $mount = $mounts[0] ?? [];
 
     return count($mounts) === 1 && ($mount['type'] ?? null) === 'volume'
@@ -166,7 +206,7 @@ function expectedWireEnv(string $id, array $manifest): array
     if ($id === 'student') {
         $owners[] = 'ai';
     }
-    $expected = [];
+    $expected = $id === 'government' ? ['GOVERNMENT_AI_CREDENTIAL_SHA256'] : [];
     if (in_array($id, ['government', 'identity'], true)) {
         $expected[] = strtoupper($id).'_SCHOOL_CREDENTIAL_SHA256';
     }
@@ -210,20 +250,43 @@ function violations(array $config, array $expected): array
         }
         $env = $app['environment'] ?? [];
         $prefix = 'EDUFY_'.strtoupper($id);
-        $check(($app['image'] ?? null) === getenv($prefix.'_IMAGE'), "$name.image");
+        $image = $name === 'files-worker' ? 'EDUFY_FILES_EXCHANGE_IMAGE' : $prefix.'_IMAGE';
+        $check(($app['image'] ?? null) === getenv($image), "$name.image");
         $check(($app['pull_policy'] ?? null) === 'never', "$name.pull_policy");
-        $check(($env['APP_KEY'] ?? null) === getenv($prefix.'_APP_KEY'), "$name.APP_KEY");
+        $check($id === 'community' ? ! array_key_exists('APP_KEY', $env)
+            : ($env['APP_KEY'] ?? null) === getenv($prefix.'_APP_KEY'), "$name.APP_KEY");
         $wire = expectedWireEnv($id, $manifest);
+        $mountedCredentials = [
+            'COMMUNITY_REVERB_APP_ID_CREDENTIAL', 'COMMUNITY_REVERB_APP_KEY_CREDENTIAL', 'COMMUNITY_REVERB_APP_SECRET_CREDENTIAL',
+            'COMMUNITY_PLATFORM_ACK_DIRECTORY_CREDENTIAL',
+        ];
         foreach ($wire as $key) {
+            if ($id === 'community' && str_ends_with($key, '_CREDENTIAL')) {
+                $mountedCredentials[] = $key;
+                $check(! array_key_exists($key, $env), "$name.$key");
+                continue;
+            }
             $value = getenv($key) ?: '';
             if ($value === '' && str_ends_with($key, '_ACK_DIRECTORY_URL')) {
                 $value = getenv(str_replace('_ACK_DIRECTORY_URL', '_URL', $key)) ?: '';
             }
             $check(($env[$key] ?? null) === $value, "$name.$key");
         }
+        foreach (['REVERB_APP_SECRET', 'COMMUNITY_REVERB_APP_SECRET_CREDENTIAL'] as $secret) {
+            $check(! array_key_exists($secret, $env), "$name.$secret");
+        }
+        if ($id === 'community') {
+            $check(($env['EDUFY_RUNTIME_SECRET_FILES'] ?? null) === '1', "$name.secret_files");
+            $check(($env['EDUFY_RUNTIME_SECRETS_DIR'] ?? null) === '/run/secrets/community', "$name.secret_directory");
+            $check(($env['REVERB_ALLOWED_ORIGINS'] ?? null) === getenv('REVERB_ALLOWED_ORIGINS'), "$name.allowed_origins");
+            $actualCredentials = explode(',', $env['EDUFY_WIRE_CREDENTIAL_NAMES'] ?? '');
+            sort($mountedCredentials);
+            sort($actualCredentials);
+            $check($actualCredentials === $mountedCredentials, "$name.file_credentials");
+        }
         foreach (['GOVERNMENT_SCHOOL_CREDENTIAL', 'GOVERNMENT_COMMERCE_CREDENTIAL', 'SCHOOL_FILES_CREDENTIAL',
             'FILES_WIRE_SCHOOL_CREDENTIAL', 'STUDENT_AI_SERVICE_CREDENTIAL', 'ADMIN_IDENTITY_SERVICE_CREDENTIAL',
-            'GOVERNMENT_SCHOOL_CREDENTIAL_SHA256', 'IDENTITY_SCHOOL_CREDENTIAL_SHA256'] as $key) {
+            'GOVERNMENT_AI_CREDENTIAL_SHA256', 'GOVERNMENT_SCHOOL_CREDENTIAL_SHA256', 'IDENTITY_SCHOOL_CREDENTIAL_SHA256'] as $key) {
             if (! in_array($key, $wire, true)) {
                 $check(! array_key_exists($key, $env), "$name.$key");
             }
@@ -241,7 +304,8 @@ function violations(array $config, array $expected): array
             $deps[] = 'pgsql';
             foreach (['DB_CONNECTION' => 'pgsql', 'DB_HOST' => 'pgsql', 'DB_PORT' => '5432', 'DB_DATABASE' => getenv('DB_DATABASE'),
                 'DB_SCHEMA' => $schema, 'DB_USERNAME' => $schema.'_runtime', 'DB_PASSWORD' => getenv($prefix.'_DB_PASSWORD')] as $key => $value) {
-                $check(($env[$key] ?? null) === $value, "$name.$key");
+                $check($id === 'community' && $key === 'DB_PASSWORD' ? ! array_key_exists($key, $env)
+                    : ($env[$key] ?? null) === $value, "$name.$key");
             }
         }
         $dependencies = $app['depends_on'] ?? [];
@@ -290,9 +354,10 @@ function violations(array $config, array $expected): array
                 || healthcheck($app, ['CMD', 'php', 'artisan', 'runtime:progress-check', 'scheduler', '--max-age=150'], '30s', 3, '90s'), "$name.healthcheck");
         } else {
             $check(($app['profiles'] ?? null) === ['realtime'], "$name.profiles");
-            $check(($app['restart'] ?? null) === 'no', "$name.restart");
-            $check(($app['healthcheck']['disable'] ?? null) === true, "$name.healthcheck");
-            $check(($app['command'] ?? null) === ['sh', '-c', "echo 'community-realtime is blocked: laravel/reverb is not installed in apps/community' >&2; exit 78"], "$name.command");
+            $check(($app['restart'] ?? null) === 'unless-stopped', "$name.restart");
+            $check(healthcheck($app, ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8081/up >/dev/null || exit 1'], '5s', 12, '20s'), "$name.healthcheck");
+            $check(($app['command'] ?? null) === ['php', 'artisan', 'reverb:start', '--host=0.0.0.0', '--port=8081', '--no-interaction'], "$name.command");
+            $check(($app['expose'] ?? null) === ['8081'] && empty($app['ports']), "$name.port");
         }
     }
     $infra = [
@@ -313,11 +378,12 @@ function violations(array $config, array $expected): array
         foreach ($actual as $name => $app) {
             $env = $app['environment'] ?? [];
             $owner = $expected[$name][0] ?? null;
-            $check($owner === $caller ? ($env[$credential] ?? null) === getenv($credential) : ! array_key_exists($credential, $env), "$name.$credential");
+            $check($owner === $caller && $caller !== 'community' ? ($env[$credential] ?? null) === getenv($credential) : ! array_key_exists($credential, $env), "$name.$credential");
             $check($owner === 'platform' ? ($env[$hash] ?? null) === getenv($hash) : ! array_key_exists($hash, $env), "$name.$hash");
         }
     }
-    foreach (array_diff_key($actual, $expected, $infra) as $name => $_) {
+    $sidecars = array_fill_keys(['vaulter-collab-hub', 'vaulter-sheets-runtime', 'vaulter-sheets-realtime'], true);
+    foreach (array_diff_key($actual, $expected, $infra, $sidecars) as $name => $_) {
         $errors[] = "$name.unexpected";
     }
     $declared = array_keys($config['volumes'] ?? []);
@@ -364,8 +430,8 @@ foreach (services() as $id => $manifest) {
         }
     }
 }
-if ($counts !== ['http' => 14, 'worker' => 12, 'scheduler' => 11, 'realtime' => 1, 'console' => 14]
-    || isset($expected['public-scheduler']) || array_keys($profiled) !== ['community-realtime']) {
+if ($counts !== ['http' => 14, 'worker' => 12, 'scheduler' => 12, 'realtime' => 1, 'console' => 14]
+    || ! isset($expected['public-scheduler']) || array_keys($profiled) !== ['community-realtime']) {
     echo "manifests.role_matrix\n";
     exit(1);
 }
@@ -393,7 +459,7 @@ $negative = [
     'ai-http.AI_PLATFORM_ACK_DIRECTORY_CREDENTIAL' => static function (array &$s): void { unset($s['ai-http']['environment']['AI_PLATFORM_ACK_DIRECTORY_CREDENTIAL']); },
     'platform-http.PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256' => static function (array &$s): void { unset($s['platform-http']['environment']['PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256']); },
     'pgsql.PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256' => static function (array &$s): void { $s['pgsql']['environment']['PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256'] = getenv('PLATFORM_AI_ACK_DIRECTORY_CREDENTIAL_SHA256'); },
-    'public-scheduler.unexpected' => static function (array &$s): void { $s['public-scheduler'] = []; },
+    'student-scheduler.unexpected' => static function (array &$s): void { $s['student-scheduler'] = []; },
     'ai-scheduler.service' => static function (array &$s): void { unset($s['ai-scheduler']); },
     'student-http.DB' => static function (array &$s): void { $s['student-http']['environment']['DB_PASSWORD'] = 'foreign'; },
     'school-worker.read_only' => static function (array &$s): void { unset($s['school-worker']['read_only']); },
@@ -401,17 +467,22 @@ $negative = [
     'school-http.stop_signal' => static function (array &$s): void { $s['school-http']['stop_signal'] = 'SIGTERM'; },
     'school-worker.stop_signal' => static function (array &$s): void { $s['school-worker']['stop_signal'] = 'SIGQUIT'; },
     'school-scheduler.volumes.storage' => static function (array &$s): void { unset($s['school-scheduler']['volumes'][0]['volume']['nocopy']); },
+    'student-http.REVERB_APP_SECRET' => static function (array &$s): void { $s['student-http']['environment']['REVERB_APP_SECRET'] = 'foreign'; },
+    'community-realtime.command' => static function (array &$s): void { $s['community-realtime']['command'][2] = 'queue:work'; },
+    'community-realtime.healthcheck' => static function (array &$s): void { $s['community-realtime']['healthcheck']['disable'] = true; },
+    'community-realtime.cap_drop' => static function (array &$s): void { $s['community-realtime']['cap_drop'] = []; },
     'redis.volumes' => static function (array &$s): void { $s['redis']['volumes'][0]['volume']['nocopy'] = true; },
     'redis.command' => static function (array &$s): void { $s['redis']['command'][8] = 'allkeys-lru'; },
     'pgsql.tmpfs' => static function (array &$s): void { $s['pgsql']['tmpfs'] = ['/var/lib/postgresql']; },
 ];
 foreach ($negative as $property => $mutate) {
-    $broken = $config;
+    $realtimeFixture = str_starts_with($property, 'community-realtime.');
+    $broken = $realtimeFixture ? $realtime : $config;
     $mutate($broken['services']);
-    if (! in_array($property, violations($broken, $expected), true)) {
+    if (! in_array($property, violations($broken, $realtimeFixture ? $expected + $profiled : $expected), true)) {
         echo "checker.negative.$property\n";
         exit(1);
     }
 }
-echo "compose-prod-hardening: both secret modes, 14 HTTP budgets, CLI memory, trusted proxy policy, read-only OPcache, 14 nocopy volumes, 14 SIGQUIT and 23 SIGTERM default roles, scoped wire env, Community realtime guard, rollout settings and ".count($negative)." negative fixtures passed\n";
+echo "compose-prod-hardening: both secret modes, 14 HTTP budgets, CLI memory, trusted proxy policy, read-only OPcache, 14 nocopy volumes, 14 SIGQUIT and 24 SIGTERM default roles, scoped wire env, Community Reverb process, rollout settings and ".count($negative)." negative fixtures passed\n";
 PHP

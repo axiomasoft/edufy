@@ -23,6 +23,8 @@ if (getenv('EDUFY_DB_DISPOSABLE') !== '1' || $database !== 'edufy_clean_'.TestRe
     || getenv('DB_USERNAME') !== 'ai_runtime' || getenv('DB_URL') || getenv('REDIS_URL')) {
     throw new RuntimeException('Carrier scope proof requires the run-owned clean-install database and ai_runtime.');
 }
+// Publish the auxiliary worker notification to the run-owned jobs table.
+putenv('TEST_QUEUE_MODE=database');
 TestResourceGuard::configure($root.'/apps/ai');
 $storage = TestResourceGuard::storageRoot();
 if (file_exists($storage) || is_link($storage)) {
@@ -41,6 +43,10 @@ $app = require $root.'/apps/ai/bootstrap/app.php';
 putenv('DB_DATABASE='.$database);
 $_SERVER['DB_DATABASE'] = $_ENV['DB_DATABASE'] = $database;
 $app->make(Kernel::class)->bootstrap();
+set_exception_handler(static function (Throwable $error): never {
+    fwrite(STDERR, 'FAIL carrier scope: '.$error->getMessage()."\n");
+    exit(1);
+});
 TestResourceGuard::assertStorage($app);
 $identity = DB::selectOne("SELECT current_user AS current_role, session_user AS session_role, r.rolcanlogin AS can_login,
     r.rolsuper AS superuser, pg_get_userbyid(d.datdba) AS database_owner,

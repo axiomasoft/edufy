@@ -279,7 +279,7 @@ function reconciliationAllowlist(): array
 {
     $schemas = schemas();
     $roles = [];
-    foreach (['school', 'government', 'moderation'] as $service) {
+    foreach (['school', 'government', 'moderation', 'commerce'] as $service) {
         $schema = $schemas[$service] ?? fail("db: reconciliation allowlist service {$service} has no schema");
         $roles[] = role($schema, 'maintenance');
     }
@@ -869,11 +869,16 @@ BEGIN
     -- Deliberate rollout allowlist, not a generic registry-to-catalog sync. Expanding it is a code change.
     SELECT a.recipients INTO authorized FROM (VALUES
         ('analytics', 'analytics.school_facts.published', 1, ARRAY['government.school_fact_inputs']::text[]),
-        ('gov', 'gov.school.jurisdiction_changed', 1, ARRAY['gov.recalculate_ministry_stats', 'school.jurisdiction_projection']::text[]),
+        ('gov', 'gov.school.jurisdiction_changed', 1, ARRAY['gov.recalculate_ministry_stats', 'school.jurisdiction_projection', 'commerce.tariffler_authority']::text[]),
+        ('contingent', 'contingent.school_enrollment.closed', 1, ARRAY['commerce.tariffler_authority']::text[]),
+        ('school', 'school.billing_profile.changed', 1, ARRAY['commerce.tariffler_authority']::text[]),
         ('moderation', 'moderation.sanction.issued', 2, ARRAY['contingent.staff_sanctions']::text[]),
         ('moderation', 'moderation.sanction.revoked', 1, ARRAY['contingent.staff_sanctions']::text[]),
         ('moderation', 'moderation.sanction.expired', 1, ARRAY['contingent.staff_sanctions']::text[]),
-        ('moderation', 'moderation.appeal.resolved', 2, ARRAY['contingent.staff_sanctions']::text[])
+        ('moderation', 'moderation.appeal.resolved', 2, ARRAY['contingent.staff_sanctions']::text[]),
+        ('commerce', 'commerce.order.paid', 1, ARRAY['notify.route_event']::text[]),
+        ('commerce', 'commerce.subscription.changed', 1, ARRAY['notify.route_event']::text[]),
+        ('billing', 'billing.invoice.issued', 1, ARRAY['notify.route_event']::text[])
     ) AS a(producer, name, version, recipients)
     WHERE a.producer = p_producer AND a.name = p_name AND a.version = p_version;
     IF authorized IS NULL OR p_apply IS NULL OR p_recipients IS NULL OR cardinality(p_recipients) = 0
@@ -1387,9 +1392,107 @@ function connectionLimit(array $plan, string $role): ?int
     return null;
 }
 
+/** Exact runtime ACL inventory for the pinned package, including empty grants. */
+function billiumAcl(): array
+{
+    $objects = readJson(root().'/architecture/manifests/data-ownership.json')['objects'];
+    return array_column(array_filter($objects, static fn (array $o): bool =>
+        ($o['schema'] ?? null) === 'commerce' && str_starts_with($o['name'], 'billium_')), null, 'name');
+}
+
+/** One catalog snapshot shared by repair and verification. Explicit PUBLIC or grant-option privileges are drift. */
+function billiumObjects(\PDO $db): array
+{
+    return $db->query(<<<'SQL'
+        SELECT c.relname AS name, CASE WHEN c.relkind='S' THEN 'SEQUENCE' ELSE 'TABLE' END AS kind,
+               format('commerce.%I',c.relname) AS target, c.oid, c.relacl::text AS acl, NULL::text AS args
+        FROM pg_class c WHERE c.relnamespace='commerce'::regnamespace AND c.relkind IN ('r','p','S','v','m')
+          AND starts_with(c.relname,'billium_')
+        UNION ALL SELECT p.proname,'FUNCTION',format('commerce.%I(%s)',p.proname,pg_get_function_identity_arguments(p.oid)),p.oid,p.proacl::text,pg_get_function_identity_arguments(p.oid)
+        FROM pg_proc p WHERE p.pronamespace='commerce'::regnamespace AND starts_with(p.proname,'billium_')
+        ORDER BY 1
+        SQL)->fetchAll();
+}
+
+function applyBilliumAcl(\PDO $db): void
+{
+    $acl = billiumAcl();
+    foreach (billiumObjects($db) as $object) {
+        $spec = $acl[$object['name']] ?? throw new \LogicException('Unknown Billium object '.$object['name']);
+        if (strtoupper($spec['kind']) !== $object['kind'] || ($spec['identity_arguments'] ?? null) !== $object['args']) {
+            throw new \LogicException('Unexpected Billium object signature '.$object['target']);
+        }
+        $target = $object['kind'].' '.$object['target'];
+        $sql = ["REVOKE ALL ON {$target} FROM PUBLIC, commerce_runtime"];
+        // PostgreSQL also revokes corresponding column privileges on table-level REVOKE.
+        $grants = $spec['runtime_privileges'];
+        foreach ($spec['runtime_column_privileges'] ?? [] as $privilege => $columns) {
+            $grants[] = $privilege.' ('.implode(', ', array_map(ident(...), $columns)).')';
+        }
+        if ($grants !== []) {
+            $sql[] = 'GRANT '.implode(', ', $grants)." ON {$target} TO commerce_runtime";
+        }
+        $db->exec(implode('; ', $sql));
+    }
+}
+
+function billiumAclMisses(\PDO $db): array
+{
+    $expected = billiumAcl();
+    $misses = [];
+    $permissions = $db->prepare(<<<'SQL'
+        SELECT a.privilege_type, a.is_grantable, a.grantee=0 AS public, NULL AS col
+        FROM aclexplode(COALESCE(CAST(:acl AS aclitem[]), acldefault(CAST(:kind AS "char"), CAST(:owner AS oid)))) a
+        WHERE a.grantee IN (0,'commerce_runtime'::regrole)
+        UNION ALL
+        SELECT a.privilege_type, a.is_grantable, a.grantee=0, c.attname
+        FROM pg_attribute c CROSS JOIN LATERAL aclexplode(c.attacl) a
+        WHERE c.attrelid=:relation AND c.attnum>0 AND NOT c.attisdropped AND a.grantee IN (0,'commerce_runtime'::regrole)
+        SQL);
+    $owner = $db->query("SELECT 'commerce_owner'::regrole::oid")->fetchColumn();
+    foreach (billiumObjects($db) as $object) {
+        $name = $object['name'];
+        $spec = $expected[$name] ?? null;
+        unset($expected[$name]);
+        $want = $spec['runtime_privileges'] ?? [];
+        foreach ($spec['runtime_column_privileges'] ?? [] as $privilege => $columns) {
+            foreach ($columns as $column) {
+                $want[] = $privilege.' '.$column;
+            }
+        }
+        $permissions->execute(['acl' => $object['acl'], 'owner' => $owner,
+            'kind' => ['TABLE' => 'r', 'FUNCTION' => 'f', 'SEQUENCE' => 's'][$object['kind']],
+            'relation' => $object['kind'] === 'TABLE' ? $object['oid'] : 0]);
+        $actual = [];
+        foreach ($permissions->fetchAll() as $row) {
+            $actual[] = ($row['public'] ? 'PUBLIC ' : '').$row['privilege_type']
+                .($row['col'] === null ? '' : ' '.$row['col']).($row['is_grantable'] ? ' WITH GRANT OPTION' : '');
+        }
+        sort($want);
+        sort($actual);
+        if ($spec === null || strtoupper($spec['kind']) !== $object['kind']
+            || ($spec['identity_arguments'] ?? null) !== $object['args'] || $want !== $actual) {
+            $misses[] = $name;
+        }
+    }
+
+    return array_merge($misses, array_keys($expected));
+}
+
 /** Grants for objects that already exist in <schema> (idempotent); runs as admin or as <s>_migrator (session role owner). */
 function grantsOn(\PDO $db, string $schema): void
 {
+    if ($schema === 'commerce' && !$db->inTransaction()) {
+        $db->beginTransaction();
+        try {
+            grantsOn($db, $schema);
+            $db->commit();
+        } catch (\Throwable $error) {
+            $db->rollBack();
+            throw $error;
+        }
+        return;
+    }
     $s = ident($schema);
     $runtime = ident(role($schema, 'runtime'));
     $db->exec("REVOKE ALL ON ALL TABLES IN SCHEMA {$s} FROM PUBLIC");
@@ -1403,6 +1506,9 @@ function grantsOn(\PDO $db, string $schema): void
     foreach ($ownedFunctions->fetchAll(\PDO::FETCH_COLUMN) as $signature) {
         $db->exec('REVOKE ALL ON FUNCTION '.$signature.' FROM PUBLIC');
         $db->exec('GRANT EXECUTE ON FUNCTION '.$signature.' TO '.$runtime);
+    }
+    if ($schema === 'commerce') {
+        applyBilliumAcl($db);
     }
     if ($schema === 'identity') {
         $present = $db->query("SELECT to_regclass('identity.users') IS NOT NULL AS ok")->fetch();
@@ -1909,9 +2015,14 @@ function matrix(): array
             UNION ALL SELECT 'database CREATE' WHERE has_database_privilege(:r, :db, 'CREATE')", ['own' => $r['schema'], 'r' => $r['role'], 'db' => $database]);
         $record('foreign', $r['role'].' has no privilege outside '.$r['schema'], $leak === [], count($leak).' '.json_encode(array_slice(array_column($leak, 'object'), 0, 5)));
         if ($r['kind'] === 'runtime') {
-            $own = $q("SELECT c.relname, has_table_privilege(:r, c.oid, 'SELECT,INSERT,UPDATE,DELETE') AS crud, has_table_privilege(:r, c.oid, 'TRUNCATE,REFERENCES,TRIGGER') AS ddlish,
+            $own = $q("SELECT c.relname, (has_table_privilege(:r, c.oid, 'SELECT') AND has_table_privilege(:r, c.oid, 'INSERT') AND has_table_privilege(:r, c.oid, 'UPDATE') AND has_table_privilege(:r, c.oid, 'DELETE')) AS crud, has_table_privilege(:r, c.oid, 'TRUNCATE,REFERENCES,TRIGGER') AS ddlish,
                     has_table_privilege(:r, c.oid, 'SELECT') OR has_table_privilege(:r, c.oid, 'INSERT') OR has_table_privilege(:r, c.oid, 'UPDATE') OR has_table_privilege(:r, c.oid, 'DELETE') AS any
                 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = :own AND c.relkind IN ('r','p')", ['own' => $r['schema'], 'r' => $r['role']]);
+            if ($r['schema'] === 'commerce') {
+                $misses = billiumAclMisses($db);
+                $record('own', 'commerce_runtime exact Billium table, column, sequence and routine privileges', $misses === [], implode(', ', $misses));
+                $own = array_filter($own, static fn (array $table): bool => !str_starts_with($table['relname'], 'billium_'));
+            }
             $bad = array_values(array_filter($own, static fn (array $t): bool => $t['ddlish'] || ($t['relname'] === 'migrations' ? $t['any'] : ! $t['crud'])));
             $record('own', $r['role'].' CRUD on every own table ('.count($own).'), none on migrations, no TRUNCATE/REFERENCES/TRIGGER', $bad === [], json_encode(array_slice(array_column($bad, 'relname'), 0, 5)) ?: '');
             $create = $q("SELECT has_schema_privilege(:r, :own, 'CREATE') AS c", ['r' => $r['role'], 'own' => $r['schema']])[0]['c'];

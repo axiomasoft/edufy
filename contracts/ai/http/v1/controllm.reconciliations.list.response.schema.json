@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/controllm.reconciliations.list.response.schema.json",
+  "title": "ai.controllm.reconciliations.list response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "items",
+            "next_cursor"
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "record_id",
+                  "logical_request_id",
+                  "school_id",
+                  "state",
+                  "reserved_credits_minor",
+                  "settled_credits_minor",
+                  "overdraft_credits_minor",
+                  "refunded_credits_minor",
+                  "absorbed_credits_minor",
+                  "updated_at"
+                ],
+                "properties": {
+                  "record_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "logical_request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "school_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "state": {
+                    "enum": [
+                      "unknown",
+                      "abandoned_unknown",
+                      "settled_conservative",
+                      "refund_pending",
+                      "overdraft_pending",
+                      "reconciled_overdraft",
+                      "platform_absorbed"
+                    ]
+                  },
+                  "reserved_credits_minor": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                  },
+                  "settled_credits_minor": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                  },
+                  "overdraft_credits_minor": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                  },
+                  "refunded_credits_minor": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                  },
+                  "absorbed_credits_minor": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,37})$"
+                  },
+                  "updated_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            },
+            "next_cursor": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -563,9 +563,9 @@
       "reason": "Package source absent; owning business slice remains unavailable."
     },
     "ai.package.controllm": {
-      "available": false,
+      "available": true,
       "owner": "ai",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "AiCore owns ControLLM metering and rate cards in the ai schema."
     },
     "ai.package.loqum": {
       "available": false,

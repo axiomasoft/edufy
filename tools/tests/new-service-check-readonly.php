@@ -227,14 +227,7 @@ try {
     }
     $pins = readJson(root().'/architecture/manifests/private-packages.json');
     $repos = array_column($pins['repositories'], null, 'id');
-    $chatom = $repos['chatom'];
-    $chatom['packages'] = [];
-    foreach (['core', 'forum', 'poll', 'voice-message'] as $directory) {
-        $subdir = 'packages/'.$directory;
-        $package = readJson(root().'/.private/chatom/'.$subdir.'/composer.json');
-        $chatom['packages'][] = ['name' => $package['name'], 'subdir' => $subdir, 'version' => '1.0.0'];
-    }
-    $fixturePins = ['checkout_root' => '.private', 'repositories' => [$repos['packman'], $chatom]];
+    $fixturePins = ['checkout_root' => '.private', 'repositories' => [$repos['packman'], $repos['tenant'], $repos['chatom'], $repos['sockit']]];
     $put('architecture/manifests/private-packages.json', encodeJson($fixturePins));
     foreach ($fixturePins['repositories'] as $repo) {
         foreach ($repo['packages'] as $pkg) {
@@ -266,12 +259,15 @@ try {
                 $versions += $repo['options']['versions'];
             }
         }
-        $expected = ['axiomasoft/packman' => '0.1.2'];
-        if ($id === 'admin') {
-            $expected += ['axiomasoft/packman-panels' => '0.1.2', 'axiomasoft/packman-schema' => '0.1.2'];
-        } else {
+        $expected = ['axiomasoft/tenant' => '1.0.0', 'axiomasoft/tenant-laravel' => '1.0.0',
+            'axiomasoft/packman' => '0.1.2', 'axiomasoft/packman-panels' => '0.1.2', 'axiomasoft/packman-schema' => '0.1.2'];
+        if ($id === 'community') {
+            $expected['axiomasoft/packman-plugins'] = '0.1.2';
             foreach (['chatom', 'chatom-forum', 'chatom-poll', 'chatom-voice-message'] as $name) {
                 $expected['axiomasoft/'.$name] = '1.0.0';
+            }
+            foreach (['sockit', 'sockit-groups', 'sockit-posts', 'sockit-reactions'] as $name) {
+                $expected['axiomasoft/'.$name] = '0.1.0';
             }
         }
         ksort($expected);

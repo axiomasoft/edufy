@@ -38,6 +38,7 @@
     }
   ],
   "events_produced": [
+    "showcase.enrollment.activated",
     "showcase.enrollment_request.created",
     "showcase.enrollment_request.decided"
   ],
@@ -50,7 +51,8 @@
     "pub_school_card_inbox",
     "pub_school_card_rebuilds",
     "pub_school_cards",
-    "pub_sites"
+    "pub_sites",
+    "shw_enrollment_order_sagas"
   ],
   "passport": "modules/public/Showcase/CONTEXT.md",
   "path": "modules/public/Showcase/src/",
@@ -60,7 +62,7 @@
   },
   "service": "public",
   "tests": {
-    "Feature": 6,
+    "Feature": 8,
     "Integration": 0,
     "Unit": 4
   }

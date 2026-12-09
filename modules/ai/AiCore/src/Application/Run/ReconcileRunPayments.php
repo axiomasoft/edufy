@@ -13,6 +13,9 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use AiCore\Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter;
+use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
+use ControLLM\Ledger\ReservationCoordinator;
 use LogicException;
 use Throwable;
 
@@ -31,6 +34,12 @@ final readonly class ReconcileRunPayments
         DB::transactionLevel() === 0 || throw new LogicException('Reconcile must run outside a transaction.');
         TenantKey::assertColumn(app(TenantContext::class), $schoolId);
         $report = ['checked' => 0, 'retried' => 0, 'confirmed' => 0, 'compensated' => 0, 'operator_needed' => 0, 'deferred' => 0];
+        try {
+            app(\AiCore\Infrastructure\Voice\Drivers\LoqumVoiceSessionDriver::class)->reconcile($schoolId);
+        } catch (Throwable) {
+            $report['deferred']++;
+        }
+        $this->recoverMetered($schoolId, $report);
         $ids = AiRunIntent::query()->where('ai_run_intents.school_id', $schoolId)->where('state', AiRunIntent::RESERVED)
             ->where('reconcile_enabled', true)->where('reconcile_attempts', '<', self::MAX_ATTEMPTS)
             ->where('updated_at', '<=', now()->subSeconds(self::STALE_SECONDS))
@@ -48,19 +57,23 @@ final readonly class ReconcileRunPayments
             }
             $report['checked']++;
             try {
-                $status = $this->commerce->status($claim->reservation_id);
-                $expected = $claim->settlement_action === 'capture' ? 'captured' : 'released';
-                if ($status->outcome === $expected && $status->reservationId === $claim->reservation_id) {
-                    $answer = $status;
-                } elseif (in_array($status->outcome, ['captured', 'released'], true)) {
-                    $answer = ReservationAnswer::unknown('operator:owner_terminal_mismatch');
-                } elseif (in_array($status->outcome, ['reserved', 'expired'], true) && $status->reservationId === $claim->reservation_id) {
-                    $report['retried']++;
-                    $answer = $claim->settlement_action === 'capture'
-                        ? $this->commerce->capture($claim->settlement_operation_id, $claim->reservation_id, $claim->amount_minor)
-                        : $this->commerce->release($claim->settlement_operation_id, $claim->reservation_id);
+                if ($claim->controllm_plan !== null) {
+                    $answer = $this->settlement->metered($claim, $claim->settlement_action);
                 } else {
-                    $answer = ReservationAnswer::unknown('status_unavailable');
+                    $status = $this->commerce->status($claim->reservation_id);
+                    $expected = $claim->settlement_action === 'capture' ? 'captured' : 'released';
+                    if ($status->outcome === $expected && $status->reservationId === $claim->reservation_id) {
+                        $answer = $status;
+                    } elseif (in_array($status->outcome, ['captured', 'released'], true)) {
+                        $answer = ReservationAnswer::unknown('operator:owner_terminal_mismatch');
+                    } elseif (in_array($status->outcome, ['reserved', 'expired'], true) && $status->reservationId === $claim->reservation_id) {
+                        $report['retried']++;
+                        $answer = $claim->settlement_action === 'capture'
+                            ? $this->commerce->capture($claim->settlement_operation_id, $claim->reservation_id, $claim->amount_minor)
+                            : $this->commerce->release($claim->settlement_operation_id, $claim->reservation_id);
+                    } else {
+                        $answer = ReservationAnswer::unknown('status_unavailable');
+                    }
                 }
             } catch (Throwable) {
                 $answer = ReservationAnswer::unknown('transport_outcome_unknown');
@@ -94,6 +107,51 @@ final readonly class ReconcileRunPayments
         }
 
         return $report;
+    }
+
+    private function recoverMetered(string $school, array &$report): void
+    {
+        $rows = AiRunExecution::query()->where('school_id', $school)->whereIn('state', [AiRunExecution::RUNNING, AiRunExecution::UNCERTAIN])
+            ->where('started_at', '<', now()->subSeconds(ExecuteRunExecution::STALE_SECONDS))
+            ->whereIn('task_id', AiRunIntent::query()->where('school_id', $school)->whereNotNull('controllm_plan')->select('task_id'))
+            ->orderBy('updated_at')->limit(100)->get();
+        foreach ($rows as $execution) {
+            try {
+                $intent = AiRunIntent::query()->where('school_id', $school)->where('task_id', $execution->task_id)->firstOrFail();
+                $plan = json_decode($intent->controllm_plan, true, flags: JSON_THROW_ON_ERROR);
+                $id = $intent->reservation_id;
+                $status = CommerceWireQuotaDebitAdapter::body(app(EdufyTarifflerQuotaDebitAdapter::class)->statusV2($id, ['reservation_id' => $id]));
+                $attempt = 'exec:'.$plan['physical_call_id'].':1';
+                if ($status['attempt'] !== $attempt || $status['reservation_id'] !== $id) {
+                    $report['operator_needed']++;
+                    continue;
+                }
+                $coordinator = app(ReservationCoordinator::class);
+                $local = DB::table('cllm_metering_records')->where('call_id', $intent->id)->value('state');
+                if ($local === 'reserved') {
+                    $coordinator->markDispatching($intent->id, 'dispatch:'.$execution->id, $status['fence'], 1);
+                    $local = 'dispatching';
+                }
+                if ($execution->dispatch_fence === null) {
+                    AiRunExecution::query()->where('school_id', $school)->whereKey($execution->id)->whereNull('dispatch_fence')
+                        ->update(['provider_attempt' => $attempt, 'provider_reservation_id' => $id, 'physical_call_id' => $plan['physical_call_id'],
+                            'dispatch_fence' => $status['fence'], 'dispatch_state_version' => $status['state_version']]);
+                    $execution->refresh();
+                }
+                if ($local === 'dispatching') {
+                    $coordinator->markUnknown($intent->id);
+                    $local = 'unknown';
+                }
+                $receipt = $this->settlement->receipt($intent, $execution);
+                if ($receipt !== null && in_array($local, ['unknown', 'settled_conservative', 'refund_pending', 'overdraft_pending', 'settle_pending'], true)) {
+                    $coordinator->reconcileLateReceipt($intent->id, $receipt);
+                } elseif ($receipt === null && in_array($local, ['unknown', 'settle_pending'], true)) {
+                    $coordinator->settleConservatively($intent->id, 'timeout_conservative_capture');
+                }
+            } catch (Throwable) {
+                $report['deferred']++;
+            }
+        }
     }
 
     private function finish(string $schoolId, string $executionId, string $action, array &$report): void

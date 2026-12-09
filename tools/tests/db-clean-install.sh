@@ -55,7 +55,14 @@ as_role school_migrator 'CREATE TABLE public.catalog_probe (id int)'; [ $? -ne 0
 
 # C8 before the matrix: ai partitions — the runtime LOGIN is refused the DDL, the maintenance credential creates them
 as_runtime ai php apps/ai/artisan ai:ensure-partitions > "$out/maintenance-as-runtime.log" 2>&1; rc=$?
-[ $rc -ne 0 ] && grep -Fq 'ai_runtime is refused before partition DDL.' "$out/maintenance-as-runtime.log"; ok $? "C8 ai:ensure-partitions refuses ai_runtime before DDL"
+[ "$rc" -ne 0 ] && grep -Fq 'ai_runtime is refused before partition DDL.' "$out/maintenance-as-runtime.log" &&
+  as_runtime ai php -r '
+    $pdo = new PDO("pgsql:host=".getenv("DB_HOST").";port=".getenv("DB_PORT").";dbname=".getenv("DB_DATABASE"), getenv("DB_USERNAME"), getenv("DB_PASSWORD"));
+    $pdo->beginTransaction();
+    try { $pdo->exec("CREATE TABLE ai.c8_runtime_probe PARTITION OF ai.ai_task_payloads FOR VALUES FROM (\x272100-01-01\x27) TO (\x272100-02-01\x27)"); }
+    catch (PDOException $e) { exit($e->getCode() === "42501" ? 0 : 1); }
+    exit(1);
+  '; ok $? "C8 ai_runtime refused by maintenance command and denied partition DDL by PostgreSQL"
 php tools/bin/db maintenance ai ai:ensure-partitions > "$out/maintenance-ai.log" 2>&1; ok $? "C8 ai:ensure-partitions via db maintenance (ai_maintenance)"
 
 php tools/bin/db matrix --out="$out/matrix.json" > "$out/matrix.log" 2>&1; rc=$?; tail -1 "$out/matrix.log"; ok $rc "C7 privilege matrix under the real LOGINs"
@@ -140,7 +147,7 @@ for s in ${DB_ROLLBACK_SERVICES:-$services}; do
     && diff "$out/digest-rb-before-$s.txt" "$out/digest-rb-after-$s.txt" > /dev/null; ok $? "C10 $s: re-migrate after reset reproduces the catalog"
 done
 
-as_runtime ai php tools/tests/carrier-scope.php > "$out/carrier-scope.log" 2>&1; ok $? "C11 real shared writer/relay/receiver preserve school and explicit platform scope"
+as_runtime ai php tools/tests/carrier-scope.php > "$out/carrier-scope.log" 2>&1; rc=$?; [ "$rc" = 0 ] && grep -q '^carrier-scope: PASS ' "$out/carrier-scope.log"; ok $? "C11 real shared writer/relay/receiver preserve school and explicit platform scope"
 psql_admin "DO \$scope\$ BEGIN IF (SELECT count(*) FROM integration.publications p JOIN integration.deliveries d ON d.event_id = p.event_id AND d.producer = p.producer WHERE p.name = 'aicore.scope_fixture_legacy' AND d.consumer_key = 'aicore.scope_fixture' AND NOT p.explicit_platform AND d.state = 'dead' AND d.disposition = 'quarantined' AND d.last_error = 'origin_scope_unavailable') <> 2 THEN RAISE EXCEPTION 'Expected two retained legacy origin quarantines'; END IF; END \$scope\$" > "$out/carrier-scope-quarantine.log" 2>&1; ok $? "C12 legacy ambiguous origins retained without ACK or provenance upgrade"
 
 as_runtime ai php tools/tests/producer-identity.php > "$out/producer-identity.log" 2>&1; ok $? "C13 authenticated sender/name and consumer owner across all append ABIs"

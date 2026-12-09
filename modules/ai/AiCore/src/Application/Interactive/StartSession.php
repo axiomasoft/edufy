@@ -47,6 +47,8 @@ final readonly class StartSession
         ?string $disciplineId = null,
         ?string $classId = null,
         ?string $actorId = null,
+        ?string $sessionId = null,
+        ?string $startFingerprint = null,
     ): string {
         OwnerAdmission::require('ai.application.interactive.startsession.execute');
         if (DB::transactionLevel() !== 0) {
@@ -83,6 +85,7 @@ final readonly class StartSession
             edge: 'session.start',
             subjectType: 'ai_session',
             payload: [
+                ...($sessionId === null ? [] : ['id' => $sessionId, 'start_fingerprint' => $startFingerprint]),
                 'student_id' => $studentId,
                 'school_id' => $schoolId,
                 'class_id' => $classId,

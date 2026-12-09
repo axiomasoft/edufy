@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use SchoolOrg\Database\Factories\SchoolFactory;
+use SchoolOrg\Domain\Enums\SchoolBillingMode;
+use SchoolOrg\Domain\Enums\SchoolOwnershipKind;
 
 /**
  * @property string $id
@@ -18,6 +20,7 @@ use SchoolOrg\Database\Factories\SchoolFactory;
  * @property string|null $network_id
  * @property string|null $country_id
  * @property string|null $region_id
+ * @property string|null $ministry_id
  * @property string|null $city
  * @property string|null $address
  * @property string|null $inn
@@ -29,6 +32,11 @@ use SchoolOrg\Database\Factories\SchoolFactory;
  * @property string $plan
  * @property bool $is_active
  * @property CarbonImmutable|null $onboarded_at
+ * @property string $billing_classification_status
+ * @property SchoolOwnershipKind|null $ownership_kind
+ * @property SchoolBillingMode|null $billing_mode
+ * @property int $billing_profile_revision
+ * @property CarbonImmutable|null $billing_profile_classified_at
  */
 #[Table(name: 'org_schools')]
 final class School extends Model
@@ -40,7 +48,16 @@ final class School extends Model
 
     protected function casts(): array
     {
-        return ['settings' => 'array', 'is_active' => 'boolean', 'onboarded_at' => 'immutable_datetime'];
+        return [
+            'settings' => 'array',
+            'is_active' => 'boolean',
+            'onboarded_at' => 'immutable_datetime',
+            'billing_classification_status' => 'string',
+            'ownership_kind' => SchoolOwnershipKind::class,
+            'billing_mode' => SchoolBillingMode::class,
+            'billing_profile_revision' => 'integer',
+            'billing_profile_classified_at' => 'immutable_datetime',
+        ];
     }
 
     protected static function newFactory(): SchoolFactory

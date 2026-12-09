@@ -28,7 +28,10 @@
     "http": {},
     "worker": {
       "queues": [
-        "files"
+        "files",
+        "sheets-exchange",
+        "vaulter-exchange",
+        "office-agent"
       ]
     },
     "scheduler": {},
@@ -42,7 +45,15 @@
       "files.attach_file.attach",
       "files.attachments.prepare",
       "files.attachments.status",
+      "files.commerce_assets.issue_read_grant",
+      "files.crm_vault.ensure_folder",
+      "files.documents.apply_legal_hold",
+      "files.documents.issue_read_grant",
+      "files.documents.store_immutable",
+      "files.documents.uploads.init",
+      "files.documents.verify_integrity",
       "files.downloads.authorize",
+      "files.drive.nodes.list",
       "files.has_attachment.has_attachment",
       "files.references.visibility",
       "files.replace_attachments.replace",
@@ -54,14 +65,26 @@
   },
   "consumes": {
     "http": [
+      "ai.runs.events.read",
+      "ai.runs.request",
+      "commerce.entitlements.check_many",
       "community.visibility.check",
       "content.visibility.check",
       "government.visibility.check",
+      "identity.global_grants.evaluate",
+      "identity.principals.delegate_async_run",
+      "identity.principals.revoke_delegation",
       "identity.principals.validate",
       "platform.policy_intents.acquire",
       "platform.policy_intents.read",
       "school.visibility.check"
     ],
     "events": []
-  }
+  },
+  "runtime_packages": [
+    "axiomasoft/vaulter-ai-collaboration",
+    "axiomasoft/vaulter-ai-documents",
+    "axiomasoft/vaulter-ai-sheets",
+    "axiomasoft/vaulter-editor-pro-review"
+  ]
 }

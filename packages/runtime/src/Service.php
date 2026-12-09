@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Edufy\Runtime;
 
+use Edufy\Runtime\Http\TenantHttpKernelBoundary;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\ApplicationBuilder;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -11,6 +13,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Facade;
 
 /**
  * Composition root helper for apps/<service>/bootstrap/app.php:
@@ -23,7 +26,16 @@ final class Service
     {
         FileSecrets::load();
         $identity = new ServiceIdentity($id);
-        $app = new Application($basePath);
+        $app = new class($basePath) extends Application
+        {
+            public function handleRequest(Request $request): void
+            {
+                $this->instance('request', $request);
+                Facade::clearResolvedInstance('request');
+                $this->make(Kernel::class)->bootstrap();
+                $this->make(TenantHttpKernelBoundary::class)->send($request);
+            }
+        };
         $app->instance(ServiceIdentity::class, $identity);
 
         return (new ApplicationBuilder($app))

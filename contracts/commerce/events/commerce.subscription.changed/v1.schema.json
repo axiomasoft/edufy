@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/events/commerce.subscription.changed/v1.schema.json",
+  "title": "commerce.subscription.changed",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "commerce.subscription.changed"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "commerce"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subscription_ref",
+        "order_ref",
+        "customer_ref",
+        "change_kind",
+        "effective_at"
+      ],
+      "properties": {
+        "subscription_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "customer_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "change_kind": {
+          "enum": [
+            "activated",
+            "renewed",
+            "paused",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "effective_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "commerce.subscription.changed",
+      "version": 1,
+      "producer": "commerce",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "subscription_ref": "01920000-0000-7000-8000-000000000001",
+        "order_ref": "order:01920000-0000-7000-8000-000000000001",
+        "customer_ref": "customer:user:01920000-0000-7000-8000-000000000001",
+        "change_kind": "activated",
+        "effective_at": "2026-12-05T00:00:00Z"
+      }
+    }
+  ]
+}

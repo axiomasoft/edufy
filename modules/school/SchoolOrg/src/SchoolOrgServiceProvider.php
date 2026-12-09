@@ -2,6 +2,8 @@
 
 namespace SchoolOrg;
 
+use Edufy\Kernel\Events\DomainEvent;
+use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Settings\ScopeAncestryLeases;
 use Edufy\Kernel\Settings\SettingsScopeRegistrar;
@@ -30,6 +32,9 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use SchoolOrg\Application\Government\ApplyJurisdictionChanged;
 use SchoolOrg\Application\Onboarding\EnsureSchool;
+use SchoolOrg\Application\Ports\Files\SchoolCrmVaultPort;
+use SchoolOrg\Application\Processes\CrmDocumentBridge;
+use SchoolOrg\Infrastructure\Clients\Files\HttpSchoolCrmVaultClient;
 use SchoolOrg\Application\Ports\Government\TerritoryReader;
 use SchoolOrg\Application\Ports\Identity\AccountGrants;
 use SchoolOrg\Application\Ports\Identity\SchoolCreationAuthorizer;
@@ -46,6 +51,7 @@ use SchoolOrg\Contracts\JournalSubjectReader;
 use SchoolOrg\Contracts\ScheduleRecalculator;
 use SchoolOrg\Contracts\ScheduleSource;
 use SchoolOrg\Contracts\SchoolClassReader;
+use SchoolOrg\Contracts\SchoolData;
 use SchoolOrg\Contracts\SchoolLifecycleContexts;
 use SchoolOrg\Contracts\SchoolMinistryDenormWriter;
 use SchoolOrg\Contracts\SchoolOnboarder;
@@ -76,7 +82,6 @@ use SchoolOrg\Infrastructure\Identity\CanonicalAccountGrants;
 use SchoolOrg\Infrastructure\Messaging\JurisdictionChangedConsumer;
 use SchoolOrg\Infrastructure\ScheduleSourceReader;
 use SchoolOrg\Infrastructure\SchoolClassEloquentReader;
-use SchoolOrg\Infrastructure\SchoolEloquentReader;
 use SchoolOrg\Infrastructure\SchoolMinistryDenormEloquentWriter;
 use SchoolOrg\Infrastructure\Tenancy\SchoolOrgTenantSqlCarrierRule;
 use SchoolOrg\Presentation\Internal\VisibilityDispatcher;
@@ -90,6 +95,13 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->registerCrmEvent();
+        $this->app->bind(SchoolCrmVaultPort::class, fn (): SchoolCrmVaultPort => new HttpSchoolCrmVaultClient(
+            fn (): WireClient => $this->crmOwnerClient('files'),
+            $this->app->make(TenantContext::class),
+            fn (string $schoolId, string $actorId): ?string => $this->crmActorCredential('files', $schoolId, $actorId),
+            $this->allowsCrm(...),
+        ));
         $this->app->when(LocalAuditWriter::class)->needs('$eventsByAction')->give([
             'admin.school.create' => Domain\Events\SchoolCreationAudited::class,
         ]);
@@ -123,7 +135,26 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->bind(abstract: HomeroomClassRevisionReader::class, concrete: HomeroomClassEloquentReader::class);
         $this->app->bind(abstract: ClassTeachingReader::class, concrete: ClassTeachingEloquentReader::class);
         $this->app->bind(abstract: ClassTeachingEnumerator::class, concrete: ClassTeachingEloquentReader::class);
-        $this->app->bind(abstract: SchoolReader::class, concrete: SchoolEloquentReader::class);
+        $this->app->bind(SchoolReader::class, static fn (): SchoolReader => new class implements SchoolReader
+        {
+            public function get(string $schoolId): ?SchoolData
+            {
+                $school = School::query()->find($schoolId);
+
+                return $school === null ? null : new SchoolData(
+                    id: $school->id,
+                    timezone: $school->timezone,
+                    isActive: $school->is_active,
+                    countryId: $school->country_id,
+                    regionId: $school->region_id,
+                    billingClassificationStatus: $school->billing_classification_status ?? 'pending_classification',
+                    ownershipKind: $school->ownership_kind?->value,
+                    billingMode: $school->billing_mode?->value,
+                    billingProfileRevision: $school->billing_profile_revision ?? 1,
+                    billingProfileClassifiedAt: $school->billing_profile_classified_at?->toISOString(),
+                );
+            }
+        });
         $this->app->bind(abstract: SchoolOnboarder::class, concrete: EnsureSchool::class);
         $this->app->bind(abstract: SchoolMinistryDenormWriter::class, concrete: SchoolMinistryDenormEloquentWriter::class);
         // The integration transport authenticates Government and restores the school tenant before dispatch.
@@ -150,6 +181,11 @@ final class SchoolOrgServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('edufy:outbox:sweep')->everyMinute()->withoutOverlapping();
+            $schedule->call(static fn () => app(CrmDocumentBridge::class)->resumePending())
+                ->name('school:resume-crm-document-bridge')->everyMinute()->withoutOverlapping();
+        });
         if ($this->app->bound(TenantSqlPolicyRegistry::class)) {
             $this->app->make(TenantSqlPolicyRegistry::class)->register('org_calendar_days', 'school', 'school_id');
         }
@@ -158,7 +194,11 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         $this->app->make(TenantSqlCarrierPolicies::class)->rule(new SchoolOrgTenantSqlCarrierRule);
         $this->app->make(ScopeAncestryLeases::class)->register(self::class, 'org_schools', 'school', ['country_id', 'region_id', 'network_id', 'type_id']);
         if ($this->app->runningInConsole()) {
-            $this->commands([Presentation\Console\OnboardSchoolCommand::class, Presentation\Console\ReconcileOrphansCommand::class]);
+            $this->commands([
+                Presentation\Console\OnboardSchoolCommand::class,
+                Presentation\Console\ReconcileOrphansCommand::class,
+                Console\ClassifySchoolBillingProfilesCommand::class,
+            ]);
         }
         // daily report-only reconcile of K1 orphans (no CASCADE).
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
@@ -220,6 +260,46 @@ final class SchoolOrgServiceProvider extends ServiceProvider
     }
 
     /** the school owner boundary (contracts/school/http/v1); one handler per served operation. */
+    private function registerCrmEvent(): void
+    {
+        // The v1 event schema owns the payload. This supplies carrier routing metadata.
+        $definition = [
+            'name' => CrmDocumentBridge::EVENT, 'schema_version' => 1, 'owner_module' => 'Showcase',
+            'class' => DomainEvent::class, 'payload_fields' => [], 'emitters' => [],
+            'subscribers' => [CrmDocumentBridge::CONSUMER_KEY],
+            'cancellable' => false, 'status' => 'active', 'deprecated_since' => null, 'replaced_by' => null,
+            'scope' => 'school',
+        ];
+        $this->app->extend(EventRegistry::class, fn (EventRegistry $base): EventRegistry => new readonly class($base, $definition, $this->app) implements EventRegistry
+        {
+            public function __construct(private EventRegistry $base, private array $definition, private \Illuminate\Contracts\Container\Container $container) {}
+
+            public function all(): array
+            {
+                return [...$this->base->all(), $this->definition];
+            }
+
+            public function definition(string $name, int $version): array
+            {
+                return $name === CrmDocumentBridge::EVENT && $version === 1
+                    ? $this->definition
+                    : $this->base->definition($name, $version);
+            }
+
+            public function validate(DomainEvent $event): array
+            {
+                return $this->base->validate($event);
+            }
+
+            public function subscriber(string $consumerKey): callable
+            {
+                return $consumerKey === CrmDocumentBridge::CONSUMER_KEY
+                    ? [$this->container->make(CrmDocumentBridge::class), 'handle']
+                    : $this->base->subscriber($consumerKey);
+            }
+        });
+    }
+
     private function registerWire(): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'school.wire');
@@ -231,6 +311,7 @@ final class SchoolOrgServiceProvider extends ServiceProvider
             $handlers->bind('school.tenants.census', fn ($request) => $this->app->make(Presentation\Internal\TenantCensusHandlers::class)->read($request));
             $handlers->bind('school.visibility.check', fn (OperationRequest $r): HandlerResult => $this->app->make(VisibilityDispatcher::class)->check($r));
             $handlers->bind('school.structure.read', fn ($request) => $this->app->make(Presentation\Internal\StructureHandlers::class)->read($request));
+            $handlers->bind('school.billing_profile.read', fn ($request) => $this->app->make(Presentation\Internal\BillingProfileHandlers::class)->read($request));
 
             return $handlers;
         });
@@ -284,6 +365,52 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         }
 
         return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint('school', 'identity', $url, $secret, $testing));
+    }
+
+    private function allowsCrm(string $schoolId, string $actorId): bool
+    {
+        $credential = $this->crmActorCredential('commerce', $schoolId, $actorId);
+        $reply = $this->crmOwnerClient('commerce')->call('commerce.entitlements.check_many', [
+            'actor_ref' => $credential === null ? 'service:school' : 'user:'.$actorId,
+            'beneficiary_ref' => 'school:'.$schoolId,
+            'school_id' => $schoolId,
+            'service_contexts' => ['school_lesson'],
+            'feature_keys' => ['platform.school_crm'],
+            'include_wallets' => false,
+        ], new CallContext(CallContext::uuid(), CallContext::uuid(), [
+            'type' => 'school', 'owner' => 'commerce', 'id' => $schoolId, 'purpose' => 'entitlements.check_many',
+        ], actorCredential: $credential));
+        if (! $reply->ok() || $reply->pending()) {
+            throw new CapabilityUnavailable('commerce.entitlements.check_many', 'commerce',
+                'wire:'.($reply->error->value ?? 'contract_violation').':'.$reply->outcome->value);
+        }
+
+        return ($reply->data['result']['features']['platform.school_crm']['outcome'] ?? null) === 'allow';
+    }
+
+    private function crmActorCredential(string $owner, string $schoolId, string $actorId): ?string
+    {
+        if ($this->app->bound('school.crm.actor_credential')) {
+            return ($this->app->make('school.crm.actor_credential'))($owner, $schoolId, $actorId);
+        }
+
+        return $this->app->runningInConsole() || ! $this->app->bound('request')
+            ? null
+            : $this->app['request']->header('X-'.ucfirst($owner).'-Actor-Credential');
+    }
+
+    private function crmOwnerClient(string $owner): WireClient
+    {
+        $prefix = 'SCHOOL_'.strtoupper($owner);
+        $url = getenv($prefix.'_URL');
+        $credential = getenv($prefix.'_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($credential) || strlen($credential) < 32) {
+            throw new CapabilityUnavailable('school.crm.workspace', $owner, 'wire:unconfigured');
+        }
+
+        return new WireClient(new ContractCatalog($this->wireContractsDir()), new OwnerEndpoint(
+            'school', $owner, $url, $credential, ! $this->app->environment('production'),
+        ));
     }
 
     private function wireContractsDir(): string

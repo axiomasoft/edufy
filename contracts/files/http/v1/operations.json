@@ -653,6 +653,625 @@
           }
         }
       }
+    },
+    {
+      "id": "files.commerce_assets.issue_read_grant",
+      "method": "POST",
+      "path": "/internal/v1/commerce-assets/issue-read-grant",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "commerce_assets.issue_read_grant.request.schema.json",
+      "responses": {
+        "200": "commerce_assets.issue_read_grant.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.commerce_assets.issue_read_grant",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a107",
+          "correlation_id": "01950000-0000-7000-8000-00000000c107",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "commerce_assets.issue_read_grant"
+          },
+          "reason": "storefront_asset_download",
+          "expected_revision": null,
+          "payload": {
+            "asset_node_id": "01950000-0000-7000-8000-000000001099",
+            "revision_id": "01950000-0000-7000-8000-000000002099",
+            "store_id": "01950000-0000-7000-8000-000000004099",
+            "channel_id": "01950000-0000-7000-8000-000000008099",
+            "ttl_seconds": 120
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a107",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "grant_id": "01950000-0000-7000-8000-000000005099",
+              "delivery_mode": "stream_grant",
+              "stream_url": "https://files.edufy.internal/internal/v1/commerce-assets/stream/opaque-token",
+              "expires_at": "2026-11-29T12:02:00Z",
+              "node_id": "01950000-0000-7000-8000-000000001099",
+              "revision_id": "01950000-0000-7000-8000-000000002099",
+              "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b099",
+              "sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "content_type": "application/pdf",
+              "size_bytes": 31,
+              "encrypted": true
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01950000-0000-7000-8000-00000000a107",
+          "correlation_id": "01950000-0000-7000-8000-00000000c107",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/scope",
+              "reason": "files.commerce_assets.caller_not_commerce"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.crm_vault.ensure_folder",
+      "method": "POST",
+      "path": "/internal/v1/crm-vault/ensure-folder",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "crm-vault.ensure-folder.request.schema.json",
+      "responses": {
+        "200": "crm-vault.ensure-folder.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.crm_vault.ensure_folder",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a104",
+          "correlation_id": "01950000-0000-7000-8000-00000000c104",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "crm_vault.ensure_folder"
+          },
+          "reason": "enrollment_request_activated",
+          "expected_revision": null,
+          "payload": {
+            "drive_profile": "crm-school-vault",
+            "owner_ref": "school_crm:01950000-0000-7000-8000-000000000001",
+            "folder_path": "/leads/01950000-0000-7000-8000-00000000e001",
+            "properties": {
+              "crm_entity_type": "enrollment_request",
+              "crm_entity_id": "01950000-0000-7000-8000-00000000e001"
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a104",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "drive_id": "01950000-0000-7000-8000-00000000d002",
+              "node_id": "01950000-0000-7000-8000-000000001020",
+              "folder_path": "/leads/01950000-0000-7000-8000-00000000e001",
+              "created": true
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01950000-0000-7000-8000-00000000a104",
+          "correlation_id": "01950000-0000-7000-8000-00000000c104",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/owner_ref",
+              "reason": "files.scope.tenant_mismatch"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.documents.apply_legal_hold",
+      "method": "POST",
+      "path": "/internal/v1/documents/apply-legal-hold",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "documents.apply-legal-hold.request.schema.json",
+      "responses": {
+        "200": "documents.apply-legal-hold.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.apply_legal_hold",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a103",
+          "correlation_id": "01950000-0000-7000-8000-00000000c103",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.apply_legal_hold"
+          },
+          "reason": "tax_audit_hold_extension",
+          "expected_revision": null,
+          "payload": {
+            "drive_id": "01950000-0000-7000-8000-00000000d001",
+            "target_kind": "subtree",
+            "target_id": "01950000-0000-7000-8000-000000001010",
+            "reason": "regulatory_audit",
+            "requested_until": null,
+            "document_category": "invoice",
+            "reporting_year": 2026
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a103",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "legal_hold_id": "01950000-0000-7000-8000-000000003002",
+              "drive_id": "01950000-0000-7000-8000-00000000d001",
+              "target_kind": "subtree",
+              "target_id": "01950000-0000-7000-8000-000000001010",
+              "reason": "regulatory_audit",
+              "effective_hold_until": null,
+              "statutory_floor_until": "2032-01-01T00:00:00Z",
+              "created_at": "2026-11-29T12:00:00Z"
+            }
+          }
+        },
+        "error": {
+          "code": "conflict",
+          "operation_id": "01950000-0000-7000-8000-00000000a103",
+          "correlation_id": "01950000-0000-7000-8000-00000000c103",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/requested_until",
+              "reason": "files.legal_hold.below_statutory_floor"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.documents.issue_read_grant",
+      "method": "POST",
+      "path": "/internal/v1/documents/issue-read-grant",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "documents.issue-read-grant.request.schema.json",
+      "responses": {
+        "200": "documents.issue-read-grant.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.issue_read_grant",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a102",
+          "correlation_id": "01950000-0000-7000-8000-00000000c102",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.issue_read_grant"
+          },
+          "reason": "download_invoice_pdf",
+          "expected_revision": null,
+          "payload": {
+            "node_id": "01950000-0000-7000-8000-000000001001",
+            "revision_id": "01950000-0000-7000-8000-000000002001",
+            "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+            "actor_id": "01950000-0000-7000-8000-000000004001",
+            "ttl_seconds": 120,
+            "purpose": "download_invoice_pdf"
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a102",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "grant_id": "01950000-0000-7000-8000-000000005001",
+              "delivery_mode": "stream_grant",
+              "stream_url": "https://files.edufy.internal/internal/v1/documents/grants/01950000-0000-7000-8000-000000005001/stream",
+              "expires_at": "2026-11-29T12:02:00Z",
+              "node_id": "01950000-0000-7000-8000-000000001001",
+              "revision_id": "01950000-0000-7000-8000-000000002001",
+              "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+              "sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "content_type": "application/pdf",
+              "size_bytes": 31,
+              "encrypted": true
+            }
+          }
+        },
+        "error": {
+          "code": "invalid",
+          "operation_id": "01950000-0000-7000-8000-00000000a102",
+          "correlation_id": "01950000-0000-7000-8000-00000000c102",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/ttl_seconds",
+              "reason": "files.grants.ttl_exceeds_300s"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.documents.store_immutable",
+      "method": "POST",
+      "path": "/internal/v1/documents/store-immutable",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "documents.store-immutable.request.schema.json",
+      "responses": {
+        "200": "documents.store-immutable.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.store_immutable",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a101",
+          "correlation_id": "01950000-0000-7000-8000-00000000c101",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.store_immutable"
+          },
+          "reason": "billium_legal_document_issue",
+          "expected_revision": null,
+          "payload": {
+            "drive_profile": "billing-legal-docs",
+            "folder_path": "/live/invoice/2026/11",
+            "filename": "INV-2026-000042.pdf",
+            "content_type": "application/pdf",
+            "document_category": "invoice",
+            "reporting_year": 2026,
+            "content_base64": "JVBERi0xLjcKJSBtaW5pbWFsIHBkZiBleGFtcGxlCg==",
+            "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+            "legal_hold": {
+              "reason": "statutory_accounting_402fz",
+              "requested_until": "2032-01-01T00:00:00Z"
+            },
+            "properties": {
+              "owner_ref": "billing_account:01950000-0000-7000-8000-000000000111",
+              "environment": "live",
+              "seller_ref": "seller:edufy-ru-01",
+              "legal_document_ref": "ldoc:live:INV-2026-000042",
+              "document_number": "INV-2026-000042",
+              "upload_key": "render:live:01950000-0000-7000-8000-000000000222"
+            }
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a101",
+          "status": "done",
+          "revision": 1,
+          "data": {
+            "result": {
+              "drive_id": "01950000-0000-7000-8000-00000000d001",
+              "node_id": "01950000-0000-7000-8000-000000001001",
+              "file_id": "01950000-0000-7000-8000-00000000f001",
+              "revision_id": "01950000-0000-7000-8000-000000002001",
+              "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+              "sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "size_bytes": 31,
+              "encrypted": true,
+              "scan_status": "clean",
+              "legal_hold_id": "01950000-0000-7000-8000-000000003001",
+              "effective_hold_until": "2032-01-01T00:00:00Z",
+              "statutory_floor_until": "2032-01-01T00:00:00Z"
+            }
+          }
+        },
+        "error": {
+          "code": "unavailable",
+          "operation_id": "01950000-0000-7000-8000-00000000a101",
+          "correlation_id": "01950000-0000-7000-8000-00000000c101",
+          "retryable": true,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload",
+              "reason": "files.scan.scanner_unavailable"
+            }
+          ]
+        },
+        "error_staged_upload_expired": {
+          "code": "invalid",
+          "operation_id": "01950000-0000-7000-8000-00000000a109",
+          "correlation_id": "01950000-0000-7000-8000-00000000c109",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/staged_upload_id",
+              "reason": "files.staged_upload_expired"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.documents.uploads.init",
+      "method": "POST",
+      "path": "/internal/v1/document-uploads/init",
+      "kind": "command",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "documents.uploads.init.request.schema.json",
+      "responses": {
+        "200": "documents.uploads.init.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.uploads.init",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a108",
+          "correlation_id": "01950000-0000-7000-8000-00000000c108",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.uploads.init"
+          },
+          "reason": "billium_large_legal_document_stage",
+          "expected_revision": null,
+          "payload": {
+            "drive_profile": "billing-legal-docs",
+            "owner_ref": "billing_account:01950000-0000-7000-8000-000000000111",
+            "filename": "INV-2026-LARGE-PACKAGE.pdf",
+            "content_type": "application/pdf",
+            "total_size_bytes": 26214400,
+            "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+            "chunk_size_bytes": 4194304
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a108",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "staged_upload_id": "01950000-0000-7000-8000-000000009001",
+              "drive_id": "01950000-0000-7000-8000-00000000d001",
+              "upload_chunk_url": "https://files.edufy.internal/internal/v1/document-uploads/01950000-0000-7000-8000-000000009001/chunks",
+              "complete_url": "https://files.edufy.internal/internal/v1/document-uploads/01950000-0000-7000-8000-000000009001/complete",
+              "expires_at": "2026-11-29T13:00:00Z",
+              "max_bytes": 524288000
+            }
+          }
+        },
+        "error": {
+          "code": "invalid",
+          "operation_id": "01950000-0000-7000-8000-00000000a108",
+          "correlation_id": "01950000-0000-7000-8000-00000000c108",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/total_size_bytes",
+              "reason": "files.document_uploads.exceeds_500mib_limit"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.documents.verify_integrity",
+      "method": "POST",
+      "path": "/internal/v1/documents/verify-integrity",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "sensitive",
+      "request": "documents.verify-integrity.request.schema.json",
+      "responses": {
+        "200": "documents.verify-integrity.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.documents.verify_integrity",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a106",
+          "correlation_id": "01950000-0000-7000-8000-00000000c106",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-example",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "documents.verify_integrity"
+          },
+          "reason": "audit_integrity_verification",
+          "expected_revision": null,
+          "payload": {
+            "node_id": "01950000-0000-7000-8000-000000001001",
+            "revision_id": "01950000-0000-7000-8000-000000002001",
+            "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23"
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a106",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "node_id": "01950000-0000-7000-8000-000000001001",
+              "revision_id": "01950000-0000-7000-8000-000000002001",
+              "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+              "verified": true,
+              "actual_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "expected_sha256": "21a97bfde9c3318e3f7f06bc34e4fc2d365569a594f7ddf99fd0eca156c70b23",
+              "size_bytes": 31,
+              "encrypted": true,
+              "scan_status": "clean",
+              "has_active_legal_hold": true,
+              "effective_hold_until": "2032-01-01T00:00:00Z"
+            }
+          }
+        },
+        "error": {
+          "code": "not_found",
+          "operation_id": "01950000-0000-7000-8000-00000000a106",
+          "correlation_id": "01950000-0000-7000-8000-00000000c106",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/payload/node_id",
+              "reason": "files.documents.node_not_found"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "files.drive.nodes.list",
+      "method": "POST",
+      "path": "/internal/v1/drive-nodes/list",
+      "kind": "query",
+      "idempotent": true,
+      "idempotency_retention_days": 30,
+      "timeout_class": "default",
+      "request": "drive.nodes.list.request.schema.json",
+      "responses": {
+        "200": "drive.nodes.list.response.schema.json",
+        "error": "../../../_shared/error.schema.json"
+      },
+      "source": "owner_protocol",
+      "status": "active",
+      "implemented_in": "contract:files.drive.nodes.list",
+      "ports": [],
+      "examples": {
+        "request": {
+          "operation_id": "01950000-0000-7000-8000-00000000a105",
+          "correlation_id": "01950000-0000-7000-8000-00000000c105",
+          "causation_id": null,
+          "actor_credential": "opaque-ephemeral-admin-credential",
+          "scope": {
+            "type": "school",
+            "owner": "files",
+            "id": "01950000-0000-7000-8000-000000000001",
+            "purpose": "drive.nodes.list"
+          },
+          "reason": "admin_vault_browser",
+          "expected_revision": null,
+          "payload": {
+            "drive_profile": "billing-legal-docs",
+            "owner_ref": "billing_account:01950000-0000-7000-8000-000000000111",
+            "parent_node_id": null,
+            "include_trashed": false,
+            "limit": 50,
+            "cursor": null
+          }
+        },
+        "response": {
+          "operation_id": "01950000-0000-7000-8000-00000000a105",
+          "status": "done",
+          "revision": null,
+          "data": {
+            "result": {
+              "drive_id": "01950000-0000-7000-8000-00000000d001",
+              "items": [
+                {
+                  "node_id": "01950000-0000-7000-8000-000000001001",
+                  "parent_node_id": "01950000-0000-7000-8000-000000001010",
+                  "kind": "file",
+                  "name": "INV-2026-000042.pdf",
+                  "content_type": "application/pdf",
+                  "size_bytes": 31,
+                  "revision_id": "01950000-0000-7000-8000-000000002001",
+                  "blob_ref": "vaulter:01950000-0000-7000-8000-00000000b001",
+                  "encrypted": true,
+                  "scan_status": "clean",
+                  "active_legal_hold_until": "2032-01-01T00:00:00Z",
+                  "updated_at": "2026-11-29T12:00:00Z"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        },
+        "error": {
+          "code": "forbidden",
+          "operation_id": "01950000-0000-7000-8000-00000000a105",
+          "correlation_id": "01950000-0000-7000-8000-00000000c105",
+          "retryable": false,
+          "outcome": "not_applied",
+          "details": [
+            {
+              "pointer": "/scope",
+              "reason": "files.drive.actor_unauthorized"
+            }
+          ]
+        }
+      }
     }
   ],
   "breaking_changes": [

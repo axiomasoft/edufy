@@ -46,7 +46,7 @@ final readonly class PublicPostsHandlers
 
             return new HandlerResult(['result' => [
                 'refs' => $refs,
-                'posts' => $viewer === null ? [] : $this->social->hydrate($refs, $viewer),
+                'posts' => $viewer === null || $refs === [] ? [] : $this->social->hydrate($refs, $viewer),
             ]]);
         });
     }

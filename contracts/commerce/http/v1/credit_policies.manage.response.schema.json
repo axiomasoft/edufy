@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/credit_policies.manage.response.schema.json",
+  "title": "commerce.credit_policies.manage response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "binding_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sublimit_minor": {
+              "type": "string",
+              "pattern": "^[0-9]{1,38}$"
+            },
+            "calendar_period": {
+              "enum": [
+                "daily",
+                "weekly",
+                "monthly",
+                "academic_year"
+              ]
+            },
+            "timezone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "plan_version_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "rate_card_slug": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -32,7 +32,7 @@ if [ "${K2_COMPOSE_INNER:-}" != "1" ]; then
     export K2_COMPOSE_INNER=1
     export EDUFY_TOOLS_UID="${EDUFY_TOOLS_UID:-$(id -u)}"
     export EDUFY_TOOLS_GID="${EDUFY_TOOLS_GID:-$(id -g)}"
-    exec docker compose -f docker/compose.tools.yaml -p "edufy-k2-${TEST_RUN_ID}" --profile db run --rm -e K2_COMPOSE_INNER=1 --entrypoint bash test tools/tests/k2-binding.sh
+    exec docker compose -f docker/compose.tools.yaml -p "edufy-k2-${TEST_RUN_ID}" --profile db run --rm -e K2_COMPOSE_INNER=1 -e K2_RECEIPT_OUT --entrypoint bash test tools/tests/k2-binding.sh
   fi
 fi
 

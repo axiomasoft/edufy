@@ -69,6 +69,7 @@ interface LiveVoiceContinuityPort
         int $revision,
         int $authRevision,
         int $contextRevision,
+        ?string $utteranceId = null,
     ): VoiceContinuityReceipt;
 
     public function revokeOrCloseVoiceContinuity(

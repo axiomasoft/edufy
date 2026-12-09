@@ -10,15 +10,23 @@ use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
+use Edufy\Runtime\Auth\PrincipalDirectory;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\PrincipalClient;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\HandlerRegistry;
+use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
+use Illuminate\Broadcasting\BroadcastManager;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Routing\Registrar;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Reverb\Servers\Reverb\Console\Commands\RestartServer;
+use Laravel\Reverb\Servers\Reverb\Console\Commands\StartServer;
 use Messenger\Application\Ports\Identity\AccountFacts;
 use Messenger\Application\Ports\Identity\ParentRelationshipReader;
 use Messenger\Application\Ports\Identity\StudentAgeReader;
@@ -35,6 +43,8 @@ use Messenger\Application\Ports\School\ClubMembershipReader;
 use Messenger\Application\Ports\School\JournalStudentReader;
 use Messenger\Application\Ports\School\SchoolClassReader;
 use Messenger\Application\Ports\School\SchoolMembershipReader;
+use Messenger\Application\Realtime\RealtimeAlertPublisher;
+use Messenger\Application\Realtime\SweepRealtimePublishIntents;
 use Messenger\Domain\Models\BridgeEvent;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
@@ -56,11 +66,14 @@ use Messenger\Infrastructure\Lifecycle\HeldMessageRetentionPolicy;
 use Messenger\Infrastructure\Lifecycle\MessengerRetentionHoldReader;
 use Messenger\Infrastructure\Lifecycle\ModerationRecordRetentionPolicy;
 use Messenger\Infrastructure\MessengerServiceBindings;
+use Messenger\Infrastructure\Realtime\RedisReverbAlertPublisher;
 use Messenger\Infrastructure\Settings\PolicySnapshotSettings;
 use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
 use Messenger\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Messenger\Presentation\Http\Middleware\BlockPackageRoutes;
 use Messenger\Presentation\Internal\MessengerVisibilityHandler;
+use Messenger\Presentation\Internal\RealtimeAlertHandlers;
+use Messenger\Presentation\Internal\RealtimeChannelAuthHandlers;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -68,6 +81,10 @@ final class MessengerServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(Contracts\Bridge\BridgeEventIngestor::class, Infrastructure\Bridge\BridgeInboxAdapter::class);
+        $this->app->scoped(Contracts\CommunityEntitlementsPort::class, Infrastructure\Clients\Commerce\HttpCommunityEntitlementsClient::class);
+        $this->app->when(Infrastructure\Clients\Commerce\HttpCommunityEntitlementsClient::class)
+            ->needs(Closure::class)->give(fn (): Closure => $this->commerceClient(...));
         $this->mergeConfigFrom(dirname(__DIR__).'/config/ai.php', 'messenger.ai');
         $this->app->bind(Application\Ports\Ai\TranscriptAuthority::class, Infrastructure\Clients\Ai\HttpTranscriptAuthority::class);
         $this->mergeConfigFrom(dirname(__DIR__).'/config/files.php', 'messenger.files');
@@ -84,6 +101,7 @@ final class MessengerServiceProvider extends ServiceProvider
         if (config('messenger.chatom.enabled') === true) {
             $this->app->register(Infrastructure\Chatom\MessengerChatomServiceProvider::class);
         }
+        $this->registerRealtime();
         $this->app->afterResolving('community.wire.handlers', function (HandlerRegistry $handlers): void {
             $handlers->bind('community.visibility.check', fn ($request) => $this->app->make(MessengerVisibilityHandler::class)->check($request));
         });
@@ -91,6 +109,27 @@ final class MessengerServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            // Reverb reads and writes its process-wide restart signal using the default cache.
+            foreach ([StartServer::class, RestartServer::class] as $commandClass) {
+                $this->app->bindMethod([$commandClass, 'handle'], static function (StartServer|RestartServer $command): void {
+                    $previous = config('cache.default');
+                    config(['cache.default' => 'central']);
+                    try {
+                        $command->handle();
+                    } finally {
+                        config(['cache.default' => $previous]);
+                    }
+                });
+            }
+            Artisan::command('community:realtime:dispatch-alerts', function (): void {
+                app(SweepRealtimePublishIntents::class)->sweep();
+            });
+        }
+        $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
+            $schedule->command('community:realtime:dispatch-alerts')->everyMinute()->withoutOverlapping();
+        });
+
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new MessengerTenantSqlExemption);
         $this->app->make(TenantSqlCarrierPolicies::class)->nullableSchoolScope(self::class, 'msg_channel_meta', 'msg_moderation_records', 'msg_policies');
@@ -118,6 +157,65 @@ final class MessengerServiceProvider extends ServiceProvider
             handler: MessengerErasureHandler::class,
             models: [ChannelMeta::class, HeldMessage::class, ModerationRecord::class, BridgeEvent::class],
         );
+    }
+
+    private function registerRealtime(): void
+    {
+        $this->app->bind(RealtimeAlertPublisher::class, RedisReverbAlertPublisher::class);
+        $this->app->bindIf(PrincipalDirectory::class, function (): PrincipalDirectory {
+            $wire = $this->identityClient();
+
+            return new Infrastructure\Chatom\HttpPrincipalDirectory(new PrincipalClient($wire), $wire);
+        });
+
+        $grants = config('community.wire.credentials', []);
+        foreach ([
+            'notifications' => 'community.realtime.publish_alert',
+            'student' => 'community.realtime.authorize_channel',
+            'admin' => 'community.realtime.authorize_channel',
+        ] as $caller => $operation) {
+            $hash = config('reverb.wire_callers.'.$caller);
+            if (is_string($hash) && $hash !== '') {
+                $grants[] = ['caller' => $caller, 'sha256' => $hash, 'operations' => [$operation]];
+            }
+        }
+        config(['community.wire.credentials' => $grants]);
+
+        $this->app->afterResolving('community.wire.handlers', function (HandlerRegistry $handlers): void {
+            $handlers->bind('community.realtime.authorize_channel', fn ($request) => $this->app->make(RealtimeChannelAuthHandlers::class)->authorize($request));
+            $handlers->bind('community.realtime.publish_alert',
+                fn ($request) => $this->app->make(RealtimeAlertHandlers::class)->publish($request),
+                static fn ($request): string => 'service:'.$request->caller->service);
+        });
+
+        $this->callAfterResolving(BroadcastManager::class, static function (BroadcastManager $manager): void {
+            $manager->extend('reverb', static fn ($app, array $config) => new class($manager->pusher($config)) extends PusherBroadcaster
+            {
+                public function broadcast(array $channels, $event, array $payload = []): void
+                {
+                    $channels = $this->formatChannels($channels);
+                    $nativeChannels = array_values(array_filter($channels,
+                        static fn (string $channel): bool => preg_match('/\A(?:private-|presence-)(?:chatom\.tenant\.|edufy\.alerts\.)[A-Za-z0-9_:@.~-]+\z/', $channel) === 1
+                            && strpbrk($channel, ':~') !== false));
+                    $standardChannels = array_values(array_diff($channels, $nativeChannels));
+                    if ($standardChannels !== []) {
+                        parent::broadcast($standardChannels, $event, $payload);
+                    }
+                    $socket = $payload['socket'] ?? null;
+                    unset($payload['socket']);
+
+                    // Chatom's frozen channel names contain ":" and "~", which the Pusher SDK's trigger() rejects.
+                    // Reverb accepts them over the same signed /events API.
+                    foreach (array_chunk($nativeChannels, 100) as $batch) {
+                        $message = ['name' => $event, 'channels' => $batch, 'data' => json_encode($payload, JSON_THROW_ON_ERROR)];
+                        if ($socket !== null) {
+                            $message['socket_id'] = $socket;
+                        }
+                        $this->pusher->post('/events', json_encode($message, JSON_THROW_ON_ERROR));
+                    }
+                }
+            });
+        });
     }
 
     /** Dedicated ACK read credential; no inventory or deletion authority. */
@@ -183,6 +281,20 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->scoped(Application\ChatTranscript\CoordinateTextJourneyTranscript::class, Application\ChatTranscript\CoordinateTextJourneyTranscript::class);
         $this->app->scoped(Application\ChatTranscript\QualifyTextJourneySafety::class, Application\ChatTranscript\QualifyTextJourneySafety::class);
         $this->app->scoped(Application\Voice\ProjectVoiceTranscriptPlayout::class, Application\Voice\ProjectVoiceTranscriptPlayout::class);
+    }
+
+    private function commerceClient(): ?WireClient
+    {
+        $url = getenv('COMMUNITY_COMMERCE_URL');
+        $secret = getenv('COMMUNITY_COMMERCE_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            return null;
+        }
+
+        return new WireClient(
+            new ContractCatalog($this->moderationContractsDir()),
+            new OwnerEndpoint('community', 'commerce', $url, $secret, $this->app->environment('local', 'testing')),
+        );
     }
 
     /** School club readers (COMMUNITY_SCHOOL_URL/_CREDENTIAL); an unset endpoint fails closed in production. */

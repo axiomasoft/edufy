@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/storefront.checkout.request.schema.json",
+  "title": "commerce.storefront.checkout request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cart_id",
+        "expected_total_minor"
+      ],
+      "properties": {
+        "cart_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "expected_total_minor": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

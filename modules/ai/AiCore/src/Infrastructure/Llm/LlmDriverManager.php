@@ -21,7 +21,14 @@ final readonly class LlmDriverManager implements LlmPort
         $driver = config(key: 'aicore.llm.driver');
         $driverName = is_string($driver) ? $driver : '';
 
+        if ($driverName === 'fake') {
+            \AiCore\Infrastructure\Composition\FakeProviderGuard::assertAllowed('fake_llm');
+        }
         return match ($driverName) {
+            'openai' => app(Drivers\OpenAiLlmDriver::class)->complete($prompt, $options),
+            'gemini' => app(Drivers\GeminiLlmDriver::class)->complete($prompt, $options),
+            'anthropic' => app(Drivers\AnthropicLlmDriver::class)->complete($prompt, $options),
+            'agenthub' => app(Drivers\AgentHubLlmDriver::class)->complete($prompt, $options),
             'fake' => OwnerAdmission::resolve($this->fake, FakeLlmDriver::class)->complete(prompt: $prompt, options: $options),
             '' => throw new LogicException('LLM driver is not configured.'),
             default => throw new LogicException("LLM driver [{$driverName}] is not registered."),

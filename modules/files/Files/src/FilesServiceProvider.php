@@ -31,6 +31,7 @@ use Files\Contracts\ResolveDownload;
 use Files\Contracts\UploadFile;
 use Files\Domain\Models\File;
 use Files\Domain\Models\WireCommand;
+use Files\Domain\Retention\StatutoryRetentionCalculator;
 use Files\Infrastructure\Clients\HttpCanonicalActor;
 use Files\Infrastructure\Clients\HttpObjectPermission;
 use Files\Infrastructure\Erasure\FileErasureHandler;
@@ -41,14 +42,52 @@ use Files\Infrastructure\Lifecycle\LocalDataLifecycleRegistry;
 use Files\Infrastructure\Registry\AttachableRegistryImpl;
 use Files\Infrastructure\Tenancy\FilesTenantSqlExemption;
 use Files\Infrastructure\Vaulter\VaulterFileCustody;
+use Files\Infrastructure\Vaulter\LegalHoldLockService;
+use Files\Infrastructure\Clients\WireCaller;
+use Files\Infrastructure\Vaulter\Ai;
+use Files\Infrastructure\Vaulter\Gating;
+use Vaulter\Ai\Core\Contracts\HostPolicy;
+use Vaulter\Ai\Core\Contracts\LlmPort;
+use Vaulter\Ai\Core\Registry\OfficeRegistry;
+use Vaulter\Ai\Core\Exceptions\OfficeException;
+use Vaulter\Collaboration\HocuspocusCollaborationDriver;
+use Vaulter\Sheets\Realtime\WorkbookRoomDriver;
 use Files\Presentation\Console\VerifyRecoveryCommand;
+use Files\Presentation\Internal\DocumentVaultHandlers;
 use Files\Presentation\Internal\FilesHandlers;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
-use Vaulter\Media\Cas\FlysystemStorageDriver;
-use Vaulter\Media\Cas\Sha256ContentStore;
-use Vaulter\Media\Configuration\MediaConfig;
+use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
+use Files\Application\Downloads\DownloadDenied;
+use Files\Application\Downloads\ServeReceipt;
+use Files\Application\ScopeTenant;
+use Files\Application\Uploads\AcceptBytes;
+use Files\Domain\Models\DownloadReceipt;
+use Files\Infrastructure\Tenancy\FilesVaulterCarrierRule;
+use Files\Infrastructure\Vaulter\DeterministicTestScanner;
+use Files\Infrastructure\Vaulter\EdufyKeyManagementPort;
+use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
+use Files\Infrastructure\Vaulter\S3DirectContentUrlSigner;
+use Files\Infrastructure\Vaulter\VaulterFileBytes;
+use Files\Infrastructure\Vaulter\VaulterQueueHandler;
+use Illuminate\Queue\Queue;
+use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
+use Packman\Plugins\Data\Plugin\PluginManifest;
+use Packman\Plugins\Laravel\PluginRegistrar;
+use Vaulter\Contracts\Tenancy\ResolvesOwnerTenant;
+use Vaulter\Database\VaulterDatabase;
+use Vaulter\Laravel\VaulterPluginRegistrar;
+use Vaulter\Media\Configuration\MediaOptions;
+use Vaulter\Media\Content\ClamAvContentScanner;
+use Vaulter\Media\Contracts\Cas\BlobPins;
+use Vaulter\Media\Contracts\Cas\BlobStore;
+use Vaulter\Media\Contracts\Cas\ContentScanner;
+use Vaulter\Media\Contracts\Cas\ContentStore;
+use Vaulter\Media\Contracts\Cas\DirectContentUrlSigner;
+use Vaulter\Media\Encryption\KeyManagementPort;
+use Vaulter\Modules\PluginModuleSpec;
+use Vaulter\Modules\WithModuleRuntime;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -56,18 +95,44 @@ final class FilesServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(Contracts\FileBytes::class, Infrastructure\Storage\FilesDisk::class);
+        $this->registerSatellites();
+        $this->app->scoped(Contracts\FileBytes::class, VaulterFileBytes::class);
         $this->app->singleton(Infrastructure\Storage\FilesDisk::class);
         $this->app->alias(Contracts\FileBytes::class, Contracts\ReadableFileBytes::class);
         $this->app->bind(Contracts\ConditionalFileWrite::class, Infrastructure\Storage\FilesDisk::class);
         $this->app->bind(FileBytePurge::class);
-        $this->app->singleton(VaulterFileCustody::class, function (): VaulterFileCustody {
-            $config = new MediaConfig($this->app['config']);
-
-            return new VaulterFileCustody(new Sha256ContentStore(new FlysystemStorageDriver($config)), $config->disk());
-        });
+        $this->app->scoped(EdufyVaulterTenantResolver::class);
+        $this->app->alias(EdufyVaulterTenantResolver::class, ResolvesOwnerTenant::class);
+        $this->app->singleton(KeyManagementPort::class, EdufyKeyManagementPort::class);
+        $this->app->scoped(DeterministicTestScanner::class);
+        $this->app->bind(DirectContentUrlSigner::class, S3DirectContentUrlSigner::class);
+        VaulterPluginRegistrar::register($this->app, FilesDocumentActivityPlugin::class);
+        if ($this->app->environment('production')) {
+            config(['vaulter-drive.scan.scanner' => ClamAvContentScanner::class]);
+        } else {
+            $scanner = $this->app->make(DeterministicTestScanner::class);
+            config([
+                'vaulter-drive.scan.scanner' => DeterministicTestScanner::class,
+                'vaulter-drive.scan.scanner_key' => $scanner->key(),
+                'vaulter-drive.scan.scanner_version' => $scanner->version(),
+            ]);
+        }
+        $this->app->scoped(VaulterFileCustody::class, fn ($app) => new VaulterFileCustody(
+            $app->make(ContentStore::class), $app->make(MediaOptions::class)->disk(),
+            $app->make(BlobStore::class), $app->make(BlobPins::class), $app->make(VaulterDatabase::class),
+            $app->make(EdufyVaulterTenantResolver::class), $app->make(ContentScanner::class),
+        ));
+        $this->app->bind(AcceptBytes::class, fn ($app) => new AcceptBytes(
+            $app->make(VaulterFileCustody::class)->accept(...), $app->make(ScopeTenant::class), $app->make(Contracts\ReadableFileBytes::class),
+        ));
         $this->mergeConfigFrom(dirname(__DIR__).'/config/storage.php', 'files.storage');
         $this->mergeConfigFrom(dirname(__DIR__).'/config/wire.php', 'files.wire');
+        if (!config()->has('filesystems.disks.files')) {
+            $storage = config('files.storage');
+            $options = $storage['driver'] === 'local' ? ['root' => $storage['local_root']]
+                : [...$storage['s3'], 'root' => $storage['s3']['prefix']];
+            config(['filesystems.disks.files' => ['driver' => $storage['driver'], 'throw' => true, ...$options]]);
+        }
         $this->registerUnavailableAdapters();
         $this->app->singleton(ContractCatalog::class, fn (): ContractCatalog => new ContractCatalog($this->contractsDir()));
         $this->app->singleton(CredentialStore::class, function (): CredentialStore {
@@ -81,6 +146,8 @@ final class FilesServiceProvider extends ServiceProvider
             transaction: static fn (callable $operation) => DB::transaction($operation),
             table: (new WireCommand)->getTable(), owner: 'files',
         ));
+        $this->app->when([StatutoryRetentionCalculator::class, LegalHoldLockService::class])
+            ->needs('$configuredMinYears')->give(fn () => (int) config('files.vaulter.retention.accounting_min_years', 5));
         $this->app->singleton(WireKernel::class, function (): WireKernel {
             $catalog = $this->app->make(ContractCatalog::class);
             $handlers = new HandlerRegistry($catalog, 'files');
@@ -98,6 +165,9 @@ final class FilesServiceProvider extends ServiceProvider
             $handlers->bind('files.archive_attachments.archive_file_if_archived', fn ($request) => DB::transaction(fn () => $handler->archiveFileIfArchived($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.archive_attachments.release_expired', fn ($request) => DB::transaction(fn () => $handler->releaseExpired($request)), fn ($request): string => $handler->authorizeCommand($request));
             $handlers->bind('files.has_attachment.has_attachment', fn ($request) => $handler->hasAttachment($request));
+
+            $this->app->make(DocumentVaultHandlers::class)->bind($handlers);
+            $this->app->make(Presentation\Internal\CommerceAssetsGrantHandler::class)->bind($handlers);
 
             return new WireKernel(
                 catalog: $catalog,
@@ -117,6 +187,7 @@ final class FilesServiceProvider extends ServiceProvider
                 },
             );
         });
+        $this->app->scoped(Presentation\Internal\CommerceAssetsGrantHandler::class);
         $this->app->bind(ObjectPermission::class, HttpObjectPermission::class);
         $this->app->bind(CanonicalActor::class, HttpCanonicalActor::class);
         $this->app->scoped(abstract: Contracts\ReplaceAttachments::class, concrete: Application\ReplaceAttachments::class);
@@ -148,14 +219,112 @@ final class FilesServiceProvider extends ServiceProvider
         }
     }
 
+    private function registerSatellites(): void
+    {
+        // The hub subscribes to the literal upstream control channel, without Laravel's application key prefix.
+        $redis = config('database.redis.default', []);
+        config(['database.redis.files_collaboration' => array_replace($redis, ['prefix' => ''])]);
+        $this->app->extend(\Vaulter\Sheets\Contracts\WorkbookExchangeRuntime::class,
+            static fn ($runtime) => new Infrastructure\Vaulter\Sheets\CsvFormulaInjectionSanitizer($runtime));
+        $this->app->scoped(Gating\TenantFeatureEntitlementPort::class, fn ($app) => new Gating\TenantFeatureEntitlementPort(
+            $app->make(WireCaller::class)->client('commerce'),
+        ));
+        $this->app->extend(\Vaulter\Collaboration\Contracts\HostUserResolver::class, static fn () => new Gating\RoomPrincipalResolver);
+        $this->app->scoped(HostPolicy::class, Ai\TarifflerVaulterAiHostPolicy::class);
+        $this->app->bind(Ai\RunLeaseRenewer::class, Ai\DatabaseRunLeaseRenewer::class);
+        $this->app->bind(Ai\SignedRateCardPricingReader::class, Ai\FileRateCardPricingReader::class);
+        $this->app->bind(\Vaulter\Sheets\Contracts\WorkbookRecoveryContext::class, Ai\FilesWorkbookRecoveryContext::class);
+        $this->app->bind(Ai\RunDelegationStore::class, Ai\EncryptedRunDelegationStore::class);
+        $this->app->bind(Ai\VaulterAiTurnAttemptStore::class, Ai\DatabaseTurnAttempts::class);
+        $this->app->bind(\Vaulter\Ai\Core\Contracts\RunContextResolver::class, Ai\DatabaseTurnAttempts::class);
+        $this->app->bind(\Vaulter\Ai\Core\Contracts\CallContextResolver::class, Gating\OfficeHttpContext::class);
+        $this->app->bind(Ai\OfficeRunQueueDispatcher::class, Ai\LaravelOfficeRunQueueDispatcher::class);
+        $this->app->scoped(Ai\FilesRunDelegationCredentialProvider::class, fn ($app) => new Ai\FilesRunDelegationCredentialProvider(
+            $app->make(Ai\RunDelegationStore::class),
+            $app->make(WireCaller::class)->client('identity') ?? throw OfficeException::temporarilyUnavailable('identity.unavailable'),
+        ));
+        foreach ([Ai\ActorCredentialProvider::class, Ai\RunDelegationRevoker::class, Application\Ports\Identity\RunDelegationPort::class] as $port) {
+            $this->app->alias(Ai\FilesRunDelegationCredentialProvider::class, $port);
+        }
+        $this->app->scopedIf(LlmPort::class, static function ($app, array $parameters) {
+            return new Ai\EdufyControLlmPort(
+                Ai\EdufyControLlmPort::wireClient($app->make(ContractCatalog::class)),
+                $app->make(Ai\VaulterAiTurnAttemptStore::class), $app->make(Ai\ActorCredentialProvider::class),
+                $parameters['identity'] ?? null, $parameters['schoolId'] ?? '', $parameters['actorId'] ?? '',
+                emitServiceContext: true,
+            );
+        });
+        $this->app->alias(LlmPort::class, Application\Ports\Ai\AiRunClientPort::class);
+        $this->app->when(Ai\EdufyResumableOfficeExecutor::class)->needs('$portFactory')->give(fn () =>
+            fn ($context, $identity) => $this->app->makeWith(LlmPort::class, [
+                'identity' => $identity, 'schoolId' => $context->tenantId,
+                'actorId' => Ai\OfficeRunDispatcher::extractActorUuid($context->effectiveSubject),
+            ]));
+        $this->app->resolving(OfficeRegistry::class, static function (OfficeRegistry $registry, $app): void {
+            $registry->registerLazyExecutor(Ai\EdufyResumableOfficeExecutor::KEY, fn () => $app->make(Ai\EdufyResumableOfficeExecutor::class));
+        });
+
+        foreach ([HocuspocusCollaborationDriver::class => 'vaulter.collab.realtime', WorkbookRoomDriver::class => 'vaulter.sheets.realtime'] as $driver => $feature) {
+            $this->app->bind($driver, fn ($app) => new Gating\TariffGatedCollaborationProtocolDriver(
+                $app->build($driver), $app->make(Gating\TenantFeatureEntitlementPort::class), $feature,
+            ));
+        }
+        // The owner callbacks require their concrete type. The dedicated workbook session
+        // route checks the sheets tariff before its transaction and token issuance.
+        $this->app->when(\Vaulter\Sheets\Realtime\WorkbookRoomSession::class)->needs(WorkbookRoomDriver::class)
+            ->give(fn ($app) => $app->build(WorkbookRoomDriver::class));
+        $this->app->when(\Vaulter\Collaboration\Http\Controllers\Collaboration\HubCommandController::class)->needs(HocuspocusCollaborationDriver::class)
+            ->give(fn ($app) => $app->build(HocuspocusCollaborationDriver::class));
+    }
+
     public function boot(): void
     {
+        if (config('vaulter-ai.database.connection') !== config('vaulter.database.connection')
+            || config('packman.schema.auto_load_migrations') !== false) {
+            throw new \LogicException('Files satellites require one host-managed Vaulter connection.');
+        }
+        // Vault ACLs persist the canonical account subject as (user, UUID).
+        \Illuminate\Database\Eloquent\Relations\Relation::morphMap(['user' => \Illuminate\Foundation\Auth\User::class]);
+        $this->app['queue']->addConnector('files-sheets-recovery', fn () => new Ai\SheetsRecoveryConnector($this->app['db']));
+        $this->app['router']->post(trim(config('vaulter-ai.route_prefix'), '/').'/runs', Ai\OfficeRunHttpController::class)
+            ->middleware(config('vaulter-ai.middleware'))->name('files.vaulter-ai.runs.dispatch');
+        Queue::createPayloadUsing(VaulterQueueHandler::payload(...));
+        Queue::createPayloadUsing(Ai\SatelliteQueueHandler::payload(...));
+        $this->app->booted(function (): void {
+            foreach ($this->app['router']->getRoutes() as $route) {
+                if ($route->named('vaulter.v1.collaboration.hub.*', 'vaulter.sheets.realtime.owner.call')) {
+                    $route->middleware(Gating\RoomTenantMiddleware::class);
+                    continue;
+                }
+                if ($route->named('vaulter-ai.workspace.runs.resume')) {
+                    $route->middleware(Ai\OfficeRunHttpController::class);
+                }
+                $feature = match (true) {
+                    $route->named('vaulter.v1.review.*', 'vaulter.v1.exchange.*') => 'vaulter.editor_pro.review',
+                    $route->named('vaulter.sheets.v1.*', 'vaulter.sheets.realtime.session', 'vaulter.sheets.realtime.profile') => 'vaulter.sheets.realtime',
+                    $route->named('vaulter.v1.documents.collaboration.session') => 'vaulter.collab.realtime,vaulter.sheets.realtime',
+                    default => null,
+                };
+                if ($feature !== null) {
+                    $route->middleware(Gating\RequireTenantVaulterFeatureMiddleware::class.':'.$feature);
+                }
+            }
+        });
         $this->app->make(RetentionReaderRegistrar::class)->register(
             id: 'files.retention.attachment-holds',
             readerClass: AttachmentRetentionHoldReader::class,
             factory: fn () => $this->app->make(AttachmentRetentionHoldReader::class),
         );
         $this->app->make(LifecycleRegistrar::class)->register(model: File::class, policy: FileRetentionPolicy::class);
+        $this->app->make(TenantSqlCarrierPolicies::class)->rule(new FilesVaulterCarrierRule);
+        // All receipt issuers, including files.downloads.authorize, pass this owner boundary.
+        DownloadReceipt::creating(static function (DownloadReceipt $receipt): void {
+            $file = File::query()->find($receipt->file_version_id);
+            if ($file === null) {
+                throw new DownloadDenied('missing_bytes');
+            }
+            ServeReceipt::requireClean($file, $receipt->scope_type, $receipt->scope_id);
+        });
         $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new FilesTenantSqlExemption);
         if ($this->app->runningInConsole()) {
             $this->app->make(TenantSqlOwnerExemptions::class)->register(exemption: new class extends OwnerFrameSqlExemption
@@ -182,6 +351,7 @@ final class FilesServiceProvider extends ServiceProvider
 
         $this->loadMigrationsFrom($modulePath.'/database/migrations');
         $this->loadRoutesFrom($modulePath.'/routes.php');
+        $this->app['router']->getRoutes()->refreshNameLookups();
     }
 
     private function contractsDir(): string
@@ -205,5 +375,21 @@ final class FilesServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\ExactVersion\ExactVersionBindingPort::class, Infrastructure\Unavailable\Domain\UnavailableExactVersionBinding::class);
         $this->app->scoped(Application\ExactVersion\BindExactVersionFile::class, Application\ExactVersion\BindExactVersionFile::class);
         $this->app->scoped(Application\ExactVersion\ReconcileExactVersionReceipt::class, Application\ExactVersion\ReconcileExactVersionReceipt::class);
+    }
+}
+
+/** Registers the Files-owned verb so Vaulter can read the stored activity through its normal feed. */
+final class FilesDocumentActivityPlugin implements ExtensionPlugin, WithModuleRuntime
+{
+    public function manifest(): PluginManifest
+    {
+        return new PluginManifest(id: 'edufy.files-document-activity', requires: ['vaulter.drive']);
+    }
+
+    public function register(PluginRegistrar $registrar): void {}
+
+    public function moduleRuntime(): PluginModuleSpec
+    {
+        return new PluginModuleSpec(plugin: self::class, events: [FilesDocumentActivity::class]);
     }
 }

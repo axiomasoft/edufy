@@ -48,6 +48,9 @@ run_check() {
   printf 'PASS %s (exit %s)\n' "$label" "$rc"
 }
 
+EDUFY_PRIVATE_OFFLINE=1 EDUFY_OASDIFF_CACHE_DIR="$tmp/offline-empty" EDUFY_OASDIFF_ARCHIVE_URL= \
+  run_check "offline cache miss has a local remedy" 1 'offline cache miss'
+
 spec=http/v1/openapi.generated.json
 school="head/school/$spec"
 run_check "all baseline contracts unchanged" 0 '^oasdiff-check: OK \(checked=12, changed=0\)$'

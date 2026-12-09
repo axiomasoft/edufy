@@ -94,6 +94,7 @@ and `idt_consents`.
 
 - `identity.consent.grant`
 - `identity.consent.revoke`
+- `identity.principals.revoke_delegation`
 
 ## Public queries
 
@@ -103,8 +104,10 @@ and `idt_consents`.
 - `identity.global_grants.holders`
 - `identity.guardianship.read`
 - `identity.principal.resolve`
+- `identity.principals.delegate_async_run`
 - `identity.principals.exchange`
 - `identity.principals.validate`
+- `identity.principals.validate_run_delegation`
 
 ## Published events
 

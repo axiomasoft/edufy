@@ -15,6 +15,18 @@
                 <h2>{{ $page->title }}</h2>
             </section>
         @endforeach
+        @if ($catalog !== null)
+            <section id="school-storefront">
+                <h2>Витрина школы</h2>
+                @forelse ($catalog['items'] as $product)
+                    <article>{{ $product['name'] }}</article>
+                @empty
+                    <p>Товаров пока нет.</p>
+                @endforelse
+            </section>
+        @elseif ($storefrontUnavailable)
+            <span hidden data-school-storefront="unavailable"></span>
+        @endif
     </main>
 
     <aside>

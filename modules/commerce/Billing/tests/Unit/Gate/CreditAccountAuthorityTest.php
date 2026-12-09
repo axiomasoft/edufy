@@ -3,9 +3,23 @@
 declare(strict_types=1);
 
 use Billing\Contracts\CreditAccountAuthorityDecision;
+use Billing\Contracts\SchoolPortalEntitlementPort;
 use Billing\Infrastructure\Unavailable\Domain\UnavailableCreditAccountAuthority;
 use Billing\Tests\Support\SyntheticCreditAccountAuthority;
+use Billing\Tests\Unit\Cutover\SchoolPortalAuthorityFixture;
+use Billing\Tests\Unit\Cutover\SchoolPortalCatalogConnection;
 use Edufy\Runtime\CapabilityUnavailable;
+use Illuminate\Support\Facades\DB;
+use Marketplace\Infrastructure\Commerz\SchoolPortalProvisioner;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Tariffler\Core\Access\UnavailableAuthorityVerifier;
+use Tariffler\Core\Contracts\AuthorityVerifier;
+use Tariffler\Core\Data\Ref;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\IsolationIdentity;
+use Tenant\Data\Context\ProfileRef;
+use Tenant\Data\Context\Purpose;
+use Tenant\Data\Context\Selection;
 
 it('fails closed on the default UnavailableCreditAccountAuthority stub until external Billium is connected', function (): void {
     $stub = new UnavailableCreditAccountAuthority;
@@ -80,3 +94,42 @@ it('enforces holder authority, bounded recovery, and ambiguity refusal on the sy
     expect($resolved->allowed)->toBeTrue()
         ->and($resolved->canonicalAccountId)->toBe($accountA);
 });
+
+it('requires verified authority to use a granted school portal', function (string $proof): void {
+    $school = new Ref('edufy', 'school', '01920000-0000-7000-8000-0000000000a1');
+    $catalog = new SchoolPortalCatalogConnection($school);
+    if ($proof === 'invalid') {
+        SchoolPortalAuthorityFixture::bind();
+    } else {
+        SchoolPortalAuthorityFixture::bind($school->externalId);
+    }
+    if ($proof === 'missing') {
+        app()->instance(AuthorityVerifier::class, new UnavailableAuthorityVerifier);
+    }
+    if ($proof === 'no credential') {
+        request()->headers->remove('X-Actor-Credential');
+    }
+    expect(config('tariffler.authority.require_proof_for_read'))->toBeTrue();
+
+    DB::purge('commerce');
+    DB::purge('commerce::direct');
+    DB::extend('commerce', fn () => $catalog);
+    DB::setDefaultConnection('commerce');
+
+    if ($proof === 'valid') {
+        expect(app(SchoolPortalEntitlementPort::class)->allowsSchoolPortal($school->externalId))->toBeTrue();
+        return;
+    }
+
+    try {
+        app(TenantRuntime::class)->run(
+            Selection::tenant(new IsolationIdentity('school', $school->externalId), new ProfileRef('laravel-scoped', 1)),
+            new Purpose('marketplace:school-portal'),
+            fn () => app(SchoolPortalProvisioner::class)->provision($school->externalId, 'school-a', 'School A'),
+        );
+        $this->fail('Provisioning accepted a portal entitlement without verified authority.');
+    } catch (HttpExceptionInterface $error) {
+        expect($error->getStatusCode())->toBe(403)
+            ->and($error->getMessage())->toBe('school_portal_entitlement_required');
+    }
+})->with(['valid', 'missing', 'invalid', 'no credential']);

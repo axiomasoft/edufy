@@ -17,6 +17,8 @@ foreach ([
     '/internal/v1/prescreen/request',
     '/internal/v1/prescreen/status',
     '/internal/v1/prescreen-gate/resolve-held',
+    '/internal/v1/queue/list',
+    '/internal/v1/queue/resolve',
     '/internal/v1/reports/submit',
     '/internal/v1/school-moderation-analytics-reader/open-report-count',
     '/internal/v1/teaching-sanction-lookup/has-blocking-sanction',

@@ -16,6 +16,13 @@ invalid() { echo "suite: $*" >&2; usage >&2; exit 64; }
 if [ "$#" -eq 1 ] && [ "$1" = --help ]; then usage; exit 0; fi
 batch=0
 batch_result=
+vaulter_tests=0
+test_runner() {
+  case "$1:$2" in
+    Files:integration|SchoolOrg:integration) echo test-vaulter ;;
+    *) echo test ;;
+  esac
+}
 if [ "${1:-}" = --batch ]; then
   [ "$#" = 2 ] || invalid '--batch requires one JSON file'
   batch_plan=$(php tools/bin/lib/suite-batch.php validate "$2") || exit 64
@@ -25,6 +32,7 @@ if [ "${1:-}" = --batch ]; then
   for tuple in "${tuples[@]}"; do
     read -r service module suite encoded_filter <<<"$tuple"
     [[ " ${prepare_services[*]} " = *" $service "* ]] || prepare_services+=("$service")
+    if [[ $(test_runner "$module" "$suite") = test-vaulter ]]; then vaulter_tests=1; fi
     [ "$suite" = unit ] || with_database=1
   done
   batch=1
@@ -49,6 +57,9 @@ fi
 
 with_database=1
 if [ "$#" -gt 1 ] && [ "$suite" = unit ]; then with_database=0; fi
+runner=$(test_runner "${module:-}" "${suite:-}")
+if [[ $# = 1 && ( -d modules/"$service"/Files || -d modules/"$service"/SchoolOrg ) ]]; then runner=test-vaulter; fi
+if [[ $runner = test-vaulter ]]; then vaulter_tests=1; fi
 prepare_services=("$service")
 fi
 db_profile=()
@@ -111,6 +122,7 @@ done
 
 # Reserve before Composer/PG so every contour uses the same run-owned network.
 # Validate Compose support before creating resources (requires !override, Compose >=2.24.4).
+if [ "$vaulter_tests" = 1 ]; then DC+=(-f docker/compose.suite-vaulter.yaml); fi
 DC+=(-f docker/compose.suite-network.yaml)
 export EDUFY_SUITE_NETWORK_ID=edufy-suite-config-check
 timed preflight.network-config "${DC[@]}" config --quiet
@@ -159,8 +171,9 @@ fi
 for prepare_app in "${prepare_apps[@]}"; do install_app "$prepare_app"; done
 for prepare_app in "${prepare_apps[@]}"; do check_app "$prepare_app"; done
 flock -u 9
+if [ "$vaulter_tests" = 1 ]; then timed vaulter.build "${DC[@]}" --profile db build test-vaulter; fi
 mkdir -p storage/hybrid/suite
-[ "$with_database" = 0 ] || timed readiness.pg "${DC[@]}" --profile db up -d --wait pgsql
+[ "$with_database" = 0 ] || timed readiness.database "${DC[@]}" --profile db up -d --wait pgsql redis
 if [ "$batch" = 1 ]; then
   n=0; batch_exit=0
   for tuple in "${tuples[@]}"; do
@@ -178,17 +191,17 @@ if [ "$batch" = 1 ]; then
         tools tools/bin/test module "$module" --suite "$suite" "${filter[@]}" --out="$result" || tuple_rc=$?
     else
       timed container.assertions "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$tuple_id" \
-        test module "$module" --suite "$suite" "${filter[@]}" --out="$result" || tuple_rc=$?
+        "$(test_runner "$module" "$suite")" module "$module" --suite "$suite" "${filter[@]}" --out="$result" || tuple_rc=$?
     fi
     php tools/bin/lib/suite-batch.php record "$batch_result" "$n" "$tuple_rc" "$result" || batch_exit=1
   done
   exit "$batch_exit"
 elif [ "$#" -eq 1 ]; then
   timed container.assertions "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
-    -e SUITES_OUT="storage/hybrid/suite/$RUN" --entrypoint bash test tools/tests/service-suites.sh "$service"
+    -e SUITES_OUT="storage/hybrid/suite/$RUN" --entrypoint bash "$runner" tools/tests/service-suites.sh "$service"
 elif [ "$with_database" = 1 ]; then
   timed container.assertions "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
-    test module "$module" --suite "$suite" "${filter[@]}" --out="storage/hybrid/suite/$RUN.json"
+    "$runner" module "$module" --suite "$suite" "${filter[@]}" --out="storage/hybrid/suite/$RUN.json"
 else
   timed container.assertions "${DC[@]}" run --rm --no-deps -T -e TEST_RUN_ID="$RUN" \
     tools tools/bin/test module "$module" --suite "$suite" "${filter[@]}" --out="storage/hybrid/suite/$RUN.json"

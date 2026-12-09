@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use SchoolOrg\Presentation\Internal\AssistedProcessHandlers;
 use SchoolOrg\Presentation\Internal\SchoolWireController;
 
 // The school wire operations served so far (contracts/school/http/v1/operations.json); one POST
@@ -26,6 +27,11 @@ foreach ([
     '/internal/v1/audience/resolve',
     '/internal/v1/enrollment/verify',
     '/internal/v1/structure/read',
+    '/internal/v1/billing-profile/read',
 ] as $path) {
     Route::post($path, SchoolWireController::class);
+}
+
+foreach (array_keys(AssistedProcessHandlers::OPERATIONS) as $path) {
+    Route::post('/internal/v1/assisted-processes/'.$path, AssistedProcessHandlers::class);
 }

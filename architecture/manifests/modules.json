@@ -5,7 +5,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "0745ddb97c7e077517ffc04d097fa72298ce9aad38a911612488317559a59a8c",
+    "sha256": "bef8ee5b2698d2475066fff0230e384dc62fa459b5ce7dc38a9e61eea56ae8a0",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -141,12 +141,17 @@
         "Identity"
       ],
       "owns_prefixes": [
-        "bil_"
+        "bil_",
+        "billium_",
+        "trf_"
       ],
-      "owns_tables": [],
+      "owns_tables": [
+        "bil_reservation_routing"
+      ],
       "not_owned": [],
       "packages": [
-        "Tariffler"
+        "Tariffler",
+        "Billium"
       ],
       "service": "commerce",
       "schema": "commerce",
@@ -245,7 +250,8 @@
         "Billing"
       ],
       "owns_prefixes": [
-        "tch_"
+        "tch_",
+        "cllm_"
       ],
       "owns_tables": [
         "ai_privacy_review_resolutions",
@@ -265,7 +271,15 @@
         "ai_wire_commands",
         "ai_run_request_admissions",
         "ai_run_intents",
-        "ai_run_executions"
+        "ai_run_executions",
+        "cllm_rate_cards",
+        "cllm_credit_policies",
+        "cllm_policy_accounts",
+        "cllm_metering_records",
+        "cllm_external_effect_intents",
+        "cllm_reconciliation_events",
+        "ai_consent_worker_leases",
+        "ai_partition_maintenance_steps"
       ],
       "not_owned": [],
       "packages": [
@@ -501,7 +515,8 @@
       ],
       "owns_tables": [
         "lsn_assignments",
-        "jrn_reporting_source_observations"
+        "jrn_reporting_source_observations",
+        "jrn_homework_effects"
       ],
       "not_owned": [
         "jrn_parent_digest",
@@ -535,16 +550,25 @@
         "SchoolOrg",
         "Contingent",
         "Moderation",
-        "AiCore"
+        "AiCore",
+        "Messenger"
       ],
       "owns_prefixes": [],
       "owns_tables": [
+        "soc_class_surfaces",
         "soc_consent_review_resolutions",
+        "soc_group_members",
+        "soc_groups",
+        "soc_outbox",
+        "soc_poll_votes",
+        "soc_polls",
         "soc_post_meta",
         "soc_post_promotions",
-        "soc_polls",
-        "soc_poll_votes",
-        "soc_class_surfaces"
+        "soc_post_revisions",
+        "soc_posts",
+        "soc_receipts",
+        "soc_surface_instances",
+        "soc_tombstones"
       ],
       "not_owned": [],
       "packages": [
@@ -624,7 +648,57 @@
       "owns_prefixes": [
         "msg_"
       ],
-      "owns_tables": [],
+      "owns_tables": [
+        "chatom_agent_reply_changes",
+        "chatom_agent_reply_slots",
+        "chatom_audit_records",
+        "chatom_channels",
+        "chatom_forum_agent_reply_changes",
+        "chatom_forum_agent_reply_slots",
+        "chatom_forum_categories",
+        "chatom_forum_category_tag_rules",
+        "chatom_forum_channels",
+        "chatom_forum_flags",
+        "chatom_forum_member_trust",
+        "chatom_forum_members",
+        "chatom_forum_mentions",
+        "chatom_forum_message_hides",
+        "chatom_forum_message_vote_stats",
+        "chatom_forum_message_votes",
+        "chatom_forum_messages",
+        "chatom_forum_moderation",
+        "chatom_forum_outbox",
+        "chatom_forum_outbox_deliveries",
+        "chatom_forum_pins",
+        "chatom_forum_poll_votes",
+        "chatom_forum_polls",
+        "chatom_forum_reactions",
+        "chatom_forum_receipts",
+        "chatom_forum_search_document",
+        "chatom_forum_search_projection_state",
+        "chatom_forum_space_state",
+        "chatom_forum_subscriptions",
+        "chatom_forum_tag_group_members",
+        "chatom_forum_tag_groups",
+        "chatom_forum_tags",
+        "chatom_forum_topic_tags",
+        "chatom_forum_topic_user_state",
+        "chatom_forum_topics",
+        "chatom_members",
+        "chatom_mentions",
+        "chatom_message_hides",
+        "chatom_messages",
+        "chatom_outbox",
+        "chatom_outbox_deliveries",
+        "chatom_pins",
+        "chatom_poll_votes",
+        "chatom_polls",
+        "chatom_reactions",
+        "chatom_receipts",
+        "chatom_schema_registry",
+        "chatom_space_state",
+        "msg_erasure_receipts"
+      ],
       "not_owned": [],
       "packages": [
         "Chatom"
@@ -660,11 +734,14 @@
         "Files"
       ],
       "owns_prefixes": [
-        "mkt_"
+        "mkt_",
+        "cmz_"
       ],
       "owns_tables": [],
       "not_owned": [],
-      "packages": [],
+      "packages": [
+        "Commerz"
+      ],
       "service": "commerce",
       "schema": "commerce",
       "process_roles": [
@@ -708,7 +785,8 @@
       "process_roles": [
         "http",
         "worker",
-        "console"
+        "console",
+        "scheduler"
       ],
       "skeleton": false,
       "provider": {

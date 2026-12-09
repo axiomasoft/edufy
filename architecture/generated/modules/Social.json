@@ -100,10 +100,18 @@
   "owns_tables": [
     "soc_class_surfaces",
     "soc_consent_review_resolutions",
+    "soc_group_members",
+    "soc_groups",
+    "soc_outbox",
     "soc_poll_votes",
     "soc_polls",
     "soc_post_meta",
-    "soc_post_promotions"
+    "soc_post_promotions",
+    "soc_post_revisions",
+    "soc_posts",
+    "soc_receipts",
+    "soc_surface_instances",
+    "soc_tombstones"
   ],
   "passport": "modules/community/Social/CONTEXT.md",
   "path": "modules/community/Social/src/",
@@ -113,7 +121,7 @@
   },
   "service": "community",
   "tests": {
-    "Feature": 13,
+    "Feature": 15,
     "Integration": 0,
     "Unit": 6
   }

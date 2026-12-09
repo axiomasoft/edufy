@@ -93,7 +93,10 @@ final readonly class StartAgentRun implements AgentRunner
         $estimate = $rawEstimate;
         $intentGate = OwnerAdmission::resolve($this->intents, RunIntentGate::class);
         $observations?->requireBudget(RunRequestObservations::RESERVE_MIN_REMAINING_MS, 'commerce.reserve');
-        $intent = $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate,
+        $realProvider = in_array(config('aicore.llm.driver'), ['openai', 'anthropic', 'gemini', 'agenthub'], true);
+        $intent = $realProvider
+            ? app(ReserveRunIntent::class)->admitMetered($request, $this->buildPrompt($request->input, $definition->code), $scope->studentId, $consentRef)
+            : $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate,
             operationId: $request->operationId, requestHash: $request->requestHash(), consentRef: $consentRef);
         // The reserved intent is the authority for money after an admission retry.
         $estimate = $intent === null ? $estimate : bcdiv((string) $intent->amount_minor, (string) CreditUnits::SCALE, 4);

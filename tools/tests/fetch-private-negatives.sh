@@ -11,6 +11,7 @@ mkdir -p "$tmp/tools/bin" "$tmp/architecture/manifests"
 cp "$root/tools/bin/fetch-private" "$tmp/tools/bin/"
 manifest="$tmp/architecture/manifests/private-packages.json"
 cp "$root/architecture/manifests/private-packages.json" "$manifest"
+php_bin="${FETCH_PRIVATE_PHP:-php}"
 pass=0; fail=0
 expect() { # name expected_exit expected_text command...
   local name="$1" want="$2" text="$3"; shift 3
@@ -18,11 +19,11 @@ expect() { # name expected_exit expected_text command...
   if [[ "$code" == "$want" && "$out" == *"$text"* ]]; then pass=$((pass+1)); echo "PASS $name (exit $code)";
   else fail=$((fail+1)); echo "FAIL $name (exit $code, want $want): ${out:0:300}"; fi
 }
-fp() { env -u AZGUARD_TOKEN -u CHATOM_TOKEN php "$tmp/tools/bin/fetch-private" "$@"; }
+fp() { env -u AZGUARD_TOKEN -u CHATOM_TOKEN "${php_bin}" "$tmp/tools/bin/fetch-private" "$@"; }
 
 expect no-token 2 "missing token env: CHATOM_TOKEN" fp
 fp >/dev/null 2>&1 || :; [[ ! -e "$tmp/.private" ]] && { pass=$((pass+1)); echo "PASS no-token-nothing-created"; } || { fail=$((fail+1)); echo "FAIL no-token created .private"; }
-expect partial-token 2 "CHATOM_TOKEN" env -u CHATOM_TOKEN AZGUARD_TOKEN=x php "$tmp/tools/bin/fetch-private"
+expect partial-token 2 "CHATOM_TOKEN" env -u CHATOM_TOKEN AZGUARD_TOKEN=x "${php_bin}" "$tmp/tools/bin/fetch-private"
 expect check-bump-exclusive 64 "exclusive" fp --check --bump
 expect empty-private-check 1 "missing or empty" fp --check
 mkdir -p "$tmp/.private"
@@ -45,11 +46,11 @@ if [[ "${FETCH_PRIVATE_ONLINE:-}" == 1 ]]; then
   python3 - "$manifest" <<'PY'
 import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['repositories'][0]['commit']='0123456789abcdef0123456789abcdef01234567'; json.dump(d,open(p,'w'))
 PY
-  expect wrong-commit-fetch 1 "failed (exit 128)" env -u AZGUARD_TOKEN php "$tmp/tools/bin/fetch-private" --only=azguard-private
+  expect wrong-commit-fetch 1 "failed (exit 128)" env -u AZGUARD_TOKEN "${php_bin}" "$tmp/tools/bin/fetch-private" --only=azguard-private
   [[ ! -d "$tmp/.private/azguard-private" ]] && { pass=$((pass+1)); echo "PASS wrong-commit-no-checkout"; } || { fail=$((fail+1)); echo "FAIL wrong-commit left checkout"; }
   cp "$root/architecture/manifests/private-packages.json" "$manifest"
-  expect bad-token 1 "failed (exit 128)" env CHATOM_TOKEN=invalid-token php "$tmp/tools/bin/fetch-private" --only=chatom
-  expect anonymous-public 0 "FETCHED azguard-private" env -u AZGUARD_TOKEN php "$tmp/tools/bin/fetch-private" --only=azguard-private
+  expect bad-token 1 "failed (exit 128)" env CHATOM_TOKEN=invalid-token "${php_bin}" "$tmp/tools/bin/fetch-private" --only=chatom
+  expect anonymous-public 0 "FETCHED azguard-private" env -u AZGUARD_TOKEN "${php_bin}" "$tmp/tools/bin/fetch-private" --only=azguard-private
 else
   echo "NOT_RUN online negatives (FETCH_PRIVATE_ONLINE!=1)"
 fi
@@ -82,7 +83,7 @@ expect preserve-non-checkout 0 "" test -f "$tmp/.private/fixture/operator-file"
 mv "$tmp/.private/fixture" "$tmp/non-checkout"
 echo dirty > "$source_dir/packages/core/composer.json"
 expect dirty-source-strict 1 "dirty" fp --strict-clean-source
-expect dirty-source-env 1 "dirty" env EDUFY_PRIVATE_REQUIRE_CLEAN_SOURCE=1 php "$tmp/tools/bin/fetch-private"
+expect dirty-source-env 1 "dirty" env EDUFY_PRIVATE_REQUIRE_CLEAN_SOURCE=1 "${php_bin}" "$tmp/tools/bin/fetch-private"
 expect different-head-dirty-source 0 "FETCHED fixture $pin" fp
 expect clean-pinned-result 0 "OK fixture $pin" fp --check
 touch "$tmp/.private/fixture/extra"
@@ -106,7 +107,7 @@ echo -e '#!/bin/sh\ntouch "$GIT_SPY"\nexit 99' > "$tmp/spy/git"
 chmod +x "$tmp/spy/git"
 for escape in escape ../remote.git; do
   write_manifest "$pin" "$escape"
-  expect "escape $escape" 1 "local mirror escapes root" env GIT_SPY="$tmp/git-called" PATH="$tmp/spy:$PATH" php "$tmp/tools/bin/fetch-private"
+  expect "escape $escape" 1 "local mirror escapes root" env GIT_SPY="$tmp/git-called" PATH="$tmp/spy:$PATH" "${php_bin}" "$tmp/tools/bin/fetch-private"
 done
 expect escape-before-git 0 "" test ! -e "$tmp/git-called"
 
@@ -115,7 +116,7 @@ mv "$source_dir" "$tmp/original-source"
 git init -q "$source_dir"
 write_manifest "$pin"
 expect missing-object-no-fallback 1 "missing from local mirror" fp
-expect offline-overrides-fallback 1 "missing from local mirror" env EDUFY_PRIVATE_ALLOW_REMOTE_FALLBACK=1 EDUFY_PRIVATE_OFFLINE=1 php "$tmp/tools/bin/fetch-private"
-expect explicit-remote-fallback 0 "FETCHED fixture $pin" env EDUFY_PRIVATE_ALLOW_REMOTE_FALLBACK=1 php "$tmp/tools/bin/fetch-private"
+expect offline-overrides-fallback 1 "missing from local mirror" env EDUFY_PRIVATE_ALLOW_REMOTE_FALLBACK=1 EDUFY_PRIVATE_OFFLINE=1 "${php_bin}" "$tmp/tools/bin/fetch-private"
+expect explicit-remote-fallback 0 "FETCHED fixture $pin" env EDUFY_PRIVATE_ALLOW_REMOTE_FALLBACK=1 "${php_bin}" "$tmp/tools/bin/fetch-private"
 echo "negatives: pass=$pass fail=$fail"
 [[ $fail -eq 0 ]]

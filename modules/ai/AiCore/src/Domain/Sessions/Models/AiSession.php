@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $initiated_by
  * @property array<string, mixed>|null $learning_context
  * @property int $learning_context_revision
+ * @property string|null $start_fingerprint
+ * @property array<string, mixed>|null $voice_continuity
  * @property string|null $closure_claim_id
  * @property string|null $closure_operation_id
  * @property string $closure_state
@@ -61,6 +63,8 @@ final class AiSession extends Model
 
     protected $guarded = [];
 
+    protected $hidden = ['start_fingerprint', 'voice_continuity'];
+
     public function allowsPlatformSchoolRows(): bool
     {
         return true;
@@ -73,6 +77,7 @@ final class AiSession extends Model
             'status' => AiSessionStatus::class,
             'learning_context' => 'array',
             'learning_context_revision' => 'integer',
+            'voice_continuity' => 'encrypted:array',
             'attention_avg' => 'decimal:4',
             'tasks_total' => 'integer',
             'tasks_completed' => 'integer',

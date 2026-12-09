@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/assisted_processes.action_status.response.schema.json",
+  "title": "school.assisted_processes.action_status response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "process_id",
+            "operation_id",
+            "action_id",
+            "state",
+            "fact_revision",
+            "owner_effect_ref",
+            "official_grade_inferred",
+            "replayed"
+          ],
+          "properties": {
+            "process_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "operation_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "action_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "state": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "fact_revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "owner_effect_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "official_grade_inferred": {
+              "const": false
+            },
+            "replayed": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

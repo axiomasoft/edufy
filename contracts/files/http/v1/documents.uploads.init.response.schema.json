@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/files/http/v1/documents.uploads.init.response.schema.json",
+  "title": "files.documents.uploads.init response",
+  "allOf": [
+    {
+      "$ref": "../../../_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "staged_upload_id",
+            "drive_id",
+            "upload_chunk_url",
+            "complete_url",
+            "expires_at",
+            "max_bytes"
+          ],
+          "properties": {
+            "staged_upload_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "drive_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "upload_chunk_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "complete_url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "max_bytes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 524288000
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/learning_sessions.continue.response.schema.json",
+  "title": "ai.learning_sessions.continue response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "session_id",
+            "state",
+            "selection_revision",
+            "predecessor_session_id"
+          ],
+          "properties": {
+            "session_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "state": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "selection_revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "school_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "topic_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            },
+            "module_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            },
+            "learning_context_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "learning_context": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "version",
+                "goal",
+                "mode",
+                "checkpoint",
+                "next_step"
+              ],
+              "properties": {
+                "version": {
+                  "const": 1
+                },
+                "goal": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "explain",
+                    "guide",
+                    "check",
+                    "practice"
+                  ]
+                },
+                "checkpoint": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 4000
+                },
+                "next_step": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 4000
+                }
+              },
+              "additionalProperties": false
+            },
+            "educational_status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "closure_status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "writable": {
+              "type": "boolean"
+            },
+            "operation_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            },
+            "predecessor_session_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

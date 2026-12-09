@@ -10,6 +10,7 @@ use Files\Contracts\FileBytes;
 use Files\Contracts\ReadableFileBytes;
 use Files\Domain\Models\DownloadReceipt;
 use Files\Domain\Models\File;
+use Files\Domain\Models\UploadIntent;
 use RuntimeException;
 use Throwable;
 
@@ -53,26 +54,43 @@ final readonly class ServeReceipt
             if (! $file instanceof File || $file->bytes_purged_at !== null) {
                 throw new DownloadDenied('revoked');
             }
+            self::requireClean($file, $receipt->scope_type, $receipt->scope_id);
             $this->authorization->receiptStillValid($receipt, $file, $principal);
-            if (! $this->disk->exists($file->storage_key)) {
+            $key = $file->vaulter_blob_id === null ? $file->storage_key : 'cas/'.$file->id;
+            if (! $this->disk->exists($key)) {
                 throw new DownloadDenied('revoked');
             }
 
             return new AuthorizedDownload(
                 fileId: (string) $file->id,
-                storageKey: (string) $file->storage_key,
+                storageKey: $key,
                 mime: (string) $file->mime,
                 sizeBytes: (int) $file->size_bytes,
                 sha256: $file->sha256,
-                localAccelPath: $this->disk instanceof ReadableFileBytes ? $this->disk->localAccelPath($file->storage_key) : null,
+                localAccelPath: $file->vaulter_blob_id === null && $this->disk instanceof ReadableFileBytes ? $this->disk->localAccelPath($key) : null,
             );
         });
+    }
+
+    public static function requireClean(File $file, string $scopeType, ?string $scopeId): void
+    {
+        if (!in_array($file->scan_status, ['clean', 'legacy_grandfathered'], true)) {
+            throw new DownloadDenied('file_scan_not_clean');
+        }
+        if ($file->vaulter_blob_id !== null && !UploadIntent::query()->whereKey($file->id)
+            ->where('scope_type', $scopeType)->where('scope_id', $scopeId)->exists()) {
+            throw new DownloadDenied('revoked');
+        }
     }
 
     /** @return resource */
     public function openStream(AuthorizedDownload $download)
     {
         if ($this->disk instanceof ReadableFileBytes) {
+            if ($download->storageKey === 'cas/'.$download->fileId) {
+                $intent = UploadIntent::query()->findOrFail($download->fileId);
+                return $this->scopes->run($intent->scope_type, $intent->scope_id, fn () => $this->disk->readStream($download->storageKey));
+            }
             return $this->disk->readStream($download->storageKey);
         }
 

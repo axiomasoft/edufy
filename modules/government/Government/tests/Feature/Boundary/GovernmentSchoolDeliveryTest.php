@@ -54,6 +54,7 @@ final class GovernmentSchoolDeliveryTest extends ServiceTestCase
     {
         $this->artisan('migrate:fresh')->assertSuccessful();
         OwnerRuntimeFixture::connect();
+        config(['queue.default' => 'database']);
         self::assertSame('government_runtime', DB::selectOne('SELECT session_user AS login')->login);
         self::assertFalse(class_exists('Analytics\\Infrastructure\\Messaging\\SchoolFactsPublisher'));
         $this->owners = new OwnerApplications;

@@ -25,7 +25,10 @@
               "type": "string"
             },
             "input": {
-              "type": ["array", "object"],
+              "type": [
+                "array",
+                "object"
+              ],
               "items": {}
             },
             "subject_type": {
@@ -69,6 +72,15 @@
                 "string",
                 "null"
               ]
+            },
+            "service_context": {
+              "type": "string",
+              "enum": [
+                "school_lesson",
+                "home_homework",
+                "tutor_workspace"
+              ],
+              "default": "school_lesson"
             }
           },
           "required": [

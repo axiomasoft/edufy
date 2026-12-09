@@ -43,7 +43,8 @@ final readonly class StructureHandlers
         }
 
         return $this->scope->run($request, fn (): HandlerResult => new HandlerResult(['result' => [
-            'school' => in_array('school', $include, true) ? $this->school($schoolId) : null,
+            'school' => in_array('school', $include, true)
+                ? $this->school($schoolId, $request->scope['purpose'] === 'structure.read.billing_profile') : null,
             'classes' => in_array('classes', $include, true) ? $this->classRows($schoolId, $classIds) : [],
             'academic_year' => in_array('academic_year', $include, true) && is_string($yearId)
                 ? ['id' => $yearId, 'next_academic_year_id' => $this->classes->nextAcademicYearId($yearId)] : null,
@@ -51,13 +52,30 @@ final readonly class StructureHandlers
         ]]));
     }
 
-    /** @return array{id: string, timezone: string, is_active: bool, country_id: ?string, region_id: ?string}|null */
-    private function school(string $schoolId): ?array
+    /** @return array<string, bool|int|string|null>|null */
+    private function school(string $schoolId, bool $includeBillingProfile): ?array
     {
         $school = $this->schools->get($schoolId);
 
-        return $school === null ? null : ['id' => $school->id, 'timezone' => $school->timezone, 'is_active' => $school->isActive,
-            'country_id' => $school->countryId, 'region_id' => $school->regionId];
+        if ($school === null) {
+            return null;
+        }
+
+        $result = [
+            'id' => $school->id,
+            'timezone' => $school->timezone,
+            'is_active' => $school->isActive,
+            'country_id' => $school->countryId,
+            'region_id' => $school->regionId,
+        ];
+
+        return $includeBillingProfile ? $result + [
+            'billing_classification_status' => $school->billingClassificationStatus,
+            'ownership_kind' => $school->ownershipKind,
+            'billing_mode' => $school->billingMode,
+            'billing_profile_revision' => $school->billingProfileRevision,
+            'billing_profile_classified_at' => $school->billingProfileClassifiedAt,
+        ] : $result;
     }
 
     /**

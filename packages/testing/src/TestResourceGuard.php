@@ -206,6 +206,9 @@ final class TestResourceGuard
             ...$requiredConfig,
         ];
         foreach ($expected as $key => $value) {
+            if ($key === 'cache.default' && $config->get($key) === 'tenant' && $config->get('tenant.facilities.cache') === true) {
+                continue;
+            }
             if ($config->get($key) !== $value) {
                 throw new RuntimeException("Небезопасный test resource config: {$key}. Проверьте cache/session/queue/mail/external drivers.");
             }

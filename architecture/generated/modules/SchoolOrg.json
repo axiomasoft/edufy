@@ -17,6 +17,7 @@
     "schoolorg.school.creation_audited"
   ],
   "handlers": [
+    "school.billing_profile.read",
     "school.structure.read",
     "school.tenants.census",
     "school.tenants.read",
@@ -68,8 +69,8 @@
   },
   "service": "school",
   "tests": {
-    "Feature": 40,
+    "Feature": 44,
     "Integration": 4,
-    "Unit": 32
+    "Unit": 33
   }
 }

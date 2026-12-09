@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Storage;
 
-use Aws\S3\Exception\S3Exception;
-use Aws\S3\S3Client;
+use Composer\InstalledVersions;
 use Files\Contracts\ConditionalFileWrite;
 use Files\Contracts\ConditionalWriteResult;
 use Files\Contracts\ReadableFileBytes;
@@ -13,9 +12,9 @@ use Illuminate\Filesystem\AwsS3V3Adapter;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
-use League\Flysystem\AwsS3V3\AwsS3V3Adapter as FlysystemS3Adapter;
 use League\Flysystem\PathPrefixer;
 use League\Flysystem\WhitespacePathNormalizer;
+use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 
 /** Bytes live only on the files disk. The key is never returned to a caller. */
@@ -116,8 +115,9 @@ final class FilesDisk implements ConditionalFileWrite, ReadableFileBytes
                 'Body' => $bytes,
                 'IfNoneMatch' => '*',
             ]);
-        } catch (S3Exception $error) {
-            if ($error->getStatusCode() !== 412) {
+        } catch (RuntimeException $error) {
+            $response = is_callable([$error, 'getResponse']) ? $error->getResponse() : null;
+            if (! $response instanceof ResponseInterface || $response->getStatusCode() !== 412) {
                 throw $error;
             }
 
@@ -288,7 +288,7 @@ final class FilesDisk implements ConditionalFileWrite, ReadableFileBytes
 
     private function s3Disk(): AwsS3V3Adapter
     {
-        if (! class_exists(FlysystemS3Adapter::class) || ! class_exists(S3Client::class)) {
+        if (! InstalledVersions::isInstalled('league/flysystem-aws-s3-v3') || ! InstalledVersions::isInstalled('aws/aws-sdk-php')) {
             throw new RuntimeException('Files S3 storage is trigger-gated and requires league/flysystem-aws-s3-v3.');
         }
 

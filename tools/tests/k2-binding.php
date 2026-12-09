@@ -381,5 +381,31 @@ $files->rollBack();
 $released = $call($government, fn () => $bind($government, $retryOp, 5, $actor, 'staff_verification', $retryObject, 'ministry', '00000000-0000-4000-8000-000000000195', $hash('retry')));
 $check($attempts === 3 && $attemptStates === ['55P03', '55P03', '55P03'] && $released[0] === '', 'lock timeout is retried at most 3 times and the same command then commits ('.implode(',', $attemptStates).' then '.$released[0].')');
 
+$receiptOut = getenv('K2_RECEIPT_OUT');
+if ($receiptOut !== false && $receiptOut !== '' && $failed === 0) {
+    $directory = dirname($receiptOut);
+    if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
+        throw new RuntimeException("Cannot create receipt directory {$directory}");
+    }
+    $row = $admin->query(<<<'SQL'
+        SELECT current_database() AS database, current_setting('server_version_num')::int AS server_version_num,
+               coalesce(shobj_description(d.oid, 'pg_database'), '') AS comment,
+               c.system_identifier::text AS system_identifier
+        FROM pg_database d CROSS JOIN pg_control_system() c
+        WHERE d.datname = current_database()
+        SQL)->fetch(PDO::FETCH_ASSOC);
+    if ($row === false) {
+        throw new RuntimeException('Could not inspect the proof database');
+    }
+    $row['server_version_num'] = (int) $row['server_version_num'];
+    $receipt = json_encode(['step' => 'k2-binding'] + $row + [
+        'test_run_id' => getenv('TEST_RUN_ID'),
+        'ok' => true,
+    ], JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR)."\n";
+    if (file_put_contents($receiptOut, $receipt, LOCK_EX) !== strlen($receipt)) {
+        throw new RuntimeException("Cannot write receipt {$receiptOut}");
+    }
+}
+
 echo "k2-binding: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 && $passed > 0 ? 0 : 1);

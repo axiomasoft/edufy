@@ -12,6 +12,8 @@ enum AgentCode: string
     case Recommendations = 'recommendations';
     case Moderation = 'moderation';
     case Crisis = 'crisis';
+    case VaulterDocumentAssistant = 'vaulter_document_assistant';
+    case StudentTutorTurn = 'student_tutor_turn';
     case Tutor = 'tutor';
     case TutorRealtimeMedia = 'tutor_realtime_media';
     case SchoolCopilot = 'school_copilot';

@@ -18977,6 +18977,125 @@
         "original_sha256": null
       },
       {
+        "file": "modules/commerce/Billing/tests/Feature/BilliumSchemaGrantsAndRlsTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/BilliumWiringAndOutboxTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/public/Showcase/tests/Feature/SchoolCrmSeamIntegrationTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/SchoolCrmDocumentBridgeAndVaulterSuiteTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/CrmEnrollmentOrderIdempotencyTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "apps/student/tests/Boot/StudentNoDevBootTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "apps/student/tests/Component/StudentBffCommerceAiAndRealtimeTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/StudentWorkspaceOwnerHandlersTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/SchoolAssistedProcessHandlersTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/public/Showcase/tests/Feature/SchoolPortalStorefrontAndSocialTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "apps/admin/tests/Boot/AdminNoDevBootTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "apps/admin/tests/Component/AdminBffAuthorizationAndRelayTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/AdminDelegatedAudienceExchangeTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/moderation/Moderation/tests/Feature/ModerationQueueHandlersTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/AdminRolePermissionsCatalogTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/community/Messenger/tests/Feature/ReverbRealtimeAndChannelAuthTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/notifications/Notifications/tests/Feature/NotificationsToCommunityReverbChainTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/ai/AiCore/resources/eval/tutor/code_complete.json",
         "status": "moved",
         "runner_results": [],
@@ -25364,6 +25483,13 @@
         "original_sha256": "4c97f5537234720a0b85845af2da9f721f225efcac6652503b348b0fecc33907"
       },
       {
+        "file": "modules/community/Messenger/tests/Feature/ChatomUpgradeAndPrivacyHidesTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/community/Messenger/tests/Feature/ChatomDriverTest.php",
         "status": "pending:community.communication-acceptance",
         "runner_results": [
@@ -25816,6 +25942,20 @@
             }
           }
         ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/community/Social/tests/Feature/SocKitIntegrationAndPrivacyTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/community/Social/tests/Feature/TariffGatedCommunityAndForumTest.php",
+        "status": "moved",
+        "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -28117,6 +28257,41 @@
         "original_sha256": null
       },
       {
+        "file": "modules/files/Files/tests/Feature/LegalHoldConcurrencyPostgresTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/DocumentVaultWireTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/VaulterSatellitesIntegrationTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/DocumentVaultWireContractFixtureTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/LiveVaulterCasCustodyTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
         "file": "modules/files/Files/tests/Feature/UploadProtocolTest.php",
         "status": "moved",
         "runner_results": [
@@ -28145,6 +28320,13 @@
         ],
         "dependency_scan_exempt": false,
         "original_sha256": null
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/VaulterDriveProfilesAndLegalHoldTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
       },
       {
         "file": "modules/files/Files/tests/Unit/Clients/Platform/HttpPolicyIntentsTest.php",
@@ -30041,8 +30223,22 @@
         "file": "modules/identity/Identity/tests/Feature/Boundary/PrivateDocumentationTest.php",
         "status": "moved",
         "runner_results": [
-          {"application": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}},
-          {"integration": {"passed": 4, "failed": 0, "errors": 0, "skipped": 0}}
+          {
+            "application": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          },
+          {
+            "integration": {
+              "passed": 4,
+              "failed": 0,
+              "errors": 0,
+              "skipped": 0
+            }
+          }
         ],
         "dependency_scan_exempt": false,
         "original_sha256": null
@@ -33847,6 +34043,13 @@
             "note": "P4.6 tenant inventory only. School first attempt: missing owner-boundary fixture registration; original RED retained. No broad or parent acceptance."
           }
         ]
+      },
+      {
+        "file": "modules/platform/Platform/tests/Feature/SubjectErasureAuthorizeTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
       },
       {
         "file": "modules/platform/Platform/tests/Feature/TranscriptCleanupMigrationResetTest.php",
@@ -46049,6 +46252,226 @@
             "raw_sha256": "139c38165c28f831e53034226e16be1db31121d2dc091a62b0d7fee49d3f7320"
           }
         ]
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Unit/SchoolOwnershipConsistencyTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "suite": "unit",
+            "passed": 18,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/school/SchoolOrg/tests/Feature/SchoolBillingModeContractTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null,
+        "note": "I20 academic source-field capture, registered before discovery: actual school_runtime/PG16, raw DML, shared cursor/ordinals, rollback, lock order, excluded room/staff FK paths, immutable nonpersonal metadata and legacy unknown. No production policy or completeness qualification."
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/BillingProfilesWireTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/RussianRequisitesValidatorTest.php",
+        "status": "moved",
+        "runner_results": [
+          {
+            "suite": "unit",
+            "passed": 23,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/CheckoutFinancialCallerTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/CanonicalRefMappingTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/ActorSegmentResolverTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/RussianTaxAndRetentionCalculatorTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/BilliumDocumentsAndVaulterStorageTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/BilliumPaymentAndFiscalExecutionTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/BilliumCutoverProductionBindingTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/BilliumUsageRatingOverageInvoiceTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/OverageRelayToBilliumAndVaulterTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/LegacyCreditCutoverAndRollbackTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/MarketplaceBilliumCutoverTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/BillingVerifiedAuthorAdapterTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/EnrollmentRevisionTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/TarifflerCatalogAndAuthorityTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/MultiLevelQuotaDelegationAndSpilloverTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/TarifflerConcurrencyBarrierS14Test.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/CommerceAdminAndStudentOwnerOperationsTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Feature/ControLlmPaidExecutionAndClampingTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Feature/ReservationWireV1CompatAndDispatchFenceTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/identity/Identity/tests/Feature/AsyncRunDelegationAndAiEventsAuthTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/CommerzWiringAndSchoolIsolationTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/files/Files/tests/Feature/CommerceAssetsIssueReadGrantTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/CommerzSellablesAndAssetsTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/CommerzBilliumTarifflerEndToEndTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Marketplace/tests/Feature/CommerzTransactionBoundaryTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
       }
     ],
     "dependency_scan_exempt_files": [

@@ -1,6 +1,12 @@
 {
   "consumes_http": [
     {
+      "method": "publish",
+      "operation": "community.realtime.publish_alert",
+      "owner": "community",
+      "port": "Notifications\\Application\\Ports\\Community\\RealtimeAlertPort"
+    },
+    {
       "method": "notificationRecipientIds",
       "operation": "identity.principal.resolve",
       "owner": "identity",
@@ -94,6 +100,7 @@
     "notifications",
     "ntf_categories",
     "ntf_preferences",
+    "ntf_realtime_delivery_intents",
     "ntf_wire_commands"
   ],
   "passport": "modules/notifications/Notifications/CONTEXT.md",
@@ -104,7 +111,7 @@
   },
   "service": "notifications",
   "tests": {
-    "Feature": 27,
+    "Feature": 28,
     "Integration": 0,
     "Unit": 11
   }

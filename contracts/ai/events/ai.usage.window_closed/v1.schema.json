@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/events/ai.usage.window_closed/v1.schema.json",
+  "title": "ai.usage.window_closed",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/event.schema.json"
+    }
+  ],
+  "properties": {
+    "name": {
+      "const": "ai.usage.window_closed"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "ai"
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_id",
+        "source_generation",
+        "producer_seq_watermark",
+        "facts_count",
+        "facts_merkle_digest",
+        "empty_window_proof_digest",
+        "signature",
+        "key_id",
+        "closed_at"
+      ],
+      "properties": {
+        "window_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "source_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "producer_seq_watermark": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "facts_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "facts_merkle_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "empty_window_proof_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]{86}==$"
+        },
+        "key_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "closed_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "facts_count": {
+              "const": 0
+            },
+            "producer_seq_watermark": {
+              "const": 0
+            },
+            "facts_merkle_digest": {
+              "type": "null"
+            },
+            "empty_window_proof_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        {
+          "properties": {
+            "facts_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "producer_seq_watermark": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "facts_merkle_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "empty_window_proof_digest": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "event_id": "01920000-0000-7000-8000-00000000e001",
+      "name": "ai.usage.window_closed",
+      "version": 1,
+      "producer": "ai",
+      "occurred_at": "2026-10-09T00:00:00Z",
+      "correlation_id": null,
+      "causation_id": null,
+      "scope": {
+        "type": "school",
+        "owner": "commerce",
+        "id": "01920000-0000-7000-8000-000000000001",
+        "purpose": "notification.route"
+      },
+      "aggregate_id": null,
+      "revision": null,
+      "payload": {
+        "closed_at": "2026-10-09T00:00:00Z",
+        "empty_window_proof_digest": "d71464b934af6ab4e55117d3374078612abec43f8d60e3b8a946c2aa8d2eb941",
+        "facts_count": 0,
+        "facts_merkle_digest": null,
+        "key_id": "ai-1",
+        "producer_seq_watermark": 0,
+        "source_generation": 1,
+        "window_id": "01920000-0000-7000-8000-00000000e001",
+        "signature": "vWmQDD3zUBn09hBvdJ7atACMImogchtBrAzMNqXbXpQVIAc8w8/5Y5ybiCQq4U5N9bxAnkBEdAqAUuIBNekdBw=="
+      }
+    }
+  ],
+  "x-edufy-example-public-key": "d88o25Kv+JNTKMNarxC8pxQcJ04GWvKxL+/GVmZDmC0=",
+  "$comment": "Ed25519 signs the UTF-8 JSON object with signature omitted, keys sorted lexicographically, no whitespace and unescaped slashes. Leaves hash 0x00 || JSON([sequence as a decimal string, lowercase SHA-256 fact digest]). Parents hash 0x01 || left || right over raw digest bytes, duplicating an odd last node. The empty proof hashes JSON([\"ai.usage.window_closed.empty.v1\", window_id, source_generation, 0])."
+}

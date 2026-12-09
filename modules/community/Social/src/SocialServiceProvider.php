@@ -18,6 +18,8 @@ use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\InMemoryIdempotencyRegistry;
 use Edufy\Wire\Server\WireKernel;
+use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
+use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Support\ServiceProvider;
 use Social\Application\Ports\Identity\AccountFacts;
 use Social\Application\Ports\Identity\ConsentHistory;
@@ -53,6 +55,14 @@ use Social\Infrastructure\Lifecycle\PostPromotionRetentionPolicy;
 use Social\Infrastructure\PostMetaNewsFeed;
 use Social\Infrastructure\Settings\PolicySnapshotSettings;
 use Social\Infrastructure\SocialServiceBindings;
+use Social\Infrastructure\SocKit;
+use SocKit\Audience\Contracts\ActionAuthorizer;
+use SocKit\Groups\Contracts\MembershipAdministration;
+use SocKit\Groups\Contracts\MembershipConsent;
+use SocKit\Operations\Contracts\MissingReceiptPolicy;
+use SocKit\Operations\Contracts\MutationAuthorityFence;
+use SocKit\Posts\Contracts\ContentSafety;
+use SocKit\Posts\Contracts\MediaResolver;
 use Social\Infrastructure\Tenancy\SocialTenantSqlExemption;
 use Social\Infrastructure\Unavailable\PlatformTombstoneRetention;
 
@@ -71,8 +81,40 @@ final class SocialServiceProvider extends ServiceProvider
         $modulePath = dirname(__DIR__);
         $this->mergeConfigFrom(path: $modulePath.'/config/social.php', key: 'social');
 
+        $this->registerSocKit();
+        $this->registerReverb();
         SocialServiceBindings::register(app: $this->app);
         $this->app->scoped(NewsFeed::class, PostMetaNewsFeed::class);
+    }
+
+    private function registerReverb(): void
+    {
+        $this->callAfterResolving(BroadcastManager::class, static function (BroadcastManager $broadcasts): void {
+            $broadcasts->extend('reverb', static fn ($app, array $config) => new class($broadcasts->pusher($config), $config['jsonp'] ?? false) extends PusherBroadcaster
+            {
+                public function broadcast(array $channels, $event, array $payload = []): void
+                {
+                    $names = $this->formatChannels($channels);
+                    if (! array_any($names, static fn (string $name): bool => str_contains($name, ':') || str_contains($name, '~'))) {
+                        parent::broadcast($channels, $event, $payload);
+
+                        return;
+                    }
+
+                    // Reverb accepts the names signed by authorize_channel. The Pusher SDK's
+                    // hosted-service trigger validator rejects Chatom's colon and escape segments.
+                    $socket = $payload['socket'] ?? null;
+                    unset($payload['socket']);
+                    $data = json_encode($payload, JSON_THROW_ON_ERROR);
+                    foreach (array_chunk($names, 100) as $batch) {
+                        $this->getPusher()->post('/events', json_encode([
+                            'name' => $event, 'channels' => $batch, 'data' => $data,
+                            ...($socket === null ? [] : ['socket_id' => $socket]),
+                        ], JSON_THROW_ON_ERROR));
+                    }
+                }
+            });
+        });
     }
 
     public function boot(): void
@@ -101,6 +143,40 @@ final class SocialServiceProvider extends ServiceProvider
             handler: SocialErasureHandler::class,
             models: [PostMeta::class, PostPromotion::class, Poll::class, PollVote::class],
         );
+    }
+
+    private function registerSocKit(): void
+    {
+        config(['database.connections.community' => [...config('database.connections.pgsql'), 'search_path' => 'community']]);
+        $this->app->scoped(SocKit\EdufySocKitActorResolver::class);
+        $this->app->scoped(SocKit\EdufySocialActorPolicyReader::class, SocKit\SchoolActorPolicyReader::class);
+        $this->app->scoped(SocKit\EdufySocKitRoleAuthorizer::class);
+        $this->app->scoped(ActionAuthorizer::class, SocKit\TariffGatedActionAuthorizer::class);
+        $this->app->bind(\SocKit\Posts\Internal\PostsModule::class, SocKit\EdufyPostsModule::class);
+        $this->app->scoped(MutationAuthorityFence::class, SocKit\EdufySocKitMutationFence::class);
+        $this->app->scoped(MissingReceiptPolicy::class, SocKit\EdufySocKitMissingReceiptPolicy::class);
+        $this->app->scoped(MembershipAdministration::class, SocKit\EdufySocKitMembershipAdmin::class);
+        $this->app->scoped(MembershipConsent::class, SocKit\EdufySocKitMembershipConsent::class);
+        $this->app->scoped(ContentSafety::class, SocKit\EdufySocKitContentSafety::class);
+        $this->app->scoped(MediaResolver::class, SocKit\EdufySocKitMediaResolver::class);
+        $this->app->when(SocKit\EdufySocKitMediaResolver::class)->needs(WireClient::class)->give(fn () => $this->ownerClient('files'));
+        $this->app->when(SocKit\EdufySocKitContentSafety::class)->needs(WireClient::class)->give(fn () => $this->ownerClient('moderation'));
+        $this->app->when(SocKit\EdufySocKitGroupMembership::class)->needs(WireClient::class)->give(fn () => $this->schoolClient());
+        $this->app->bind(SocKit\EdufyRelayHandles::BINDING, fn ($app, array $params) => $app->make(SocKit\EdufyRelayHandles::class)->forPanel($params['panel']));
+        $this->callAfterResolving(\Illuminate\Console\Scheduling\Schedule::class, static function ($schedule): void {
+            $schedule->command('sockit:relay --panel=edufy.social --once')->everyMinute()->withoutOverlapping();
+        });
+    }
+
+    private function ownerClient(string $owner): WireClient
+    {
+        $prefix = 'COMMUNITY_'.strtoupper($owner);
+        $url = getenv($prefix.'_URL');
+        $secret = getenv($prefix.'_CREDENTIAL');
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
+            throw new CapabilityUnavailable('community.'.$owner, $owner, 'wire_endpoint_unconfigured');
+        }
+        return new WireClient(new ContractCatalog($this->contractsDir()), new OwnerEndpoint('community', $owner, $url, $secret, ! $this->app->environment('production')));
     }
 
     private function registerWire(): void
@@ -172,8 +248,8 @@ final class SocialServiceProvider extends ServiceProvider
         $this->app->bind(TombstoneRetention::class, PlatformTombstoneRetention::class);
         $this->app->bind(SchoolAudience::class, fn (): SchoolAudience => new HttpSchoolAudience($this->schoolClient(), $this->schoolContext()));
         $this->app->bind(AccountFacts::class, HttpAccountFacts::class);
-        $this->app->bindIf(Contracts\Qualification\SocKitFoundationQualificationPort::class, Infrastructure\Unavailable\Domain\UnavailableSocKitFoundationQualification::class);
-        $this->app->bindIf(Contracts\Qualification\SocialPrivacyCascadePort::class, Infrastructure\Unavailable\Domain\UnavailableSocialPrivacyCascade::class);
+        $this->app->bindIf(Contracts\Qualification\SocKitFoundationQualificationPort::class, SocKit\SocKitQualification::class);
+        $this->app->bindIf(Contracts\Qualification\SocialPrivacyCascadePort::class, SocKit\SocKitQualification::class);
         $this->app->scoped(Application\Qualification\QualifySocialFoundationConformance::class, Application\Qualification\QualifySocialFoundationConformance::class);
         $this->app->scoped(Application\Qualification\ExecuteSocialPrivacyCascade::class, Application\Qualification\ExecuteSocialPrivacyCascade::class);
     }

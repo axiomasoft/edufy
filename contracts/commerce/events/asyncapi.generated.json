@@ -19,6 +19,24 @@
                 "notifications"
             ]
         },
+        "billing.balance.low.v2": {
+            "address": "billing.balance.low",
+            "messages": {
+                "billing.balance.low.v2": {
+                    "contentType": "application/json",
+                    "name": "billing.balance.low",
+                    "payload": {
+                        "schema": {
+                            "$ref": "billing.balance.low/v2.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
         "billing.burn.threshold.v1": {
             "address": "billing.burn.threshold",
             "messages": {
@@ -28,6 +46,24 @@
                     "payload": {
                         "schema": {
                             "$ref": "billing.burn.threshold/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "billing.burn.threshold.v2": {
+            "address": "billing.burn.threshold",
+            "messages": {
+                "billing.burn.threshold.v2": {
+                    "contentType": "application/json",
+                    "name": "billing.burn.threshold",
+                    "payload": {
+                        "schema": {
+                            "$ref": "billing.burn.threshold/v2.schema.json"
                         },
                         "schemaFormat": "application/schema+json;version=draft-2020-12"
                     }
@@ -55,6 +91,42 @@
                 "notifications"
             ]
         },
+        "billing.invoice.issued.v1": {
+            "address": "billing.invoice.issued",
+            "messages": {
+                "billing.invoice.issued.v1": {
+                    "contentType": "application/json",
+                    "name": "billing.invoice.issued",
+                    "payload": {
+                        "schema": {
+                            "$ref": "billing.invoice.issued/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "billing.overage.billed.v1": {
+            "address": "billing.overage.billed",
+            "messages": {
+                "billing.overage.billed.v1": {
+                    "contentType": "application/json",
+                    "name": "billing.overage.billed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "billing.overage.billed/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
         "billing.reservation.expired.v1": {
             "address": "billing.reservation.expired",
             "messages": {
@@ -64,6 +136,42 @@
                     "payload": {
                         "schema": {
                             "$ref": "billing.reservation.expired/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "commerce.order.paid.v1": {
+            "address": "commerce.order.paid",
+            "messages": {
+                "commerce.order.paid.v1": {
+                    "contentType": "application/json",
+                    "name": "commerce.order.paid",
+                    "payload": {
+                        "schema": {
+                            "$ref": "commerce.order.paid/v1.schema.json"
+                        },
+                        "schemaFormat": "application/schema+json;version=draft-2020-12"
+                    }
+                }
+            },
+            "x-edufy-consumers": [
+                "notifications"
+            ]
+        },
+        "commerce.subscription.changed.v1": {
+            "address": "commerce.subscription.changed",
+            "messages": {
+                "commerce.subscription.changed.v1": {
+                    "contentType": "application/json",
+                    "name": "commerce.subscription.changed",
+                    "payload": {
+                        "schema": {
+                            "$ref": "commerce.subscription.changed/v1.schema.json"
                         },
                         "schemaFormat": "application/schema+json;version=draft-2020-12"
                     }
@@ -162,6 +270,17 @@
                 }
             ]
         },
+        "billing.balance.low.v2": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/billing.balance.low.v2"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/billing.balance.low.v2/messages/billing.balance.low.v2"
+                }
+            ]
+        },
         "billing.burn.threshold.v1": {
             "action": "send",
             "channel": {
@@ -170,6 +289,17 @@
             "messages": [
                 {
                     "$ref": "#/channels/billing.burn.threshold.v1/messages/billing.burn.threshold.v1"
+                }
+            ]
+        },
+        "billing.burn.threshold.v2": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/billing.burn.threshold.v2"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/billing.burn.threshold.v2/messages/billing.burn.threshold.v2"
                 }
             ]
         },
@@ -184,6 +314,28 @@
                 }
             ]
         },
+        "billing.invoice.issued.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/billing.invoice.issued.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/billing.invoice.issued.v1/messages/billing.invoice.issued.v1"
+                }
+            ]
+        },
+        "billing.overage.billed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/billing.overage.billed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/billing.overage.billed.v1/messages/billing.overage.billed.v1"
+                }
+            ]
+        },
         "billing.reservation.expired.v1": {
             "action": "send",
             "channel": {
@@ -192,6 +344,28 @@
             "messages": [
                 {
                     "$ref": "#/channels/billing.reservation.expired.v1/messages/billing.reservation.expired.v1"
+                }
+            ]
+        },
+        "commerce.order.paid.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/commerce.order.paid.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/commerce.order.paid.v1/messages/commerce.order.paid.v1"
+                }
+            ]
+        },
+        "commerce.subscription.changed.v1": {
+            "action": "send",
+            "channel": {
+                "$ref": "#/channels/commerce.subscription.changed.v1"
+            },
+            "messages": [
+                {
+                    "$ref": "#/channels/commerce.subscription.changed.v1/messages/commerce.subscription.changed.v1"
                 }
             ]
         },

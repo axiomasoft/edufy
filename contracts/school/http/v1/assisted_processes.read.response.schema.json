@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/school/http/v1/assisted_processes.read.response.schema.json",
+  "title": "school.assisted_processes.read response",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/success.schema.json"
+    }
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "required": [
+        "result"
+      ],
+      "properties": {
+        "result": {
+          "type": "object",
+          "required": [
+            "process_id",
+            "process_kind",
+            "audience",
+            "fact_revision",
+            "state",
+            "confirmable",
+            "data_minimized",
+            "proposal"
+          ],
+          "properties": {
+            "process_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "process_kind": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "audience": {
+              "type": "string",
+              "enum": [
+                "parent",
+                "school_staff",
+                "student"
+              ]
+            },
+            "fact_revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "state": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "confirmable": {
+              "type": "boolean"
+            },
+            "data_minimized": {
+              "type": "boolean"
+            },
+            "proposal": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

@@ -96,7 +96,7 @@ final readonly class MessengerDriverManager implements MessengerPort
         return $this->resolve()->reviewHistory(channelRef: $channelRef, cursor: $cursor, limit: $limit);
     }
 
-    public function erase(string $subjectUserId): ErasurePortResult
+    public function erase(string $subjectUserId, ?string $requestId = null, string $scopeKind = 'all_spaces'): ErasurePortResult
     {
         OwnerAdmission::require('community.infrastructure.drivers.messengerdrivermanager.erase');
         $driver = config(key: 'messenger.driver');
@@ -109,7 +109,7 @@ final readonly class MessengerDriverManager implements MessengerPort
             );
         }
 
-        return $this->resolve()->erase(subjectUserId: $subjectUserId);
+        return $this->resolve()->erase(subjectUserId: $subjectUserId, requestId: $requestId, scopeKind: $scopeKind);
     }
 
     private function resolve(): MessengerPort

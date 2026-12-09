@@ -15,7 +15,12 @@
         "nesbot/carbon": "^3.13",
         "php": "^8.4",
         "agentools/platform-core": "dev-main",
-        "agentools/sdk": "dev-main"
+        "agentools/sdk": "dev-main",
+        "axiomasoft/controllm": "0.1.0",
+        "axiomasoft/controllm-contracts": "0.1.0",
+        "ext-sodium": "*",
+        "opis/json-schema": "^2.4.1",
+        "ramsey/uuid": "^4.10"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -29,7 +34,10 @@
             "AiCore\\": "src/",
             "AiCore\\Database\\Seeders\\": "database/seeders/",
             "AiCore\\Database\\Factories\\": "database/factories/"
-        }
+        },
+        "classmap": [
+            "src/Infrastructure/ControLLM/EdufyTarifflerQuotaDebitAdapter.php"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

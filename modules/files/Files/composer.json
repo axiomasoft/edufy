@@ -4,19 +4,33 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "aws/aws-sdk-php": "^3.371.5",
-        "axioma-studio/vaulter-core": "dev-main",
-        "axioma-studio/vaulter-media": "dev-main",
+        "axiomasoft/controllm-contracts": "0.1.0",
+        "axiomasoft/vaulter-ai-core": "dev-main",
+        "axiomasoft/vaulter-collaboration": "dev-main",
+        "axiomasoft/vaulter-core": "dev-main",
+        "axiomasoft/vaulter-documents": "dev-main",
+        "axiomasoft/vaulter-drive": "dev-main",
+        "axiomasoft/vaulter-editor-pro-exchange": "dev-main",
+        "axiomasoft/vaulter-media": "dev-main",
+        "axiomasoft/vaulter-sheets": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
         "ext-mbstring": "*",
         "laravel/framework": "^13.8",
-        "league/flysystem": "^3.10",
-        "league/flysystem-aws-s3-v3": "^3.35",
         "nesbot/carbon": "^3.13",
         "php": "^8.4",
-        "symfony/http-foundation": "^8.1"
+        "axiomasoft/packman-plugins": "0.1.2",
+        "axiomasoft/tenant": "^1.0",
+        "ext-sodium": "*",
+        "guzzlehttp/guzzle": "^7.9 || ^8.0",
+        "league/flysystem": "^3.10",
+        "psr/http-message": "^2.0",
+        "ramsey/uuid": "^4.10",
+        "symfony/http-foundation": "^8.1",
+        "symfony/http-kernel": "^8.1",
+        "aws/aws-sdk-php": "^3.371.5",
+        "league/flysystem-aws-s3-v3": "^3.35"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -28,7 +42,11 @@
         "psr-4": {
             "Files\\": "src/",
             "Files\\Database\\Factories\\": "database/factories/"
-        }
+        },
+        "classmap": [
+            "src/Infrastructure/Vaulter/Ai/",
+            "src/Infrastructure/Vaulter/Gating/"
+        ]
     },
     "autoload-dev": {
         "psr-4": {

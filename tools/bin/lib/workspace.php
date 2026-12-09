@@ -32,6 +32,9 @@ function productionWireSettings(string $id, array $manifest): array
     sort($owners, SORT_STRING);
 
     $settings = [];
+    if ($id === 'government') {
+        $settings['GOVERNMENT_AI_CREDENTIAL_SHA256'] = productionEnv('GOVERNMENT_AI_CREDENTIAL_SHA256', '');
+    }
     if (in_array($id, ['government', 'identity'], true)) {
         $name = strtoupper($id).'_SCHOOL_CREDENTIAL_SHA256';
         $settings[$name] = productionEnv($name, '');
@@ -528,12 +531,9 @@ function privatePackages(): array
 }
 
 /** Follow Composer require edges from the app's chassis and modules, including private-to-private edges. */
-function servicePrivateClosure(string $id, array $service, array $modules, array $chassis, array $pins): array
+function servicePrivateClosure(string $id, array $service, array $modules, array $chassis, array $pins, array $appRequirements): array
 {
-    $pending = ['edufy/kernel', 'edufy/runtime', 'edufy/testing'];
-    if ($service['kind'] === 'owner' && is_string($service['db']['schema'] ?? null)) {
-        $pending[] = 'edufy/outbox';
-    }
+    $pending = array_keys($appRequirements);
     foreach ($service['modules'] as $module) {
         $composer = $modules[$module]['composer'] ?? [];
         // Module production requirements and their external test dependencies are promoted to the app root.

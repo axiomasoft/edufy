@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/entitlements.check_many.request.schema.json",
+  "title": "commerce.entitlements.check_many request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "actor_ref",
+        "beneficiary_ref",
+        "service_contexts",
+        "feature_keys",
+        "include_wallets"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "actor_ref": {
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^(service:public|user:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$"
+            },
+            {
+              "const": "service:school"
+            }
+          ],
+          "description": "service:public and service:school are reserved for the matching authenticated service, for school portal and school CRM feature reads respectively."
+        },
+        "beneficiary_ref": {
+          "type": "string",
+          "pattern": "^(school|student|parent|tutor|ministry):[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "service_contexts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "school_lesson",
+              "home_homework",
+              "tutor_workspace"
+            ]
+          },
+          "description": "The first context determines feature decisions. When requested, wallet balances cover every listed context."
+        },
+        "feature_keys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "include_wallets": {
+          "type": "boolean"
+        },
+        "school_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

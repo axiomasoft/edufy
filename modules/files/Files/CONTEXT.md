@@ -60,13 +60,21 @@ Owns `att_*` tables; message-specific legacy attachment storage is not part of t
 - `files.archive_attachments.release_expired`
 - `files.attach_file.attach`
 - `files.attachments.prepare`
+- `files.commerce_assets.issue_read_grant`
+- `files.crm_vault.ensure_folder`
+- `files.documents.apply_legal_hold`
+- `files.documents.issue_read_grant`
+- `files.documents.store_immutable`
+- `files.documents.uploads.init`
 - `files.replace_attachments.replace`
 - `files.uploads.create`
 
 ## Public queries
 
 - `files.attachments.status`
+- `files.documents.verify_integrity`
 - `files.downloads.authorize`
+- `files.drive.nodes.list`
 - `files.has_attachment.has_attachment`
 - `files.references.visibility`
 
@@ -76,6 +84,10 @@ Owns `att_*` tables; message-specific legacy attachment storage is not part of t
 
 ## Consumed contracts
 
+- `ai.runs.events.read` (`ai`): `Files\Application\Ports\Ai\AiRunClientPort::readRunEvents`
+- `ai.runs.request` (`ai`): `Files\Application\Ports\Ai\AiRunClientPort::requestRun`
+- `identity.principals.delegate_async_run` (`identity`): `Files\Application\Ports\Identity\RunDelegationPort::delegateAsyncRun`
+- `identity.principals.revoke_delegation` (`identity`): `Files\Application\Ports\Identity\RunDelegationPort::revokeDelegation`
 - `platform.policy_intents.acquire` (`platform`): `Files\Application\Ports\Platform\PolicyIntents::acquire`
 - `platform.policy_intents.read` (`platform`): `Files\Application\Ports\Platform\PolicyIntents::read`
 <!-- /generated:contracts -->

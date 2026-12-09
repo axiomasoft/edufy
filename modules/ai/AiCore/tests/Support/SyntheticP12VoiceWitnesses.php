@@ -275,10 +275,11 @@ final class SyntheticP12VoiceWitnesses implements LiveVoiceContinuityPort
         int $revision,
         int $authRevision,
         int $contextRevision,
+        ?string $utteranceId = null,
     ): VoiceContinuityReceipt {
         $scopedBinding = $sessionId.':'.$bindingKey;
         $mb = $this->mediaBindings[$scopedBinding] ?? null;
-        if ($mb === null) {
+        if ($mb === null || ($utteranceId !== null && $mb['utterance_id'] !== $utteranceId)) {
             throw new RuntimeException('media_binding_not_found');
         }
         $scopedReceipt = $sessionId.':'.$receiptKey;

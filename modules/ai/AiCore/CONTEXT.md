@@ -273,6 +273,8 @@ admission custody.
 <!-- generated:contracts -->
 ## Public commands
 
+- `ai.controllm.rate_cards.upsert`
+- `ai.controllm.reconciliations.resolve`
 - `ai.runs.decide`
 - `ai.runs.request`
 
@@ -282,6 +284,7 @@ admission custody.
 - `ai.artifacts.visibility`
 - `ai.chat_transcript.authority`
 - `ai.crisis_detection_parser.parse`
+- `ai.runs.events.read`
 - `ai.runs.read`
 
 ## Published events
@@ -294,17 +297,27 @@ admission custody.
 
 - `commerce.entitlements.check` (`commerce`): `AiCore\Application\Ports\Commerce\EntitlementPort::isAgentEnabled`
 - `commerce.ledger.read` (`commerce`): `AiCore\Application\Ports\Commerce\CreditLedgerQuery::entriesFor`
+- `commerce.reservations.authorize_dispatch` (`commerce`): `AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::authorizeDispatch`
+- `commerce.reservations.budget_preview` (`commerce`): `AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::budgetPreview`
 - `commerce.reservations.capture` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::capture`
+- `commerce.reservations.capture_v2` (`commerce`): `AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::captureV2`
+- `commerce.reservations.record_overdraft_v2` (`commerce`): `AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::recordOverdraftV2`
+- `commerce.reservations.refund_v2` (`commerce`): `AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::refundV2`
 - `commerce.reservations.release` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::release`
+- `commerce.reservations.release_v2` (`commerce`): `AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::releaseV2`
 - `commerce.reservations.renew` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::renew`
+- `commerce.reservations.renew_v2` (`commerce`): `AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::renewV2`
 - `commerce.reservations.reserve` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::reserve`
+- `commerce.reservations.reserve_v2` (`commerce`): `AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::reserveV2`
 - `commerce.reservations.status` (`commerce`): `AiCore\Application\Ports\Commerce\CommerceReservations::status`
+- `commerce.reservations.status_v2` (`commerce`): `AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::statusV2`
 - `content.passages.read` (`content`): `AiCore\Contracts\MaterialPassageReader::read`
 - `identity.consent.read` (`identity`): `AiCore\Application\Ports\Identity\ConsentHistory::revocations`
 - `identity.consent.read` (`identity`): `AiCore\Application\Ports\Identity\ConsentService::current`
 - `identity.consent.read` (`identity`): `AiCore\Application\Ports\Identity\ConsentService::isGranted`
 - `identity.global_grants.evaluate` (`identity`): `AiCore\Application\Ports\Identity\PrivacyReviewAuthority::authorize`
 - `identity.principal.resolve` (`identity`): `AiCore\Application\Ports\Identity\StudentAgeReader::ageYears`
+- `identity.principals.validate_run_delegation` (`identity`): `AiCore\Application\Ports\Identity\ActorPrincipal::accountIdForRun`
 - `platform.erasure_review_source.requests` (`platform`): `AiCore\Application\Ports\Platform\ErasureReviewSource::requests`
 - `platform.lifecycle_school_directory.read` (`platform`): `AiCore\Application\Ports\Platform\LifecycleSchoolDirectory::schoolIds`
 - `platform.partition_retention_port.account_groups` (`platform`): `AiCore\Application\Ports\Platform\PartitionRetentionPort::accountGroups`

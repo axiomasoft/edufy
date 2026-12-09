@@ -28,6 +28,9 @@ final class HandlerRegistry
     /** @var array<string, callable(OperationRequest, string, string): void> Read-only observation before the replay transaction. */
     private array $replayObservers = [];
 
+    /** @var array<string, callable(OperationRequest, \Closure): WireResponse> */
+    private array $scopes = [];
+
     public function __construct(private readonly ContractCatalog $catalog, public readonly string $owner) {}
 
     /**
@@ -37,6 +40,7 @@ final class HandlerRegistry
      * @param  (callable(OperationRequest, string, string): void)|null  $prepare  Owns durable admission before IO; receives input hash and current authority binding.
      * @param  (callable(OperationRequest): string)|null  $revalidate  Local authority only; no IO, called inside the atomic phase even on replay.
      * @param  (callable(OperationRequest, string, string): void)|null  $observeReplay  Current read-only state for revalidation.
+     * @param  (callable(OperationRequest, \Closure): WireResponse)|null  $scope  Wraps authorization, preparation and atomic dispatch after wire validation.
      */
     public function bind(
         string $operationId,
@@ -45,6 +49,7 @@ final class HandlerRegistry
         ?callable $prepare = null,
         ?callable $revalidate = null,
         ?callable $observeReplay = null,
+        ?callable $scope = null,
     ): void {
         if (! isset($this->catalog->operations($this->owner)[$operationId])) {
             throw new InvalidArgumentException("{$operationId} is not declared by {$this->owner}");
@@ -60,6 +65,9 @@ final class HandlerRegistry
             $this->authorizers[$operationId] = $authorize;
         }
         unset($this->preparers[$operationId], $this->revalidators[$operationId]);
+        if ($scope !== null) {
+            $this->scopes[$operationId] = $scope;
+        }
         if ($prepare !== null) {
             $this->preparers[$operationId] = $prepare;
         }
@@ -75,6 +83,13 @@ final class HandlerRegistry
     public function handler(string $operationId): ?callable
     {
         return $this->handlers[$operationId] ?? null;
+    }
+
+    public function inScope(OperationRequest $request, \Closure $dispatch): WireResponse
+    {
+        $scope = $this->scopes[$request->operation->id] ?? null;
+
+        return $scope === null ? $dispatch() : $scope($request, $dispatch);
     }
 
     public function authorizationBinding(OperationRequest $request): ?string

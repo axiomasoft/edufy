@@ -38,6 +38,157 @@ services:
     networks:
       - edufy_network
 
+  vaulter-collab-hub:
+    profiles: [files]
+    build:
+      context: ./.private/vaulter-collaboration/packages/hub
+      dockerfile: ../../../../docker/vaulter-collab-hub/Dockerfile
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    networks: [edufy_network]
+    environment:
+      VAULTER_BACKEND_URL: ${VAULTER_BACKEND_URL:-http://files-http:8080}
+      VAULTER_COLLAB_ALLOWED_ORIGINS: ${VAULTER_COLLAB_ALLOWED_ORIGINS:-https://edufy.local}
+      VAULTER_COLLAB_MODE: durable
+      VAULTER_COLLAB_STRICT_PROFILE: "true"
+      VAULTER_COLLAB_CONTROL_REDIS_URL: ${VAULTER_COLLAB_CONTROL_REDIS_URL:-redis://redis:6379/0}
+      VAULTER_COLLAB_WEBHOOK_SECRET_FILE: /run/secrets/files/VAULTER_COLLAB_WEBHOOK_SECRET
+    volumes:
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:-./secrets}/files/VAULTER_COLLAB_WEBHOOK_SECRET
+        target: /run/secrets/files/VAULTER_COLLAB_WEBHOOK_SECRET
+        read_only: true
+        bind: {create_host_path: false}
+
+  vaulter-sheets-runtime:
+    profiles: [files]
+    build:
+      context: ./.private/vaulter-sheets
+      dockerfile: ../../docker/vaulter-sheets-runtime/Dockerfile
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    networks: [edufy_network]
+    environment:
+      SHEETS_EXCHANGE_FORMATS: csv,xlsx
+      SHEETS_RUNTIME_TOKEN_FILE: /run/secrets/files/SHEETS_RUNTIME_TOKEN
+    volumes:
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:-./secrets}/files/SHEETS_RUNTIME_TOKEN
+        target: /run/secrets/files/SHEETS_RUNTIME_TOKEN
+        read_only: true
+        bind: {create_host_path: false}
+
+  vaulter-sheets-realtime:
+    profiles: [files]
+    build:
+      context: ./.private/vaulter-sheets
+      dockerfile: ../../docker/vaulter-sheets-realtime/Dockerfile
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    networks: [edufy_network]
+    environment:
+      VAULTER_COLLAB_CONTROL_REDIS_URL: ${VAULTER_COLLAB_CONTROL_REDIS_URL:-redis://redis:6379/0}
+      SHEETS_REALTIME_OWNER_URL: ${SHEETS_REALTIME_OWNER_URL:-http://files-http:8080/api/vaulter-sheets/v1/realtime/owner}
+      SHEETS_REALTIME_OWNER_TOKEN_FILE: /run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN
+    volumes:
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:-./secrets}/files/SHEETS_REALTIME_OWNER_TOKEN
+        target: /run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN
+        read_only: true
+        bind: {create_host_path: false}
+
+  files-http:
+    profiles: [files]
+    image: ${EDUFY_FILES_IMAGE:-edufy/files:local}
+    networks: [edufy_network]
+    env_file: [./apps/files/.env]
+    environment:
+      EDUFY_PROCESS_ROLE: http
+      DB_HOST: pgsql
+      DB_SCHEMA: files
+      REDIS_HOST: redis
+      VAULTER_COLLAB_CONTROL_REDIS: files_collaboration
+      SHEETS_RUNTIME_TOKEN_FILE: /run/secrets/files/SHEETS_RUNTIME_TOKEN
+      SHEETS_REALTIME_OWNER_TOKEN_FILE: /run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN
+    volumes:
+      - ${EDUFY_SECRETS_DIR:-./secrets}/files/SHEETS_RUNTIME_TOKEN:/run/secrets/files/SHEETS_RUNTIME_TOKEN:ro
+      - ${EDUFY_SECRETS_DIR:-./secrets}/files/SHEETS_REALTIME_OWNER_TOKEN:/run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN:ro
+
+  files-worker:
+    profiles: [files]
+    build:
+      context: ./.private/vaulter-editor-pro
+      dockerfile: ../../docker/files-exchange/Dockerfile
+      args:
+        FILES_IMAGE: ${EDUFY_FILES_IMAGE:-edufy/files:local}
+    read_only: true
+    tmpfs: [/tmp, /var/www/html/storage/framework]
+    networks: [edufy_network]
+    env_file: [./apps/files/.env]
+    environment:
+      EDUFY_PROCESS_ROLE: worker
+      DB_HOST: pgsql
+      DB_SCHEMA: files
+      REDIS_HOST: redis
+      VAULTER_COLLAB_CONTROL_REDIS: files_collaboration
+      SHEETS_RUNTIME_TOKEN_FILE: /run/secrets/files/SHEETS_RUNTIME_TOKEN
+    volumes:
+      - ${EDUFY_SECRETS_DIR:-./secrets}/files/SHEETS_RUNTIME_TOKEN:/run/secrets/files/SHEETS_RUNTIME_TOKEN:ro
+    entrypoint: [/usr/local/bin/docker-php-serversideup-entrypoint]
+    command: [php, artisan, queue:work, "--queue=files,sheets-exchange,vaulter-exchange,office-agent", "--tries=3"]
+    healthcheck:
+      test: [CMD, php, artisan, "runtime:progress-check", worker, "--max-age=180"]
+
+  community-realtime:
+    profiles: [realtime]
+    image: ${EDUFY_COMMUNITY_IMAGE:-edufy/community:local}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:mode=1777", "/var/www/html/storage/framework:mode=1777"]
+    networks: [edufy_network]
+    depends_on:
+      redis: {condition: service_healthy}
+      pgsql: {condition: service_healthy}
+    ports: ["127.0.0.1:${REVERB_LOCAL_PORT:-8081}:8081"]
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      AUTORUN_ENABLED: "false"
+      EDUFY_PROCESS_ROLE: realtime
+      EDUFY_RUNTIME_SECRET_FILES: "1"
+      EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/community
+      EDUFY_WIRE_CREDENTIAL_NAMES: COMMUNITY_REVERB_APP_ID_CREDENTIAL,COMMUNITY_REVERB_APP_KEY_CREDENTIAL,COMMUNITY_REVERB_APP_SECRET_CREDENTIAL
+      DB_CONNECTION: pgsql
+      DB_HOST: pgsql
+      DB_SCHEMA: community
+      DB_DATABASE: ${DB_DATABASE:-edufy}
+      DB_USERNAME: community_runtime
+      REDIS_HOST: redis
+      REVERB_HOST: community-realtime
+      REVERB_SCHEME: http
+      REVERB_ALLOWED_ORIGINS: ${REVERB_ALLOWED_ORIGINS:-localhost,127.0.0.1}
+    volumes:
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:-./secrets}/community
+        target: /run/secrets/community
+        read_only: true
+        bind: {create_host_path: false}
+    entrypoint: [/usr/local/bin/docker-php-serversideup-entrypoint]
+    command: [php, artisan, "reverb:start", "--host=0.0.0.0", "--port=8081", "--no-interaction"]
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://127.0.0.1:8081/up >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
 networks:
   edufy_network:
     driver: bridge

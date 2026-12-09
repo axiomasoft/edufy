@@ -7,7 +7,19 @@
         "php": "~8.6.0",
         "ext-ctype": "*",
         "ext-filter": "*",
-        "axiomasoft/chatom": "dev-main",
+        "axiomasoft/chatom": "^1.0",
+        "axiomasoft/chatom-forum": "^1.0",
+        "axiomasoft/chatom-poll": "^1.0",
+        "axiomasoft/chatom-voice-message": "^1.0",
+        "axiomasoft/packman": "0.1.2",
+        "axiomasoft/packman-panels": "0.1.2",
+        "axiomasoft/packman-plugins": "0.1.2",
+        "axiomasoft/packman-schema": "0.1.2",
+        "axiomasoft/sockit": "0.1.0",
+        "axiomasoft/sockit-groups": "0.1.0",
+        "axiomasoft/sockit-posts": "0.1.0",
+        "axiomasoft/sockit-reactions": "0.1.0",
+        "axiomasoft/tenant": "^1.0",
         "edufy/kernel": "dev-main",
         "edufy/messenger": "dev-main",
         "edufy/outbox": "dev-main",
@@ -15,6 +27,7 @@
         "edufy/social": "dev-main",
         "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
+        "laravel/reverb": "^1.14",
         "nesbot/carbon": "^3.13",
         "symfony/http-foundation": "^8.1"
     },
@@ -62,7 +75,137 @@
             "options": {
                 "reference": "config",
                 "versions": {
-                    "axiomasoft/chatom": "dev-main"
+                    "axiomasoft/chatom": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/chatom/packages/forum",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/chatom-forum": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/chatom/packages/poll",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/chatom-poll": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/chatom/packages/voice-message",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/chatom-voice-message": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/panels",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-panels": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/plugins",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-plugins": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/schema",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-schema": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/sockit/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/sockit": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/sockit/packages/groups",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/sockit-groups": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/sockit/packages/posts",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/sockit-posts": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/sockit/packages/reactions",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/sockit-reactions": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/laravel",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant-laravel": "1.0.0"
                 }
             }
         }
@@ -86,5 +229,10 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    }
 }

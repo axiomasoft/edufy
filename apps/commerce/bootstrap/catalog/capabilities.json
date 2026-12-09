@@ -272,10 +272,30 @@
       "owner": "commerce",
       "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
     },
+    "commerce.billing.billium_cutover_qualification": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "P5.4 production adapter pending integration acceptance."
+    },
     "commerce.billing.receive_webhook": {
       "available": true,
       "owner": "commerce",
       "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+    },
+    "commerce.billing_profiles.read": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+    },
+    "commerce.billing_profiles.upsert": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+    },
+    "commerce.billium.financial_session": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Billium financial admission additionally requires independent host authority."
     },
     "commerce.business": {
       "available": false,
@@ -947,20 +967,45 @@
       "owner": "commerce",
       "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
     },
+    "commerce.marketplace.billium_cutover_qualification": {
+      "available": false,
+      "owner": "commerce",
+      "reason": "P5.4 production adapter pending integration acceptance."
+    },
     "commerce.migrations.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+      "reason": "Commerce owner migrations install Billing and Marketplace objects, including Commerz, mkt_payment_group_allocations, mkt_payment_refund_bindings and mkt_order_line_fulfillments, as commerce_migrator."
     },
     "commerce.package.tariffler": {
-      "available": false,
+      "available": true,
       "owner": "commerce",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "Pinned Tariffler providers, catalog and commerce-owned schema."
+    },
+    "commerce.package_usage.settlement": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Commerce package usage admission and settlement bound to the account writer."
     },
     "commerce.queue.delivery": {
       "available": false,
       "owner": "commerce",
       "reason": "json_dispatcher_pending"
+    },
+    "commerce.quota.delegations.assign": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "commerce.quota.delegations.sublimit": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
+    },
+    "commerce.quota.delegations.transfer": {
+      "available": true,
+      "owner": "commerce",
+      "reason": "Actor-authorized Tariffler quota delegation command."
     },
     "commerce.view.render": {
       "available": false,

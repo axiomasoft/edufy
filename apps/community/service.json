@@ -38,6 +38,8 @@
   "provides": {
     "http": [
       "community.public_posts.read",
+      "community.realtime.authorize_channel",
+      "community.realtime.publish_alert",
       "community.visibility.check"
     ],
     "events": []
@@ -46,6 +48,8 @@
     "http": [
       "ai.artifacts.visibility",
       "ai.chat_transcript.authority",
+      "commerce.entitlements.check",
+      "commerce.entitlements.check_many",
       "content.visibility.check",
       "files.references.visibility",
       "identity.consent.read",
@@ -60,6 +64,7 @@
       "moderation.prescreen_gate.resolve_held",
       "platform.lifecycle_school_directory.read",
       "platform.settings.snapshot_v2",
+      "platform.subject_erasure.authorize",
       "platform.transcript_cleanup.authorize",
       "school.actor_context.resolve",
       "school.audience.resolve",
@@ -70,5 +75,11 @@
     "events": [
       "platform.settings.snapshot_changed"
     ]
-  }
+  },
+  "runtime_packages": [
+    "axiomasoft/packman",
+    "axiomasoft/packman-panels",
+    "axiomasoft/packman-schema",
+    "axiomasoft/sockit-reactions"
+  ]
 }

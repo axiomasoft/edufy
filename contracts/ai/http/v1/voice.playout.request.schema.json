@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/ai/http/v1/voice.playout.request.schema.json",
+  "title": "ai.voice.playout request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "required": [
+        "session_id",
+        "playout_event",
+        "body_digest"
+      ],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "playout_event": {
+          "type": "object",
+          "required": [
+            "utterance_id",
+            "binding_key",
+            "receipt_key",
+            "kind",
+            "portions",
+            "generation_epoch",
+            "closure_revision",
+            "revision"
+          ],
+          "properties": {
+            "utterance_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "binding_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "receipt_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "displayed",
+                "played",
+                "interrupted"
+              ]
+            },
+            "portions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "properties": {
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxItems": 256
+            },
+            "interrupted_at_ms": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "generation_epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "closure_revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "auth_revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "offset_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "body_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false
+}

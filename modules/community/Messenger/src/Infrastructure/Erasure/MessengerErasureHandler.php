@@ -24,11 +24,14 @@ final readonly class MessengerErasureHandler implements ErasureHandler
         private LifecycleSchoolDirectory|false|null $schools = null,
     ) {}
 
-    public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
-    {
+    public function erase(
+        string $subjectUserId,
+        ?float $deadline = null,
+        ?string $requestId = null,
+        string $scopeKind = 'all_spaces',
+    ): ErasureReport {
         OwnerAdmission::require('community.infrastructure.erasure.messengererasurehandler.erase');
         $counts = ['host_rows_anonymized' => 0, 'port_not_implemented' => 0, 'port_failed' => 0];
-        $portResult = null;
 
         OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: function () use ($subjectUserId, &$counts): void {
             $counts['host_rows_anonymized'] += HeldMessage::query()
@@ -50,7 +53,11 @@ final readonly class MessengerErasureHandler implements ErasureHandler
             });
         }
 
-        $portResult = OwnerAdmission::resolve($this->port, MessengerPort::class)->erase(subjectUserId: $subjectUserId);
+        $portResult = OwnerAdmission::resolve($this->port, MessengerPort::class)->erase(
+            subjectUserId: $subjectUserId,
+            requestId: $requestId,
+            scopeKind: $scopeKind,
+        );
         if (! $portResult->implemented) {
             $counts['port_not_implemented'] = 1;
         } elseif (! $portResult->success) {

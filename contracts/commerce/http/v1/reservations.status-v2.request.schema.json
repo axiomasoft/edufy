@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/reservations.status-v2.request.schema.json",
+  "title": "commerce.reservations.status_v2 request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": [
+            "reservation_id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reservation_id": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        {
+          "required": [
+            "external_reserve_key"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "external_reserve_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 191
+            }
+          }
+        },
+        {
+          "required": [
+            "external_capture_key"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "external_capture_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 191
+            }
+          }
+        },
+        {
+          "required": [
+            "external_overdraft_key"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "external_overdraft_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 191
+            }
+          }
+        },
+        {
+          "required": [
+            "external_refund_key"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "external_refund_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 191
+            }
+          }
+        }
+      ]
+    }
+  },
+  "unevaluatedProperties": false
+}

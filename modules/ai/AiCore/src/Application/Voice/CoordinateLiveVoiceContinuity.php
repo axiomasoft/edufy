@@ -188,6 +188,7 @@ final readonly class CoordinateLiveVoiceContinuity
         int $revision,
         int $authRevision,
         int $contextRevision,
+        ?string $utteranceId = null,
     ): VoiceContinuityReceipt {
         if (! in_array($kind, ['displayed', 'played', 'interrupted'], true)) {
             throw new InvalidArgumentException('voice_receipt_invalid_kind');
@@ -224,6 +225,7 @@ final readonly class CoordinateLiveVoiceContinuity
             revision: $revision,
             authRevision: $authRevision,
             contextRevision: $contextRevision,
+            utteranceId: $utteranceId,
         );
     }
 

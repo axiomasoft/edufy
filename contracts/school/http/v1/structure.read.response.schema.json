@@ -61,6 +61,41 @@
                         "null"
                       ],
                       "format": "uuid"
+                    },
+                    "billing_classification_status": {
+                      "enum": [
+                        "pending_classification",
+                        "classified"
+                      ]
+                    },
+                    "ownership_kind": {
+                      "enum": [
+                        "public_municipal",
+                        "public_regional",
+                        "public_federal",
+                        "autonomous",
+                        "private",
+                        null
+                      ]
+                    },
+                    "billing_mode": {
+                      "enum": [
+                        "ministry_delegated",
+                        "delegated_plus_topup",
+                        "self_pay",
+                        null
+                      ]
+                    },
+                    "billing_profile_revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "billing_profile_classified_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
                     }
                   },
                   "additionalProperties": false
@@ -145,5 +180,6 @@
       },
       "additionalProperties": false
     }
-  }
+  },
+  "$comment": "The five optional billing profile fields are returned when the request scope purpose is structure.read.billing_profile. Existing scope purposes retain the original school projection."
 }

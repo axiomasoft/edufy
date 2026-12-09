@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/commerce/http/v1/quota.delegations.assign.request.schema.json",
+  "title": "commerce.quota.delegations.assign request",
+  "allOf": [
+    {
+      "$ref": "https://contracts.edufy.internal/_shared/command.schema.json"
+    }
+  ],
+  "properties": {
+    "payload": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "owner_ref",
+            "service_context",
+            "assignment_id",
+            "effective_at",
+            "quantity_minor"
+          ],
+          "properties": {
+            "action": {
+              "const": "ministry_year"
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(?:ministry):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "service_context": {
+              "const": "school_lesson"
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "effective_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "quantity_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "owner_ref",
+            "service_context",
+            "assignment_id",
+            "effective_at",
+            "grant_key",
+            "quantity_minor",
+            "seats_minor",
+            "capacity_minor"
+          ],
+          "properties": {
+            "action": {
+              "const": "private_self_pay"
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(?:school):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "service_context": {
+              "const": "school_lesson"
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "effective_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "grant_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "quantity_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            },
+            "seats_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            },
+            "capacity_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "owner_ref",
+            "service_context",
+            "assignment_id",
+            "effective_at",
+            "grant_key",
+            "quantity_minor"
+          ],
+          "properties": {
+            "action": {
+              "const": "family_plan"
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(?:parent):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "service_context": {
+              "const": "home_homework"
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "effective_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "grant_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "quantity_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "owner_ref",
+            "service_context",
+            "assignment_id",
+            "effective_at",
+            "grant_key",
+            "quantity_minor"
+          ],
+          "properties": {
+            "action": {
+              "const": "family_pack"
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(?:parent):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "service_context": {
+              "const": "home_homework"
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "effective_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "grant_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "quantity_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "owner_ref",
+            "service_context",
+            "assignment_id",
+            "effective_at",
+            "school_id",
+            "grant_key",
+            "quantity_minor"
+          ],
+          "properties": {
+            "action": {
+              "const": "school_topup"
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(?:ministry):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "service_context": {
+              "const": "school_lesson"
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "effective_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "school_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "grant_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "quantity_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "owner_ref",
+            "service_context",
+            "assignment_id",
+            "effective_at",
+            "school_id",
+            "from_ref",
+            "beneficiary_ref",
+            "cadence",
+            "limit_minor"
+          ],
+          "properties": {
+            "action": {
+              "const": "shared_sublimit"
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(?:ministry):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "service_context": {
+              "const": "school_lesson"
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "effective_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "school_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "from_ref": {
+              "type": "string",
+              "pattern": "^(?:ministry|region|network|school|class|teacher|parent):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "beneficiary_ref": {
+              "type": "string",
+              "pattern": "^(?:region|network|school|class|teacher|student|tutor):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "cadence": {
+              "enum": [
+                "daily",
+                "monthly"
+              ]
+            },
+            "limit_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            },
+            "spillover": {
+              "type": "boolean"
+            },
+            "funding": {
+              "enum": [
+                "shared_sublimit",
+                "tranche"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "owner_ref",
+            "service_context",
+            "assignment_id",
+            "effective_at",
+            "from_ref",
+            "beneficiary_ref",
+            "cadence",
+            "limit_minor"
+          ],
+          "properties": {
+            "action": {
+              "const": "shared_sublimit"
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(?:school):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "service_context": {
+              "const": "school_lesson"
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "effective_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "from_ref": {
+              "type": "string",
+              "pattern": "^(?:ministry|region|network|school|class|teacher|parent):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "beneficiary_ref": {
+              "type": "string",
+              "pattern": "^(?:region|network|school|class|teacher|student|tutor):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "cadence": {
+              "enum": [
+                "daily",
+                "monthly"
+              ]
+            },
+            "limit_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "action",
+            "owner_ref",
+            "service_context",
+            "assignment_id",
+            "effective_at",
+            "from_ref",
+            "beneficiary_ref",
+            "cadence",
+            "limit_minor"
+          ],
+          "properties": {
+            "action": {
+              "const": "shared_sublimit"
+            },
+            "owner_ref": {
+              "type": "string",
+              "pattern": "^(?:parent):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "service_context": {
+              "const": "home_homework"
+            },
+            "assignment_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "effective_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "from_ref": {
+              "type": "string",
+              "pattern": "^(?:parent):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "beneficiary_ref": {
+              "type": "string",
+              "pattern": "^(?:student):[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$"
+            },
+            "cadence": {
+              "const": "daily"
+            },
+            "limit_minor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,37})$",
+              "maxLength": 38
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "expected_revision": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "unevaluatedProperties": false,
+  "required": [
+    "expected_revision"
+  ]
+}

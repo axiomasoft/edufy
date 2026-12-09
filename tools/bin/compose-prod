@@ -131,6 +131,67 @@ function renderProductionCompose(array $manifests, bool $files): string
         }
     }
 
+    $roles[] = <<<'YAML'
+          vaulter-collab-hub:
+            image: ${EDUFY_VAULTER_COLLAB_HUB_IMAGE:?Set EDUFY_VAULTER_COLLAB_HUB_IMAGE to the admitted immutable digest}
+            restart: unless-stopped
+            read_only: true
+            cap_drop: [ALL]
+            security_opt: [no-new-privileges:true]
+            tmpfs: [/tmp]
+            networks: [edufy_network]
+            environment:
+              VAULTER_BACKEND_URL: ${VAULTER_BACKEND_URL:-http://files-http:8080}
+              VAULTER_COLLAB_ALLOWED_ORIGINS: ${VAULTER_COLLAB_ALLOWED_ORIGINS:-https://edufy.local}
+              VAULTER_COLLAB_MODE: durable
+              VAULTER_COLLAB_STRICT_PROFILE: "true"
+              VAULTER_COLLAB_CONTROL_REDIS_URL: ${VAULTER_COLLAB_CONTROL_REDIS_URL:-redis://redis:6379/0}
+              VAULTER_COLLAB_WEBHOOK_SECRET_FILE: /run/secrets/files/VAULTER_COLLAB_WEBHOOK_SECRET
+            volumes:
+              - type: bind
+                source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/VAULTER_COLLAB_WEBHOOK_SECRET
+                target: /run/secrets/files/VAULTER_COLLAB_WEBHOOK_SECRET
+                read_only: true
+                bind: {create_host_path: false}
+
+          vaulter-sheets-runtime:
+            image: ${EDUFY_VAULTER_SHEETS_RUNTIME_IMAGE:?Set EDUFY_VAULTER_SHEETS_RUNTIME_IMAGE to the admitted immutable digest}
+            restart: unless-stopped
+            read_only: true
+            cap_drop: [ALL]
+            security_opt: [no-new-privileges:true]
+            tmpfs: [/tmp]
+            networks: [edufy_network]
+            environment:
+              SHEETS_EXCHANGE_FORMATS: csv,xlsx
+              SHEETS_RUNTIME_TOKEN_FILE: /run/secrets/files/SHEETS_RUNTIME_TOKEN
+            volumes:
+              - type: bind
+                source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/SHEETS_RUNTIME_TOKEN
+                target: /run/secrets/files/SHEETS_RUNTIME_TOKEN
+                read_only: true
+                bind: {create_host_path: false}
+
+          vaulter-sheets-realtime:
+            image: ${EDUFY_VAULTER_SHEETS_REALTIME_IMAGE:?Set EDUFY_VAULTER_SHEETS_REALTIME_IMAGE to the admitted immutable digest}
+            restart: unless-stopped
+            read_only: true
+            cap_drop: [ALL]
+            security_opt: [no-new-privileges:true]
+            tmpfs: [/tmp]
+            networks: [edufy_network]
+            environment:
+              VAULTER_COLLAB_CONTROL_REDIS_URL: ${VAULTER_COLLAB_CONTROL_REDIS_URL:-redis://redis:6379/0}
+              SHEETS_REALTIME_OWNER_URL: ${SHEETS_REALTIME_OWNER_URL:-http://files-http:8080/api/vaulter-sheets/v1/realtime/owner}
+              SHEETS_REALTIME_OWNER_TOKEN_FILE: /run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN
+            volumes:
+              - type: bind
+                source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/files/SHEETS_REALTIME_OWNER_TOKEN
+                target: /run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN
+                read_only: true
+                bind: {create_host_path: false}
+        YAML;
+
     $infrastructure = <<<'YAML'
           pgsql:
             image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
@@ -206,6 +267,7 @@ function productionSecretMount(string $id, string $indent): string
 
 function renderProductionCell(string $id, array $manifest, bool $files): string
 {
+    $files = $files || $id === 'community';
     $prefix = 'EDUFY_'.strtoupper($id);
     $imageEnv = $prefix.'_IMAGE';
     $owner = $manifest['kind'] === 'owner';
@@ -224,12 +286,20 @@ function renderProductionCell(string $id, array $manifest, bool $files): string
     if ($files) {
         $lines[] = productionSecretMount($id, '  ');
     }
+    if ($id === 'files' && ! $files) {
+        foreach (['SHEETS_RUNTIME_TOKEN', 'SHEETS_REALTIME_OWNER_TOKEN', 'rate-card.json'] as $secret) {
+            $lines[] = '    - '.productionEnv('EDUFY_SECRETS_DIR').'/files/'.$secret.':/run/secrets/files/'.$secret.':ro';
+        }
+    }
     $lines[] = "  environment: &{$id}-env";
     $lines[] = '    <<: *runtime-env';
     if ($files) {
         array_push($lines, "    EDUFY_RUNTIME_SECRET_FILES: '1'", "    EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/{$id}");
     } else {
         $lines[] = '    APP_KEY: '.productionEnv($prefix.'_APP_KEY');
+    }
+    if (in_array($id, ['admin', 'ai'], true)) {
+        $lines[] = '    ADMIN_MINISTRY_GRANTS: '.productionEnv('ADMIN_MINISTRY_GRANTS', '');
     }
     if ($owner) {
         $schema = $manifest['db']['schema'];
@@ -257,6 +327,47 @@ function renderProductionCell(string $id, array $manifest, bool $files): string
         );
     }
 
+    if ($id === 'community') {
+        array_push($lines,
+            '    REVERB_HOST: '.productionEnv('REVERB_HOST', 'community-realtime'),
+            '    REVERB_PORT: '.productionEnv('REVERB_PORT', '8081'),
+            '    REVERB_SCHEME: '.productionEnv('REVERB_SCHEME', 'http'),
+            '    REVERB_ALLOWED_ORIGINS: '.productionEnv('REVERB_ALLOWED_ORIGINS', ''),
+        );
+        foreach (['NOTIFICATIONS', 'STUDENT', 'ADMIN'] as $caller) {
+            $name = 'COMMUNITY_'.$caller.'_REALTIME_CREDENTIAL_SHA256';
+            $lines[] = '    '.$name.': '.productionEnv($name, '');
+        }
+    }
+
+    if ($id === 'notifications') {
+        $name = 'NOTIFICATIONS_BILLING_ALERT_RECIPIENTS';
+        $lines[] = '    '.$name.': '.productionEnv($name, '');
+    }
+
+    if ($id === 'files') {
+        array_push($lines,
+            '    VAULTER_COLLAB_URL: '.productionEnv('VAULTER_COLLAB_URL', 'wss://collab.edufy.local'),
+            '    VAULTER_COLLAB_CONTROL_REDIS: files_collaboration',
+            '    VAULTER_COLLAB_JWT_ACTIVE_KID: '.productionEnv('VAULTER_COLLAB_JWT_ACTIVE_KID', 'current'),
+            '    SHEETS_REALTIME_PUBLIC_URL: '.productionEnv('SHEETS_REALTIME_PUBLIC_URL', 'wss://sheets-realtime.edufy.local'),
+            '    SHEETS_RUNTIME_TOKEN_FILE: /run/secrets/files/SHEETS_RUNTIME_TOKEN',
+            '    SHEETS_REALTIME_OWNER_TOKEN_FILE: /run/secrets/files/SHEETS_REALTIME_OWNER_TOKEN',
+        );
+        foreach (['ISSUER', 'KEY_ID', 'PUBLIC_KEY', 'CURRENCY', 'CREDIT_SCALE'] as $option) {
+            $key = 'VAULTER_AI_RATE_CARD_'.$option;
+            $default = match ($option) {
+                'CURRENCY' => 'USD', 'CREDIT_SCALE' => '6', default => ''
+            };
+            $lines[] = '    '.$key.': ${'.$key.':-'.$default.'}';
+        }
+        $lines[] = '    VAULTER_AI_RATE_CARD_FILE: /run/secrets/files/rate-card.json';
+        if (! $files) {
+            $lines[] = '    VAULTER_COLLAB_JWT_KEYS: '.productionEnv('VAULTER_COLLAB_JWT_KEYS');
+            $lines[] = '    VAULTER_COLLAB_WEBHOOK_SECRET: '.productionEnv('VAULTER_COLLAB_WEBHOOK_SECRET');
+        }
+    }
+
     return implode("\n", [...$lines, ...productionWireEnv($id, $manifest, $files)]);
 }
 
@@ -269,6 +380,11 @@ function productionWireEnv(string $id, array $manifest, bool $files): array
             $credentials[] = $name;
         } else {
             $lines[] = "    {$name}: {$expression}";
+        }
+    }
+    if ($id === 'community') {
+        foreach (['APP_ID', 'APP_KEY', 'APP_SECRET'] as $field) {
+            $credentials[] = 'COMMUNITY_REVERB_'.$field.'_CREDENTIAL';
         }
     }
     if ($files) {
@@ -296,6 +412,9 @@ function renderProductionRole(string $id, string $role, array $process, array $a
         $header .= "\n    <<: [*http, *{$id}]\n    stop_signal: SIGQUIT";
     } else {
         $header .= "\n    <<: *{$id}";
+    }
+    if ($id === 'files' && $role === 'worker') {
+        $header .= "\n    image: ".productionEnv('EDUFY_FILES_EXCHANGE_IMAGE');
     }
     if (! is_int($phpMemoryMb) || $phpMemoryMb < 1) {
         fail("compose-prod: invalid PHP memory allocation for {$id}-{$role}");
@@ -335,12 +454,16 @@ function renderProductionRole(string $id, string $role, array $process, array $a
                   retries: 3
                   start_period: 90s
             YAML,
-        'realtime' => <<<'YAML'
+        'realtime' => $cliEntrypoint."\n".<<<'YAML'
                 profiles: ["realtime"]
-                restart: "no"
-                entrypoint: []
-                command: ["sh", "-c", "echo 'community-realtime is blocked: laravel/reverb is not installed in apps/community' >&2; exit 78"]
-                healthcheck: { disable: true }
+                expose: ["8081"]
+                command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8081", "--no-interaction"]
+                healthcheck:
+                  test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8081/up >/dev/null || exit 1']
+                  interval: 5s
+                  timeout: 5s
+                  retries: 12
+                  start_period: 20s
             YAML,
     };
 

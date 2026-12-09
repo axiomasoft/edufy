@@ -8,15 +8,23 @@
         "ext-bcmath": "*",
         "ext-filter": "*",
         "ext-mbstring": "*",
+        "ext-sodium": "*",
         "agentools/platform-core": "dev-main",
         "agentools/sdk": "dev-main",
+        "axiomasoft/controllm": "0.1.0",
+        "axiomasoft/controllm-contracts": "0.1.0",
+        "axiomasoft/packman": "0.1.2",
+        "axiomasoft/packman-plugins": "0.1.2",
+        "axiomasoft/packman-schema": "0.1.2",
         "edufy/ai-core": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
-        "nesbot/carbon": "^3.13"
+        "nesbot/carbon": "^3.13",
+        "opis/json-schema": "^2.4.1",
+        "ramsey/uuid": "^4.10"
     },
     "require-dev": {
         "edufy/testing": "dev-main",
@@ -73,6 +81,76 @@
                 "reference": "config",
                 "versions": {
                     "agentools/sdk": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/controllm/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/controllm": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/controllm/packages/contracts",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/controllm-contracts": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/plugins",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-plugins": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/schema",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-schema": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/tenant/packages/laravel",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/tenant-laravel": "1.0.0"
                 }
             }
         }

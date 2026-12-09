@@ -15,9 +15,7 @@
     "Marketplace"
   ],
   "skeleton_modules": [],
-  "suites_absent": [
-    "Billing:unit"
-  ],
+  "suites_absent": [],
   "db": {
     "schema": "commerce",
     "sql_capabilities": [],
@@ -37,21 +35,52 @@
   },
   "provides": {
     "http": [
+      "commerce.b2b.quotes.approve",
+      "commerce.b2b.quotes.convert",
+      "commerce.b2b.quotes.request",
+      "commerce.billing_profiles.read",
+      "commerce.billing_profiles.upsert",
       "commerce.credit_accounts.resolve",
+      "commerce.credit_policies.manage",
+      "commerce.documents.list",
       "commerce.entitlement_port.credit_grant",
       "commerce.entitlements.check",
+      "commerce.entitlements.check_many",
       "commerce.ledger.read",
+      "commerce.overage_consents.manage",
+      "commerce.payments.reconcile",
+      "commerce.quota.delegations.assign",
+      "commerce.quota.delegations.sublimit",
+      "commerce.quota.delegations.transfer",
+      "commerce.reservations.authorize_dispatch",
+      "commerce.reservations.budget_preview",
       "commerce.reservations.capture",
+      "commerce.reservations.capture_v2",
+      "commerce.reservations.record_overdraft_v2",
+      "commerce.reservations.refund_v2",
       "commerce.reservations.release",
+      "commerce.reservations.release_v2",
       "commerce.reservations.renew",
+      "commerce.reservations.renew_v2",
       "commerce.reservations.reserve",
-      "commerce.reservations.status"
+      "commerce.reservations.reserve_v2",
+      "commerce.reservations.status",
+      "commerce.reservations.status_v2",
+      "commerce.storefront.cart",
+      "commerce.storefront.catalog",
+      "commerce.storefront.checkout",
+      "commerce.storefront.orders",
+      "commerce.tariffs.manage"
     ],
     "events": [
       "billing.balance.low",
       "billing.burn.threshold",
       "billing.chain.break",
+      "billing.invoice.issued",
+      "billing.overage.billed",
       "billing.reservation.expired",
+      "commerce.order.paid",
+      "commerce.subscription.changed",
       "marketplace.author.suspended",
       "marketplace.author.verified",
       "marketplace.listing.published",
@@ -60,20 +89,46 @@
   },
   "consumes": {
     "http": [
+      "files.commerce_assets.issue_read_grant",
+      "files.documents.apply_legal_hold",
+      "files.documents.issue_read_grant",
+      "files.documents.store_immutable",
+      "files.documents.uploads.init",
+      "files.documents.verify_integrity",
+      "government.jurisdictions.read",
       "identity.consent.read",
       "identity.erasure_tombstones.ensure_erasure_tombstone",
       "identity.global_grants.evaluate",
       "identity.global_grants.holders",
       "identity.guardianship.read",
       "identity.principal.resolve",
+      "identity.principals.validate",
       "moderation.case_status.read",
       "moderation.prescreen.request",
       "moderation.sanctions.check",
-      "platform.settings.snapshot_v2"
+      "notifications.intents.submit",
+      "platform.settings.snapshot_v2",
+      "school.actor_context.resolve",
+      "school.billing_profile.read",
+      "school.enrollment.verify",
+      "school.structure.read"
     ],
     "events": [
+      "ai.usage.window_closed",
       "aicore.credit.bijection_repair",
-      "platform.settings.snapshot_changed"
+      "contingent.school_enrollment.closed",
+      "gov.school.jurisdiction_changed",
+      "platform.settings.snapshot_changed",
+      "school.billing_profile.changed",
+      "showcase.enrollment.activated"
     ]
-  }
+  },
+  "runtime_packages": [
+    "axiomasoft/commerz-inventory",
+    "axiomasoft/commerz-promotions",
+    "axiomasoft/commerz-shipping",
+    "axiomasoft/commerz-stored-value",
+    "axiomasoft/packman",
+    "axiomasoft/packman-schema"
+  ]
 }

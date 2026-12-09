@@ -16,3 +16,14 @@ foreach (['reserve', 'capture', 'release', 'renew', 'status'] as $op) {
 Route::post('/internal/v1/entitlements/check', CommerceWireController::class);
 Route::post('/internal/v1/credit-accounts/resolve', CommerceWireController::class);
 Route::post('/internal/v1/ledger/read', CommerceWireController::class);
+Route::post('/internal/v1/billing-profiles/upsert', CommerceWireController::class);
+Route::post('/internal/v1/billing-profiles/read', CommerceWireController::class);
+Route::post('/internal/v1/entitlements/check-many', CommerceWireController::class);
+Route::post('/internal/v1/overage-consents/manage', CommerceWireController::class);
+Route::post('/internal/v1/documents/list', CommerceWireController::class);
+Route::post('/internal/v1/payments/reconcile', CommerceWireController::class);
+Route::post('/internal/v1/credit-policies/manage', CommerceWireController::class);
+Route::post('/internal/v1/tariffs/manage', CommerceWireController::class);
+foreach (['assign', 'sublimit', 'transfer'] as $verb) {
+    Route::post('/internal/v1/quota-delegations/'.$verb, CommerceWireController::class);
+}

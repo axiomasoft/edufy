@@ -3,9 +3,9 @@
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
-    "module_migrations": 207,
+    "module_migrations": 212,
     "root_migrations": 2,
-    "package_migrations": 19,
+    "package_migrations": 8,
     "models": 162,
     "module_models": 147,
     "excluded_analysis_fixtures": 1,
@@ -13,11 +13,11 @@
       "absent_table_reference": 2,
       "constraint": 266,
       "extension": 1,
-      "function": 15,
+      "function": 134,
       "partition_family": 3,
-      "sequence": 12,
-      "table": 168,
-      "trigger": 99
+      "sequence": 130,
+      "table": 368,
+      "trigger": 106
     },
     "links": 3805,
     "foreign_keys": 425,
@@ -27,6 +27,39 @@
     "errors": []
   },
   "objects": [
+    {
+      "id": "table:shw_enrollment_order_sagas",
+      "name": "shw_enrollment_order_sagas",
+      "kind": "table",
+      "owner_module": "Showcase",
+      "owner_service": "public",
+      "schema": "public_portal",
+      "creator": {
+        "migration_owner": "Showcase",
+        "path": "modules/public/Showcase/database/migrations/2026_12_12_000100_create_shw_enrollment_order_sagas_table.php",
+        "target_role": "public_portal_migrator"
+      },
+      "source": {
+        "path": "modules/public/Showcase/database/migrations/2026_12_12_000100_create_shw_enrollment_order_sagas_table.php",
+        "line": 17,
+        "sha256": "22da17e49f33d0c8090f2ae2ff15ccba1c3633f8e2ec19599e5c99fab64c290e"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/public/Showcase/database/migrations/2026_12_12_000100_create_shw_enrollment_order_sagas_table.php",
+          "line": 17,
+          "sha256": "22da17e49f33d0c8090f2ae2ff15ccba1c3633f8e2ec19599e5c99fab64c290e"
+        }
+      ],
+      "ownership_basis": "creating migration module",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "source_declared"
+    },
     {
       "id": "constraint:pub_enrollment_requests_status_domain",
       "name": "pub_enrollment_requests_status_domain",
@@ -379,6 +412,24 @@
     }
   ],
   "migrations": [
+    {
+      "path": "modules/public/Showcase/database/migrations/2026_12_12_000100_create_shw_enrollment_order_sagas_table.php",
+      "sha256": "22da17e49f33d0c8090f2ae2ff15ccba1c3633f8e2ec19599e5c99fab64c290e",
+      "module": "Showcase",
+      "service": "public",
+      "origin": "module",
+      "load_state": "module_or_root_discovery",
+      "creates": [
+        "table:shw_enrollment_order_sagas"
+      ],
+      "alters": [],
+      "references": [],
+      "candidates": [],
+      "up_reachable_methods": [
+        "up"
+      ],
+      "effect": "schema"
+    },
     {
       "path": "modules/public/Showcase/database/migrations/2026_09_18_100300_create_pub_sites_table.php",
       "sha256": "e7dae620a1984bb9a978c93210c92b1626b160a428f03007c274e04df3454c9c",
