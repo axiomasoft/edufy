@@ -57,7 +57,7 @@ final class EdufyQualifiedBillingRoute implements BillingRouteSupport
                 'installation_ref' => $installation, 'module_id' => 'rating', 'state' => 'accepting',
             ])->exists() && $db->table('billium_rating_price_version')->where([
                 'seller_ref' => $seller, 'environment' => $environment, 'price_ref' => $priceRef->externalId,
-                'version' => $priceVersion, 'unit' => 'credit', 'quantity_scale' => 4,
+                'version' => $priceVersion, 'unit' => 'credit', 'quantity_scale' => 8,
             ])->exists();
         });
 

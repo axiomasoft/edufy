@@ -89,7 +89,7 @@ final class BilliumPaymentAndFiscalExecutionTest extends TestCase
     {
         $details = new CapabilityDetails('1', true, false, 'account', 86400, true, 'eventual', 86400,
             CaptureMode::None, false, true, true, true, true, true, true, false, false, false, false, true,
-            'merchant-api', 'original-reference', 'qualified');
+            'merchant-api:'.$this->scope->installationRef, 'original-reference', 'qualified');
         $cap = new CapabilitySnapshot('cap-'.$driver, $driver, $driver.'.v1', '1', 'account', [EffectKind::Charge, EffectKind::Refund],
             ['RUB'], ProviderEvidenceMode::CumulativeSnapshot, false, true, false, false, true, true, true, null,
             QualificationMode::ProviderVerified, 'qualified', 'sha256:'.hash('sha256', $driver), $details);
@@ -196,12 +196,12 @@ final class BilliumPaymentAndFiscalExecutionTest extends TestCase
         $registry = $this->createStub(MerchantRegistry::class);
         $registry->method('capabilities')->willReturn($cap);
         $this->app->instance(MerchantRegistry::class, $registry);
-        $this->dossier('closed-dispatch', [$binding,'pay','reference','merchant-api','qualified'], [
+        $this->dossier('closed-dispatch', [$binding,'pay','reference',$cap->details->lookupNamespace,'qualified'], [
             'effectKind' => 'charge', 'retired' => true, 'egressClosed' => true, 'certificateRef' => 'absent',
             'coverageFrom' => $from->format('Y-m-d\TH:i:s.uP'), 'coverageThrough' => $through->format('Y-m-d\TH:i:s.uP'),
             'closedDispatchManifestDigest' => 'sha256:'.str_repeat('a',64), 'retirementProofDigest' => 'sha256:'.str_repeat('b',64), 'egressFenceRef' => 'fence']);
         $pages = [[['payments',null],[],['payments','next']], [['payments','next'],[],['refunds',null]], [['refunds',null],[],null]];
-        $this->dossier('inventory', [$merchant,$from], ['providerNamespace' => 'merchant-api', 'watermark' => 'closed:317',
+        $this->dossier('inventory', [$merchant,$from], ['providerNamespace' => $cap->details->lookupNamespace, 'watermark' => 'closed:317',
             'coverageThrough' => $through->format('Y-m-d\TH:i:s.uP'), 'inventoryDigest' => 'sha256:'.hash('sha256', '[]'),
             'pageDigests' => array_map(static fn ($page) => hash('sha256', EdufyMerchantCredentials::json($page)), $pages)]);
         Http::fakeSequence()->push(['type'=>'list','items'=>[],'next_cursor'=>'next'])->push([],503)

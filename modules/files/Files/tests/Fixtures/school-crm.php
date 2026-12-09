@@ -204,7 +204,7 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
             $row->{(string) $column}->v = $formulaLikeText;
         }
         $export = $exchange('export', CanonicalJson::encode($data));
-        return $vaulterTx(static function () use ($input, $school, $subject, $imported, $export): array {
+        return app(\Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver::class)->withinSchoolSession(static function () use ($input, $school, $subject, $imported, $export): array {
             $drive = Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']);
             $context = DriveContext::for($drive, $subject($input['actor']), CallContext::uuid());
             $docs = app(DocumentsManager::class)->forContext($context);

@@ -65,14 +65,7 @@ final readonly class RequireTenantVaulterFeatureMiddleware
                 if ($officeRoute) {
                     $request->attributes->set('edufy_office_profile', $key === 'vaulter.ai.sheets' ? 'sheets' : 'documents');
                 }
-                $db = app(\Vaulter\Database\VaulterDatabase::class)->connection();
-                $db->statement("SELECT set_config('vaulter.tenant_id', ?, false)", [$tenantId]);
-                try {
-                    return $next($request);
-                } finally {
-                    $db->statement('RESET files.permission_drive');
-                    $db->statement('RESET vaulter.tenant_id');
-                }
+                return $resolver->withinSchoolSession(fn () => $next($request));
             }
         }
 
@@ -216,16 +209,7 @@ final class RoomTenantMiddleware
     private function within(string $school, Closure $operation): mixed
     {
         return app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor(new \Edufy\Kernel\Tenancy\TenantKey('school', $school),
-            function () use ($school, $operation) {
-                $db = app(\Vaulter\Database\VaulterDatabase::class)->connection();
-                $db->statement("SELECT set_config('vaulter.tenant_id', ?, false)", [$school]);
-                try {
-                    return $operation();
-                } finally {
-                    $db->statement('RESET files.permission_drive');
-                    $db->statement('RESET vaulter.tenant_id');
-                }
-            });
+            fn () => app(\Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver::class)->withinSchoolSession($operation));
     }
 }
 

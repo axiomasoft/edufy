@@ -47,7 +47,7 @@ config(['tariffler.cutover.default_mode' => 'tariffler']);
 if (PHP_SAPI === 'cli-server') {
     $actor = (string) getenv('P93_ACTOR');
     $schools = json_decode((string) getenv('P93_SCHOOLS'), true, flags: JSON_THROW_ON_ERROR);
-    $catalog = app(ContractCatalog::class);
+    $catalog = new ContractCatalog(dirname(__DIR__, 5).'/contracts');
     // School facts are test inputs. Commerce's Wire handlers, policy, balance and settlement remain live.
     $client = new Client(['handler' => static function (RequestInterface $request) use ($actor, $schools) {
         if (DB::transactionLevel() !== 0) {

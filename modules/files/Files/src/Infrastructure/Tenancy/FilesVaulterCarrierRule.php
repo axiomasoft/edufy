@@ -99,11 +99,14 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
         $resolver = app(EdufyVaulterTenantResolver::class);
         $runtimeLogin = $connection->getConfig('username') === 'files_runtime'
             || (app()->environment('testing') && FilesRunDatabase::admits($connection));
+        $ancestorRead = preg_match('/^\s*with\s+recursive\b/i', $sql) === 1
+            && array_any($frames, static fn (array $frame): bool =>
+                ($frame['class'] ?? null) === \Vaulter\Drive\Access\AccessResolver::class && $frame['function'] === 'ancestorChain');
         $scoped = $connection->transactionLevel() > 0
-            || (preg_match('/^\s*select\b/i', $sql) === 1 && array_any($frames, static fn (array $frame): bool =>
-                (($frame['class'] ?? null) === VaulterQueueHandler::class && $frame['function'] === 'dispatchScan')
-                || in_array($frame['class'] ?? null, [\Files\Infrastructure\Vaulter\Ai\SatelliteQueueHandler::class,
-                    \Files\Infrastructure\Vaulter\Gating\RequireTenantVaulterFeatureMiddleware::class, \Files\Infrastructure\Vaulter\Gating\RoomTenantMiddleware::class], true)));
+            || (($ancestorRead || preg_match('/^\s*select\b/i', $sql) === 1)
+                && array_any($frames, static fn (array $frame): bool =>
+                    (($frame['class'] ?? null) === VaulterQueueHandler::class && $frame['function'] === 'dispatchScan')
+                    || (($frame['class'] ?? null) === EdufyVaulterTenantResolver::class && $frame['function'] === 'withinSchoolSession')));
         if (!$runtimeLogin || !$scoped
             || $connection->scalar("SELECT current_setting('vaulter.tenant_id', true)") !== $resolver->current()) {
             throw new LogicException('Files Vaulter SQL requires the active Files tenant scope.');

@@ -71,16 +71,8 @@ final class SatelliteQueueHandler extends \Illuminate\Queue\CallQueuedHandler
         $selection = \Tenant\Data\Context\Selection::tenant(new \Tenant\Data\Context\IsolationIdentity('school', $school),
             new \Tenant\Data\Context\ProfileRef('laravel-scoped', 1));
         return app(\Tenant\Contracts\Runtime\TenantRuntime::class)->run($selection, new \Tenant\Data\Context\Purpose('files:satellite-job'),
-            function () use ($school, $job, $command) {
-                $db = app(\Vaulter\Database\VaulterDatabase::class)->connection();
-                $db->statement("SELECT set_config('vaulter.tenant_id', ?, false)", [$school]);
-                try {
-                    return parent::dispatchThroughMiddleware($job, $command);
-                } finally {
-                    $db->statement('RESET files.permission_drive');
-                    $db->statement('RESET vaulter.tenant_id');
-                }
-            });
+            fn () => app(\Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver::class)->withinSchoolSession(
+                fn () => parent::dispatchThroughMiddleware($job, $command)));
     }
 }
 

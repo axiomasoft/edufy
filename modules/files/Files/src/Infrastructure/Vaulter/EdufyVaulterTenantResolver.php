@@ -17,6 +17,7 @@ use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Exceptions\Context\ScopeRequired;
 use Vaulter\Contracts\Tenancy\ResolvesOwnerTenant;
 use Vaulter\Contracts\Tenancy\TenantResolver;
+use Vaulter\Database\VaulterDatabase;
 
 final class EdufyVaulterTenantResolver implements TenantResolver, ResolvesOwnerTenant
 {
@@ -41,6 +42,25 @@ final class EdufyVaulterTenantResolver implements TenantResolver, ResolvesOwnerT
             return $operation();
         } finally {
             $this->owner = $previous;
+        }
+    }
+
+    /** Satellite operations own their transactions and read between them under the same school RLS scope. */
+    public function withinSchoolSession(Closure $operation): mixed
+    {
+        $school = $this->current();
+        if ($this->toDomainTenantRef() !== 'school:'.$school) {
+            throw new ScopeRequired;
+        }
+        $db = app(VaulterDatabase::class)->connection();
+        $previous = $db->selectOne("SELECT current_setting('vaulter.tenant_id', true) AS tenant,
+            current_setting('files.permission_drive', true) AS drive");
+        $db->selectOne("SELECT set_config('vaulter.tenant_id', ?, false), set_config('files.permission_drive', '', false)", [$school]);
+        try {
+            return $operation();
+        } finally {
+            $db->selectOne("SELECT set_config('vaulter.tenant_id', ?, false), set_config('files.permission_drive', ?, false)",
+                [$previous->tenant ?? '', $previous->drive ?? '']);
         }
     }
 

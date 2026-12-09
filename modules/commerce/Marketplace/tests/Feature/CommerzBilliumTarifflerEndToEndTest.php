@@ -396,6 +396,11 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         self::assertSame($redirect, $pending->actionUrl);
         self::assertSame($key.'/'.$order->id->value, $pending->externalId);
         $remote['status'] = 'succeeded';
+        // The provider changed state before the next scheduled lookup. Make that poll due.
+        self::assertSame(1, DB::connection('commerce_maintenance')->table('commerce.billium_execution_dispatch_work')
+            ->where(['installation_ref' => $scope->installationRef, 'seller_ref' => $scope->sellerRef,
+                'environment' => $scope->environment, 'operation_ref' => $key, 'state' => 'due'])
+            ->update(['due_at' => DB::raw('clock_timestamp()')]));
         app(BilliumPaymentOutcomeToCommerzBridge::class)->reconcile($key, $payments);
         self::assertSame(1, $charges);
         $intents = $fiscal->intentsForRoot($scope, $key);

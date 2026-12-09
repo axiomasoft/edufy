@@ -222,7 +222,7 @@ final class SchoolCrmDocumentBridgeAndVaulterSuiteTest extends ServiceTestCase
             return $wire->call('files.documents.store_immutable', [
                 'drive_profile' => 'crm-school-vault', 'folder_path' => $folder['folder_path'], 'filename' => $filename,
                 'content_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                'document_category' => 'crm_contract', 'legal_hold' => ['reason' => 'enrollment_agreement_review'],
+                'document_category' => 'crm_contract', 'legal_hold' => ['reason' => 'litigation_hold'],
                 'properties' => ['owner_ref' => 'school_crm:'.$school, 'environment' => 'live'],
                 'content_base64' => base64_encode($content), 'expected_sha256' => hash('sha256', $content),
             ], $this->filesContext($school, 'documents.store_immutable', $credential));
@@ -236,7 +236,7 @@ final class SchoolCrmDocumentBridgeAndVaulterSuiteTest extends ServiceTestCase
         $hold = $owners->run('files', self::FILES_FIXTURE, ['action' => 'inspect_docx_hold', 'school' => $school,
             'drive' => $folder['drive_id'], 'revision' => $retained['revision_id'], 'node' => $retained['node_id'], 'folder' => $folder['node_id']]);
         self::assertSame(['id' => $retained['legal_hold_id'], 'status' => 'active', 'hold_until' => null, 'blocked' => [
-            'file' => 'enrollment_agreement_review', 'folder' => 'enrollment_agreement_review',
+            'file' => 'litigation_hold', 'folder' => 'litigation_hold',
         ]], $hold);
 
         $infected = $store($this->infectedDocx($bytes), 'infected-redline.docx');
