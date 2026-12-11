@@ -23,7 +23,6 @@ use SchoolOrg\Domain\Models\AttendanceReportSubjectMap;
 use SchoolOrg\Domain\Models\AttendanceReportVersion;
 use SchoolOrg\Domain\Models\ReportAssignment;
 use SchoolOrg\Domain\Models\ReportCommandOutcome;
-use SchoolOrg\Domain\Models\SchoolClass;
 
 final readonly class AttendanceReportGovernanceService
 {

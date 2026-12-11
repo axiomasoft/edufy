@@ -8,7 +8,6 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use LogicException;
 use SchoolOrg\Application\Reports\InvalidAttendanceReport;
 use SchoolOrg\Contracts\SchoolProcessAuthorityPort;
