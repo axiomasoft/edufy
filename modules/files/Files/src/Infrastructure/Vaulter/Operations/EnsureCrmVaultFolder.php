@@ -19,7 +19,6 @@ use Vaulter\Drive\Enums\NodeKind;
 use Vaulter\Drive\Support\NodeName;
 use Vaulter\Drive\Repositories\Changes\ChangeHeadRepository;
 use Vaulter\Drive\Models\Drive;
-use Vaulter\Drive\Models\Node;
 use Vaulter\Drive\Operations\DriveContext;
 use Vaulter\Drive\Profiles\ProfileRegistry;
 use Vaulter\Drive\Repositories\Access\GrantStoreRepository;
