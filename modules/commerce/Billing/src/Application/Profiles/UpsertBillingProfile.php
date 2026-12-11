@@ -7,7 +7,6 @@ namespace Billing\Application\Profiles;
 use Billing\Domain\Enums\LegalEntityKind;
 use Billing\Domain\Enums\LegalEntityOwnerType;
 use Billing\Domain\Enums\LegalEntityStatus;
-use Billing\Domain\Enums\TaxRegime;
 use Billing\Domain\Exceptions\BillingProfileConflictException;
 use Billing\Domain\Exceptions\InvalidRequisitesException;
 use Billing\Domain\Models\BillingProfile;

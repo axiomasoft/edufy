@@ -6,7 +6,6 @@ namespace Billing\Infrastructure\Contracts;
 
 use Billing\Contracts\CommerceFulfillmentPort;
 use Billing\Contracts\Fulfillment\{CreditPackFulfillmentRequest, FulfillmentReceipt, PlanFulfillmentRequest, RefundFinalizeRequest, TutorSecondsFulfillmentRequest};
-use Billing\Contracts\Segments\CanonicalRef;
 use Billing\Infrastructure\Tariffler\{TarifflerGrantReceiptRepository, TarifflerPoolRefRepository};
 use Billium\Collection\Contracts\CollectionConsentGuard;
 use Billium\Collection\Data\CollectionScope;
