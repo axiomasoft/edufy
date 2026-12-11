@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Files\Infrastructure\Clients;
 
 use Edufy\Wire\Client\CallContext;
-use Edufy\Wire\ErrorCode;
 use Files\Application\Permissions\CanonicalActor;
 use Throwable;
 
@@ -34,10 +33,6 @@ final readonly class HttpCanonicalActor implements CanonicalActor
             return null;
         }
         if (! $result->ok() || ! is_array($result->data)) {
-            if ($result->error === ErrorCode::Unavailable || $result->error === ErrorCode::Timeout) {
-                return null;
-            }
-
             return null;
         }
         $account = $result->data['result']['account_id'] ?? null;
