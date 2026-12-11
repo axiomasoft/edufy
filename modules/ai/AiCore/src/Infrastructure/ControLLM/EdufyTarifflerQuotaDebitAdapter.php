@@ -17,7 +17,6 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use LogicException;
 use Ramsey\Uuid\Uuid;
 
 interface EdufyTarifflerQuotaDebitAdapter extends QuotaDebitPort

@@ -7,7 +7,6 @@ namespace AiCore\Application\Lifecycle;
 use AiCore\Contracts\Lifecycle\LearningExpiryProducerPort;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\WireCommand;
-use Carbon\CarbonImmutable;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
