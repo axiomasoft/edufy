@@ -85,6 +85,7 @@ export default defineConfig({
           ['Module registry', 'module-map'],
           ['Wire catalog', 'wire-catalog'],
           ['Package integrations', 'integrations'],
+          ['Package integrations matrix', 'package-integrations-matrix'],
           ['File transfer and binding', 'file-transfer'],
           ['Education data terminology', 'education-data'],
         ]),
