@@ -176,7 +176,8 @@ function agentDriftErrors(string $root): array
     return $errors;
 }
 
-function localTargetExists(string $root, string $source, string $target): bool
+/** @param array<string, true> $trackedPlans */
+function localTargetExists(string $root, string $source, string $target, array $trackedPlans): bool
 {
     $decoded = rawurldecode(preg_replace('/\\\\([[:punct:]])/', '$1', $target));
     $sitePage = str_starts_with($source, 'docs/');
@@ -195,23 +196,30 @@ function localTargetExists(string $root, string $source, string $target): bool
         }
     }
 
-    if (in_array($parts[0] ?? '', ['audits', 'plans'], true)) {
-        return false;
-    }
-
     $path = $root.'/'.implode('/', $parts);
     if ($sitePage && ! file_exists($path) && is_file($path.'.md')) {
         $path .= '.md';
     }
     $resolved = realpath($path);
 
-    return $resolved !== false && file_exists($path)
-        && ($resolved === $root || (str_starts_with($resolved, $root.'/')
-            && ! preg_match('~^(?:audits|plans)(?:/|$)~', substr($resolved, strlen($root) + 1))));
+    if ($resolved === false || ($resolved !== $root && ! str_starts_with($resolved, $root.'/'))) {
+        return false;
+    }
+
+    // Only indexed plan files can replace the old external workspace. Audits remain out of scope.
+    $relative = substr($resolved, strlen($root) + 1);
+    if (in_array($parts[0] ?? '', ['audits', 'plans'], true) || preg_match('~^(?:audits|plans)(?:/|$)~', $relative)) {
+        return $resolved === $path && isset($trackedPlans[$relative]) && is_file($resolved);
+    }
+
+    return true;
 }
 
-/** @return array<string, int> first occurrence of each broken raw path */
-function brokenLinks(string $root, string $source): array
+/**
+ * @param array<string, true> $trackedPlans
+ * @return array<string, int> first occurrence of each broken raw path
+ */
+function brokenLinks(string $root, string $source, array $trackedPlans): array
 {
     $prose = markdownProse(docsText($root.'/'.$source));
     // Mask code spans before parsing links so a label may contain inline code.
@@ -241,7 +249,7 @@ REGEX;
     foreach ($matches as $match) {
         $destination = $match['angle'][0] ?? $match['bare'][0];
         $target = preg_split('/\\\\[[:punct:]](*SKIP)(*F)|#/', $destination, 2)[0];
-        if ($target === '' || preg_match('~^(?:https?://|mailto:)~i', $target) || localTargetExists($root, $source, $target)) {
+        if ($target === '' || preg_match('~^(?:https?://|mailto:)~i', $target) || localTargetExists($root, $source, $target, $trackedPlans)) {
             continue;
         }
         $broken[$target] ??= substr_count($prose, "\n", 0, $match[0][1]) + 1;
@@ -274,16 +282,18 @@ function linkErrors(string $root): array
     }
 
     $errors = [];
-    foreach (trackedFiles($root, [':(glob)docs/**/*.md', ':(glob)contracts/*.md', 'AGENTS.md', 'README.md', 'CLAUDE.md']) as $source) {
+    $trackedPlans = array_fill_keys(trackedFiles($root, ['plans']), true);
+    $sources = [':(glob)docs/**/*.md', ':(glob)contracts/*.md', ':(glob)plans/**/*.md', 'AGENTS.md', 'README.md', 'CLAUDE.md'];
+    foreach (trackedFiles($root, $sources) as $source) {
         $path = $root.'/'.$source;
         // A tracked document can be removed in the working tree before staging.
         if (! file_exists($path) && ! is_link($path)) {
             continue;
         }
-        if (is_link($path) || ! is_file($path)) {
+        if (realpath($path) !== $path || ! is_file($path)) {
             throw new RuntimeException("$source: tracked Markdown must be a regular file");
         }
-        foreach (brokenLinks($root, $source) as $target => $line) {
+        foreach (brokenLinks($root, $source, $trackedPlans) as $target => $line) {
             $key = $source."\0".$target;
             if (isset($expected[$key])) {
                 unset($expected[$key]);

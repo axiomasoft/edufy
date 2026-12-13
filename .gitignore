@@ -29,7 +29,8 @@ Thumbs.db
 *.bak
 .mcp.json
 /.context/
-/plans/
+# Keep repository plans visible even in checkouts with legacy local excludes.
+!/plans/
 /tmp
 
 /.swissknifeman

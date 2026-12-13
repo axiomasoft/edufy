@@ -4,7 +4,7 @@ State the observable result first. For a teacher accepting an AI homework sugges
 
 ## Assign the work
 
-1. **L0** Read `AGENTS.md`. For an ongoing program, read the local `plans/ACTIVE.md` when available to recover the agreed scope.
+1. **L0** Read `AGENTS.md`. For an ongoing program, use the repository’s `plans/ACTIVE.md` to recover the agreed scope.
 2. **L1** Run `php tools/bin/ctx locate <term>` to locate the request owner and any services supplying authorization facts or performing the final write.
 3. **L2** Run `php tools/bin/ctx slice <op|Module>` or build a [compact module pack](./module-context) with `php tools/bin/context-pack <Module> --compact`.
 4. **L3** Read the relevant files and lines from `files_to_read_l3`. Trace the normal entry point and use what you find to set the edit scope and acceptance case.

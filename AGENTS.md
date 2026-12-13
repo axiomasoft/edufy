@@ -22,7 +22,7 @@
 - Preserve unrelated changes. Start with scoped tests for affected owners and
   consumers. Follow `docs/development/testing/suites.md` for full, image and
   release gates. Keep live suite logs under `storage/hybrid/`.
-- For active plans, read `plans/ACTIVE.md` when present (local, gitignored).
+- Read `plans/ACTIVE.md` for the active plan. Keep plans in the repository under `plans/`.
   Start AI and product context from `docs/ai/index.md`.
 - Continue authorized work through validation. Diagnose failures and apply
   user authorizations without waiting for a separate continuation request.

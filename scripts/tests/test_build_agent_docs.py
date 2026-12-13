@@ -82,13 +82,14 @@ class BuildAgentDocsTest(unittest.TestCase):
         self.assertNotIn(HUB_START, self.agents.read_text())
         for path in (self.claude, self.agents):
             text = path.read_text()
-            for required in ('modules/<service>/<Module>/', 'each service has its own Laravel app',
-                             'test-migration ledger', 'tools/bin/test', 'plans/ACTIVE.md', 'scoped tests first'):
+            for required in ('modules/<service>/<Module>/', 'Laravel services in `apps/<service>/`',
+                             'migration ledger', 'tools/bin/test', 'plans/ACTIVE.md', 'Start with scoped tests',
+                             'Keep plans in the repository under `plans/`'):
                 self.assertIn(required, text)
 
     def test_legacy_label_cleanup_preserves_native_sections_and_surroundings(self):
         source = self.source.read_text()
-        old = source.replace('each service has its own Laravel app;', 'the root Laravel app was removed;')
+        old = source.replace('Laravel services in `apps/<service>/`', 'the root Laravel app was removed')
         self.assertNotEqual(old, source)
         tail = 'Local integration note.\n\n' + self.hub + '\nBetween owners.\n' + self.health + '\nUnrelated suffix.\r\n'
         self.claude.write_bytes((HEADER + old + tail).encode())
@@ -143,6 +144,8 @@ class BuildAgentDocsTest(unittest.TestCase):
                 self.run_generator('--check')
 
     def test_native_template_whitespace_preserves_managed_bytes(self):
+        # Leave room for both native blocks in the 2048-byte AGENTS.md fixture.
+        self.source.write_text('# Edufy\n')
         self.run_generator()
         body = (self.guidelines / 'claude-memory.md').read_text().rstrip()
         endings = ('', '\n', '\n\n', ' \t\r\n', '\u00a0\u2003\n')
@@ -247,10 +250,15 @@ class BuildAgentDocsTest(unittest.TestCase):
                 self.assertEqual(self.contents(), before)
 
     def test_source_byte_limit_and_original_cli_errors(self):
-        self.source.write_text('é' * 1024)
+        capacity = 2048 - len((HEADER + BOUNDARY).encode())
+        self.source.write_text('é' * (capacity // 2) + 'x' * (capacity % 2))
         self.run_generator()
         self.run_generator('--check')
+        self.assertEqual(len(self.agents.read_bytes()), 2048)
         before = self.contents()
+        self.source.write_text('é' * 1024)
+        self.run_generator(exit_code=1, message='Generated AGENTS.md exceeds L0 budget')
+        self.assertEqual(self.contents(), before)
         self.source.write_text('é' * 1024 + '\n')
         for mode in ('write', '--check'):
             self.run_generator(mode, exit_code=1, message='Entrypoint is too large: 2049 > 2048 bytes')

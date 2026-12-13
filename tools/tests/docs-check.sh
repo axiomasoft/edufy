@@ -6,9 +6,12 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 COPY="$TMP/workspace"
 mkdir "$COPY"
-# Copy the live content of tracked and new non-ignored files (excluding untracked audits/ and plans/) so this also tests changes awaiting a commit.
-git -C "$ROOT" ls-files -z --cached --others --exclude-standard --deduplicate -- \
-    ':!audits' ':!audits/**' ':!plans' ':!plans/**' ':(exclude,glob)**/vendor/**' |
+# Exercise tracked plans without copying local drafts or following workspace links.
+{
+    git -C "$ROOT" ls-files -z --cached --others --exclude-standard --deduplicate -- \
+        ':!audits' ':!audits/**' ':!plans' ':!plans/**' ':(exclude,glob)**/vendor/**'
+    git -C "$ROOT" ls-files -z -- plans
+} |
     while IFS= read -r -d '' file; do
         if [[ -e "$ROOT/$file" || -L "$ROOT/$file" ]]; then printf '%s\0' "$file"; fi
     done |
@@ -25,7 +28,7 @@ drafts=$(mktemp -d "$COPY/docs/ai/docs-check-drafts.XXXXXX")
 printf '%s\n' 'php8.4 artisan test' >"$drafts/draft.txt"
 printf '%s\n' 'php8.4 artisan test' '[Broken draft link](missing.md)' >"$drafts/draft.md"
 git -C "$COPY" add -f -- ':(glob)docs/**/*.md' ':(exclude)docs/ai/**' ':(glob)contracts/*.md' AGENTS.md README.md CLAUDE.md
-for guidance in .claude .ai/guidelines docs/ai; do
+for guidance in .claude .ai/guidelines docs/ai plans; do
     if [[ -d "$COPY/$guidance" ]]; then
         git -C "$ROOT" ls-files -z -- "$guidance" |
             git -C "$COPY" add -f --pathspec-from-file=- --pathspec-file-nul
@@ -42,22 +45,31 @@ check() {
     printf 'PASS %s (exit %s)\n' "$name" "$status"
 }
 
-# These targets exist in the fixture even on CI, where audits/ and plans/ are absent.
-mkdir "$COPY/audits"
-mkdir -p "$TMP/external-plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION"
-touch "$COPY/audits/arch.md" "$TMP/external-plans/2026.10.30-№1-ECOSYSTEM-EVOLUTION/validation-map.md"
-ln -s "$TMP/external-plans" "$COPY/plans"
+mkdir -p "$COPY/audits" "$COPY/plans" "$TMP/external-plans"
+touch "$COPY/audits/arch.md" "$TMP/external-plans/validation-map.md"
+ln -s "$TMP/external-plans" "$COPY/plans/external"
 check 'untracked docs/ai drafts are ignored' 0 'docs-check: OK'
 rm "$drafts/draft.txt" "$drafts/draft.md"
 rmdir "$drafts"
-check 'tracked workspace with local audits and external plans' 0 'docs-check: OK'
+check 'tracked workspace with a local audit and external plans' 0 'docs-check: OK'
 before=$output
 mv "$COPY/audits" "$TMP/audits"
-check 'tracked workspace without audits' 0 'docs-check: OK'
+check 'tracked workspace without the local audit' 0 'docs-check: OK'
 [ "$before" = "$output" ]
 
 README_COPY="$COPY/README.md"
 cp "$README_COPY" "$TMP/readme"
+printf '\n[Plan](plans/fixture.md)\n' >>"$README_COPY"
+printf '# Plan\n' >"$COPY/plans/fixture.md"
+check 'untracked plan cannot satisfy a link' 1 '"target":"plans/fixture.md"'
+git -C "$COPY" add -- plans/fixture.md
+check 'tracked plan resolves' 0 'docs-check: OK'
+printf '\n[External](external/validation-map.md)\n' >>"$COPY/plans/fixture.md"
+check 'tracked plan cannot depend on an external folder' 1 '"target":"external/validation-map.md"'
+printf '\n[Stale](missing.md)\n' >"$COPY/plans/fixture.md"
+check 'broken link in tracked plan' 1 '"target":"missing.md"'
+printf '# Plan\n' >"$COPY/plans/fixture.md"
+cp "$TMP/readme" "$README_COPY"
 touch "$COPY/docs/docs-check (fixture).md"
 cat >>"$README_COPY" <<'MD'
 
