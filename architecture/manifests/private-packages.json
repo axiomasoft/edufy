@@ -428,8 +428,8 @@
     {
       "id": "billium-rust",
       "url": "https://github.com/axiomasoft/billium-rust.git",
-      "commit": "015c5ebb04a13541b462de1105ef344de5dbcf28",
-      "commit_date": "2026-12-14T16:45:44+04:00",
+      "commit": "75d5c8a7ef3d736875b5da4fb81c5b9f0b7676f1",
+      "commit_date": "2026-12-14T20:44:46+04:00",
       "commit_note": "P3.1 promoted billium-rust bridge (billium/laravel v2) from upstreams.lock.json.",
       "token_env": "BILLIUM_RUST_TOKEN",
       "consumers": [
