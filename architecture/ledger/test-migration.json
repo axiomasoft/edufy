@@ -44893,6 +44893,32 @@
         ]
       },
       {
+        "file": "modules/ai/AiCore/tests/Unit/RunPaymentGuardEightInvariantsTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "P3.3-stage1-phpunit"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/LeafCostLedgerVectorsTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "P3.3-stage1-phpunit"
+          }
+        ]
+      },
+      {
         "file": "modules/ai/AiCore/tests/Unit/Journey/StudentRuntimeContinuationTest.php",
         "status": "moved",
         "original_sha256": null,

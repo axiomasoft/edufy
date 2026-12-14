@@ -2152,6 +2152,28 @@
       "availability": "source-declared object; existence/applied migration state not queried"
     },
     {
+      "id": "table:ai_publications",
+      "name": "ai_publications",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000200_harden_paid_guards_and_leaf_ledger.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000200_harden_paid_guards_and_leaf_ledger.php",
+        "line": 50,
+        "sha256": "c8d1542af5174df14c7a55ab139b2142746d36deecee577b8deecec9cc280e40"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P3.3",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": []
+    },
+    {
       "id": "table:ai_run_executions",
       "name": "ai_run_executions",
       "kind": "table",
@@ -2742,6 +2764,50 @@
       },
       "ownership_basis": "Creating migration in the owning module",
       "status": "source_declared"
+    },
+    {
+      "id": "table:cllm_cost_leaf_events",
+      "name": "cllm_cost_leaf_events",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000200_harden_paid_guards_and_leaf_ledger.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000200_harden_paid_guards_and_leaf_ledger.php",
+        "line": 63,
+        "sha256": "c8d1542af5174df14c7a55ab139b2142746d36deecee577b8deecec9cc280e40"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P3.3",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": []
+    },
+    {
+      "id": "table:cllm_funding_allocations",
+      "name": "cllm_funding_allocations",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000200_harden_paid_guards_and_leaf_ledger.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000200_harden_paid_guards_and_leaf_ledger.php",
+        "line": 82,
+        "sha256": "c8d1542af5174df14c7a55ab139b2142746d36deecee577b8deecec9cc280e40"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P3.3",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": []
     },
     {
       "id": "table:cllm_rate_cards",

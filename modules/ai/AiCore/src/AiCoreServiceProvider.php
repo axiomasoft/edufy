@@ -98,6 +98,8 @@ use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiPrimaryCollection;
 use AiCore\Domain\Models\AiRecommendation;
+use AiCore\Domain\Models\AiRunExecution;
+use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\KnowledgeMapEntry;
@@ -274,7 +276,27 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: ResolveEffectiveAutonomy::class, concrete: ResolveEffectiveAutonomy::class);
         $this->app->scoped(abstract: LlmPort::class, concrete: LlmDriverManager::class);
         $this->app->singleton(abstract: FakeVoiceSessionDriver::class, concrete: FakeVoiceSessionDriver::class);
-        $this->app->scoped(abstract: VoiceSessionPort::class, concrete: VoiceDriverManager::class);
+        $this->app->scoped(VoiceSessionPort::class, static fn (Application $app) =>
+            new readonly class($app->make(VoiceDriverManager::class)) implements VoiceSessionPort {
+                public function __construct(private VoiceDriverManager $driver) {}
+
+                public function open(Contracts\VoiceSessionRequest $request): Contracts\VoiceSessionHandle
+                {
+                    AiCoreApplication\Run\ReserveRunIntent::assertTextOnly((string) config('aicore.voice.driver'));
+
+                    return $this->driver->open($request);
+                }
+
+                public function close(Contracts\VoiceSessionHandle $handle): void
+                {
+                    $this->driver->close($handle);
+                }
+
+                public function onTranscript(callable $listener): void
+                {
+                    $this->driver->onTranscript($listener);
+                }
+            });
         $this->app->scoped(abstract: AiDisclosureService::class, concrete: AiDisclosureService::class);
         $this->app->scoped(abstract: StartDictation::class, concrete: StartDictation::class);
         $this->app->scoped(abstract: RouteDictationDraft::class, concrete: RouteDictationDraft::class);
@@ -366,6 +388,15 @@ final class AiCoreServiceProvider extends ServiceProvider
                 throw new LogicException(TutorLabRunCommand::FORBIDDEN);
             }
         }
+
+        AiRunIntent::creating(static function (AiRunIntent $intent): void {
+            $intent->pricing_decision = 'paid';
+            $intent->protocol_version ??= $intent->controllm_plan === null ? 'v1' : 'v2';
+            AiCoreApplication\Run\ReserveRunIntent::assertProtocol($intent, $intent->protocol_version);
+            AiCoreApplication\Run\ReserveRunIntent::assertTextOnly($intent->agent_code);
+        });
+        AiTask::creating(AiCoreApplication\Run\ReserveRunIntent::priceTask(...));
+        AiRunExecution::creating(AiCoreApplication\Run\ReserveRunIntent::bindExecution(...));
 
         $this->registerCrisisTransport();
         $this->registerCrisisSlaSnapshot();
@@ -669,7 +700,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bind(CommerceReservations::class, fn (Application $app): CommerceReservations => $this->billingClient($app) ?? new CommerceReservationsUnavailable);
         // Paid runs always use intents; an unconfigured Commerce client refuses admission.
         $this->app->bind(RunIntentGate::class, fn (Application $app): RunIntentGate => new RunIntentGate(
-            $app->make(RecordRunIntent::class), $app->make(ReserveRunIntent::class)));
+            $app->make(RecordRunIntent::class), new ReserveRunIntent($app->make(CommerceReservations::class), 'v1')));
         // Content-owned reads use named unavailable adapters when no owning Content binding is configured.
         $this->app->bind(Contracts\MaterialPassageReader::class, function (Application $app, array $parameters): Contracts\MaterialPassageReader {
             $context = $parameters['context'] ?? null;
@@ -732,7 +763,13 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class, AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class);
         $this->app->bindIf(Contracts\Actions\ConfirmedActionEffectPort::class, Infrastructure\Unavailable\Domain\UnavailableConfirmedActionEffect::class);
         $this->app->bindIf(Contracts\AssistedProcess\AssistedProcessProposalPort::class, Infrastructure\Unavailable\Domain\UnavailableAssistedProcessProposal::class);
-        $this->app->bindIf(Contracts\Run\PaymentGuardPort::class, Infrastructure\Run\UnmeteredPaymentGuard::class);
+        if (config('aicore.paid_profile_enabled') === true) {
+            $this->app->bind(Contracts\Run\PaymentGuardPort::class, AiCoreApplication\Run\RunPaymentGuard::class);
+        } else {
+            $this->app->bindIf(Contracts\Run\PaymentGuardPort::class, Infrastructure\Run\UnmeteredPaymentGuard::class);
+        }
+        $this->app->bind(AiCoreApplication\Cost\LeafCostLedgerService::class,
+            static fn () => new AiCoreApplication\Cost\LeafCostLedgerService(DB::connection()));
         $this->app->scoped(HashProfileVerifier::class, static fn () => new HashProfileVerifier);
         $this->app->bind(CanonicalJson::class, fn (Application $app) => $this->canonicalJson($app, false));
         // Only the platform hasher owns the envelope. Ordinary JCS never rewrites user objects.

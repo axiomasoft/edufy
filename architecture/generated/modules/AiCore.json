@@ -224,6 +224,7 @@
     "ai_partition_maintenance_steps",
     "ai_primary_collections",
     "ai_privacy_review_resolutions",
+    "ai_publications",
     "ai_recommendations",
     "ai_run_executions",
     "ai_run_intents",
@@ -234,8 +235,10 @@
     "ai_tasks",
     "ai_vlm_results",
     "ai_wire_commands",
+    "cllm_cost_leaf_events",
     "cllm_credit_policies",
     "cllm_external_effect_intents",
+    "cllm_funding_allocations",
     "cllm_metering_records",
     "cllm_policy_accounts",
     "cllm_rate_cards",
@@ -253,6 +256,6 @@
   "tests": {
     "Feature": 135,
     "Integration": 0,
-    "Unit": 50
+    "Unit": 52
   }
 }
