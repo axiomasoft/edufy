@@ -89,9 +89,7 @@ final readonly class ReserveRunIntent
             || ($intent->route !== null && $intent->route !== $route) || $intent->agent_code !== $execution->agent_code) {
             throw new LogicException('Run admission changed before dispatch.');
         }
-        // The legacy reconciler may select capture on any READY result without running policy.
-        // Leave selection to the execution worker. Release and local finalization re-enable recovery.
-        $intent->update(['prompt_hash' => $hash, 'route' => $route, 'reconcile_enabled' => false]);
+        $intent->update(['prompt_hash' => $hash, 'route' => $route, 'reconcile_enabled' => true]);
     }
 
     public function admitMetered(AgentRunRequest $request, string $prompt, ?string $studentId, ?string $consent): AiRunIntent
@@ -107,7 +105,7 @@ final readonly class ReserveRunIntent
         if ($existing === null) {
             $driver = config('aicore.llm.driver');
             $model = config('aicore.providers.'.$driver.'.model');
-            self::assertTextOnly($model);
+            self::assertTextOnly((string) $model);
             $context = $request->input['service_context'] ?? 'school_lesson';
             $scope = ['account_ref' => 'school:'.$school, 'actor_ref' => 'user:'.$actor, 'feature_key' => 'ai.credits',
                 'service_context' => $context, 'beneficiary_ref' => match ($context) {

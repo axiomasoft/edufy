@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Internal;
 
+use Billing\Application\Reservations\AuthorizeDispatchHandler;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\ControLLM\Ed25519SnapshotVerifier;
 use Billing\Infrastructure\ControLLM\ProviderReceiptProofVerifier;
@@ -11,6 +12,7 @@ use Billing\Infrastructure\Tariffler\CommerceWireReserveHandler;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\PreparedTarifflerReservePort;
 use DateTimeImmutable;
+use DomainException;
 use Edufy\Wire\Server\AtomicIdempotencyRegistry;
 use Edufy\Wire\Server\HandlerRegistry;
 use Illuminate\Support\Facades\DB;
@@ -70,6 +72,7 @@ final readonly class ReservationHandlers
         }, $authorize,
             function ($r, $hash, $binding) use ($prepared, $registry) {
                 $p = $r->payload;
+                self::assertTextOnly($p, $p['feature_key'], $p['rate_card_snapshot_signed']['canonical_snapshot_json']);
                 $query = $this->query($p);
                 $preview = $this->preview($query);
                 $card = app(Ed25519SnapshotVerifier::class)->verify($p['rate_card_snapshot_signed'], $preview['allowed_models']);
@@ -235,6 +238,39 @@ final readonly class ReservationHandlers
             'financial_owner' => 'tariffler', 'funding_sources' => $sources]]);
     }
 
+    private static function assertTextOnly(array $payload, string $feature, ?string $card = null): void
+    {
+        try {
+            AuthorizeDispatchHandler::assertAllowed($feature, $card);
+            AuthorizeDispatchHandler::assertAllowed((string) ($payload['sku'] ?? ''));
+            AuthorizeDispatchHandler::assertAllowed((string) ($payload['purpose'] ?? ''));
+        } catch (DomainException $error) {
+            throw new WireException(ErrorCode::Forbidden, [['reason' => $error->getMessage()]]);
+        }
+    }
+
+    /** A pre-dispatch cancellation can never serve as evidence for an issued attempt. */
+    private static function policyEvidence(object $route, array $p): ?string
+    {
+        if ($route->state === 'held' && $route->attempt === null && $p['attempt'] === null) {
+            return null;
+        }
+        if (! in_array($route->state, ['dispatching', 'pending_reconciliation'], true)
+            || $route->attempt === null || $route->attempt !== $p['attempt']) {
+            throw new WireException(ErrorCode::Conflict);
+        }
+        $prefix = 'edufy:policy_rejected:v1:';
+        $key = base64_decode((string) config('edufy-billing-host.controllm.receipt_public_credential'), true);
+        $signature = base64_decode(substr($p['no_effect_ref'], strlen($prefix)), true);
+        $message = json_encode([$prefix, $route->reservation_id, $route->attempt, $route->dispatch_fence, $route->state_version], JSON_THROW_ON_ERROR);
+        if (! str_starts_with($p['no_effect_ref'], $prefix) || strlen($key ?: '') !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
+            || strlen($signature ?: '') !== SODIUM_CRYPTO_SIGN_BYTES || ! sodium_crypto_sign_verify_detached($signature, $message, $key)) {
+            throw new WireException(ErrorCode::Forbidden);
+        }
+
+        return hash('sha256', $signature);
+    }
+
     /** Acquire all external authority at Tx0. The returned participant only touches owner SQL. */
     private function prepareTransition(OperationRequest $r, string $op): \Closure
     {
@@ -242,10 +278,14 @@ final readonly class ReservationHandlers
         $route = DB::table('bil_reservation_routing')->where(['caller_service' => $r->caller->service,
             'reservation_id' => $p['reservation_id'], 'financial_owner' => 'tariffler', 'canonical_version' => 'v2'])->first()
             ?? throw new WireException(ErrorCode::NotFound);
+        if ($op === 'authorize_dispatch') {
+            self::assertTextOnly($p, $route->feature_key, $route->rate_card_json);
+        }
         if (($p['state_version'] ?? $route->state_version) !== $route->state_version
             || ($p['fence'] ?? $route->dispatch_fence) !== $route->dispatch_fence) {
             throw new WireException(ErrorCode::Conflict);
         }
+        $evidence = $op === 'release_v2' ? self::policyEvidence($route, $p) : null;
         $query = $this->query(['account_ref' => $route->account_id] + (array) $route);
         $id = $route->reservation_id;
         if (in_array($op, ['authorize_dispatch', 'renew_v2', 'release_v2'], true)) {
@@ -253,14 +293,13 @@ final readonly class ReservationHandlers
             $action = match ($op) {
                 'authorize_dispatch' => DispatchReservation::AUTHORIZE,
                 'renew_v2' => DispatchReservation::RENEW,
-                default => DispatchReservation::RELEASE,
+                default => $evidence === null ? DispatchReservation::RELEASE : DispatchReservation::NO_EFFECT,
             };
-            // Only an unissued attempt can provide pre-dispatch no-effect evidence.
-            if ($op === 'release_v2' && ($route->state !== 'held' || $p['attempt'] !== null)) {
-                throw new WireException(ErrorCode::Conflict);
-            }
             $lease = $op === 'renew_v2' ? (new DateTimeImmutable($route->lease_expires_at))->modify('+'.$p['lease_seconds'].' seconds') : null;
             $args = [$query, $id, $p['state_version'], $p['fence'], $p['attempt'] ?? null, $lease];
+            if ($evidence !== null) {
+                $args[] = new Ref('edufy', 'policy_rejection', $evidence);
+            }
             $identity = $this->identity($query, $action, $r->operationId, DispatchReservation::input(...$args));
             $prepared = app(EdufyAuthorityVerifier::class)->forCommand($identity,
                 fn () => $service->prepareDispatch($identity, $query, $action, ...array_slice($args, 1)));
@@ -458,6 +497,7 @@ final readonly class ReservationHandlers
             throw new WireException(ErrorCode::Forbidden, [['pointer' => '/scope', 'reason' => 'commerce.platform_scope_required']]);
         }
         $p = $request->payload;
+        self::assertTextOnly($p, (string) $p['purpose']);
         $hash = hash('sha256', json_encode([$p['account_ref'], $p['amount'], $p['purpose'], $p['lease_seconds']], JSON_THROW_ON_ERROR));
         try {
             $out = $this->tenant->runFor(TenantKey::platform(), fn (): array => $this->reserve->reserve(

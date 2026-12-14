@@ -696,7 +696,8 @@ it('keeps a lost capture reply durable and blocks exposure, cancellation and opp
         app(SettleRunExecution::class)->execute($school->id, $execution->id);
         $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole();
         expect($intent->settlement_outcome)->toBe('unknown')
-            ->and($intent->state)->toBe('reserved')
+            ->and($intent->state)->toBe('authorized')
+            ->and($intent->settlement_operation_id)->toBe($execution->id)
             ->and($commerce->settlements)->toHaveCount(1)
             ->and(app(AgentTaskReader::class)->output($handle->taskId))->toBeNull()
             ->and(app(AgentTaskReader::class)->isAttested($handle->taskId))->toBeFalse();

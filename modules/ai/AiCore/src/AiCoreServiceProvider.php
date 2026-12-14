@@ -763,11 +763,11 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class, AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class);
         $this->app->bindIf(Contracts\Actions\ConfirmedActionEffectPort::class, Infrastructure\Unavailable\Domain\UnavailableConfirmedActionEffect::class);
         $this->app->bindIf(Contracts\AssistedProcess\AssistedProcessProposalPort::class, Infrastructure\Unavailable\Domain\UnavailableAssistedProcessProposal::class);
-        if (config('aicore.paid_profile_enabled') === true) {
-            $this->app->bind(Contracts\Run\PaymentGuardPort::class, AiCoreApplication\Run\RunPaymentGuard::class);
-        } else {
-            $this->app->bindIf(Contracts\Run\PaymentGuardPort::class, Infrastructure\Run\UnmeteredPaymentGuard::class);
-        }
+        $this->app->bind(Contracts\Run\PaymentGuardPort::class, static fn (Application $app): Contracts\Run\PaymentGuardPort => $app->make(
+            config('aicore.paid_profile_enabled') === true
+                ? AiCoreApplication\Run\RunPaymentGuard::class
+                : Infrastructure\Run\UnmeteredPaymentGuard::class
+        ));
         $this->app->bind(AiCoreApplication\Cost\LeafCostLedgerService::class,
             static fn () => new AiCoreApplication\Cost\LeafCostLedgerService(DB::connection()));
         $this->app->scoped(HashProfileVerifier::class, static fn () => new HashProfileVerifier);

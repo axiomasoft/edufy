@@ -13,6 +13,7 @@ use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
+use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
 use AiCore\Infrastructure\ControLLM\ProviderReceiptAttestor;
 use AiCore\Infrastructure\ControLLM\RateCardAdminService;
 use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
@@ -53,12 +54,17 @@ final readonly class SettleRunExecution
     {
         ReserveRunIntent::assertProtocol($intent, 'v2');
         in_array($action, ['capture', 'release'], true) || throw new LogicException('Invalid settlement action.');
+        $execution = $intent->task_id === null ? null : AiRunExecution::query()->where('school_id', $intent->school_id)
+            ->where('task_id', $intent->task_id)->firstOrFail();
+        if ($action === 'release' && $execution?->attempt_dispatched) {
+            return $this->releaseRejectedOutput($intent, $execution);
+        }
         $coordinator = app(ReservationCoordinator::class);
         if ($action === 'release') {
             $record = $coordinator->release(new ReleaseCallCommand($intent->id));
         } else {
-            $execution = AiRunExecution::query()->where('school_id', $intent->school_id)->where('task_id', $intent->task_id)->firstOrFail();
-            if ($execution->state !== AiRunExecution::READY || self::policyAction($execution) !== 'capture'
+            if ($intent->state !== 'authorized' || $intent->settlement_action !== 'capture'
+                || $execution?->state !== AiRunExecution::READY || self::policyAction($execution) !== 'capture'
                 || $intent->settlement_operation_id !== $execution->id) {
                 throw new LogicException('Capture requires approved output for the admitted run.');
             }
@@ -69,6 +75,37 @@ final readonly class SettleRunExecution
             return ReservationAnswer::unknown('settlement_pending');
         }
         return ReservationAnswer::settled($action === 'release' ? 'released' : 'captured', $intent->reservation_id);
+    }
+
+    private function releaseRejectedOutput(AiRunIntent $intent, AiRunExecution $execution): ReservationAnswer
+    {
+        if ($execution->state !== AiRunExecution::READY || self::policyAction($execution) !== 'release'
+            || $intent->settlement_action !== 'release' || $intent->settlement_operation_id !== $execution->id
+            || $execution->provider_reservation_id !== $intent->reservation_id || ! $execution->provider_attempt) {
+            throw new LogicException('Missing policy rejection for this dispatch.');
+        }
+        $prefix = 'edufy:policy_rejected:v1:';
+        $key = base64_decode((string) config('aicore.receipt_signing_secret'), true);
+        if (strlen($key ?: '') !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+            throw new LogicException('Missing policy attestation key.');
+        }
+        try {
+            $message = json_encode([$prefix, $intent->reservation_id, $execution->provider_attempt,
+                $execution->dispatch_fence, $execution->dispatch_state_version], JSON_THROW_ON_ERROR);
+            $ref = $prefix.base64_encode(sodium_crypto_sign_detached($message, $key));
+        } finally {
+            sodium_memzero($key);
+        }
+        $reply = app(EdufyTarifflerQuotaDebitAdapter::class)->releaseV2($execution->id, [
+            'reservation_id' => $intent->reservation_id, 'attempt' => $execution->provider_attempt,
+            'state_version' => $execution->dispatch_state_version, 'fence' => $execution->dispatch_fence, 'no_effect_ref' => $ref,
+        ]);
+        $result = $reply->data['result'] ?? [];
+
+        return $reply->ok() && ! $reply->pending() && ($result['state'] ?? null) === 'released'
+            && ($result['reservation_id'] ?? null) === $intent->reservation_id
+            ? ReservationAnswer::settled('released', $intent->reservation_id)
+            : ReservationAnswer::unknown('policy_release_pending');
     }
 
     public function receipt(AiRunIntent $intent, AiRunExecution $execution, ?string $pinned = null): ?VerifiedReceipt
@@ -86,12 +123,6 @@ final readonly class SettleRunExecution
             AgeltoOperationPurpose::Generate, new ModelSpec($card->entry->provider, $card->entry->model, billingMode: $card->entry->billingMode));
         if ($receipt !== null && (! $receipt->receipt->usageVerified || $receipt->receipt->usage?->hasUnknownCounters() !== false)) {
             $receipt = null;
-        }
-        if ($receipt === null && $pinned === null && in_array($execution->state, [AiRunExecution::UNCERTAIN, AiRunExecution::RUNNING], true)
-            && $execution->started_at?->lt(now()->subSeconds(ExecuteRunExecution::STALE_SECONDS))) {
-            // The recovery worker calls ControLLM immediately after an empty inspection.
-            // Persist the provisional decision before that external call, including on retries.
-            $this->settleConservatively($intent, $execution);
         }
         if ($receipt !== null && $stored === []) {
             // A worker can die after the durable receipt write but before its local SQL update.
@@ -115,7 +146,7 @@ final readonly class SettleRunExecution
             if ($intent->settlement_basis === 'conservative_timeout' || $adjustment['absorbed_minor'] !== '0') {
                 $facts = ['run_id' => $execution->id, 'late_basis' => 'metered'] + $adjustment;
                 AiRunIntent::query()->where('ai_run_intents.school_id', $intent->school_id)->whereKey($intent->id)
-                    ->where('intent_version', $intent->intent_version)->update([
+                    ->where('intent_version', $intent->intent_version)->whereNull('true_up->refund_key')->update([
                         'true_up' => json_encode($facts, JSON_THROW_ON_ERROR), 'true_up_due_at' => now(),
                     ]);
             }
@@ -149,8 +180,15 @@ final readonly class SettleRunExecution
         return (new SocraticOutputGuard)->guard($output)['hit'] ? 'release' : 'capture';
     }
 
-    private function retainUnbilledCost(AiRunExecution $execution): void
+    /** Called under the execution lock by both the initial worker and recovery. */
+    public function decideReady(AiRunExecution $execution): string
     {
+        if ($execution->state !== AiRunExecution::READY) {
+            throw new LogicException('A policy decision requires a ready result.');
+        }
+        if (self::policyAction($execution) === 'capture') {
+            return 'capture';
+        }
         $scope = 'school:'.$execution->school_id;
         $attempt = $execution->physical_call_id ?? $execution->id;
         if (! DB::table('cllm_cost_leaf_events')->where(['tenant_scope' => $scope, 'run_id' => $execution->id,
@@ -160,6 +198,8 @@ final readonly class SettleRunExecution
                 'source_channel' => 'unbilled_provider_cost', 'kind' => 'unknown_placeholder', 'cost_minor' => null,
             ]);
         }
+
+        return 'release';
     }
 
     private function authorize(AiRunIntent $intent, string $runId): void
@@ -168,9 +208,19 @@ final readonly class SettleRunExecution
             ->where('state', AiRunIntent::RESERVED)->whereNull('settlement_action')->update([
                 'state' => 'authorized', 'settlement_action' => 'capture', 'settlement_operation_id' => $runId,
                 'settlement_outcome' => 'pending', 'reason' => null, 'updated_at' => now(),
+                'reconcile_enabled' => true,
                 'reconcile_after' => now()->addSeconds(ReconcileRunPayments::STALE_SECONDS),
             ]);
         $claimed === 1 || throw new LogicException('Capture authorization already selected.');
+    }
+
+    public function confirmMetered(AiRunIntent $intent, ReservationAnswer $answer): bool
+    {
+        if (DB::transactionLevel() === 0 || $answer->outcome !== 'captured' || $answer->reservationId !== $intent->reservation_id) {
+            throw new LogicException('Missing owner capture confirmation.');
+        }
+
+        return $this->captureOnce($intent, $intent->settlement_operation_id, 'metered');
     }
 
     /** The only transition into captured. Both paths contend on the same authorized row. */
@@ -188,7 +238,7 @@ final readonly class SettleRunExecution
             'intent_version' => DB::raw('intent_version + 1'),
             'true_up' => $timeout ? json_encode(['reason' => 'missing_leaf_facts', 'refund_minor' => (string) $intent->amount_minor], JSON_THROW_ON_ERROR) : null,
             'true_up_due_at' => $timeout ? now()->addSeconds(config('aicore.true_up_seconds', 86400)) : null,
-            'reconcile_enabled' => true, 'reason' => null, 'updated_at' => now(),
+            'reconcile_enabled' => true, 'reason' => null, 'reconcile_token' => null, 'reconcile_error' => null, 'updated_at' => now(),
         ]);
         if ($updated === 0) {
             // Preserve the winner and its refund deadline. Never send another debit for a late fact.
@@ -201,7 +251,7 @@ final readonly class SettleRunExecution
                 $delta['late_basis'] = $basis;
                 $delta['run_id'] = $runId;
                 $delta['ceiling_minor'] = $winner->amount_minor;
-                $rows->update(['true_up' => json_encode($delta, JSON_THROW_ON_ERROR), 'true_up_due_at' => $winner->true_up_due_at ?? now()]);
+                $rows->update(['true_up' => json_encode($delta, JSON_THROW_ON_ERROR)]);
             }
         }
 
@@ -210,8 +260,9 @@ final readonly class SettleRunExecution
 
     public function settleConservatively(AiRunIntent $intent, AiRunExecution $execution): void
     {
+        DB::transactionLevel() === 0 || throw new LogicException('Timeout settlement requires Tx0.');
         ReserveRunIntent::assertProtocol($intent, 'v2');
-        $maySend = DB::transaction(function () use ($intent, $execution): bool {
+        $send = DB::transaction(function () use ($intent, $execution): bool {
             [$current, $task, $row] = $this->locked($intent->school_id, $execution->id);
             if ($row?->id !== $intent->id || ! RunIntentBinding::matchesExecution($current, $task, $row)
                 || ! RunPaymentGuard::matchesRevision($task, $row, $current)) {
@@ -221,20 +272,38 @@ final readonly class SettleRunExecution
             if ($row->state === 'captured') {
                 $this->captureOnce($row, $current->id, 'conservative_timeout');
 
-                return $row->settlement_basis === 'conservative_timeout';
-            }
-            if (! in_array($current->state, [AiRunExecution::RUNNING, AiRunExecution::UNCERTAIN], true)
-                || ! $current->started_at?->lt(now()->subSeconds(ExecuteRunExecution::STALE_SECONDS))
-                || $row->settlement_action !== null || $row->state !== AiRunIntent::RESERVED) {
                 return false;
+            }
+            if (! $current->started_at?->lt(now()->subSeconds(ExecuteRunExecution::STALE_SECONDS))) {
+                throw new LogicException('Run has not timed out.');
+            }
+            if ($row->state === 'authorized' && $row->settlement_action === 'capture'
+                && $row->settlement_operation_id === $current->id) {
+                return true;
+            }
+            if (! in_array($current->state, [AiRunExecution::RUNNING, AiRunExecution::UNCERTAIN], true)) {
+                throw new LogicException('Cannot time out a known result.');
             }
             $this->authorize($row, $current->id);
 
-            return $this->captureOnce($row, $current->id, 'conservative_timeout');
+            return true;
         });
-        if (! $maySend) {
-            throw new LogicException('Conservative capture lost the settlement race.');
+        if (! $send) {
+            return;
         }
+
+        // A crash after the external commit leaves the coordinator's durable confirmation to replay.
+        $record = DB::table('cllm_metering_records')->where('call_id', $intent->id)
+            ->where('external_reservation_ref', $intent->reservation_id);
+        $local = (clone $record)->value('state');
+        if (in_array($local, ['unknown', 'settle_pending'], true)) {
+            app(ReservationCoordinator::class)->settleConservatively($intent->id, 'timeout_conservative_capture');
+            $local = $record->value('state');
+        }
+        if ($local !== 'settled_conservative' && $intent->refresh()->state !== 'captured') {
+            throw new LogicException('Conservative capture is unconfirmed.');
+        }
+        DB::transaction(fn () => $this->captureOnce($intent, $execution->id, 'conservative_timeout'));
     }
 
     private function attempt(string $schoolId, string $executionId, string $action): void
@@ -263,10 +332,7 @@ final readonly class SettleRunExecution
                 return [$intent, false];
             }
             if ($action === 'capture' && $execution->state === AiRunExecution::READY) {
-                $action = self::policyAction($execution);
-                if ($action === 'release') {
-                    $this->retainUnbilledCost($execution);
-                }
+                $action = $this->decideReady($execution);
             }
             if ($intent->settlement_action !== null) {
                 if ($intent->settlement_basis === 'conservative_timeout' && $execution->state === AiRunExecution::READY) {
@@ -329,7 +395,7 @@ final readonly class SettleRunExecution
             $expected = $action === 'capture' ? 'captured' : 'released';
             $confirmed = $answer->outcome === $expected && $answer->reservationId === $intent->reservation_id;
             if ($confirmed && $action === 'capture') {
-                $this->captureOnce($intent, $executionId, 'metered');
+                $this->confirmMetered($intent, $answer);
 
                 return;
             }

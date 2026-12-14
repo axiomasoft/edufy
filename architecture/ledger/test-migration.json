@@ -44697,6 +44697,19 @@
         ]
       },
       {
+        "file": "modules/commerce/Billing/tests/Unit/Reservations/PaidDispatchTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "P3.3-stage1-r2-phpunit"
+          }
+        ]
+      },
+      {
         "file": "modules/community/Messenger/tests/Feature/Chatom/AssistantTranscriptBridgeTest.php",
         "status": "moved",
         "original_sha256": null,
