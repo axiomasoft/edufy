@@ -103,8 +103,13 @@ use Edufy\Runtime\Database\ConnectionHygiene;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\QueryExecuted;
 use Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck;
+use Billing\Infrastructure\BilliumRust\AcquisitionSagaReconciler;
+use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
+use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
+use Billing\Infrastructure\BilliumRust\PullHostSpiWorker;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
+use Billing\Presentation\Console\BilliumSpiWorkerCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
 use Billing\Presentation\Console\ProcessWebhooksCommand;
 use Billing\Presentation\Console\ReconcileChainCommand;
@@ -194,7 +199,64 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->when(EdufyActorSegmentResolver::class)->needs(\Closure::class)->give(
             fn () => $this->segmentOwnerClient(...),
         );
-        $this->app->scoped(Contracts\Payments\BillingPaymentPort::class, Infrastructure\Contracts\BilliumPaymentAdapter::class);
+        $this->registerBilliumRust();
+        $this->app->scoped(Contracts\Payments\BillingPaymentPort::class, static function ($app): Contracts\Payments\BillingPaymentPort {
+            $engine = $app->make(EdufyBilliumRustConfig::class)->engine;
+
+            return match ($engine) {
+                EdufyBilliumRustConfig::ENGINE_PHP => $app->make(Infrastructure\Contracts\BilliumPaymentAdapter::class),
+                EdufyBilliumRustConfig::ENGINE_RUST => $app->make(BilliumRustPaymentFacade::class),
+                EdufyBilliumRustConfig::ENGINE_RUST_SHADOW => new readonly class(
+                    $app->make(Infrastructure\Contracts\BilliumPaymentAdapter::class),
+                    $app->make(BilliumRustPaymentFacade::class),
+                ) implements Contracts\Payments\BillingPaymentPort {
+                    public function __construct(
+                        private Infrastructure\Contracts\BilliumPaymentAdapter $primary,
+                        private BilliumRustPaymentFacade $shadow,
+                    ) {}
+
+                    public function initiateAcquiringPayment(Contracts\Payments\CheckoutPaymentRequest $request): Contracts\Payments\CheckoutPaymentStatus
+                    {
+                        $result = $this->primary->initiateAcquiringPayment($request);
+                        try {
+                            $this->shadow->initiateAcquiringPayment($request);
+                        } catch (\Throwable) {
+                            // Shadow execution must never fail primary checkout before Phase 05 cutover.
+                        }
+
+                        return $result;
+                    }
+
+                    public function findPaymentByReference(string $reference): ?Contracts\Payments\CheckoutPaymentStatus
+                    {
+                        return $this->primary->findPaymentByReference($reference);
+                    }
+
+                    public function initiateRefund(Contracts\Payments\CheckoutRefundRequest $request): Contracts\Payments\CheckoutRefundStatus
+                    {
+                        return $this->primary->initiateRefund($request);
+                    }
+
+                    public function findRefundByReference(string $reference): ?Contracts\Payments\CheckoutRefundStatus
+                    {
+                        return $this->primary->findRefundByReference($reference);
+                    }
+
+                    public function issueB2bInvoice(Contracts\Payments\CheckoutPaymentRequest $request): Contracts\Payments\CheckoutPaymentStatus
+                    {
+                        $result = $this->primary->issueB2bInvoice($request);
+                        try {
+                            $this->shadow->issueB2bInvoice($request);
+                        } catch (\Throwable) {
+                            // Shadow execution must never fail primary checkout before Phase 05 cutover.
+                        }
+
+                        return $result;
+                    }
+                },
+                default => throw new LogicException("Unsupported BILLING_ENGINE '{$engine}'."),
+            };
+        });
         $this->app->scoped(Contracts\CommerceFulfillmentPort::class, Infrastructure\Contracts\BillingCommerceFulfillmentAdapter::class);
         $this->app->scoped(Contracts\RefundAuthorizationPort::class, Infrastructure\Contracts\BillingRefundAuthorizationAdapter::class);
         $this->registerBillium();
@@ -311,6 +373,7 @@ final class BillingServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                BilliumSpiWorkerCommand::class,
                 Presentation\Console\RelayBillableUsageCommand::class,
                 Presentation\Console\SealQuotaWindowCommand::class,
                 Presentation\Console\MigrateLegacyCreditAccountsCommand::class,
@@ -560,6 +623,71 @@ final class BillingServiceProvider extends ServiceProvider
     {
         $file = config('edufy-billing-host.execution.directory').'/billing.'.$purpose.'.key';
         return is_file($file) ? rtrim((string) file_get_contents($file), "\r\n") : '';
+    }
+
+    private function registerBilliumRust(): void
+    {
+        $this->app['config']->set(
+            'billium_rust',
+            array_replace_recursive(
+                EdufyBilliumRustConfig::defaults(),
+                (array) $this->app['config']->get('billium_rust', []),
+            ),
+        );
+
+        $this->app->scoped(EdufyBilliumRustConfig::class, static fn () => EdufyBilliumRustConfig::fromConfig());
+
+        $this->app->singleton(\Billium\Laravel\Wire\SignedTransport::class, static function ($app): \Billium\Laravel\Wire\SignedTransport {
+            $cfg = $app->make(EdufyBilliumRustConfig::class);
+
+            return new \Billium\Laravel\Wire\SignedTransport(
+                $app->make(\Illuminate\Http\Client\Factory::class),
+                $cfg->origin,
+                $cfg->clientKid,
+                $cfg->clientSeed,
+                $cfg->serverKid,
+                $cfg->serverPublicKey,
+                $cfg->transportOptions(),
+            );
+        });
+
+        foreach ([
+            \Billium\Laravel\ReceivablesClient::class,
+            \Billium\Laravel\CommercialClient::class,
+            \Billium\Laravel\UsageClient::class,
+            \Billium\Laravel\DocumentsClient::class,
+            \Billium\Laravel\ExecutionTaskClient::class,
+            \Billium\Laravel\CollectionClient::class,
+            \Billium\Laravel\EventFeedClient::class,
+            \Billium\Laravel\ReceiptRecoveryClient::class,
+        ] as $client) {
+            $this->app->bind($client);
+        }
+
+        $this->app->scoped(BilliumRustPaymentFacade::class, static fn ($app): BilliumRustPaymentFacade => new BilliumRustPaymentFacade(
+            $app->make(\Billium\Laravel\ReceivablesClient::class),
+            $app->make(\Billium\Laravel\ExecutionTaskClient::class),
+            $app->make(EdufyBilliumRustConfig::class),
+            $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
+        ));
+
+        $this->app->scoped(AcquisitionSagaReconciler::class, static fn ($app): AcquisitionSagaReconciler => new AcquisitionSagaReconciler(
+            $app->make(\Billium\Laravel\ReceivablesClient::class),
+            $app->make(\Billium\Laravel\ExecutionTaskClient::class),
+            $app->make(\Billium\Laravel\ReceiptRecoveryClient::class),
+            $app->make(EdufyBilliumRustConfig::class),
+        ));
+
+        $this->app->scoped(PullHostSpiWorker::class, static fn ($app): PullHostSpiWorker => new PullHostSpiWorker(
+            $app->make(\Billium\Laravel\ExecutionTaskClient::class),
+            $app->make(EdufyBilliumRustConfig::class),
+            $app->bound(EdufyDispatchEgress::class) ? $app->make(EdufyDispatchEgress::class) : null,
+            $app->bound(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
+                ? $app->make(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
+                : null,
+            $app->bound(HttpDocumentVaultClient::class) ? $app->make(HttpDocumentVaultClient::class) : null,
+            $app->bound(AtolFiscalDriver::class) ? $app->make(AtolFiscalDriver::class) : null,
+        ));
     }
 
     private function registerBillium(): void

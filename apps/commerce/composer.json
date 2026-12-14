@@ -34,6 +34,7 @@
         "axiomasoft/tariffler-quotas": "0.1.0",
         "axiomasoft/tariffler-sponsorship": "0.1.0",
         "axiomasoft/tenant": "^1.0",
+        "billium/laravel": "2.0.0",
         "chillerlan/php-qrcode": "^5.0",
         "edufy/billing": "dev-main",
         "edufy/kernel": "dev-main",
@@ -325,6 +326,16 @@
                 "reference": "config",
                 "versions": {
                     "axiomasoft/tenant-laravel": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/billium-rust/bridges/billium-laravel",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "billium/laravel": "2.0.0"
                 }
             }
         }

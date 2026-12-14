@@ -3,7 +3,7 @@
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
-    "module_migrations": 212,
+    "module_migrations": 213,
     "root_migrations": 2,
     "package_migrations": 8,
     "models": 162,
@@ -16,7 +16,7 @@
       "function": 134,
       "partition_family": 3,
       "sequence": 130,
-      "table": 368,
+      "table": 372,
       "trigger": 106
     },
     "links": 3805,
@@ -27,6 +27,138 @@
     "errors": []
   },
   "objects": [
+    {
+      "id": "table:bil_projection_cursors",
+      "name": "bil_projection_cursors",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+        "line": 16,
+        "sha256": "19c7501339bb47e8c11153fef19eeaa8858932ab8188ec9ac0eba26f6cb6f5ba"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+          "line": 16,
+          "sha256": "19c7501339bb47e8c11153fef19eeaa8858932ab8188ec9ac0eba26f6cb6f5ba"
+        }
+      ],
+      "ownership_basis": "creating migration module",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "source_declared"
+    },
+    {
+      "id": "table:bil_acquisitions",
+      "name": "bil_acquisitions",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+        "line": 23,
+        "sha256": "19c7501339bb47e8c11153fef19eeaa8858932ab8188ec9ac0eba26f6cb6f5ba"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+          "line": 23,
+          "sha256": "19c7501339bb47e8c11153fef19eeaa8858932ab8188ec9ac0eba26f6cb6f5ba"
+        }
+      ],
+      "ownership_basis": "creating migration module",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "source_declared"
+    },
+    {
+      "id": "table:bil_document_projections",
+      "name": "bil_document_projections",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+        "line": 42,
+        "sha256": "19c7501339bb47e8c11153fef19eeaa8858932ab8188ec9ac0eba26f6cb6f5ba"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+          "line": 42,
+          "sha256": "19c7501339bb47e8c11153fef19eeaa8858932ab8188ec9ac0eba26f6cb6f5ba"
+        }
+      ],
+      "ownership_basis": "creating migration module",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "source_declared"
+    },
+    {
+      "id": "table:bil_payment_reconcile_projections",
+      "name": "bil_payment_reconcile_projections",
+      "kind": "table",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+        "target_role": "commerce_migrator"
+      },
+      "source": {
+        "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+        "line": 61,
+        "sha256": "19c7501339bb47e8c11153fef19eeaa8858932ab8188ec9ac0eba26f6cb6f5ba"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/commerce/Billing/database/migrations/2026_12_14_000100_create_bil_acquisitions_and_projections.php",
+          "line": 61,
+          "sha256": "19c7501339bb47e8c11153fef19eeaa8858932ab8188ec9ac0eba26f6cb6f5ba"
+        }
+      ],
+      "ownership_basis": "creating migration module",
+      "runtime_privileges": [
+        "SELECT",
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ],
+      "status": "source_declared"
+    },
     {
       "id": "table:shw_enrollment_order_sagas",
       "name": "shw_enrollment_order_sagas",

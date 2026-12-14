@@ -129,6 +129,7 @@
     "axiomasoft/commerz-shipping",
     "axiomasoft/commerz-stored-value",
     "axiomasoft/packman",
-    "axiomasoft/packman-schema"
+    "axiomasoft/packman-schema",
+    "billium/laravel"
   ]
 }

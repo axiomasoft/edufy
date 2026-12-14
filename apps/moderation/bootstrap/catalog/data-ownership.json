@@ -3,7 +3,7 @@
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
   "discovery": {
-    "module_migrations": 212,
+    "module_migrations": 213,
     "root_migrations": 2,
     "package_migrations": 8,
     "models": 162,
@@ -16,7 +16,7 @@
       "function": 134,
       "partition_family": 3,
       "sequence": 130,
-      "table": 368,
+      "table": 372,
       "trigger": 106
     },
     "links": 3805,

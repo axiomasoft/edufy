@@ -36,10 +36,12 @@
   "module": "Billing",
   "namespace": "Billing\\",
   "owns_tables": [
+    "bil_acquisitions",
     "bil_balance_checkpoints",
     "bil_billing_profiles",
     "bil_credit_accounts",
     "bil_credit_entries",
+    "bil_document_projections",
     "bil_document_render_bindings",
     "bil_entitlements",
     "bil_external_money_reconciliations",
@@ -47,8 +49,10 @@
     "bil_legal_entities",
     "bil_monetary_qualification_heads",
     "bil_monetary_qualifications",
+    "bil_payment_reconcile_projections",
     "bil_payment_webhooks",
     "bil_payments",
+    "bil_projection_cursors",
     "bil_reservation_routing",
     "bil_reservations",
     "bil_tariffler_grant_receipts",
@@ -262,6 +266,6 @@
   "tests": {
     "Feature": 77,
     "Integration": 0,
-    "Unit": 12
+    "Unit": 14
   }
 }

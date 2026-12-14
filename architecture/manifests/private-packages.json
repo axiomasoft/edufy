@@ -426,6 +426,30 @@
       "track": "qualified_revision"
     },
     {
+      "id": "billium-rust",
+      "url": "https://github.com/axiomasoft/billium-rust.git",
+      "commit": "015c5ebb04a13541b462de1105ef344de5dbcf28",
+      "commit_date": "2026-12-14T16:45:44+04:00",
+      "commit_note": "P3.1 promoted billium-rust bridge (billium/laravel v2) from upstreams.lock.json.",
+      "token_env": "BILLIUM_RUST_TOKEN",
+      "consumers": [
+        "commerce"
+      ],
+      "packages": [
+        {
+          "name": "billium/laravel",
+          "subdir": "bridges/billium-laravel",
+          "version": "2.0.0",
+          "branch_alias": null,
+          "providers_deferred": {
+            "commerce": "Wired by BillingServiceProvider under the dedicated billium_rust config key to avoid colliding with PHP billium-core config."
+          }
+        }
+      ],
+      "public": false,
+      "track": "qualified_revision"
+    },
+    {
       "id": "controllm",
       "url": "https://github.com/axiomasoft/controllm.git",
       "commit": "bce644ce2494cb0b8224c4bb2a0dfd7e779afcbd",
