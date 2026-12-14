@@ -11,6 +11,7 @@ use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Application\Run\RunPaymentGuard;
 use AiCore\Application\Run\SettleRunExecution;
+use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
@@ -47,7 +48,8 @@ final class Phase03ExitPaidContourSmokeTest extends ServiceTestCase
             } catch (LogicException $exception) {
                 self::assertSame('Cannot release while the provider outcome is uncertain.', $exception->getMessage());
             }
-            self::assertSame('reserved', $intent->refresh()->state);
+            $intent = $this->reloadIntent($school, $intent->id);
+            self::assertSame('reserved', $intent->state);
             self::assertSame(2 * CreditUnits::SCALE, 10 * CreditUnits::SCALE - $intent->amount_minor);
             self::assertFalse($guard->captured($task));
             self::assertFalse(DB::table('ai_publications')->where('intent_id', $intent->id)->exists());
@@ -57,10 +59,11 @@ final class Phase03ExitPaidContourSmokeTest extends ServiceTestCase
             self::assertFalse($guard->captured($task));
             self::assertNotNull($intent->reservation_id);
             $answer = ReservationAnswer::settled('captured', $intent->reservation_id);
-            DB::transaction(function () use ($settle, $answer, $intent, $guard, $run, $task): void {
+            $intent = DB::transaction(function () use ($school, $settle, $answer, $intent, $guard, $run, $task): AiRunIntent {
                 self::assertTrue($settle->confirmMetered($intent, $answer));
-                self::assertFalse($settle->confirmMetered($intent->refresh(), $answer));
-                self::assertSame(2, $intent->refresh()->getAttribute('intent_version'));
+                self::assertFalse($settle->confirmMetered($this->reloadIntent($school, $intent->id), $answer));
+                $intent = $this->reloadIntent($school, $intent->id);
+                self::assertSame(2, $intent->getAttribute('intent_version'));
                 self::assertSame($run->getKey(), $intent->settlement_operation_id);
                 self::assertSame('metered', $intent->getAttribute('settlement_basis'));
                 self::assertFalse($guard->captured($task));
@@ -68,6 +71,8 @@ final class Phase03ExitPaidContourSmokeTest extends ServiceTestCase
                 $conservative->setAttribute('settlement_basis', 'conservative_timeout');
                 self::assertFalse(RunPaymentGuard::allows($task, $conservative, $run));
                 $guard->publish($task, $run, $intent->id);
+
+                return $intent;
             });
             self::assertTrue($guard->captured($task));
             $guard->assertAdmittedForPublication($task, $intent);
@@ -95,9 +100,12 @@ final class Phase03ExitPaidContourSmokeTest extends ServiceTestCase
         DB::table('ai_agents')->insertOrIgnore(['id' => (string) Str::uuid7(), 'code' => $base['agent_code'],
             'name' => 'Phase 03', 'autonomy' => 'confirm', 'credit_price' => '8.0000']);
         $paid = $base + ['reservation_id' => (string) Str::uuid7(), 'pricing_decision' => 'paid'];
-        $taskId = (string) Str::uuid7();
-        DB::table('ai_tasks')->insert($paid + ['id' => $taskId, 'status' => 'running', 'credits_cost' => '8.0000',
-            'agent_id' => DB::table('ai_agents')->where('code', $base['agent_code'])->soleValue('id')]);
+        $task = AiTask::factory()->createOne($paid + [
+            'agent_id' => DB::table('ai_agents')->where('code', $base['agent_code'])->soleValue('id'),
+            'status' => AiTaskStatus::Running->value,
+            'credits_cost' => '8.0000',
+        ])->refresh();
+        $taskId = $task->id;
         $run = AiRunExecution::query()->create($base + ['task_id' => $taskId, 'prompt' => 'question',
             'state' => $lost ? AiRunExecution::READY : AiRunExecution::UNCERTAIN, 'attempt_dispatched' => true,
             'result' => $lost ? ['text' => 'answer'] : null]);
@@ -108,7 +116,12 @@ final class Phase03ExitPaidContourSmokeTest extends ServiceTestCase
             'settlement_action' => $lost ? 'capture' : null, 'settlement_operation_id' => $lost ? $run->getKey() : null,
             'settlement_outcome' => $lost ? 'unknown' : null]);
 
-        return [AiTask::query()->where('ai_tasks.school_id', $school)->findOrFail($taskId), $intent->refresh(), $run];
+        return [$task, $this->reloadIntent($school, $intent->id), $run];
+    }
+
+    private function reloadIntent(string $school, string $intentId): AiRunIntent
+    {
+        return AiRunIntent::query()->where('ai_run_intents.school_id', $school)->findOrFail($intentId);
     }
 
     private function checkCosts(string $scope, string $run): void
