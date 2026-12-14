@@ -11,6 +11,7 @@ use Billing\Infrastructure\Billium\Fiscal\AtolFiscalDriver;
 use Billing\Infrastructure\Billium\Fiscal\EdufyFiscalPolicySelector;
 use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
 use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
+use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
 use Billing\Infrastructure\Clients\Files\HttpDocumentVaultClient;
 use Billium\Contracts\Data\Currency;
 use Billium\Contracts\Data\Money;
@@ -170,6 +171,7 @@ final readonly class PullHostSpiWorker
         private ?Closure $clock = null,
         private ?WriterAdmission $writer = null,
         private ?TenantRuntime $tenant = null,
+        private ?CheckoutFinancialCaller $financialCaller = null,
     ) {}
 
     /**
@@ -178,7 +180,10 @@ final readonly class PullHostSpiWorker
     public static function sellerSelection(string $sellerRef, string $defaultSellerRef): Selection
     {
         $profile = new ProfileRef('laravel-scoped', 1);
-        if ($sellerRef === $defaultSellerRef) {
+        $hostDefault = function_exists('app') && app()->bound('config')
+            ? (string) app('config')->get('edufy-billing-host.default_seller_ref', $defaultSellerRef)
+            : $defaultSellerRef;
+        if ($sellerRef === $defaultSellerRef || $sellerRef === $hostDefault) {
             return Selection::central($profile);
         }
         if (preg_match('/\Aseller:(school|ministry):(.+)\z/', $sellerRef, $parts) === 1 && trim($parts[2]) !== '') {
@@ -223,8 +228,9 @@ final readonly class PullHostSpiWorker
 
     /**
      * B2: Ensure every worker operation executes inside an authenticated TenantRuntime frame
-     * matching `$sellerRef`. Rejects cross-seller active frames; enters the seller frame when
-     * invoked directly from console without an active frame.
+     * matching `$sellerRef` AND prepares a Tx0 financial caller via `CheckoutFinancialCaller`
+     * so production `MerchantRegistry` / `ExecutionTables` transactions never reacquire
+     * financial authority inside Tx1+.
      *
      * @template T
      * @param Closure(): T $callback
@@ -232,6 +238,10 @@ final readonly class PullHostSpiWorker
      */
     private function runInSellerFrame(string $sellerRef, Closure $callback): mixed
     {
+        if ($this->financialCaller !== null) {
+            return $this->financialCaller->runOrVerifyForSeller($sellerRef, $callback, 'billing:billium-spi-worker');
+        }
+
         if ($this->tenant === null) {
             return $callback();
         }
@@ -481,7 +491,7 @@ final readonly class PullHostSpiWorker
             if ($kind === 'dispatch_payment' && empty($result['_already_persisted'])) {
                 $this->persistVerifiedDispatchResult($sellerRef, $payload, $result, 0);
             }
-            unset($result['_already_persisted']);
+            unset($result['_already_persisted'], $result['_merchant_binding']);
 
             // Re-verify lease before committing completion in Rust.
             $guardLease(min((float) $this->config->spiLeaseRenewMarginSeconds, max(1.0, $leaseTtlSeconds * 0.5)));
@@ -762,7 +772,7 @@ final readonly class PullHostSpiWorker
 
         // B5: Strictly verify provider identity, amount, currency, merchant recipient, environment,
         // metadata binding, and refund parent before acknowledging any financial outcome!
-        return $this->verifyProviderDispatchResponse(
+        $verified = $this->verifyProviderDispatchResponse(
             response: is_array($rawResponse) ? $rawResponse : [],
             provider: $provider,
             operationKind: $operationKind,
@@ -776,6 +786,15 @@ final readonly class PullHostSpiWorker
             originalProviderPaymentId: $originalProviderPaymentId,
             payload: $payload,
         );
+        $verified['_merchant_binding'] = [
+            'merchant_revision_ref' => $merchantContext['revisionRef'],
+            'merchant_account_ref' => $merchantContext['accountRef'],
+            'capability_digest' => $merchantContext['capabilities']->digest,
+            'driver_id' => $merchantContext['capabilities']->driverId,
+            'driver_contract_version' => $merchantContext['capabilities']->driverContractVersion,
+        ];
+
+        return $verified;
     }
 
     /**
@@ -1001,7 +1020,7 @@ final readonly class PullHostSpiWorker
                 'content_type' => 'application/pdf',
                 'total_size_bytes' => $size,
                 'expected_sha256' => $expectedHexSha256,
-            ], $bytes, $initContext);
+            ], $bytes, $initContext, static fn () => $guardLease(self::MIN_OPERATION_LEASE_SECONDS));
             $storePayload['staged_upload_id'] = $stagedId;
         }
 
@@ -1199,27 +1218,36 @@ final readonly class PullHostSpiWorker
             ? $payload['provider_receipt_id']
             : $intent->providerReceiptId;
 
-        // M6: Ensure sufficient lease remains for multi-request ATOL session (getToken + sell/report).
+        // M5: Ensure sufficient lease remains BEFORE AND BETWEEN multi-request ATOL calls (getToken + sell/report).
         $guardLease(self::MIN_OPERATION_LEASE_SECONDS);
 
-        $outcome = $providerReceiptId !== null
-            ? $this->fiscalDriver->findReceipt(new FiscalLookupRequest(
-                intent: $intent,
-                merchantRevision: $merchantRevision,
-                credentials: $credentials,
-                externalId: $externalId,
-                providerReceiptId: $providerReceiptId,
-                route: $route,
-            ))
-            : $this->fiscalDriver->registerReceipt(new FiscalRegisterRequest(
-                intent: $intent,
-                merchantRevision: $merchantRevision,
-                credentials: $credentials,
-                externalId: $externalId,
-                route: $route,
-                amount: $intent->amount,
-                payloadSnapshot: $intent->payloadSnapshot,
-            ));
+        $invokeFiscal = function () use ($providerReceiptId, $intent, $merchantRevision, $credentials, $externalId, $route): FiscalDriverResult {
+            return $providerReceiptId !== null
+                ? $this->fiscalDriver->findReceipt(new FiscalLookupRequest(
+                    intent: $intent,
+                    merchantRevision: $merchantRevision,
+                    credentials: $credentials,
+                    externalId: $externalId,
+                    providerReceiptId: $providerReceiptId,
+                    route: $route,
+                ))
+                : $this->fiscalDriver->registerReceipt(new FiscalRegisterRequest(
+                    intent: $intent,
+                    merchantRevision: $merchantRevision,
+                    credentials: $credentials,
+                    externalId: $externalId,
+                    route: $route,
+                    amount: $intent->amount,
+                    payloadSnapshot: $intent->payloadSnapshot,
+                ));
+        };
+
+        $outcome = $this->egress !== null
+            ? $this->egress->withBeforeRequestHook(
+                static fn () => $guardLease(self::MIN_OPERATION_LEASE_SECONDS),
+                $invokeFiscal,
+            )
+            : $invokeFiscal();
 
         return $this->validateFiscalOutcome($outcome, $externalId);
     }
@@ -2088,7 +2116,7 @@ final readonly class PullHostSpiWorker
             }
 
             $existingReplay = BilliumRustPaymentFacade::decodeReplayPayload($row->replay_payload ?? []);
-            $existingReplay['verified_dispatch'] = [
+            $verifiedDispatch = [
                 'external_payment_ref' => $result['external_payment_ref'] ?? null,
                 'execution_id' => $result['execution_id'] ?? ($payload['execution_id'] ?? null),
                 'provider_status' => $providerStatus,
@@ -2097,6 +2125,10 @@ final readonly class PullHostSpiWorker
                 'provider_evidence_digest' => $result['provider_evidence_digest'] ?? null,
                 'confirmation_url' => $result['confirmation_url'] ?? null,
             ];
+            if (is_array($result['_merchant_binding'] ?? null)) {
+                $verifiedDispatch['merchant_binding'] = $result['_merchant_binding'];
+            }
+            $existingReplay['verified_dispatch'] = $verifiedDispatch;
             $encodedReplay = json_encode($existingReplay, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
             $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
@@ -2344,15 +2376,16 @@ final readonly class PullHostSpiWorker
             'dispatch_payment', 'render_document', 'fiscalize' => self::MIN_OPERATION_LEASE_SECONDS,
             default => $configured,
         };
-        $desired = max($configured, $boundedOp);
 
-        // Cap below full TTL so a freshly leased task with e.g. 30s TTL doesn't immediately heartbeat unnecessarily.
-        return min($desired, max(1.0, (float) $leaseTtlSeconds - self::LEASE_CLOCK_SKEW_SECONDS - 1.0));
+        // M5: Never silently shrink the required operation budget below MIN_OPERATION_LEASE_SECONDS
+        // when a short lease TTL (e.g. 5s) cannot cover the bounded 15s+ external request.
+        return max($configured, $boundedOp);
     }
 
     /**
-     * M6: Ensure lease is unexpired and has at least `$minRemainingSeconds`; proactively heartbeat
+     * M5: Ensure lease is unexpired and has at least `$minRemainingSeconds`; proactively heartbeat
      * and compute the renewed deadline conservatively from the PRE-REQUEST timestamp (never post-response).
+     * Rejects renewed leases whose remaining duration still cannot cover `$minRemainingSeconds`!
      *
      * @return array{status: string, lease_token: string, deadline: float, problem_code?: ?string}
      */
@@ -2376,8 +2409,8 @@ final readonly class PullHostSpiWorker
             ];
         }
 
-        if ($remaining <= $minRemainingSeconds) {
-            // M6: Record timestamp BEFORE sending heartbeat so server-side expiry is never overestimated!
+        if ($remaining < $minRemainingSeconds) {
+            // M5: Record timestamp BEFORE sending heartbeat so server-side expiry is never overestimated!
             $hbStartedAt = $now;
             try {
                 $hb = $this->heartbeat($sellerRef, $taskId, $leaseToken, $currentEpoch);
@@ -2385,7 +2418,8 @@ final readonly class PullHostSpiWorker
                     ? $hb['lease_token']
                     : $leaseToken;
                 $newDeadline = $this->computeTaskDeadline($hb, $hbStartedAt, $leaseTtlSeconds);
-                if ($newDeadline <= $this->nowSeconds()) {
+                $renewedRemaining = $newDeadline - $this->nowSeconds();
+                if ($renewedRemaining <= 0.0 || $renewedRemaining < $minRemainingSeconds) {
                     return [
                         'status' => 'lease_expired',
                         'lease_token' => $newToken,
@@ -2508,13 +2542,17 @@ final readonly class PullHostSpiWorker
     }
 
     /**
+     * M2: Resolve Files document custody scope (`school` or `ministry` UUID).
+     * Mirrors `DocumentRenderBindingStore::vaultScope()`: central B2B invoices with a valid
+     * `school_scope_id` default their scopeType to `school` when `scopeType` was not explicitly set.
+     *
      * @param array<string, mixed> $terms
      * @return array{0: string, 1: string}
      */
     private static function resolveVaultScope(string $sellerRef, array $terms): array
     {
         $parts = explode(':', $sellerRef, 3);
-        $type = $terms['scopeType'] ?? $terms['scope_type'] ?? null;
+        $type = $terms['scopeType'] ?? $terms['scope_type'] ?? (isset($terms['school_scope_id']) ? 'school' : null);
         $id = $terms['scopeId'] ?? $terms['scope_id'] ?? $terms['school_scope_id'] ?? null;
         if (isset($parts[2]) && in_array($parts[1], ['school', 'ministry'], true)) {
             $type = $parts[1];
@@ -2630,11 +2668,12 @@ final readonly class PullHostSpiWorker
             return $db ?? DB::connection($config->connection);
         };
 
-        $documents = new readonly class($resolveDb, $legacyDocuments) implements LegalDocumentQueries
+        $documents = new readonly class($resolveDb, $config, $legacyDocuments) implements LegalDocumentQueries
         {
             /** @param Closure(): ConnectionInterface $resolveDb */
             public function __construct(
                 private Closure $resolveDb,
+                private EdufyBilliumRustConfig $config,
                 private ?LegalDocumentQueries $legacy,
             ) {}
 
@@ -2655,21 +2694,64 @@ final readonly class PullHostSpiWorker
                     ->where('shadow_only', false)
                     ->get();
 
+                $expectedEpoch = $this->config->authorityEpochFor($scope->sellerRef);
+
                 foreach ($rows as $row) {
+                    // M4: Require durable issuance evidence (issued invoice_ref, non-terminal/issued state,
+                    // committed Rust journal sequence >= 1, matching authority_epoch, and complete frozen snapshots).
+                    $rowState = (string) ($row->state ?? '');
+                    if (in_array($rowState, ['requested', 'failed', 'compensated'], true)) {
+                        continue;
+                    }
+                    if ((int) ($row->authority_epoch ?? 0) !== $expectedEpoch) {
+                        continue;
+                    }
+                    if (!is_string($row->invoice_ref ?? null) || trim($row->invoice_ref) === '' || (int) ($row->min_required_seq ?? 0) < 1) {
+                        continue;
+                    }
+
                     $replay = BilliumRustPaymentFacade::decodeReplayPayload($row->replay_payload ?? []);
                     $candidateLegal = (string) ($replay['legal_document_ref'] ?? ('legal:'.($row->payment_ref ?? '')));
-                    $candidateInvoice = (string) ($row->invoice_ref ?? $replay['invoice_ref'] ?? '');
+                    $candidateInvoice = (string) $row->invoice_ref;
                     if ($candidateLegal !== $legalDocumentRef && $candidateInvoice !== $legalDocumentRef) {
                         continue;
                     }
-                    $totalMinor = (int) ($replay['amount_minor'] ?? 0);
-                    $taxMinor = (int) ($replay['tax_minor'] ?? 0);
-                    $currency = (string) ($replay['currency'] ?? 'RUB');
+
+                    $approvedDigest = is_string($replay['approved_snapshot_digest'] ?? null) ? trim($replay['approved_snapshot_digest']) : '';
                     $sellerSnapshot = is_array($replay['seller_snapshot'] ?? null) ? $replay['seller_snapshot'] : [];
                     $buyerSnapshot = is_array($replay['buyer_snapshot'] ?? null) ? $replay['buyer_snapshot'] : [];
                     $taxSnapshot = is_array($replay['tax_snapshot'] ?? null) ? $replay['tax_snapshot'] : [];
                     $termsSnapshot = is_array($replay['terms_snapshot'] ?? null) ? $replay['terms_snapshot'] : [];
                     $rawLines = is_array($replay['lines'] ?? null) ? $replay['lines'] : [];
+
+                    if ($approvedDigest === ''
+                        || !is_string($sellerSnapshot['taxId'] ?? null) || trim($sellerSnapshot['taxId']) === ''
+                        || !is_string($buyerSnapshot['email'] ?? null) || trim($buyerSnapshot['email']) === ''
+                        || !is_array($taxSnapshot['lines'] ?? null) || $taxSnapshot['lines'] === []
+                        || $rawLines === []
+                    ) {
+                        continue;
+                    }
+
+                    // If a document projection exists for this document, ensure it is not voided or failed.
+                    $docProjTable = $isSqlite ? 'bil_document_projections' : 'commerce.bil_document_projections';
+                    try {
+                        if ($db->getSchemaBuilder()->hasTable($docProjTable)) {
+                            $docProj = $db->table($docProjTable)
+                                ->where('seller_ref', $scope->sellerRef)
+                                ->where('legal_document_ref', $candidateLegal)
+                                ->first();
+                            if ($docProj !== null && in_array((string) ($docProj->status ?? ''), ['voided', 'failed', 'cancelled'], true)) {
+                                continue;
+                            }
+                        }
+                    } catch (Throwable) {
+                        // Optional projection table check.
+                    }
+
+                    $totalMinor = (int) ($replay['amount_minor'] ?? 0);
+                    $taxMinor = (int) ($replay['tax_minor'] ?? 0);
+                    $currency = (string) ($replay['currency'] ?? 'RUB');
                     $linesSnapshot = [];
                     foreach ($rawLines as $idx => $line) {
                         if (!is_array($line)) {
@@ -2690,7 +2772,7 @@ final readonly class PullHostSpiWorker
                         sellerRef: $scope->sellerRef,
                         environment: $scope->environment,
                         documentType: DocumentType::Invoice,
-                        economicRef: $candidateInvoice !== '' ? $candidateInvoice : $legalDocumentRef,
+                        economicRef: $candidateInvoice,
                         documentRevision: 1,
                         seriesRef: 'ru_standard_invoice',
                         periodKey: substr($issuedAt, 0, 4),
@@ -2701,7 +2783,7 @@ final readonly class PullHostSpiWorker
                         finalizationId: 1,
                         basisRevision: 1,
                         basisDigest: (string) ($replay['terms_digest'] ?? hash('sha256', $legalDocumentRef)),
-                        approvedSnapshotDigest: (string) ($replay['approved_snapshot_digest'] ?? hash('sha256', $legalDocumentRef)),
+                        approvedSnapshotDigest: $approvedDigest,
                         currency: $currency,
                         subtotalMinor: max(0, $totalMinor - $taxMinor),
                         taxMinor: $taxMinor,
@@ -2741,11 +2823,12 @@ final readonly class PullHostSpiWorker
             }
         };
 
-        $store = new readonly class($resolveDb, $legacyStore) implements ExecutionStore
+        $store = new readonly class($resolveDb, $config, $legacyStore) implements ExecutionStore
         {
             /** @param Closure(): ConnectionInterface $resolveDb */
             public function __construct(
                 private Closure $resolveDb,
+                private EdufyBilliumRustConfig $config,
                 private ?ExecutionStore $legacy,
             ) {}
 
@@ -2766,31 +2849,90 @@ final readonly class PullHostSpiWorker
                     ->where('payment_ref', $string)
                     ->where('shadow_only', false)
                     ->first();
-                if ($row === null || in_array((string) $row->state, ['requested', 'compensated', 'failed'], true)) {
+                if ($row === null) {
+                    return null;
+                }
+
+                // M4: Require verified execution outcome (`succeeded`), non-empty execution_id,
+                // non-empty external_payment_ref, matching authority_epoch, and verified provider evidence!
+                // Never construct an execution operation from `invoiced` or unexecuted acquisitions.
+                $rowState = (string) ($row->state ?? '');
+                if ($rowState !== 'succeeded') {
+                    return null;
+                }
+                if ((int) ($row->authority_epoch ?? 0) !== $this->config->authorityEpochFor($executionScope->sellerRef)) {
+                    return null;
+                }
+                $executionId = is_string($row->execution_id ?? null) ? trim($row->execution_id) : '';
+                $externalRef = is_string($row->external_payment_ref ?? null) ? trim($row->external_payment_ref) : '';
+                if ($executionId === '' || $externalRef === '') {
                     return null;
                 }
 
                 $replay = BilliumRustPaymentFacade::decodeReplayPayload($row->replay_payload ?? []);
+                $verifiedDispatch = is_array($replay['verified_dispatch'] ?? null) ? $replay['verified_dispatch'] : null;
+                $amountMinor = (int) ($replay['amount_minor'] ?? 0);
+                $currency = (string) ($replay['currency'] ?? '');
+                if ($verifiedDispatch === null
+                    || $amountMinor <= 0
+                    || $currency === ''
+                    || (string) ($verifiedDispatch['execution_id'] ?? '') !== $executionId
+                    || (string) ($verifiedDispatch['external_payment_ref'] ?? '') !== $externalRef
+                    || (string) ($verifiedDispatch['provider_status'] ?? '') !== 'succeeded'
+                    || (int) ($verifiedDispatch['verified_amount_minor'] ?? 0) !== $amountMinor
+                    || (string) ($verifiedDispatch['verified_currency'] ?? '') !== $currency
+                ) {
+                    return null;
+                }
+
+                // M4: Require authentic merchant, capability, and fiscal-plan binding persisted by checkout/dispatch —
+                // NEVER substitute fabricated fallback identifiers!
+                $dispatchBinding = is_array($verifiedDispatch['merchant_binding'] ?? null) ? $verifiedDispatch['merchant_binding'] : [];
+                $merchantRev = is_string($replay['merchant_revision_ref'] ?? null) && trim($replay['merchant_revision_ref']) !== ''
+                    ? trim($replay['merchant_revision_ref'])
+                    : (is_string($dispatchBinding['merchant_revision_ref'] ?? null) ? trim($dispatchBinding['merchant_revision_ref']) : '');
+                $merchantAcc = is_string($replay['merchant_account_ref'] ?? null) && trim($replay['merchant_account_ref']) !== ''
+                    ? trim($replay['merchant_account_ref'])
+                    : (is_string($dispatchBinding['merchant_account_ref'] ?? null) ? trim($dispatchBinding['merchant_account_ref']) : '');
+                $capDigest = is_string($replay['capability_digest'] ?? null) && trim($replay['capability_digest']) !== ''
+                    ? trim($replay['capability_digest'])
+                    : (is_string($dispatchBinding['capability_digest'] ?? null) ? trim($dispatchBinding['capability_digest']) : '');
+                $semanticDigest = is_string($replay['terms_digest'] ?? null) ? trim($replay['terms_digest']) : '';
+
+                if ($merchantRev === '' || $merchantAcc === '' || $capDigest === '' || $semanticDigest === '') {
+                    return null;
+                }
+
+                $driverId = is_string($replay['driver_id'] ?? null) && trim($replay['driver_id']) !== ''
+                    ? trim($replay['driver_id'])
+                    : (is_string($dispatchBinding['driver_id'] ?? null) && trim($dispatchBinding['driver_id']) !== ''
+                        ? trim($dispatchBinding['driver_id'])
+                        : 'atol');
+                $driverContractVersion = is_string($replay['driver_contract_version'] ?? null) && trim($replay['driver_contract_version']) !== ''
+                    ? trim($replay['driver_contract_version'])
+                    : (is_string($dispatchBinding['driver_contract_version'] ?? null) && trim($dispatchBinding['driver_contract_version']) !== ''
+                        ? trim($dispatchBinding['driver_contract_version'])
+                        : 'atol.v5');
+                $executionProfile = is_string($replay['execution_profile'] ?? null) && trim($replay['execution_profile']) !== ''
+                    ? trim($replay['execution_profile'])
+                    : 'remote-billium';
+
                 $kind = (string) ($row->acquisition_kind ?? '') === BilliumRustPaymentFacade::KIND_REFUND
                     ? EffectKind::Refund
                     : EffectKind::Charge;
                 $rootOp = $kind === EffectKind::Refund
                     ? (string) ($replay['original_payment_ref'] ?? $string)
                     : $string;
-                $merchantRev = (string) ($replay['merchant_revision_ref'] ?? 'rev:atol:default');
-                $merchantAcc = (string) ($replay['merchant_account_ref'] ?? ('merchant:'.$executionScope->sellerRef.':atol'));
-                $capDigest = (string) ($replay['capability_digest'] ?? hash('sha256', 'atol.v5:'.$merchantAcc));
-                $semanticDigest = (string) ($replay['terms_digest'] ?? hash('sha256', (string) $row->acquisition_id.':'.$string));
 
                 $binding = new FrozenBinding(
                     scope: $executionScope,
-                    executionProfile: 'remote-billium',
+                    executionProfile: $executionProfile,
                     businessIntentRef: (string) ($replay['intent_ref'] ?? ('intent:'.$string)),
                     rootOperationRef: $rootOp,
                     merchantRevisionRef: $merchantRev,
                     merchantAccountRef: $merchantAcc,
-                    driverId: 'atol',
-                    driverContractVersion: 'atol.v5',
+                    driverId: $driverId,
+                    driverContractVersion: $driverContractVersion,
                     capabilityDigest: $capDigest,
                     semanticDigest: $semanticDigest,
                     canonicalizationVersion: 'jcs.v1',
@@ -2804,9 +2946,9 @@ final readonly class PullHostSpiWorker
                     rootOperationRef: $rootOp,
                     kind: $kind,
                     binding: $binding,
-                    requested: new Money((int) ($replay['amount_minor'] ?? 0), Currency::of((string) ($replay['currency'] ?? 'RUB'))),
+                    requested: new Money($amountMinor, Currency::of($currency)),
                     revision: (int) ($row->version ?? 1),
-                    state: (string) $row->state,
+                    state: $rowState,
                     economicDigest: $semanticDigest,
                     authorizationRef: null,
                     createdAt: new DateTimeImmutable((string) ($replay['placed_at'] ?? $row->created_at ?? 'now'), new DateTimeZone('UTC')),

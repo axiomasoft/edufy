@@ -144,7 +144,12 @@ final class BilliumRustFacadeSagaTest extends TestCase
             execution: new ExecutionTaskClient($transport),
             recovery: new ReceiptRecoveryClient($transport),
             config: $config,
-            sellerResolver: static fn (): array => ['seller_ref' => 'seller:school:A', 'authority_epoch' => 4, 'billing_account_ref' => 'acc:1'],
+            sellerResolver: static fn (): array => [
+                'seller_ref' => 'seller:school:A',
+                'authority_epoch' => 4,
+                'billing_account_ref' => 'acc:1',
+                'seller_snapshot' => ['legalName' => 'OOO School A', 'taxId' => '7701234567', 'taxRegime' => 'osno'],
+            ],
             db: $db,
         );
 
@@ -163,7 +168,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
         self::assertMatchesRegularExpression('/\Asha256:[0-9a-f]{64}\z/', $composite['recordObligation']['termsDigest']);
         self::assertCount(1, $composite['createInvoice']['lines']);
         self::assertSame('debt:pay-1', $composite['createInvoice']['lines'][0]['obligationRef']);
-        self::assertSame('25000', $composite['createInvoice']['lines'][0]['taxMinor']);
+        self::assertSame('27049', $composite['createInvoice']['lines'][0]['taxMinor']);
         self::assertSame('invoice:pay-1', $composite['createInvoice']['invoiceRef']);
         self::assertSame('invoice:pay-1', $composite['issueInvoice']['invoiceRef']);
         self::assertSame(1, $composite['issueInvoice']['expectedRevision']);
@@ -212,7 +217,12 @@ final class BilliumRustFacadeSagaTest extends TestCase
             execution: new ExecutionTaskClient($transport),
             recovery: new ReceiptRecoveryClient($transport),
             config: new EdufyBilliumRustConfig(engine: EdufyBilliumRustConfig::ENGINE_RUST),
-            sellerResolver: static fn (): array => ['seller_ref' => 'seller:school:A', 'authority_epoch' => 1, 'billing_account_ref' => 'acc:1'],
+            sellerResolver: static fn (): array => [
+                'seller_ref' => 'seller:school:A',
+                'authority_epoch' => 1,
+                'billing_account_ref' => 'acc:1',
+                'seller_snapshot' => ['legalName' => 'OOO School A', 'taxId' => '7701234567', 'taxRegime' => 'osno'],
+            ],
             db: $db,
         );
 
@@ -304,7 +314,12 @@ final class BilliumRustFacadeSagaTest extends TestCase
             execution: new ExecutionTaskClient($transport),
             recovery: new ReceiptRecoveryClient($transport),
             config: $config,
-            sellerResolver: static fn (): array => ['seller_ref' => 'seller:school:A', 'authority_epoch' => 5, 'billing_account_ref' => 'acc:5'],
+            sellerResolver: static fn (): array => [
+                'seller_ref' => 'seller:school:A',
+                'authority_epoch' => 5,
+                'billing_account_ref' => 'acc:5',
+                'seller_snapshot' => ['legalName' => 'OOO School A', 'taxId' => '7701234567', 'taxRegime' => 'osno'],
+            ],
             db: $db,
         );
 
@@ -403,6 +418,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
                     'seller_ref' => $activeSchool,
                     'authority_epoch' => $config->authorityEpochFor($activeSchool),
                     'billing_account_ref' => 'acc:'.$activeSchool,
+                    'seller_snapshot' => ['legalName' => 'OOO '.$activeSchool, 'taxId' => '7701234567', 'taxRegime' => 'osno'],
                 ];
             },
             db: $db,
@@ -479,7 +495,12 @@ final class BilliumRustFacadeSagaTest extends TestCase
             execution: new ExecutionTaskClient($transport),
             recovery: new ReceiptRecoveryClient($transport),
             config: new EdufyBilliumRustConfig(engine: EdufyBilliumRustConfig::ENGINE_RUST),
-            sellerResolver: static fn (): array => ['seller_ref' => 'seller:school:A', 'authority_epoch' => 1, 'billing_account_ref' => 'acc:race'],
+            sellerResolver: static fn (): array => [
+                'seller_ref' => 'seller:school:A',
+                'authority_epoch' => 1,
+                'billing_account_ref' => 'acc:race',
+                'seller_snapshot' => ['legalName' => 'OOO School A', 'taxId' => '7701234567', 'taxRegime' => 'osno'],
+            ],
             db: $db,
         );
 
@@ -530,7 +551,12 @@ final class BilliumRustFacadeSagaTest extends TestCase
             execution: new ExecutionTaskClient($transport),
             recovery: new ReceiptRecoveryClient($transport),
             config: $config,
-            sellerResolver: static fn (): array => ['seller_ref' => 'seller:school:A', 'authority_epoch' => 2, 'billing_account_ref' => 'acc:b2b'],
+            sellerResolver: static fn (): array => [
+                'seller_ref' => 'seller:school:A',
+                'authority_epoch' => 2,
+                'billing_account_ref' => 'acc:b2b',
+                'seller_snapshot' => ['legalName' => 'OOO School A', 'taxId' => '7701234567', 'taxRegime' => 'osno'],
+            ],
             db: $db,
         );
 
@@ -742,13 +768,18 @@ final class BilliumRustFacadeSagaTest extends TestCase
         $http = new Factory;
         $called = [];
 
-        $http->fake(function ($request) use ($serverPair, &$called) {
+        $acqId = BilliumRustPaymentFacade::acquisitionIdFor('seller:school:A', 'pay-comp');
+        $invoiceKey = BilliumRustPaymentFacade::commandKey($acqId, BilliumRustPaymentFacade::STEP_INVOICE);
+
+        $http->fake(function ($request) use ($serverPair, &$called, $invoiceKey) {
             $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
             $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
             if (($body['query'] ?? null) === 'findCommandReceipt') {
                 return $this->signedJson($serverPair, [
                     'seller_ref' => $envelope['seller_ref'],
-                    'receipt' => ['invoiceRef' => 'invoice:pay-comp', 'journal_seq' => 30],
+                    'receipt' => ($body['commandKey'] ?? null) === $invoiceKey
+                        ? ['invoiceRef' => 'invoice:pay-comp', 'journal_seq' => 30]
+                        : null,
                 ]);
             }
             if (($body['query'] ?? null) === 'listByCausation') {
@@ -782,7 +813,6 @@ final class BilliumRustFacadeSagaTest extends TestCase
             },
         );
 
-        $acqId = BilliumRustPaymentFacade::acquisitionIdFor('seller:school:A', 'pay-comp');
         $result = $reconciler->reconcileOne([
             'acquisition_id' => $acqId,
             'seller_ref' => 'seller:school:A',
@@ -872,6 +902,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
                 'seller_ref' => 'seller:school:A',
                 'authority_epoch' => 1,
                 'billing_account_ref' => 'acc:school:A',
+                'seller_snapshot' => ['legalName' => 'OOO School A', 'taxId' => '7701234567', 'taxRegime' => 'osno'],
             ],
             db: $db,
         );
@@ -884,12 +915,17 @@ final class BilliumRustFacadeSagaTest extends TestCase
             self::assertSame('operation_denied', $e->problemCode);
         }
 
-        // B1: Attempted compensation (`issueCreditNote`); when that also returned 403, transitioned to `failed` (NOT `unknown`!).
+        // B1: Attempted compensation (`issueCreditNote`); when that also returned 403, transitioned to `failed` (NOT `unknown`!)
+        // AND retained recoverable `compensation_evidence` in replay_payload!
         self::assertSame(['issueInvoiceForObligation', 'declareSettlementIntent', 'issueCreditNote'], $ops);
         $row = $db->table('bil_acquisitions')->where('payment_ref', 'pay-rej')->first();
         self::assertSame('failed', $row->state);
         self::assertSame(11, (int) $row->min_required_seq);
         self::assertNull($row->execution_id);
+        $rejReplay = BilliumRustPaymentFacade::decodeReplayPayload($row->replay_payload);
+        self::assertSame('rejected_requires_compensation', $rejReplay['compensation_evidence']['status'] ?? null);
+        self::assertTrue($rejReplay['compensation_evidence']['requires_compensation'] ?? false);
+        self::assertSame('operation_denied', $rejReplay['compensation_evidence']['rejection_code'] ?? null);
 
         // Reconciler MUST NOT select `failed` rows or resubmit unsupported commands infinitely.
         $reconciler = new AcquisitionSagaReconciler(
@@ -926,13 +962,13 @@ final class BilliumRustFacadeSagaTest extends TestCase
 
         $transport = $this->makeTransport($http, $serverPair);
         $config = new EdufyBilliumRustConfig(
-            defaultSellerRef: 'seller:platform:central',
             sellerEpochs: [
-                'seller:platform:central' => 1,
+                'seller:edufy_platform' => 1,
                 'seller:school:11111111-1111-4111-8111-111111111111' => 2,
                 'seller:school:22222222-2222-4222-8222-222222222222' => 3,
             ],
         );
+        self::assertSame('seller:edufy_platform', $config->defaultSellerRef);
 
         // 1. Null TenantRuntime MUST throw ScopeRequired (NEVER fall back to seller:platform:central!).
         $facadeNoTenant = new BilliumRustPaymentFacade(
@@ -967,11 +1003,11 @@ final class BilliumRustFacadeSagaTest extends TestCase
             self::assertSame([], $seenSellers);
         }
 
-        // 3. Explicit central frame -> resolves to seller:platform:central.
+        // 3. Explicit central frame -> resolves to default authenticated central seller (`seller:edufy_platform`).
         $runtime->run(Selection::central(new ProfileRef('laravel-scoped', 1)), new Purpose('billing:test'), function () use ($facade): void {
             self::assertNull($facade->findPaymentByReference('pay-central'));
         });
-        self::assertContains('seller:platform:central', $seenSellers);
+        self::assertContains('seller:edufy_platform', $seenSellers);
 
         // 4. Consecutive active school frames -> isolated sellers with zero leakage!
         $seenSellers = [];
@@ -1031,6 +1067,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
                 'seller_ref' => 'seller:school:A',
                 'authority_epoch' => 1,
                 'billing_account_ref' => 'acc:school:A',
+                'seller_snapshot' => ['legalName' => 'OOO School A', 'taxId' => '7701234567', 'taxRegime' => 'osno'],
             ],
             db: $db,
         );
@@ -1050,7 +1087,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
             'min_required_seq' => 20,
             'replay_payload' => json_encode([
                 'amount_minor' => 150000,
-                'tax_minor' => 25000,
+                'tax_minor' => 27049,
                 'currency' => 'RUB',
             ], JSON_THROW_ON_ERROR),
             'created_at' => '2026-12-14 10:00:00+00',
@@ -1066,13 +1103,13 @@ final class BilliumRustFacadeSagaTest extends TestCase
                 paymentReference: 'pay-already-comp',
                 orderRef: 'ord-comp',
                 orderNumber: 'ORD-001',
-                amountMinor: 99900,
+                amountMinor: 122000,
                 currency: 'RUB',
                 customerRef: 'school:11111111-1111-4111-8111-111111111111',
                 placedAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
                 customerEmail: 'billing@school.test',
-                taxMinor: 0,
-                lines: [['id' => 'l1', 'component' => 'sub', 'name' => 'Plan', 'quantity' => 1, 'total' => 99900, 'tax' => 0]],
+                taxMinor: 22000,
+                lines: [['id' => 'l1', 'component' => 'sub', 'name' => 'Plan', 'quantity' => 1, 'total' => 122000, 'tax' => 22000]],
             ));
             self::fail('Expected DomainException on mutated duplicate amount_minor.');
         } catch (DomainException $e) {
@@ -1382,6 +1419,608 @@ final class BilliumRustFacadeSagaTest extends TestCase
         self::assertNull($facade->findPaymentByReference('pay-shadow-row'));
     }
 
+    public function test_b3_lost_credit_note_response_never_admits_payment_and_recovers_to_compensated(): void
+    {
+        $db = $this->createSqliteDb();
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x3b", 32));
+        $seller = 'seller:school:A';
+        $acqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-lost-cn');
+        $invoiceKey = BilliumRustPaymentFacade::commandKey($acqId, BilliumRustPaymentFacade::STEP_INVOICE);
+        $creditNoteKey = BilliumRustPaymentFacade::commandKey($acqId, BilliumRustPaymentFacade::STEP_COMPENSATE_CREDIT_NOTE);
+
+        $committedReceipts = [];
+        $initialOps = [];
+        $recoveryOps = [];
+        $phase = 'initial';
+
+        $http = new Factory;
+        $http->fake(function ($request) use ($serverPair, &$committedReceipts, &$initialOps, &$recoveryOps, &$phase, $invoiceKey, $creditNoteKey) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $op = $body['command']['operation'] ?? null;
+            $query = $body['query'] ?? null;
+
+            if ($op !== null) {
+                if ($phase === 'initial') {
+                    $initialOps[] = $op;
+                } else {
+                    $recoveryOps[] = $op;
+                }
+            }
+
+            if ($op === 'issueInvoiceForObligation') {
+                $receipt = ['invoiceRef' => 'invoice:pay-lost-cn', 'journal_seq' => 41, 'operation' => 'issueInvoiceForObligation'];
+                $committedReceipts[$invoiceKey] = $receipt;
+
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '41',
+                    'receipt' => $receipt,
+                ]);
+            }
+            if ($op === 'declareSettlementIntent') {
+                return $this->signedJson(
+                    $serverPair,
+                    [
+                        'code' => 'business_rule_rejected',
+                        'title' => 'Settlement rejected',
+                        'detail' => 'Rejected',
+                        'status' => 422,
+                        'retryable' => false,
+                        'sameKey' => false,
+                    ],
+                    status: 422,
+                    contentType: 'application/problem+json',
+                );
+            }
+            if ($op === 'issueCreditNote') {
+                // Credit note commits remotely in Rust, then response is lost on the wire!
+                $committedReceipts[$creditNoteKey] = [
+                    'operation' => 'issueCreditNote',
+                    'creditNoteRef' => 'cn:'.$envelope['causation_ref'],
+                    'invoiceRef' => 'invoice:pay-lost-cn',
+                    'journal_seq' => 42,
+                ];
+                throw new ConnectionException('Simulated lost credit-note response');
+            }
+            if ($op === 'dispatchPayment') {
+                self::fail('B3 VIOLATION: dispatchPayment MUST NEVER be submitted after credit note!');
+            }
+            if ($query === 'findCommandReceipt') {
+                $key = (string) ($body['commandKey'] ?? '');
+
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'receipt' => $committedReceipts[$key] ?? null,
+                ]);
+            }
+            if ($query === 'listByCausation') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'receipts' => array_values($committedReceipts),
+                ]);
+            }
+
+            self::fail('Unexpected request: '.$request->body());
+        })->preventStrayRequests();
+
+        $transport = $this->makeTransport($http, $serverPair);
+        $config = new EdufyBilliumRustConfig(engine: EdufyBilliumRustConfig::ENGINE_RUST, sellerEpochs: [$seller => 2]);
+        $facade = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: $config,
+            sellerResolver: static fn (): array => [
+                'seller_ref' => $seller,
+                'authority_epoch' => 2,
+                'billing_account_ref' => 'acc:lost-cn',
+                'seller_snapshot' => ['legalName' => 'OOO School A', 'taxId' => '7701234567', 'taxRegime' => 'osno'],
+            ],
+            db: $db,
+        );
+
+        try {
+            $facade->initiateAcquiringPayment($this->sampleRequest('pay-lost-cn', 'ord-lost-cn'));
+            self::fail('Expected ProblemException on deterministic 422 rejection.');
+        } catch (ProblemException $e) {
+            self::assertSame(422, $e->status);
+        }
+
+        self::assertSame(['issueInvoiceForObligation', 'declareSettlementIntent', 'issueCreditNote'], $initialOps);
+        $afterInitial = $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
+        self::assertSame('unknown', $afterInitial->state);
+        $replayAfter = BilliumRustPaymentFacade::decodeReplayPayload($afterInitial->replay_payload);
+        self::assertIsArray($replayAfter['compensation_intent'] ?? null);
+        self::assertSame($creditNoteKey, $replayAfter['compensation_intent']['command_keys']['credit_note'] ?? null);
+
+        // Now run ordinary forward-default reconciliation (`reconcilePending`, compensate=false).
+        $phase = 'recovery';
+        $reconciler = new AcquisitionSagaReconciler(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: $config,
+            db: $db,
+        );
+        $summary = $reconciler->reconcilePending($seller);
+        self::assertSame(0, $summary['advanced']);
+        self::assertSame(1, $summary['compensated']);
+        self::assertSame([], $recoveryOps, 'Already-committed remote credit note must recover with zero forward or duplicate commands');
+
+        $final = $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
+        self::assertSame('compensated', $final->state);
+        self::assertNull($final->execution_id);
+        self::assertSame(42, (int) $final->min_required_seq);
+    }
+
+    public function test_m1_competing_compensation_during_reconciliation_prevents_dispatch_payment(): void
+    {
+        $db = $this->createSqliteDb();
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x3c", 32));
+        $seller = 'seller:school:A';
+        $acqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-rec-race');
+        $invoiceKey = BilliumRustPaymentFacade::commandKey($acqId, BilliumRustPaymentFacade::STEP_INVOICE);
+
+        $db->table('bil_acquisitions')->insert([
+            'acquisition_id' => $acqId,
+            'seller_ref' => $seller,
+            'authority_epoch' => 3,
+            'acquisition_kind' => 'acquiring',
+            'shadow_only' => 0,
+            'order_ref' => 'ord-rec-race',
+            'payment_ref' => 'pay-rec-race',
+            'state' => 'unknown',
+            'version' => 2,
+            'min_required_seq' => 30,
+            'invoice_ref' => 'invoice:pay-rec-race',
+            'replay_payload' => json_encode([
+                'acquisition_id' => $acqId,
+                'acquisition_kind' => 'acquiring',
+                'seller_ref' => $seller,
+                'authority_epoch' => 3,
+                'billing_account_ref' => 'acc:rec-race',
+                'customer_ref' => 'school:11111111-1111-4111-8111-111111111111',
+                'order_ref' => 'ord-rec-race',
+                'payment_ref' => 'pay-rec-race',
+                'obligation_ref' => 'debt:pay-rec-race',
+                'invoice_ref' => 'invoice:pay-rec-race',
+                'intent_ref' => 'intent:pay-rec-race',
+                'execution_id' => BilliumRustPaymentFacade::executionIdFor($acqId, 'pay-rec-race'),
+                'provider' => 'yookassa',
+                'component_ref' => 'subscription.base',
+                'currency' => 'RUB',
+                'amount_minor' => 150000,
+                'tax_minor' => 27049,
+                'terms_digest' => 'sha256:'.hash('sha256', 'terms:pay-rec-race'),
+                'shadow_only' => false,
+            ], JSON_THROW_ON_ERROR),
+            'created_at' => '2026-12-14 10:00:00+00',
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+
+        $calledOps = [];
+        $http = new Factory;
+        $http->fake(function ($request) use ($serverPair, $db, $acqId, $invoiceKey, &$calledOps) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $op = $body['command']['operation'] ?? null;
+            $query = $body['query'] ?? null;
+
+            if ($query === 'findCommandReceipt') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'receipt' => ($body['commandKey'] ?? null) === $invoiceKey
+                        ? ['invoiceRef' => 'invoice:pay-rec-race', 'journal_seq' => 30]
+                        : null,
+                ]);
+            }
+            if ($query === 'listByCausation') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'receipts' => [['invoiceRef' => 'invoice:pay-rec-race', 'journal_seq' => 30]],
+                ]);
+            }
+
+            $calledOps[] = $op;
+            if ($op === 'declareSettlementIntent') {
+                // Simulate a competing writer winning with `compensated` while Step 2 is in flight!
+                $db->table('bil_acquisitions')
+                    ->where('acquisition_id', $acqId)
+                    ->update([
+                        'state' => 'compensated',
+                        'version' => 9,
+                        'min_required_seq' => 45,
+                    ]);
+
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '31',
+                    'receipt' => ['businessIntentRef' => 'intent:pay-rec-race', 'journal_seq' => 31],
+                ]);
+            }
+            if ($op === 'dispatchPayment') {
+                self::fail('M1 VIOLATION: dispatchPayment MUST NOT execute after competing compensated transition!');
+            }
+
+            self::fail('Unexpected request: '.$request->body());
+        })->preventStrayRequests();
+
+        $transport = $this->makeTransport($http, $serverPair);
+        $reconciler = new AcquisitionSagaReconciler(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: new EdufyBilliumRustConfig(sellerEpochs: [$seller => 3]),
+            db: $db,
+        );
+
+        $row = (array) $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
+        $result = $reconciler->reconcileOne($row);
+
+        self::assertSame('compensated', $result['outcome']);
+        self::assertSame(['declareSettlementIntent'], $calledOps);
+        $after = $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
+        self::assertSame('compensated', $after->state);
+        self::assertSame(9, (int) $after->version);
+        self::assertNull($after->execution_id);
+    }
+
+    public function test_m2_central_b2b_invoice_persists_platform_seller_snapshot_and_school_custody_scope(): void
+    {
+        $db = $this->createSqliteDb();
+        $platformUuid = '99999999-9999-4999-8999-999999999999';
+        $schoolUuid = '11111111-1111-4111-8111-111111111111';
+        $this->seedBillingProfile($db, $platformUuid, 'platform_seller', 'acct:platform_seller:'.$platformUuid, 'osno', 'OOO Edufy Platform', '7709998887');
+        $this->seedBillingProfile($db, $schoolUuid, 'school', 'billing_account:'.$schoolUuid, 'osno', 'MBOU School #42', '7701234567');
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x3d", 32));
+        $http = new Factory;
+        $capturedInput = null;
+        $http->fake(function ($request) use ($serverPair, &$capturedInput) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $capturedInput = $body['command']['input'];
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => '75',
+                'receipt' => ['invoiceRef' => 'invoice:b2b-central-1', 'invoiceNo' => '75', 'status' => 'issued'],
+            ]);
+        })->preventStrayRequests();
+
+        $runtime = $this->makeTenantRuntime(ContextState::missing());
+        $transport = $this->makeTransport($http, $serverPair);
+        $facade = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: new EdufyBilliumRustConfig(
+                engine: EdufyBilliumRustConfig::ENGINE_RUST,
+                sellerEpochs: ['seller:edufy_platform' => 1],
+            ),
+            tenant: $runtime,
+            db: $db,
+        );
+
+        $runtime->run(
+            Selection::central(new ProfileRef('laravel-scoped', 1)),
+            new Purpose('billing:test'),
+            fn () => $facade->issueB2bInvoice($this->sampleRequest('b2b-central-1', 'ord-b2b-central')),
+        );
+
+        self::assertIsArray($capturedInput);
+        $snap = $capturedInput['createInvoice']['snapshot'];
+        self::assertSame('OOO Edufy Platform', $snap['sellerSnapshot']['legalName'] ?? null);
+        self::assertSame('7709998887', $snap['sellerSnapshot']['taxId'] ?? null);
+        self::assertSame('school', $snap['termsSnapshot']['scopeType'] ?? null);
+        self::assertSame($schoolUuid, $snap['termsSnapshot']['scopeId'] ?? null);
+        self::assertSame($schoolUuid, $snap['termsSnapshot']['school_scope_id'] ?? null);
+    }
+
+    public function test_m3_authoritative_tax_snapshots_match_russian_tax_calculator_and_reject_mismatches(): void
+    {
+        $db = $this->createSqliteDb();
+        $schoolOsno = '11111111-1111-4111-8111-111111111111';
+        $schoolUsn = '22222222-2222-4222-8222-222222222222';
+        $schoolNpd = '33333333-3333-4333-8333-333333333333';
+        $this->seedBillingProfile($db, $schoolOsno, 'school', 'billing_account:'.$schoolOsno, 'osno');
+        $this->seedBillingProfile($db, $schoolUsn, 'school', 'billing_account:'.$schoolUsn, 'usn_6');
+        $this->seedBillingProfile($db, $schoolNpd, 'school', 'billing_account:'.$schoolNpd, 'npd');
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x3e", 32));
+        $capturedSnapshots = [];
+        $http = new Factory;
+        $http->fake(function ($request) use ($serverPair, &$capturedSnapshots) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            if (($body['command']['operation'] ?? null) === 'issueInvoiceForObligation') {
+                $capturedSnapshots[$body['command']['input']['createInvoice']['invoiceRef']] = $body['command']['input']['createInvoice']['snapshot']['taxSnapshot'];
+            }
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => '80',
+                'receipt' => ['invoiceRef' => $body['command']['input']['createInvoice']['invoiceRef'] ?? 'inv', 'status' => 'issued'],
+            ]);
+        })->preventStrayRequests();
+
+        $transport = $this->makeTransport($http, $serverPair);
+        $config = new EdufyBilliumRustConfig(engine: EdufyBilliumRustConfig::ENGINE_RUST);
+
+        // 1. Standard Dec 2026 service line (net=10000, tax=2200, gross=12200) -> MUST freeze RU_VAT_22 & ru-tax-2026!
+        $facadeOsno = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: $config,
+            sellerResolver: static fn (): array => [
+                'seller_ref' => 'seller:school:'.$schoolOsno,
+                'authority_epoch' => 1,
+                'billing_account_ref' => 'billing_account:'.$schoolOsno,
+            ],
+            db: $db,
+        );
+        $facadeOsno->issueB2bInvoice(new CheckoutPaymentRequest(
+            paymentReference: 'pay-tax-2026',
+            orderRef: 'ord-tax-2026',
+            orderNumber: 'ORD-T1',
+            amountMinor: 12200,
+            currency: 'RUB',
+            customerRef: 'school:'.$schoolOsno,
+            placedAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
+            customerEmail: 'b@school.test',
+            taxMinor: 2200,
+            lines: [['id' => 'l1', 'component' => 'subscription.base', 'name' => 'Service', 'quantity' => 1, 'total' => 12200, 'tax' => 2200]],
+        ));
+        self::assertSame('ru-tax-2026', $capturedSnapshots['invoice:pay-tax-2026']['taxPolicyVersion']);
+        self::assertSame('RU_VAT_22', $capturedSnapshots['invoice:pay-tax-2026']['lines'][0]['taxCode']);
+        self::assertSame('0.2200', $capturedSnapshots['invoice:pay-tax-2026']['lines'][0]['rateDecimal']);
+
+        // 2. Non-educational USN Art. 145 exemption -> MUST freeze RU_EXEMPT_USN_ART_145 (NEVER RU_EXEMPT_EDU_ART_149_2_14)!
+        $facadeUsn = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: $config,
+            sellerResolver: static fn (): array => [
+                'seller_ref' => 'seller:school:'.$schoolUsn,
+                'authority_epoch' => 1,
+                'billing_account_ref' => 'billing_account:'.$schoolUsn,
+                'seller_snapshot' => [
+                    'legalName' => 'OOO USN School',
+                    'taxId' => '7702223334',
+                    'taxRegime' => 'usn_6',
+                    'vatPayerStatus' => 'exempt',
+                    'exemptionGround' => 'usn_art_145_exempt',
+                ],
+            ],
+            db: $db,
+        );
+        $facadeUsn->issueB2bInvoice(new CheckoutPaymentRequest(
+            paymentReference: 'pay-tax-usn',
+            orderRef: 'ord-tax-usn',
+            orderNumber: 'ORD-T2',
+            amountMinor: 10000,
+            currency: 'RUB',
+            customerRef: 'school:'.$schoolUsn,
+            placedAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
+            customerEmail: 'b@school.test',
+            taxMinor: 0,
+            lines: [['id' => 'l1', 'component' => 'subscription.base', 'name' => 'Service', 'quantity' => 1, 'total' => 10000, 'tax' => 0]],
+        ));
+        self::assertSame('RU_EXEMPT_USN_ART_145', $capturedSnapshots['invoice:pay-tax-usn']['lines'][0]['taxCode']);
+        self::assertSame('Без НДС (ст. 145 НК РФ)', $capturedSnapshots['invoice:pay-tax-usn']['noTaxReason']);
+
+        // 3. NPD seller -> RU_EXEMPT_NPD_422_FZ; zero-rated export on OSNO -> RU_VAT_0.
+        $facadeNpd = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: $config,
+            sellerResolver: static fn (): array => [
+                'seller_ref' => 'seller:school:'.$schoolNpd,
+                'authority_epoch' => 1,
+                'billing_account_ref' => 'billing_account:'.$schoolNpd,
+            ],
+            db: $db,
+        );
+        $facadeNpd->issueB2bInvoice(new CheckoutPaymentRequest(
+            paymentReference: 'pay-tax-npd',
+            orderRef: 'ord-tax-npd',
+            orderNumber: 'ORD-T3',
+            amountMinor: 5000,
+            currency: 'RUB',
+            customerRef: 'school:'.$schoolNpd,
+            placedAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
+            customerEmail: 'b@school.test',
+            taxMinor: 0,
+            lines: [['id' => 'l1', 'component' => 'tutoring.session', 'name' => 'Session', 'quantity' => 1, 'total' => 5000, 'tax' => 0]],
+        ));
+        self::assertSame('RU_EXEMPT_NPD_422_FZ', $capturedSnapshots['invoice:pay-tax-npd']['lines'][0]['taxCode']);
+
+        // 4. Stale 20% VAT quote in Dec 2026 (net=10000, tax=2000 instead of 2200) -> MUST be rejected BEFORE Step 0!
+        try {
+            $facadeOsno->issueB2bInvoice(new CheckoutPaymentRequest(
+                paymentReference: 'pay-tax-bad-20',
+                orderRef: 'ord-tax-bad-20',
+                orderNumber: 'ORD-T4',
+                amountMinor: 12000,
+                currency: 'RUB',
+                customerRef: 'school:'.$schoolOsno,
+                placedAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
+                customerEmail: 'b@school.test',
+                taxMinor: 2000,
+                lines: [['id' => 'l1', 'component' => 'subscription.base', 'name' => 'Service', 'quantity' => 1, 'total' => 12000, 'tax' => 2000]],
+            ));
+            self::fail('Expected DomainException when 2026 tax quote uses stale 20% VAT.');
+        } catch (DomainException $e) {
+            self::assertStringContainsString('Invoice tax snapshot differs from the accepted quote', $e->getMessage());
+        }
+        self::assertNull($db->table('bil_acquisitions')->where('payment_ref', 'pay-tax-bad-20')->first());
+
+        // 5. Unverified zero-tax quote on standard OSNO seller -> MUST be rejected BEFORE Step 0!
+        try {
+            $facadeOsno->issueB2bInvoice(new CheckoutPaymentRequest(
+                paymentReference: 'pay-tax-unverified-zero',
+                orderRef: 'ord-tax-unverified-zero',
+                orderNumber: 'ORD-T5',
+                amountMinor: 10000,
+                currency: 'RUB',
+                customerRef: 'school:'.$schoolOsno,
+                placedAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
+                customerEmail: 'b@school.test',
+                taxMinor: 0,
+                lines: [['id' => 'l1', 'component' => 'subscription.base', 'name' => 'Service', 'quantity' => 1, 'total' => 10000, 'tax' => 0]],
+            ));
+            self::fail('Expected DomainException when OSNO seller submits unexempt zero-tax line.');
+        } catch (DomainException $e) {
+            self::assertStringContainsString('Invoice tax snapshot differs from the accepted quote', $e->getMessage());
+        }
+        self::assertNull($db->table('bil_acquisitions')->where('payment_ref', 'pay-tax-unverified-zero')->first());
+    }
+
+    public function test_m6_projection_ahead_of_cursor_and_duplicate_refund_under_halted_cursor_block_positive_confirmation(): void
+    {
+        $db = $this->createSqliteDb();
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x3f", 32));
+        $http = new Factory;
+        $http->fake(function ($request) use ($serverPair) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            if (($body['query'] ?? null) === 'findCommandReceipt') {
+                return $this->signedJson($serverPair, ['seller_ref' => $envelope['seller_ref'], 'receipt' => null]);
+            }
+
+            return $this->signedJson($serverPair, ['seller_ref' => $envelope['seller_ref'], 'receipts' => []]);
+        })->preventStrayRequests();
+
+        $seller = 'seller:school:A';
+        $transport = $this->makeTransport($http, $serverPair);
+        $facade = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: new EdufyBilliumRustConfig(engine: EdufyBilliumRustConfig::ENGINE_RUST, sellerEpochs: [$seller => 5]),
+            sellerResolver: static fn (): array => ['seller_ref' => $seller, 'authority_epoch' => 5],
+            db: $db,
+        );
+
+        // Probe 1 (M6): saga.state=succeeded, min_required_seq=55, cursor.applied_seq=60, projection.source_seq=65,
+        // projection.execution_state=canceled, verified_dispatch.verified_amount_minor=150000 -> MUST return pending!
+        $payAcqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-proj-ahead');
+        $db->table('bil_acquisitions')->insert([
+            'acquisition_id' => $payAcqId,
+            'seller_ref' => $seller,
+            'authority_epoch' => 5,
+            'acquisition_kind' => 'acquiring',
+            'shadow_only' => 0,
+            'order_ref' => 'ord-ahead',
+            'payment_ref' => 'pay-proj-ahead',
+            'state' => 'succeeded',
+            'version' => 4,
+            'min_required_seq' => 55,
+            'invoice_ref' => 'invoice:pay-proj-ahead',
+            'execution_id' => BilliumRustPaymentFacade::executionIdFor($payAcqId, 'pay-proj-ahead'),
+            'external_payment_ref' => 'yk_ahead_1',
+            'replay_payload' => json_encode([
+                'currency' => 'RUB',
+                'amount_minor' => 150000,
+                'verified_dispatch' => [
+                    'external_payment_ref' => 'yk_ahead_1',
+                    'execution_id' => BilliumRustPaymentFacade::executionIdFor($payAcqId, 'pay-proj-ahead'),
+                    'provider_status' => 'succeeded',
+                    'verified_amount_minor' => 150000,
+                    'verified_currency' => 'RUB',
+                ],
+            ], JSON_THROW_ON_ERROR),
+            'created_at' => '2026-12-14 10:00:00+00',
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+        $db->table('bil_projection_cursors')->insert([
+            'seller_ref' => $seller,
+            'applied_seq' => 60,
+            'halted_gap' => 0,
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+        $db->table('bil_payment_reconcile_projections')->insert([
+            'seller_ref' => $seller,
+            'operation_ref' => 'pay-proj-ahead',
+            'billing_account_ref' => 'acc:1',
+            'invoice_ref' => 'invoice:pay-proj-ahead',
+            'currency' => 'RUB',
+            'captured_minor' => 0,
+            'refunded_minor' => 0,
+            'allocated_minor' => 0,
+            'observed_state' => 'canceled',
+            'execution_state' => 'canceled',
+            'has_open_discrepancy' => 0,
+            'source_seq' => 65,
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+
+        $status = $facade->findPaymentByReference('pay-proj-ahead');
+        self::assertSame('pending', $status?->status);
+        self::assertNull($status?->capturedMinor);
+
+        // Probe 2 (M6): cursor.halted_gap=true with succeeded refund -> BOTH findRefundByReference() AND duplicate
+        // initiateRefund() MUST return pending (NEVER succeeded)!
+        $db->table('bil_projection_cursors')->where('seller_ref', $seller)->update(['halted_gap' => 1]);
+        $refRef = 'ref-halted-1';
+        $refAcqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, $refRef);
+        $db->table('trf_grant_freezes')->insert([
+            'id' => 'frz-halted-1',
+            'space_id' => null,
+            'amount_minor' => '50000',
+            'state' => 'frozen',
+            'reason' => 'checkout_refund',
+            'evidence_ref' => (new TarifflerRef('edufy', 'refund', $refRef))->key(),
+        ]);
+        $db->table('bil_acquisitions')->insert([
+            'acquisition_id' => $refAcqId,
+            'seller_ref' => $seller,
+            'authority_epoch' => 5,
+            'acquisition_kind' => BilliumRustPaymentFacade::KIND_REFUND,
+            'shadow_only' => 0,
+            'order_ref' => 'ord-ahead',
+            'payment_ref' => $refRef,
+            'state' => 'succeeded',
+            'version' => 4,
+            'min_required_seq' => 55,
+            'execution_id' => BilliumRustPaymentFacade::refundExecutionIdFor($refAcqId, $refRef),
+            'external_payment_ref' => 'yk_ref_1',
+            'replay_payload' => json_encode([
+                'currency' => 'RUB',
+                'amount_minor' => 50000,
+                'original_payment_ref' => 'pay-proj-ahead',
+                'freeze_token' => 'frz-halted-1',
+                'verified_dispatch' => [
+                    'external_payment_ref' => 'yk_ref_1',
+                    'execution_id' => BilliumRustPaymentFacade::refundExecutionIdFor($refAcqId, $refRef),
+                    'provider_status' => 'succeeded',
+                    'verified_amount_minor' => 50000,
+                    'verified_currency' => 'RUB',
+                ],
+            ], JSON_THROW_ON_ERROR),
+            'created_at' => '2026-12-14 10:00:00+00',
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+
+        $lookupRefund = $facade->findRefundByReference($refRef);
+        self::assertSame('pending', $lookupRefund?->status);
+
+        $retryRefund = $facade->initiateRefund(new CheckoutRefundRequest(
+            refundReference: $refRef,
+            paymentReference: 'pay-proj-ahead',
+            amountMinor: 50000,
+            currency: 'RUB',
+            reason: 'duplicate_check',
+            requestedAt: new DateTimeImmutable('2026-12-14T10:05:00Z'),
+            freezeToken: 'frz-halted-1',
+        ));
+        self::assertSame('pending', $retryRefund->status);
+    }
+
     private function makeTenantRuntime(ContextState $initial): TenantRuntime
     {
         return new class($initial) implements TenantRuntime
@@ -1433,25 +2072,39 @@ final class BilliumRustFacadeSagaTest extends TestCase
         };
     }
 
-    private function seedBillingProfile(SQLiteConnection $db, string $ownerId, string $ownerType, string $accountRef): void
-    {
-        $entityId = 'le-'.$ownerId;
+    private function seedBillingProfile(
+        SQLiteConnection $db,
+        string $ownerId,
+        string $ownerType,
+        string $accountRef,
+        string $taxRegime = 'osno',
+        string $legalName = 'OOO School Alpha',
+        string $inn = '7701234567',
+        ?string $eduLicenseNumber = null,
+        ?string $eduLicenseIssuedAt = null,
+    ): void {
+        $entityId = 'le-'.$ownerType.'-'.$ownerId;
         $db->table('bil_legal_entities')->insert([
             'id' => $entityId,
             'owner_type' => $ownerType,
             'owner_id' => $ownerId,
             'status' => 'verified',
-            'legal_name' => 'OOO School Alpha',
+            'legal_name' => $legalName,
             'legal_address' => 'Moscow, Lenina 1',
-            'inn' => '7701234567',
+            'inn' => $inn,
             'kpp' => '770101001',
+            'tax_regime' => $taxRegime,
+            'edu_license_number' => $eduLicenseNumber,
+            'edu_license_issued_at' => $eduLicenseIssuedAt,
         ]);
         $db->table('bil_billing_profiles')->insert([
-            'id' => 'bp-'.$ownerId,
+            'id' => 'bp-'.$ownerType.'-'.$ownerId,
             'legal_entity_id' => $entityId,
             'billium_account_ref' => $accountRef,
+            'bank_name' => 'AO Alfa-Bank',
             'bik' => '044525225',
             'account_number' => '40702810900000000001',
+            'corr_account_number' => '30101810200000000593',
             'contact_email' => 'finance@school.test',
             'is_default' => 1,
             'archived_at' => null,
@@ -1523,14 +2176,20 @@ final class BilliumRustFacadeSagaTest extends TestCase
                 legal_name TEXT NOT NULL,
                 legal_address TEXT,
                 inn TEXT,
-                kpp TEXT
+                kpp TEXT,
+                tax_regime TEXT NOT NULL DEFAULT 'osno',
+                edu_license_number TEXT,
+                edu_license_issued_at TEXT
             );
             CREATE TABLE bil_billing_profiles (
                 id TEXT PRIMARY KEY,
                 legal_entity_id TEXT NOT NULL,
                 billium_account_ref TEXT NOT NULL,
+                bank_name TEXT,
                 bik TEXT,
                 account_number TEXT,
+                corr_account_number TEXT,
+                eks_account_number TEXT,
                 contact_email TEXT,
                 is_default INTEGER NOT NULL DEFAULT 1,
                 archived_at TEXT
@@ -1572,7 +2231,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
             customerRef: 'school:11111111-1111-4111-8111-111111111111',
             placedAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
             customerEmail: 'billing@school.test',
-            taxMinor: 25000,
+            taxMinor: 27049,
             lines: [
                 [
                     'id' => 'line-1',
@@ -1580,7 +2239,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
                     'name' => 'School Portal Plan',
                     'quantity' => 1,
                     'total' => 150000,
-                    'tax' => 25000,
+                    'tax' => 27049,
                 ],
             ],
         );

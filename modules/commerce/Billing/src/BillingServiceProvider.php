@@ -215,6 +215,7 @@ final class BillingServiceProvider extends ServiceProvider
                         $app->make(EdufyBilliumRustConfig::class)->asShadowOnly(),
                         $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
                         $app->make(\Billium\Laravel\EventFeedClient::class),
+                        merchants: $app->bound(MerchantRegistry::class) ? $app->make(MerchantRegistry::class) : null,
                     ),
                 ) implements Contracts\Payments\BillingPaymentPort {
                     public function __construct(
@@ -679,6 +680,7 @@ final class BillingServiceProvider extends ServiceProvider
             $app->make(EdufyBilliumRustConfig::class),
             $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
             $app->make(\Billium\Laravel\EventFeedClient::class),
+            merchants: $app->bound(MerchantRegistry::class) ? $app->make(MerchantRegistry::class) : null,
         ));
 
         $this->app->scoped(AcquisitionSagaReconciler::class, static fn ($app): AcquisitionSagaReconciler => new AcquisitionSagaReconciler(
@@ -724,6 +726,7 @@ final class BillingServiceProvider extends ServiceProvider
                 merchants: $app->bound(MerchantRegistry::class) ? $app->make(MerchantRegistry::class) : null,
                 writer: $app->bound(WriterAdmission::class) ? $app->make(WriterAdmission::class) : null,
                 tenant: $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
+                financialCaller: $app->bound(CheckoutFinancialCaller::class) ? $app->make(CheckoutFinancialCaller::class) : null,
             );
         });
     }

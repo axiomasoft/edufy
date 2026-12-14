@@ -23,7 +23,29 @@ final class EdufyDispatchEgress implements DispatchEgress
 {
     private ?DispatchTicket $activeTicket = null;
 
+    /** @var ?Closure(): void */
+    private ?Closure $beforeRequestHook = null;
+
     public function __construct(private readonly WriterAdmission $writer) {}
+
+    /**
+     * Run an operation with a scoped pre-request guard executed before every outbound HTTP call (M5).
+     *
+     * @template T
+     * @param Closure(): void $beforeRequest
+     * @param Closure(): T $operation
+     * @return T
+     */
+    public function withBeforeRequestHook(Closure $beforeRequest, Closure $operation): mixed
+    {
+        $previous = $this->beforeRequestHook;
+        $this->beforeRequestHook = $beforeRequest;
+        try {
+            return $operation();
+        } finally {
+            $this->beforeRequestHook = $previous;
+        }
+    }
 
     public static function assertTx0(): void
     {
@@ -88,6 +110,9 @@ final class EdufyDispatchEgress implements DispatchEgress
 
         if ($this->activeTicket !== null) {
             $this->writer->verify($this->activeTicket, $this->activeTicket->claims);
+        }
+        if ($this->beforeRequestHook !== null) {
+            ($this->beforeRequestHook)();
         }
         return Http::acceptJson()->withHeaders($headers)->connectTimeout(5)->timeout(15)
             ->withoutRedirecting()->withOptions(['verify' => true])->send($method, $url, $options);

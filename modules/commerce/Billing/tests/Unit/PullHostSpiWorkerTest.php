@@ -5,21 +5,33 @@ declare(strict_types=1);
 namespace Billing\Tests\Unit;
 
 use Accredify\JsonCanonicalize\JCS;
+use Billing\Contracts\Payments\CheckoutPaymentRequest;
 use Billing\Infrastructure\Billium\Documents\DeterministicPdf;
 use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
 use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
+use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
+use Billing\Infrastructure\Billium\Runtime\EdufyCallerContext;
+use Billing\Infrastructure\Billium\Runtime\EdufyFinancialAuthorityEvidence;
+use Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient;
 use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\PullHostSpiWorker;
 use Billing\Infrastructure\Clients\Files\HttpDocumentVaultClient;
 use Billium\Contracts\Data\Currency;
 use Billium\Contracts\Data\Money;
+use Billium\Core\Configuration\BilliumOptions;
+use Billium\Core\Contracts\Runner\OperationRunner;
+use Billium\Core\Contracts\Runner\TransactionContext;
+use Billium\Core\Contracts\Runtime\CallerContext;
+use Billium\Core\Data\Runner\OperationSpec;
+use Billium\Core\Data\Runner\StoredOutcome;
 use Billium\Documents\Contracts\DocumentRenderer;
 use Billium\Documents\Data\RenderDocumentInput;
 use Billium\Documents\Data\RenderedArtifact;
 use Billium\Execution\Contracts\Fiscal\FiscalDriver;
 use Billium\Execution\Contracts\MerchantRegistry;
 use Billium\Execution\Contracts\WriterAdmission;
+use Billium\Execution\Data\CapabilityDetails;
 use Billium\Execution\Data\CapabilitySnapshot;
 use Billium\Execution\Data\DispatchRequest;
 use Billium\Execution\Data\DispatchTicket;
@@ -35,11 +47,20 @@ use Billium\Execution\Data\MerchantRevision;
 use Billium\Execution\Data\MerchantRevisionPolicy;
 use Billium\Execution\Data\ResolvedCredentials;
 use Billium\Execution\Data\SecretRef;
+use Billium\Execution\Enums\CaptureMode;
+use Billium\Execution\Enums\EffectKind;
 use Billium\Execution\Enums\Fiscal\FiscalCallbackTrustStrategy;
 use Billium\Execution\Enums\Fiscal\FiscalDriverOutcomeState;
 use Billium\Execution\Enums\Fiscal\FiscalIntentState;
 use Billium\Execution\Enums\Fiscal\FiscalReceiptKind;
 use Billium\Execution\Enums\Fiscal\FiscalRoute;
+use Billium\Execution\Enums\ProviderEvidenceMode;
+use Billium\Execution\Enums\QualificationMode;
+use Billium\Execution\Internal\Merchants\DatabaseMerchantRegistry;
+use Billium\Execution\Internal\Storage\DatabaseExecutionStore;
+use Billium\Execution\Internal\Storage\ExecutionCodec;
+use Billium\Execution\Internal\Storage\ExecutionTables;
+use Billium\Execution\Internal\Storage\MerchantRevisionStorage;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\ReceiptRecoveryClient;
 use Billium\Laravel\ReceivablesClient;
@@ -1715,41 +1736,105 @@ final class PullHostSpiWorkerTest extends TestCase
                 policy: new MerchantRevisionPolicy(new DateTimeImmutable('2026-12-14T10:00:00Z'), null, null, 'atol.v5', 'wh:atol', 'cont:1', 'settle:1', 'mandate:1'),
             );
 
-            $termsDigest = 'sha256:'.hash('sha256', 'terms:pay-atol-1');
-            $db->table('bil_acquisitions')->insert([
-                'acquisition_id' => $acqId,
-                'seller_ref' => $seller,
-                'authority_epoch' => 1,
-                'acquisition_kind' => 'acquiring',
-                'shadow_only' => 0,
-                'order_ref' => 'ord-atol-1',
-                'payment_ref' => 'pay-atol-1',
+            $merchants = new readonly class($merchantRev) implements MerchantRegistry
+            {
+                public function __construct(private MerchantRevision $rev) {}
+                public function forAdmission(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
+                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->rev; }
+                public function capabilities(string $snapshotRef): CapabilitySnapshot { throw new \LogicException('unused'); }
+                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
+                public function active(ExecutionScope $scope, string $driverId): MerchantRevision { return $this->rev; }
+                public function recordRevision(\Billium\Core\Contracts\Runner\TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void { throw new \LogicException('unused'); }
+            };
+
+            // M4: Generate the acquisition via the real BilliumRustPaymentFacade (ZERO manual replay injection!).
+            $this->bootMinimalFacades(new Factory, $db, [
+                'edufy-billing-host.execution.directory' => $dir,
+                'edufy-billing-host.execution.fiscal_merchant_revision' => 'rev:atol:1',
+            ]);
+            $facadeServerPair = sodium_crypto_sign_seed_keypair(str_repeat("\x4b", 32));
+            $facadeHttp = new Factory;
+            $facadeHttp->fake(function ($request) use ($facadeServerPair) {
+                $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+                $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+                $op = $body['command']['operation'] ?? '';
+
+                return $this->signedJson($facadeServerPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => $op === 'dispatchPayment' ? '50' : '48',
+                    'receipt' => [
+                        'invoiceRef' => 'invoice:pay-atol-1',
+                        'execution_id' => $body['command']['input']['execution_id'] ?? null,
+                    ],
+                ]);
+            })->preventStrayRequests();
+            $facadeTransport = $this->makeTransport($facadeHttp, $facadeServerPair);
+            $config = new EdufyBilliumRustConfig(
+                engine: EdufyBilliumRustConfig::ENGINE_RUST,
+                installationRef: 'edufy-test',
+                environment: 'test',
+                sellerEpochs: [$seller => 1],
+            );
+            $facade = new BilliumRustPaymentFacade(
+                receivables: new ReceivablesClient($facadeTransport),
+                execution: new ExecutionTaskClient($facadeTransport),
+                recovery: new ReceiptRecoveryClient($facadeTransport),
+                config: $config,
+                sellerResolver: static fn (): array => [
+                    'seller_ref' => $seller,
+                    'authority_epoch' => 1,
+                    'billing_account_ref' => 'billing_account:'.$schoolId,
+                    'seller_snapshot' => [
+                        'legalName' => 'OOO School',
+                        'taxId' => '7701234567',
+                        'taxRegime' => 'osno',
+                    ],
+                    'buyer_snapshot' => [
+                        'legalName' => 'Parent Buyer',
+                        'email' => 'parent@school.test',
+                    ],
+                ],
+                db: $db,
+                merchants: $merchants,
+            );
+            $facade->initiateAcquiringPayment(new CheckoutPaymentRequest(
+                paymentReference: 'pay-atol-1',
+                orderRef: 'ord-atol-1',
+                orderNumber: 'ORD-ATOL-1',
+                amountMinor: 122000,
+                currency: 'RUB',
+                customerRef: 'school:'.$schoolId,
+                placedAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
+                customerEmail: 'parent@school.test',
+                taxMinor: 22000,
+                lines: [[
+                    'id' => 'line-1',
+                    'component' => 'subscription.base',
+                    'name' => 'Portal',
+                    'quantity' => 1,
+                    'total' => 122000,
+                    'tax' => 22000,
+                ]],
+            ));
+
+            // Record durable verified provider execution evidence (as produced by dispatch_payment) on the facade-generated row.
+            $generatedRow = $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
+            self::assertNotNull($generatedRow);
+            $generatedReplay = BilliumRustPaymentFacade::decodeReplayPayload($generatedRow->replay_payload);
+            self::assertSame('rev:atol:1', $generatedReplay['merchant_revision_ref'] ?? null);
+            self::assertSame('macc:atol:1', $generatedReplay['merchant_account_ref'] ?? null);
+            self::assertSame(hash('sha256', 'atol.v5:macc:atol:1'), $generatedReplay['capability_digest'] ?? null);
+            $generatedReplay['verified_dispatch'] = [
+                'external_payment_ref' => 'yk_atol_1',
+                'execution_id' => $generatedRow->execution_id,
+                'provider_status' => 'succeeded',
+                'verified_amount_minor' => 122000,
+                'verified_currency' => 'RUB',
+            ];
+            $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->update([
                 'state' => 'succeeded',
-                'version' => 4,
-                'min_required_seq' => 50,
-                'invoice_ref' => 'invoice:pay-atol-1',
-                'execution_id' => BilliumRustPaymentFacade::executionIdFor($acqId, 'pay-atol-1'),
-                'replay_payload' => json_encode([
-                    'acquisition_id' => $acqId,
-                    'payment_ref' => 'pay-atol-1',
-                    'invoice_ref' => 'invoice:pay-atol-1',
-                    'legal_document_ref' => 'legal:pay-atol-1',
-                    'intent_ref' => 'intent:pay-atol-1',
-                    'merchant_revision_ref' => 'rev:atol:1',
-                    'merchant_account_ref' => 'macc:atol:1',
-                    'capability_digest' => hash('sha256', 'atol.v5:macc:atol:1'),
-                    'terms_digest' => $termsDigest,
-                    'amount_minor' => 150000,
-                    'tax_minor' => 0,
-                    'currency' => 'RUB',
-                    'placed_at' => '2026-12-14T10:00:00Z',
-                    'seller_snapshot' => ['legalName' => 'OOO School', 'taxId' => '7701234567'],
-                    'buyer_snapshot' => ['email' => 'parent@school.test'],
-                    'tax_snapshot' => ['lines' => [['lineRef' => 'line-1', 'grossMinor' => 150000, 'taxCode' => 'RU_EXEMPT_EDU_ART_149_2_14']]],
-                    'lines' => [['id' => 'line-1', 'component' => 'subscription.base', 'name' => 'Portal', 'quantity' => '1']],
-                ], JSON_THROW_ON_ERROR),
-                'created_at' => '2026-12-14 10:00:00+00',
-                'updated_at' => '2026-12-14 10:00:00+00',
+                'external_payment_ref' => 'yk_atol_1',
+                'replay_payload' => json_encode($generatedReplay, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
             ]);
 
             // Write real HMAC-signed dossiers required by EdufyMerchantCredentials for `new` (sale) and `lookup` (refund recovery).
@@ -1774,7 +1859,7 @@ final class PullHostSpiWorkerTest extends TestCase
                 driverId: 'atol',
                 driverContractVersion: 'atol.v5',
                 capabilityDigest: hash('sha256', 'atol.v5:macc:atol:1'),
-                semanticDigest: $termsDigest,
+                semanticDigest: (string) $generatedReplay['terms_digest'],
                 canonicalizationVersion: 'jcs.v1',
                 collectionAuthorizationRef: null,
                 sourceContext: 'checkout',
@@ -1782,6 +1867,27 @@ final class PullHostSpiWorkerTest extends TestCase
             $this->writeSignedDossier($dir, $authorityKey, 'payment', [$expectedBinding, 'pay-atol-1'], [
                 'expiresAt' => time() + 3600,
                 'legalDocumentRef' => 'legal:pay-atol-1',
+            ]);
+
+            // Also insert an unexecuted `invoiced` acquisition with execution_id=null -> MUST be rejected with 0 ATOL calls (M4)!
+            $invoicedAcqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-invoiced-only');
+            $db->table('bil_acquisitions')->insert([
+                'acquisition_id' => $invoicedAcqId,
+                'seller_ref' => $seller,
+                'authority_epoch' => 1,
+                'acquisition_kind' => 'acquiring',
+                'shadow_only' => 0,
+                'order_ref' => 'ord-inv-only',
+                'payment_ref' => 'pay-invoiced-only',
+                'state' => 'invoiced',
+                'version' => 2,
+                'min_required_seq' => 20,
+                'invoice_ref' => 'invoice:pay-invoiced-only',
+                'execution_id' => null,
+                'external_payment_ref' => null,
+                'replay_payload' => json_encode($generatedReplay, JSON_THROW_ON_ERROR),
+                'created_at' => '2026-12-14 10:00:00+00',
+                'updated_at' => '2026-12-14 10:00:00+00',
             ]);
 
             $atolCalls = [];
@@ -1830,7 +1936,7 @@ final class PullHostSpiWorkerTest extends TestCase
                                     'external_id' => 'ext-sale-1',
                                     'operation_ref' => 'pay-atol-1',
                                     'receipt_kind' => 'sale',
-                                    'amount_minor' => 150000,
+                                    'amount_minor' => 122000,
                                     'currency' => 'RUB',
                                     'merchant_revision_ref' => 'rev:atol:1',
                                 ],
@@ -1851,6 +1957,20 @@ final class PullHostSpiWorkerTest extends TestCase
                                     'merchant_revision_ref' => 'rev:atol:1',
                                 ],
                             ],
+                            [
+                                'task_id' => 'tsk_atol_invoiced_rejected',
+                                'kind' => 'fiscalize',
+                                'lease_token' => 'tok_a3',
+                                'authority_epoch' => 1,
+                                'payload' => [
+                                    'external_id' => 'ext-inv-only',
+                                    'operation_ref' => 'pay-invoiced-only',
+                                    'receipt_kind' => 'sale',
+                                    'amount_minor' => 122000,
+                                    'currency' => 'RUB',
+                                    'merchant_revision_ref' => 'rev:atol:1',
+                                ],
+                            ],
                         ],
                     ]);
                 }
@@ -1864,24 +1984,9 @@ final class PullHostSpiWorkerTest extends TestCase
                 ]);
             })->preventStrayRequests();
 
-            $config = new EdufyBilliumRustConfig(
-                installationRef: 'edufy-test',
-                environment: 'test',
-                sellerEpochs: [$seller => 1],
-            );
             $egress = new EdufyDispatchEgress($this->noopWriterAdmission());
             $credentials = new EdufyMerchantCredentials;
             $atolDriver = PullHostSpiWorker::createRustFiscalDriver($egress, $credentials, $config, $db);
-            $merchants = new readonly class($merchantRev) implements MerchantRegistry
-            {
-                public function __construct(private MerchantRevision $rev) {}
-                public function forAdmission(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
-                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->rev; }
-                public function capabilities(string $snapshotRef): CapabilitySnapshot { throw new \LogicException('unused'); }
-                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
-                public function active(ExecutionScope $scope, string $driverId): MerchantRevision { return $this->rev; }
-                public function recordRevision(\Billium\Core\Contracts\Runner\TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void { throw new \LogicException('unused'); }
-            };
 
             $worker = new PullHostSpiWorker(
                 execution: new ExecutionTaskClient($this->makeTransport($rustHttp, $serverPair)),
@@ -1895,10 +2000,14 @@ final class PullHostSpiWorkerTest extends TestCase
 
             $stats = $worker->pollOnce($seller);
             self::assertSame(2, $stats['completed'], json_encode($stats['tasks']));
+            self::assertSame(1, $stats['failed'], 'Invoiced acquisition with null execution_id must be rejected');
+            self::assertSame('failed', $stats['tasks'][2]['status']);
+            self::assertStringContainsString('Missing fiscal operation', (string) ($stats['tasks'][2]['error'] ?? ''));
             self::assertSame('987654', $completed['tsk_atol_sale']['fiscal_document_number']);
             self::assertSame('555777', $completed['tsk_atol_refund_lookup']['fiscal_document_number']);
             self::assertContains('POST https://testonline.atol.ru/possystem/v5/group_1/sell', $atolCalls);
             self::assertContains('GET https://testonline.atol.ru/possystem/v5/group_1/report/atol-uuid-ref-1', $atolCalls);
+            self::assertCount(4, $atolCalls, 'Rejected invoiced acquisition must make zero ATOL HTTP calls');
         } finally {
             $prevDeclared === false ? putenv('EDUFY_WIRE_CREDENTIAL_NAMES') : putenv('EDUFY_WIRE_CREDENTIAL_NAMES='.$prevDeclared);
             $prevSecret === false ? putenv('ATOL_TEST_CREDENTIAL') : putenv('ATOL_TEST_CREDENTIAL='.$prevSecret);
@@ -2076,6 +2185,871 @@ final class PullHostSpiWorkerTest extends TestCase
         self::assertSame(1, $s2['lease_lost']);
         self::assertSame('lease_expired', $s2['tasks'][0]['status']);
         self::assertSame(['init', 'chunk', 'complete_staged'], $filesCalls);
+    }
+
+    public function test_b2_production_merchant_registry_and_tx0_caller_preparation_across_central_and_school_sellers(): void
+    {
+        $db = $this->createSqliteDb();
+        $pdo = $db->getPdo();
+        // Register PostgreSQL's set_config() on SQLite so real RlsSessionContext::apply() and ExecutionTables::withScope() execute!
+        $pdo->sqliteCreateFunction('set_config', static fn (string $k, string $v, mixed $local): string => $v, 3);
+        $schema = \Billium\Core\Database\BilliumSchema::DEFAULT_NAME;
+        $pdo->exec("ATTACH DATABASE ':memory:' AS {$schema}");
+        $pdo->exec(<<<SQL
+            CREATE TABLE {$schema}.billium_execution_merchant_revision (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                installation_ref TEXT NOT NULL,
+                seller_ref TEXT NOT NULL,
+                environment TEXT NOT NULL,
+                revision_ref TEXT NOT NULL,
+                merchant_account_ref TEXT NOT NULL,
+                provider_id TEXT NOT NULL,
+                driver_id TEXT NOT NULL,
+                driver_contract_version TEXT NOT NULL,
+                capability_snapshot_ref TEXT NOT NULL,
+                capability_digest TEXT NOT NULL,
+                credential_ref TEXT NOT NULL,
+                credential_version_ref TEXT NOT NULL,
+                currency_codes TEXT NOT NULL,
+                digest TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                valid_from TEXT NOT NULL,
+                valid_until TEXT,
+                predecessor_ref TEXT,
+                api_profile_version TEXT NOT NULL,
+                webhook_route_ref TEXT NOT NULL,
+                continuity_evidence_ref TEXT NOT NULL,
+                settlement_account_ref TEXT NOT NULL,
+                mandate_namespace_ref TEXT NOT NULL
+            );
+            CREATE TABLE {$schema}.billium_execution_merchant_lifecycle_event (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                installation_ref TEXT NOT NULL,
+                seller_ref TEXT NOT NULL,
+                environment TEXT NOT NULL,
+                revision_ref TEXT NOT NULL,
+                purpose TEXT NOT NULL,
+                action TEXT NOT NULL,
+                effective_at TEXT NOT NULL
+            );
+            CREATE TABLE {$schema}.billium_execution_capability_snapshot (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                installation_ref TEXT NOT NULL,
+                seller_ref TEXT NOT NULL,
+                environment TEXT NOT NULL,
+                snapshot_ref TEXT NOT NULL,
+                merchant_account_ref TEXT NOT NULL,
+                driver_id TEXT NOT NULL,
+                driver_contract_version TEXT NOT NULL,
+                capability_version TEXT NOT NULL,
+                evidence_mode TEXT NOT NULL,
+                body TEXT NOT NULL,
+                digest TEXT NOT NULL,
+                qualification_mode TEXT NOT NULL,
+                qualification_evidence_ref TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            SQL);
+
+        $schoolA = '11111111-1111-4111-8111-111111111111';
+        $schoolB = '22222222-2222-4222-8222-222222222222';
+        $sellers = [
+            'seller:edufy_platform' => 'rev:platform:1',
+            'seller:school:'.$schoolA => 'rev:schoolA:1',
+            'seller:school:'.$schoolB => 'rev:schoolB:1',
+        ];
+
+        foreach ($sellers as $sellerRef => $revRef) {
+            $accRef = 'macc:'.$sellerRef;
+            $capRef = 'cap:'.$sellerRef;
+            $capDigest = hash('sha256', 'yookassa.v1:'.$accRef);
+            $pdo->prepare(<<<SQL
+                INSERT INTO {$schema}.billium_execution_merchant_revision (
+                    installation_ref, seller_ref, environment, revision_ref, merchant_account_ref,
+                    provider_id, driver_id, driver_contract_version, capability_snapshot_ref,
+                    capability_digest, credential_ref, credential_version_ref, currency_codes, digest,
+                    created_at, valid_from, valid_until, predecessor_ref, api_profile_version,
+                    webhook_route_ref, continuity_evidence_ref, settlement_account_ref, mandate_namespace_ref
+                ) VALUES (
+                    'edufy-test', ?, 'test', ?, ?, 'yookassa', 'yookassa', 'yookassa.v1', ?, ?,
+                    'secret://edufy/yk', 'v1', '["RUB"]', ?, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z',
+                    NULL, NULL, 'yookassa.v1', 'wh:1', 'cont:1', 'settle:1', 'mandate:1'
+                )
+                SQL)->execute([$sellerRef, $revRef, $accRef, $capRef, $capDigest, hash('sha256', $revRef)]);
+
+            $pdo->prepare(<<<SQL
+                INSERT INTO {$schema}.billium_execution_merchant_lifecycle_event (
+                    installation_ref, seller_ref, environment, revision_ref, purpose, action, effective_at
+                ) VALUES ('edufy-test', ?, 'test', ?, 'new', 'enable_new', '2026-01-01T00:00:00Z')
+                SQL)->execute([$sellerRef, $revRef]);
+        }
+
+        // Set up real DatabaseManager + real ExecutionTables + real DatabaseMerchantRegistry + real EdufyCallerContext + CheckoutFinancialCaller!
+        $this->bootMinimalFacades(new Factory, $db, [
+            'billium.installation_ref' => 'edufy-test',
+            'billium.connection' => 'commerce',
+            'billium.schema' => $schema,
+            'edufy-billing-host.environment' => 'test',
+            'edufy-billing-host.default_seller_ref' => 'seller:edufy_platform',
+            'edufy-billing-host.financial_session_authority.actor_ref' => 'worker:spi',
+        ]);
+
+        // Verify default central seller alignment with edufy-billing-host.default_seller_ref (B2).
+        $defaultConfig = EdufyBilliumRustConfig::fromConfig([]);
+        self::assertSame('seller:edufy_platform', $defaultConfig->defaultSellerRef);
+
+        $runtime = $this->makeTenantRuntime(ContextState::missing());
+        $txLevelsObserved = [];
+        $authenticatedSellers = [];
+        $callerContext = null;
+
+        $financialCaller = new CheckoutFinancialCaller(
+            $runtime,
+            callerResolver: static function () use (&$callerContext): \Billium\Core\Data\Runtime\Caller {
+                return $callerContext->current();
+            },
+        );
+
+        // Production-faithful CallerContext that reuses CheckoutFinancialCaller::prepared($frame)
+        // AND enforces the exact FinancialSessionAuthorityClient Tx0 guard on uncached acquisition!
+        $callerContext = new class($runtime, $financialCaller, $db, $txLevelsObserved, $authenticatedSellers) implements CallerContext
+        {
+            /**
+             * @param list<int> $txLevels
+             * @param list<string> $sellers
+             */
+            public function __construct(
+                private TenantRuntime $tenant,
+                private CheckoutFinancialCaller $checkout,
+                private SQLiteConnection $db,
+                private array &$txLevels,
+                private array &$sellers,
+            ) {}
+
+            public function current(): \Billium\Core\Data\Runtime\Caller
+            {
+                $state = $this->tenant->current();
+                $prepared = $this->checkout->prepared($state);
+                if ($prepared !== null) {
+                    return $prepared;
+                }
+
+                // Exact production FinancialSessionAuthorityClient::read() Tx0 invariant!
+                $level = $this->db->transactionLevel();
+                $this->txLevels[] = $level;
+                if ($level !== 0 || $this->db->getRawPdo()->inTransaction()) {
+                    throw new \LogicException('Financial evidence acquisition requires Tx0');
+                }
+
+                $seller = match ($state->kind) {
+                    'active' => 'seller:'.$state->context->identity->namespace.':'.$state->context->identity->id,
+                    'central' => 'seller:edufy_platform',
+                    default => throw new \Tenant\Exceptions\Context\ScopeRequired,
+                };
+                $this->sellers[] = $seller;
+
+                return new \Billium\Core\Data\Runtime\Caller(
+                    $seller,
+                    'test',
+                    'edufy-test',
+                    'worker:spi',
+                    ['remote-billium', 'standalone-billium'],
+                    ['checkout'],
+                    ['execution.dispatch'],
+                );
+            }
+        };
+
+        $dbManager = new class($db) extends \Illuminate\Database\DatabaseManager
+        {
+            public function __construct(private SQLiteConnection $conn) {}
+
+            public function connection($name = null): \Illuminate\Database\Connection
+            {
+                return $this->conn;
+            }
+
+            public function getConnections(): array
+            {
+                return ['commerce' => $this->conn];
+            }
+        };
+
+        $runner = new class implements OperationRunner
+        {
+            public function run(OperationSpec $spec, Closure $body): StoredOutcome
+            {
+                throw new \LogicException('unused');
+            }
+
+            public function assertCurrent(TransactionContext $context, ?string $moduleId = null): void {}
+        };
+        $admission = new class implements \Billium\Core\Contracts\Runtime\FinancialSessionAdmission
+        {
+            public function currentToken(string $installationRef): ?\Billium\Core\Data\Runtime\FinancialAdmissionToken
+            {
+                return null;
+            }
+        };
+        $options = new BilliumOptions(connection: 'commerce', schema: $schema);
+        $execStore = new DatabaseExecutionStore($dbManager, $runner, $callerContext, $options, $admission);
+        $registry = new DatabaseMerchantRegistry($execStore, $dbManager, $runner, $callerContext, $options);
+
+        // 1. Prove that WITHOUT CheckoutFinancialCaller preparation (entering TenantRuntime directly),
+        // DatabaseMerchantRegistry::forAdmission() fails inside ExecutionTables::withScope() at Tx1!
+        try {
+            $runtime->run(Selection::central(new ProfileRef('laravel-scoped', 1)), new Purpose('billing:unprepared'), static function () use ($registry): void {
+                $registry->forAdmission(new ExecutionScope('edufy-test', 'seller:edufy_platform', 'test', 'checkout'), 'rev:platform:1');
+            });
+            self::fail('Expected Tx0 violation without CheckoutFinancialCaller preparation.');
+        } catch (\LogicException $e) {
+            self::assertSame('Financial evidence acquisition requires Tx0', $e->getMessage());
+        }
+
+        // 2. Now reset trackers and execute central + consecutive school sellers THROUGH PullHostSpiWorker
+        // wired with CheckoutFinancialCaller and the REAL DatabaseMerchantRegistry!
+        $txLevelsObserved = [];
+        $authenticatedSellers = [];
+        $resolvedAccounts = [];
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x4c", 32));
+        $rustHttp = new Factory;
+        $rustHttp->fake(function ($request) use ($serverPair, $sellers) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $sellerRef = $envelope['seller_ref'];
+            if ($body['command']['operation'] === 'leaseHostTasks') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $sellerRef,
+                    'journal_seq' => '100',
+                    'tasks' => [[
+                        'task_id' => 'tsk_b2_'.md5($sellerRef),
+                        'kind' => 'dispatch_payment',
+                        'lease_token' => 'tok_b2',
+                        'authority_epoch' => 1,
+                        'payload' => [
+                            'seller_ref' => $sellerRef,
+                            'execution_id' => 'ex_p_'.substr(hash('sha256', $sellerRef), 0, 56),
+                            'merchant_revision_ref' => $sellers[$sellerRef],
+                        ],
+                    ]],
+                ]);
+            }
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $sellerRef,
+                'journal_seq' => '101',
+                'task_id' => $body['command']['input']['task_id'],
+                'state' => 'completed',
+            ]);
+        })->preventStrayRequests();
+
+        $worker = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($this->makeTransport($rustHttp, $serverPair)),
+            config: new EdufyBilliumRustConfig(
+                engine: EdufyBilliumRustConfig::ENGINE_RUST,
+                installationRef: 'edufy-test',
+                environment: 'test',
+                outgoingEnabled: true,
+                sellerEpochs: [
+                    'seller:edufy_platform' => 1,
+                    'seller:school:'.$schoolA => 1,
+                    'seller:school:'.$schoolB => 1,
+                ],
+            ),
+            paymentDispatcher: static function (array $task) use ($registry, &$resolvedAccounts): array {
+                $payload = $task['payload'] ?? [];
+                $sellerRef = (string) ($payload['seller_ref'] ?? '');
+                $rev = $registry->forAdmission(
+                    new ExecutionScope('edufy-test', $sellerRef, 'test', 'checkout'),
+                    (string) ($payload['merchant_revision_ref'] ?? ''),
+                );
+                $resolvedAccounts[$sellerRef] = $rev->merchantAccountRef;
+
+                return ['provider' => 'yookassa', 'external_payment_ref' => 'yk_'.$rev->merchantAccountRef, 'provider_status' => 'pending'];
+            },
+            merchants: $registry,
+            db: $db,
+            tenant: $runtime,
+            financialCaller: $financialCaller,
+        );
+
+        foreach (array_keys($sellers) as $sellerRef) {
+            // Exercise PullHostSpiWorker::pollOnce() directly without an outer frame so runInSellerFrame()
+            // enters the seller frame AND prepares the Tx0 financial caller before real DatabaseMerchantRegistry::forAdmission()!
+            $stats = $worker->pollOnce($sellerRef);
+            self::assertSame(1, $stats['completed'], json_encode($stats['tasks']));
+        }
+
+        // Evidence acquisition occurred STRICTLY at Tx0 — NEVER at Tx1+!
+        self::assertSame([0, 0, 0], $txLevelsObserved);
+        self::assertSame(array_keys($sellers), $authenticatedSellers);
+        self::assertSame([
+            'seller:edufy_platform' => 'macc:seller:edufy_platform',
+            'seller:school:'.$schoolA => 'macc:seller:school:'.$schoolA,
+            'seller:school:'.$schoolB => 'macc:seller:school:'.$schoolB,
+        ], $resolvedAccounts);
+    }
+
+    public function test_m2_central_b2b_invoice_renders_pdf_with_platform_seller_and_completes_files_custody(): void
+    {
+        $db = $this->createSqliteDb();
+        $platformUuid = '99999999-9999-4999-8999-999999999999';
+        $schoolUuid = '11111111-1111-4111-8111-111111111111';
+
+        // Seed verified platform_seller and buyer school profiles in Commerce DB.
+        $db->table('bil_legal_entities')->insert([
+            [
+                'id' => 'le-platform',
+                'owner_type' => 'platform_seller',
+                'owner_id' => $platformUuid,
+                'status' => 'verified',
+                'legal_name' => 'OOO Edufy Platform',
+                'legal_address' => 'Moscow, Tverskaya 1',
+                'inn' => '7709998887',
+                'kpp' => '770901001',
+                'tax_regime' => 'osno',
+            ],
+            [
+                'id' => 'le-school',
+                'owner_type' => 'school',
+                'owner_id' => $schoolUuid,
+                'status' => 'verified',
+                'legal_name' => 'MBOU School #42',
+                'legal_address' => 'Moscow, Lenina 10',
+                'inn' => '7701234567',
+                'kpp' => '770101001',
+                'tax_regime' => 'osno',
+            ],
+        ]);
+        $db->table('bil_billing_profiles')->insert([
+            [
+                'id' => 'bp-platform',
+                'legal_entity_id' => 'le-platform',
+                'billium_account_ref' => 'acct:platform_seller:'.$platformUuid,
+                'bank_name' => 'AO Alfa-Bank',
+                'bik' => '044525225',
+                'account_number' => '40702810900000000001',
+                'corr_account_number' => '30101810200000000593',
+                'contact_email' => 'billing@edufy.test',
+                'is_default' => 1,
+                'archived_at' => null,
+            ],
+            [
+                'id' => 'bp-school',
+                'legal_entity_id' => 'le-school',
+                'billium_account_ref' => 'billing_account:'.$schoolUuid,
+                'bank_name' => 'PAO Sberbank',
+                'bik' => '044525225',
+                'account_number' => '40702810900000000002',
+                'corr_account_number' => '30101810400000000225',
+                'contact_email' => 'finance@school42.test',
+                'is_default' => 1,
+                'archived_at' => null,
+            ],
+        ]);
+
+        $this->bootMinimalFacades(new Factory, $db);
+
+        // Step 1: Issue central B2B invoice via BilliumRustPaymentFacade under central TenantRuntime frame.
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x4d", 32));
+        $capturedInvoiceInput = null;
+        $rustHttp = new Factory;
+        $completedResult = null;
+        $rustHttp->fake(function ($request) use ($serverPair, &$capturedInvoiceInput, &$completedResult, $schoolUuid) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $op = $body['command']['operation'] ?? '';
+            if ($op === 'issueInvoiceForObligation') {
+                $capturedInvoiceInput = $body['command']['input'];
+
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '75',
+                    'receipt' => ['invoiceRef' => 'invoice:b2b-central-pdf', 'invoiceNo' => 'INV-C-75', 'status' => 'issued'],
+                ]);
+            }
+            if ($op === 'leaseHostTasks') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '76',
+                    'tasks' => [[
+                        'task_id' => 'tsk_central_pdf',
+                        'kind' => 'render_document',
+                        'lease_token' => 'tok_cpdf',
+                        'authority_epoch' => 1,
+                        'journal_seq' => '76',
+                        'payload' => [
+                            'receipt' => ['invoiceRef' => 'invoice:b2b-central-pdf', 'invoiceNo' => 'INV-C-75'],
+                            'invoice' => $capturedInvoiceInput['createInvoice'],
+                            'obligation' => $capturedInvoiceInput['recordObligation'],
+                        ],
+                    ]],
+                ]);
+            }
+            $completedResult = $body['command']['input']['result'];
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => '77',
+                'task_id' => 'tsk_central_pdf',
+                'state' => 'completed',
+            ]);
+        })->preventStrayRequests();
+
+        $runtime = $this->makeTenantRuntime(ContextState::missing());
+        $transport = $this->makeTransport($rustHttp, $serverPair);
+        $config = new EdufyBilliumRustConfig(
+            engine: EdufyBilliumRustConfig::ENGINE_RUST,
+            sellerEpochs: ['seller:edufy_platform' => 1],
+            filesActorCredential: 'actor-cred-central-1',
+        );
+        $facade = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: $config,
+            tenant: $runtime,
+            db: $db,
+        );
+
+        $runtime->run(
+            Selection::central(new ProfileRef('laravel-scoped', 1)),
+            new Purpose('billing:test'),
+            static fn () => $facade->issueB2bInvoice(new CheckoutPaymentRequest(
+                paymentReference: 'b2b-central-pdf',
+                orderRef: 'ord-b2b-central-pdf',
+                orderNumber: 'ORD-C-75',
+                amountMinor: 122000,
+                currency: 'RUB',
+                customerRef: 'school:'.$schoolUuid,
+                placedAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
+                customerEmail: 'finance@school42.test',
+                taxMinor: 22000,
+                lines: [[
+                    'id' => 'line-1',
+                    'component' => 'subscription.base',
+                    'name' => 'School Portal License',
+                    'quantity' => 1,
+                    'total' => 122000,
+                    'tax' => 22000,
+                ]],
+            )),
+        );
+
+        // Step 2: Render & store immutable PDF through the real HttpDocumentVaultClient for seller:edufy_platform!
+        $filesRequests = [];
+        $nodeId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+        $revId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+        $mock = new MockHandler([
+            function ($request) use (&$filesRequests, $nodeId, $revId) {
+                $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+                $filesRequests[] = $body;
+                $rawPdf = base64_decode((string) ($body['payload']['content_base64'] ?? ''), true);
+                self::assertIsString($rawPdf);
+                self::assertStringStartsWith('%PDF-', $rawPdf);
+
+                return new Psr7Response(200, ['Content-Type' => 'application/json'], json_encode([
+                    'operation_id' => $body['operation_id'],
+                    'status' => 'done',
+                    'revision' => 1,
+                    'data' => [
+                        'result' => [
+                            'drive_id' => '66666666-6666-4666-8666-666666666666',
+                            'node_id' => $nodeId,
+                            'file_id' => '77777777-7777-4777-8777-777777777777',
+                            'revision_id' => $revId,
+                            'blob_ref' => 'vaulter:55555555-5555-4555-8555-555555555555',
+                            'sha256' => hash('sha256', $rawPdf),
+                            'size_bytes' => strlen($rawPdf),
+                            'encrypted' => true,
+                            'scan_status' => 'clean',
+                            'legal_hold_id' => '88888888-8888-4888-8888-888888888888',
+                            'effective_hold_until' => '2032-01-01T00:00:00Z',
+                            'statutory_floor_until' => '2032-01-01T00:00:00Z',
+                        ],
+                    ],
+                ], JSON_THROW_ON_ERROR));
+            },
+        ]);
+        $vault = new HttpDocumentVaultClient(
+            endpoint: static fn (): OwnerEndpoint => new OwnerEndpoint('commerce', 'files', 'http://files.internal', str_repeat('a', 40), testing: true),
+            catalog: new ContractCatalog(dirname(__DIR__, 5).'/contracts'),
+            transport: new Client(['handler' => HandlerStack::create($mock)]),
+        );
+
+        $worker = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($transport),
+            config: $config,
+            vault: $vault,
+            db: $db,
+            tenant: $runtime,
+        );
+
+        $stats = $worker->pollOnce('seller:edufy_platform');
+        self::assertSame(1, $stats['completed'], json_encode($stats['tasks']));
+        self::assertCount(1, $filesRequests);
+        self::assertSame('school', $filesRequests[0]['scope']['type']);
+        self::assertSame($schoolUuid, $filesRequests[0]['scope']['id']);
+        self::assertSame('seller:edufy_platform', $filesRequests[0]['payload']['properties']['seller_ref']);
+        self::assertSame('vaulter:'.$nodeId.':'.$revId.':vaulter:55555555-5555-4555-8555-555555555555', $completedResult['vaulter_file_ref']);
+
+        $proj = $db->table('bil_document_projections')->where('seller_ref', 'seller:edufy_platform')->first();
+        self::assertNotNull($proj);
+        self::assertSame('rendered', $proj->status);
+    }
+
+    public function test_m5_rejects_short_renewed_lease_and_enforces_lease_between_atol_and_files_requests(): void
+    {
+        $db = $this->createSqliteDb();
+        $schoolId = '11111111-1111-4111-8111-111111111111';
+        $seller = 'seller:school:'.$schoolId;
+        $this->bootMinimalFacades(new Factory, $db);
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x4e", 32));
+
+        // Probe 1: Five-second lease TTL with 20 seconds required -> MUST reject renewed 5s lease as lease_expired!
+        $now1 = 3000.0;
+        $dispatched = false;
+        $rustHttp1 = new Factory;
+        $rustHttp1->fake(function ($request) use ($serverPair) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $op = $body['command']['operation'];
+            if ($op === 'leaseHostTasks') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '110',
+                    'tasks' => [[
+                        'task_id' => 'tsk_short_ttl',
+                        'kind' => 'dispatch_payment',
+                        'lease_token' => 'tok_short',
+                        'authority_epoch' => 1,
+                        'payload' => ['execution_id' => 'ex_p_'.str_repeat('b', 56)],
+                    ]],
+                ]);
+            }
+            if ($op === 'heartbeatHostTask') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '111',
+                    'lease_token' => 'tok_short_2',
+                ]);
+            }
+            self::fail('completeHostTask MUST NOT run when renewed 5s TTL cannot cover 20s budget');
+        })->preventStrayRequests();
+
+        $worker1 = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($this->makeTransport($rustHttp1, $serverPair)),
+            config: new EdufyBilliumRustConfig(
+                engine: EdufyBilliumRustConfig::ENGINE_RUST,
+                outgoingEnabled: true,
+                sellerEpochs: [$seller => 1],
+                spiLeaseTtlSeconds: 5,
+                spiLeaseRenewMarginSeconds: 10,
+            ),
+            paymentDispatcher: static function () use (&$dispatched): array {
+                $dispatched = true;
+
+                return [];
+            },
+            clock: static function () use (&$now1): float {
+                return $now1;
+            },
+        );
+        $s1 = $worker1->pollOnce($seller);
+        self::assertFalse($dispatched, 'External dispatch MUST NOT execute when renewed 5s lease < 20s required budget');
+        self::assertSame(1, $s1['lease_lost']);
+        self::assertSame('lease_expired', $s1['tasks'][0]['status']);
+
+        // Probe 2: Lease expires during Files staged upload `uploads.init` -> ZERO chunk PATCH or complete requests!
+        $now2 = 4000.0;
+        $filesCalls2 = [];
+        $stagedId = '77777777-7777-4777-8777-777777777777';
+        $mock2 = new MockHandler([
+            function ($request) use (&$filesCalls2, &$now2, $stagedId, $schoolId) {
+                $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+                $filesCalls2[] = 'init';
+                // Lease expires during uploads.init!
+                $now2 = 4035.0;
+
+                return new Psr7Response(200, ['Content-Type' => 'application/json'], json_encode([
+                    'operation_id' => $body['operation_id'],
+                    'status' => 'done',
+                    'revision' => 1,
+                    'data' => [
+                        'result' => [
+                            'staged_upload_id' => $stagedId,
+                            'drive_id' => '66666666-6666-4666-8666-666666666666',
+                            'upload_chunk_url' => "http://files.internal/internal/v1/document-uploads/{$stagedId}/chunks?tenant=school:{$schoolId}&environment=test",
+                            'complete_url' => "http://files.internal/internal/v1/document-uploads/{$stagedId}/complete?tenant=school:{$schoolId}&environment=test",
+                            'expires_at' => '2026-12-14T12:00:00Z',
+                            'max_bytes' => 524288000,
+                        ],
+                    ],
+                ], JSON_THROW_ON_ERROR));
+            },
+            function () use (&$filesCalls2) {
+                $filesCalls2[] = 'chunk_MUST_NOT_RUN';
+
+                return new Psr7Response(500);
+            },
+        ]);
+        $vault2 = new HttpDocumentVaultClient(
+            endpoint: static fn (): OwnerEndpoint => new OwnerEndpoint('commerce', 'files', 'http://files.internal', str_repeat('a', 40), testing: true),
+            catalog: new ContractCatalog(dirname(__DIR__, 5).'/contracts'),
+            transport: new Client(['handler' => HandlerStack::create($mock2)]),
+        );
+        $rustHttp2 = new Factory;
+        $rustHttp2->fake(function ($request) use ($serverPair, $schoolId) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            if ($body['command']['operation'] === 'leaseHostTasks') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '115',
+                    'tasks' => [[
+                        'task_id' => 'tsk_init_exp',
+                        'kind' => 'render_document',
+                        'lease_token' => 'tok_init',
+                        'authority_epoch' => 1,
+                        'payload' => [
+                            'force_staged_upload' => true,
+                            'receipt' => ['invoiceRef' => 'invoice:pay-init-exp', 'invoiceNo' => 'INV-115'],
+                            'invoice' => ['invoiceRef' => 'invoice:pay-init-exp', 'billingAccountRef' => 'billing_account:'.$schoolId],
+                            'obligation' => ['obligationRef' => 'debt:pay-init-exp', 'billingAccountRef' => 'billing_account:'.$schoolId, 'money' => ['currency' => 'RUB', 'minor' => '150000']],
+                        ],
+                    ]],
+                ]);
+            }
+            self::fail('Should not heartbeat or complete after lease expired during init');
+        })->preventStrayRequests();
+
+        $worker2 = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($this->makeTransport($rustHttp2, $serverPair)),
+            config: new EdufyBilliumRustConfig(
+                sellerEpochs: [$seller => 1],
+                spiLeaseTtlSeconds: 30,
+                filesActorCredential: 'actor-cred-files-2',
+            ),
+            vault: $vault2,
+            clock: static function () use (&$now2): float {
+                return $now2;
+            },
+        );
+        $s2 = $worker2->pollOnce($seller);
+        self::assertSame(1, $s2['lease_lost']);
+        self::assertSame('lease_expired', $s2['tasks'][0]['status']);
+        self::assertSame(['init'], $filesCalls2, 'Chunk and staged completion MUST NOT run after lease expires during init');
+
+        // Probe 3: Lease drops below 20s during ATOL `getToken` (14s elapsed) and heartbeat only grants 2.5s ->
+        // ATOL `POST /sell` MUST NEVER execute and task returns `lease_expired`!
+        $dir = sys_get_temp_dir().'/edufy_atol_lease_'.bin2hex(random_bytes(6));
+        mkdir($dir, 0700, true);
+        $authorityKey = str_repeat('m', 40);
+        file_put_contents($dir.'/billing.authority.key', $authorityKey);
+        $prevDeclared = getenv('EDUFY_WIRE_CREDENTIAL_NAMES');
+        $prevSecret = getenv('ATOL_LEASE_CREDENTIAL');
+        $atolSecret = json_encode([
+            'atolLogin' => 'atol_u',
+            'atolPassword' => 'atol_p',
+            'atolGroup' => 'grp_lease',
+            'companyEmail' => 'school@edufy.test',
+            'paymentAddress' => 'https://edufy.test',
+            'sno' => 'osn',
+        ], JSON_THROW_ON_ERROR);
+        putenv('EDUFY_WIRE_CREDENTIAL_NAMES=ATOL_LEASE_CREDENTIAL');
+        putenv('ATOL_LEASE_CREDENTIAL='.$atolSecret);
+
+        try {
+            $scope = new ExecutionScope('edufy-test', $seller, 'test', 'checkout');
+            $secretRef = new SecretRef('secret://edufy/atol/lease');
+            $merchantRev = new MerchantRevision(
+                revisionRef: 'rev:atol:lease',
+                scope: $scope,
+                merchantAccountRef: 'macc:atol:lease',
+                providerId: 'atol',
+                driverId: 'atol',
+                driverContractVersion: 'atol.v5',
+                capabilitySnapshotRef: 'cap:atol:lease',
+                capabilityDigest: hash('sha256', 'atol.v5:macc:atol:lease'),
+                credentialRef: $secretRef,
+                credentialVersionRef: 'v1',
+                currencyCodes: ['RUB'],
+                digest: hash('sha256', 'rev:atol:lease'),
+                createdAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
+                policy: new MerchantRevisionPolicy(new DateTimeImmutable('2026-12-14T10:00:00Z'), null, null, 'atol.v5', 'wh:atol', 'cont:1', 'settle:1', 'mandate:1'),
+            );
+            $acqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-atol-lease');
+            $execId = BilliumRustPaymentFacade::executionIdFor($acqId, 'pay-atol-lease');
+            $termsDigest = 'sha256:'.hash('sha256', 'terms:pay-atol-lease');
+            $db->table('bil_acquisitions')->insert([
+                'acquisition_id' => $acqId,
+                'seller_ref' => $seller,
+                'authority_epoch' => 1,
+                'acquisition_kind' => 'acquiring',
+                'shadow_only' => 0,
+                'order_ref' => 'ord-atol-lease',
+                'payment_ref' => 'pay-atol-lease',
+                'state' => 'succeeded',
+                'version' => 4,
+                'min_required_seq' => 50,
+                'invoice_ref' => 'invoice:pay-atol-lease',
+                'execution_id' => $execId,
+                'external_payment_ref' => 'yk_lease_1',
+                'replay_payload' => json_encode([
+                    'acquisition_id' => $acqId,
+                    'payment_ref' => 'pay-atol-lease',
+                    'invoice_ref' => 'invoice:pay-atol-lease',
+                    'legal_document_ref' => 'legal:pay-atol-lease',
+                    'intent_ref' => 'intent:pay-atol-lease',
+                    'merchant_revision_ref' => 'rev:atol:lease',
+                    'merchant_account_ref' => 'macc:atol:lease',
+                    'capability_digest' => hash('sha256', 'atol.v5:macc:atol:lease'),
+                    'terms_digest' => $termsDigest,
+                    'approved_snapshot_digest' => 'sha256:'.hash('sha256', 'snap:pay-atol-lease'),
+                    'amount_minor' => 122000,
+                    'tax_minor' => 22000,
+                    'currency' => 'RUB',
+                    'placed_at' => '2026-12-14T10:00:00Z',
+                    'seller_snapshot' => ['legalName' => 'OOO School', 'taxId' => '7701234567'],
+                    'buyer_snapshot' => ['email' => 'parent@school.test'],
+                    'tax_snapshot' => ['lines' => [['lineRef' => 'line-1', 'grossMinor' => 122000, 'taxCode' => 'RU_VAT_22']]],
+                    'lines' => [['id' => 'line-1', 'component' => 'subscription.base', 'name' => 'Portal', 'quantity' => '1']],
+                    'verified_dispatch' => [
+                        'external_payment_ref' => 'yk_lease_1',
+                        'execution_id' => $execId,
+                        'provider_status' => 'succeeded',
+                        'verified_amount_minor' => 122000,
+                        'verified_currency' => 'RUB',
+                    ],
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => '2026-12-14 10:00:00+00',
+                'updated_at' => '2026-12-14 10:00:00+00',
+            ]);
+            $this->writeSignedDossier($dir, $authorityKey, 'credential', [
+                $merchantRev->scope, $merchantRev->revisionRef, $merchantRev->merchantAccountRef,
+                $merchantRev->credentialVersionRef, $merchantRev->credentialRef->locator, 'new',
+            ], ['expiresAt' => time() + 3600, 'continuityProofRef' => 'proof:new']);
+            $this->writeSignedDossier($dir, $authorityKey, 'material', [
+                $merchantRev->credentialRef->locator, $merchantRev->merchantAccountRef, $merchantRev->credentialVersionRef,
+                'new', 'proof:new',
+            ], ['expiresAt' => time() + 3600, 'credentialName' => 'ATOL_LEASE_CREDENTIAL', 'credentialDigest' => hash('sha256', $atolSecret)]);
+            $expectedBinding = new \Billium\Execution\Data\FrozenBinding(
+                scope: $scope,
+                executionProfile: 'remote-billium',
+                businessIntentRef: 'intent:pay-atol-lease',
+                rootOperationRef: 'pay-atol-lease',
+                merchantRevisionRef: 'rev:atol:lease',
+                merchantAccountRef: 'macc:atol:lease',
+                driverId: 'atol',
+                driverContractVersion: 'atol.v5',
+                capabilityDigest: hash('sha256', 'atol.v5:macc:atol:lease'),
+                semanticDigest: $termsDigest,
+                canonicalizationVersion: 'jcs.v1',
+                collectionAuthorizationRef: null,
+                sourceContext: 'checkout',
+            );
+            $this->writeSignedDossier($dir, $authorityKey, 'payment', [$expectedBinding, 'pay-atol-lease'], [
+                'expiresAt' => time() + 3600,
+                'legalDocumentRef' => 'legal:pay-atol-lease',
+            ]);
+
+            $now3 = 5000.0;
+            $atolCalls3 = [];
+            $atolHttp3 = new Factory;
+            $atolHttp3->fake(function ($request) use (&$atolCalls3, &$now3) {
+                $atolCalls3[] = $request->method().' '.$request->url();
+                if (str_ends_with($request->url(), '/getToken')) {
+                    // Simulate 14s elapsed during ATOL auth -> only 15s left (< 20s required before POST /sell).
+                    $now3 += 14.0;
+
+                    return Factory::response(['token' => 'atol-tok-lease'], 200);
+                }
+                self::fail('ATOL POST /sell MUST NOT execute after insufficient lease renewal: '.$request->url());
+            })->preventStrayRequests();
+            $this->bootMinimalFacades($atolHttp3, $db, ['edufy-billing-host.execution.directory' => $dir]);
+
+            $rustHttp3 = new Factory;
+            $rustHttp3->fake(function ($request) use ($serverPair, &$now3) {
+                $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+                $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+                $op = $body['command']['operation'];
+                if ($op === 'leaseHostTasks') {
+                    return $this->signedJson($serverPair, [
+                        'seller_ref' => $envelope['seller_ref'],
+                        'journal_seq' => '120',
+                        'tasks' => [[
+                            'task_id' => 'tsk_atol_exp',
+                            'kind' => 'fiscalize',
+                            'lease_token' => 'tok_atol_1',
+                            'authority_epoch' => 1,
+                            'payload' => [
+                                'external_id' => 'ext-atol-lease',
+                                'operation_ref' => 'pay-atol-lease',
+                                'receipt_kind' => 'sale',
+                                'amount_minor' => 122000,
+                                'currency' => 'RUB',
+                                'merchant_revision_ref' => 'rev:atol:lease',
+                            ],
+                        ]],
+                    ]);
+                }
+                if ($op === 'heartbeatHostTask') {
+                    // Server returns a short 2.5s lease -> MUST be rejected before POST /sell!
+                    return $this->signedJson($serverPair, [
+                        'seller_ref' => $envelope['seller_ref'],
+                        'journal_seq' => '121',
+                        'lease_token' => 'tok_atol_2',
+                        'lease_expires_at' => $now3 + 2.5,
+                    ]);
+                }
+                self::fail('completeHostTask MUST NOT run after ATOL lease abort');
+            })->preventStrayRequests();
+
+            $config3 = new EdufyBilliumRustConfig(
+                installationRef: 'edufy-test',
+                environment: 'test',
+                sellerEpochs: [$seller => 1],
+                spiLeaseTtlSeconds: 30,
+            );
+            $egress3 = new EdufyDispatchEgress($this->noopWriterAdmission());
+            $credentials3 = new EdufyMerchantCredentials;
+            $atolDriver3 = PullHostSpiWorker::createRustFiscalDriver($egress3, $credentials3, $config3, $db);
+            $merchants3 = new readonly class($merchantRev) implements MerchantRegistry
+            {
+                public function __construct(private MerchantRevision $rev) {}
+                public function forAdmission(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
+                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->rev; }
+                public function capabilities(string $snapshotRef): CapabilitySnapshot { throw new \LogicException('unused'); }
+                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
+                public function active(ExecutionScope $scope, string $driverId): MerchantRevision { return $this->rev; }
+                public function recordRevision(\Billium\Core\Contracts\Runner\TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void { throw new \LogicException('unused'); }
+            };
+
+            $worker3 = new PullHostSpiWorker(
+                execution: new ExecutionTaskClient($this->makeTransport($rustHttp3, $serverPair)),
+                config: $config3,
+                egress: $egress3,
+                fiscalDriver: $atolDriver3,
+                credentials: $credentials3,
+                merchants: $merchants3,
+                db: $db,
+                clock: static function () use (&$now3): float {
+                    return $now3;
+                },
+            );
+
+            $s3 = $worker3->pollOnce($seller);
+            self::assertSame(0, $s3['completed']);
+            self::assertSame(1, $s3['lease_lost']);
+            self::assertSame('lease_expired', $s3['tasks'][0]['status']);
+            self::assertSame(['POST https://testonline.atol.ru/possystem/v5/getToken'], $atolCalls3);
+        } finally {
+            $prevDeclared === false ? putenv('EDUFY_WIRE_CREDENTIAL_NAMES') : putenv('EDUFY_WIRE_CREDENTIAL_NAMES='.$prevDeclared);
+            $prevSecret === false ? putenv('ATOL_LEASE_CREDENTIAL') : putenv('ATOL_LEASE_CREDENTIAL='.$prevSecret);
+            array_map('unlink', glob($dir.'/*') ?: []);
+            @rmdir($dir);
+        }
     }
 
     /** @param array<string, mixed> $claims */
@@ -2326,6 +3300,49 @@ final class PullHostSpiWorkerTest extends TestCase
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
                 UNIQUE (seller_ref, payment_ref)
+            );
+            CREATE TABLE carrier_outbox (
+                id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                schema_version INTEGER NOT NULL,
+                owner_module TEXT NOT NULL,
+                actor_type TEXT NOT NULL,
+                actor_id TEXT,
+                origin_scope_type TEXT,
+                origin_scope_id TEXT,
+                payload TEXT NOT NULL,
+                occurred_at TEXT NOT NULL,
+                status TEXT NOT NULL,
+                attempts INTEGER NOT NULL,
+                next_attempt_at TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            CREATE TABLE bil_legal_entities (
+                id TEXT PRIMARY KEY,
+                owner_type TEXT NOT NULL,
+                owner_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                legal_name TEXT NOT NULL,
+                legal_address TEXT,
+                inn TEXT,
+                kpp TEXT,
+                tax_regime TEXT NOT NULL DEFAULT 'osno',
+                edu_license_number TEXT,
+                edu_license_issued_at TEXT
+            );
+            CREATE TABLE bil_billing_profiles (
+                id TEXT PRIMARY KEY,
+                legal_entity_id TEXT NOT NULL,
+                billium_account_ref TEXT NOT NULL,
+                bank_name TEXT,
+                bik TEXT,
+                account_number TEXT,
+                corr_account_number TEXT,
+                eks_account_number TEXT,
+                contact_email TEXT,
+                is_default INTEGER NOT NULL DEFAULT 1,
+                archived_at TEXT
             );
             CREATE TABLE trf_grant_freezes (
                 id TEXT PRIMARY KEY,

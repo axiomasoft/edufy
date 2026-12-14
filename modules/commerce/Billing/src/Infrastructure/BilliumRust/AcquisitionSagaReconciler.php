@@ -101,8 +101,10 @@ final readonly class AcquisitionSagaReconciler
             ];
         }
 
+        $hasLocalCompensationIntent = is_array($replay['compensation_intent'] ?? null);
+
         // Already-admitted/dispatched sagas do not re-submit admission when not compensating.
-        if (!$compensate && in_array($state, ['admitted', 'dispatched'], true)) {
+        if (!$compensate && !$hasLocalCompensationIntent && in_array($state, ['admitted', 'dispatched'], true)) {
             return [
                 'acquisition_id' => $acquisitionId,
                 'outcome' => $state,
@@ -113,7 +115,7 @@ final readonly class AcquisitionSagaReconciler
         }
 
         // B4: An already-invoiced B2B invoice is complete — NEVER convert it into a payment dispatch!
-        if (!$compensate && $acquisitionKind === BilliumRustPaymentFacade::KIND_B2B_INVOICE && $state === 'invoiced') {
+        if (!$compensate && !$hasLocalCompensationIntent && $acquisitionKind === BilliumRustPaymentFacade::KIND_B2B_INVOICE && $state === 'invoiced') {
             return [
                 'acquisition_id' => $acquisitionId,
                 'outcome' => 'invoiced',
@@ -123,13 +125,16 @@ final readonly class AcquisitionSagaReconciler
         }
 
         // Refunds only recover the refund admission step.
-        if (!$compensate && $acquisitionKind === BilliumRustPaymentFacade::KIND_REFUND) {
+        if (!$compensate && !$hasLocalCompensationIntent && $acquisitionKind === BilliumRustPaymentFacade::KIND_REFUND) {
             return $this->reconcileRefund($saga, $acquisitionId, $sellerRef, $authorityEpoch, $paymentRef, $version, $minSeq, $executionId, $replay, $stepInputs);
         }
 
         $invoiceKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_INVOICE);
         $intentKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_INTENT);
         $admitKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_ADMIT);
+        $creditNoteKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_COMPENSATE_CREDIT_NOTE);
+        $reverseAllocKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_COMPENSATE_REVERSE_ALLOCATION);
+        $adjustObligKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_COMPENSATE_ADJUST_OBLIGATION);
 
         try {
             $invoiceReceipt = $this->recovery->findCommandReceipt($sellerRef, $invoiceKey, $authorityEpoch);
@@ -139,12 +144,16 @@ final readonly class AcquisitionSagaReconciler
             $admitReceipt = $acquisitionKind === BilliumRustPaymentFacade::KIND_ACQUIRING
                 ? $this->recovery->findCommandReceipt($sellerRef, $admitKey, $authorityEpoch)
                 : null;
+            // B3: Always check deterministic compensation command receipts BEFORE any forward recovery!
+            $creditNoteReceipt = $this->recovery->findCommandReceipt($sellerRef, $creditNoteKey, $authorityEpoch);
+            $reverseAllocReceipt = $this->recovery->findCommandReceipt($sellerRef, $reverseAllocKey, $authorityEpoch);
+            $adjustObligReceipt = $this->recovery->findCommandReceipt($sellerRef, $adjustObligKey, $authorityEpoch);
             $causationReceipts = $this->recovery->listByCausation($sellerRef, $acquisitionId, $authorityEpoch);
         } catch (ConnectionException|RequestException|UnexpectedValueException|ProblemException) {
             return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, $executionId);
         }
 
-        foreach ([$invoiceReceipt, $intentReceipt, $admitReceipt, ...$causationReceipts] as $receipt) {
+        foreach ([$invoiceReceipt, $intentReceipt, $admitReceipt, $creditNoteReceipt, $reverseAllocReceipt, $adjustObligReceipt, ...$causationReceipts] as $receipt) {
             if (is_array($receipt)) {
                 $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($receipt));
             }
@@ -162,8 +171,30 @@ final readonly class AcquisitionSagaReconciler
                 ?? BilliumRustPaymentFacade::executionIdFor($acquisitionId, $paymentRef);
         }
 
-        if ($compensate) {
-            return $this->compensate($acquisitionId, $sellerRef, $authorityEpoch, $version, $minSeq, $invoiceRef, $causationReceipts, $invoiceReceipt, $replay);
+        $causationCompensation = $this->detectCompensationInCausation($causationReceipts);
+        $hasRemoteCompensation = $creditNoteReceipt !== null
+            || $reverseAllocReceipt !== null
+            || $adjustObligReceipt !== null
+            || $causationCompensation['any'];
+
+        // B3: Once compensation has started locally OR any remote compensation receipt exists,
+        // STRICTLY PROHIBIT forward admission and finish compensation recovery instead!
+        if ($compensate || $hasLocalCompensationIntent || $hasRemoteCompensation) {
+            return $this->compensate(
+                acquisitionId: $acquisitionId,
+                sellerRef: $sellerRef,
+                authorityEpoch: $authorityEpoch,
+                version: $version,
+                minSeq: $minSeq,
+                invoiceRef: $invoiceRef,
+                causationReceipts: $causationReceipts,
+                invoiceReceipt: $invoiceReceipt,
+                replay: $replay,
+                existingCreditNoteReceipt: $creditNoteReceipt,
+                existingReverseAllocationReceipt: $reverseAllocReceipt,
+                existingAdjustObligationReceipt: $adjustObligReceipt,
+                causationCompensation: $causationCompensation,
+            );
         }
 
         // B4: B2B invoice recovery ONLY ensures Step 1 (issueInvoiceForObligation) and stops at `invoiced`!
@@ -208,7 +239,9 @@ final readonly class AcquisitionSagaReconciler
             ];
         }
 
-        // Forward recovery for acquiring sagas: replay missing steps using the EXACT immutable Step-0 replay_payload (M1).
+        // Forward recovery for acquiring sagas: replay missing steps using the EXACT immutable Step-0 replay_payload
+        // with seller-scoped CAS transition barriers between EVERY step so a competing terminal/compensation
+        // transition immediately halts further remote commands (M1).
         try {
             if ($invoiceReceipt === null) {
                 $invoiceInput = $stepInputs['invoice'] ?? $this->buildInvoiceInputFromReplay($replay);
@@ -226,7 +259,19 @@ final readonly class AcquisitionSagaReconciler
                 $invoiceReceipt = $resp;
             }
 
+            // M1: Claim intermediate `invoiced` transition via CAS before submitting Step 2 (`declareSettlementIntent`).
             if ($intentReceipt === null) {
+                $invoicedCas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
+                    'state' => 'invoiced',
+                    'invoice_ref' => $invoiceRef,
+                    'min_required_seq' => $minSeq,
+                ]);
+                if ($this->shouldAbortForwardAfterCas($invoicedCas)) {
+                    return $this->outcomeFromRow($acquisitionId, $invoicedCas['row'], $minSeq, $invoiceRef, $executionId);
+                }
+                $version = (int) ($invoicedCas['row']['version'] ?? ($version + 1));
+                $minSeq = max($minSeq, (int) ($invoicedCas['row']['min_required_seq'] ?? 0));
+
                 $intentInput = $stepInputs['intent'] ?? $this->buildIntentInputFromReplay($replay);
                 $resp = $this->receivables->declareSettlementIntent(
                     $sellerRef,
@@ -238,7 +283,19 @@ final readonly class AcquisitionSagaReconciler
                 $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
             }
 
+            // M1: Claim intermediate `intent_declared` transition via CAS before submitting Step 3 (`dispatchPayment`).
             if ($admitReceipt === null) {
+                $intentCas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
+                    'state' => 'intent_declared',
+                    'invoice_ref' => $invoiceRef,
+                    'min_required_seq' => $minSeq,
+                ]);
+                if ($this->shouldAbortForwardAfterCas($intentCas)) {
+                    return $this->outcomeFromRow($acquisitionId, $intentCas['row'], $minSeq, $invoiceRef, $executionId);
+                }
+                $version = (int) ($intentCas['row']['version'] ?? ($version + 1));
+                $minSeq = max($minSeq, (int) ($intentCas['row']['min_required_seq'] ?? 0));
+
                 $candidateExecId = $executionId
                     ?? (is_string($replay['execution_id'] ?? null) && $replay['execution_id'] !== '' ? $replay['execution_id'] : null)
                     ?? BilliumRustPaymentFacade::executionIdFor($acquisitionId, $paymentRef);
@@ -255,9 +312,23 @@ final readonly class AcquisitionSagaReconciler
             }
         } catch (ProblemException $e) {
             if (BilliumRustPaymentFacade::isDeterministicRejection($e)) {
-                // B1: Deterministic 4xx rejection MUST NOT spin forever in `unknown`!
+                // B1 & B3: Deterministic 4xx rejection MUST NOT spin forever in `unknown`!
                 if ($invoiceReceipt !== null || $invoiceRef !== null) {
-                    $comp = $this->compensate($acquisitionId, $sellerRef, $authorityEpoch, $version, $minSeq, $invoiceRef, $causationReceipts, $invoiceReceipt, $replay);
+                    $comp = $this->compensate(
+                        acquisitionId: $acquisitionId,
+                        sellerRef: $sellerRef,
+                        authorityEpoch: $authorityEpoch,
+                        version: $version,
+                        minSeq: $minSeq,
+                        invoiceRef: $invoiceRef,
+                        causationReceipts: $causationReceipts,
+                        invoiceReceipt: $invoiceReceipt,
+                        replay: $replay,
+                        existingCreditNoteReceipt: $creditNoteReceipt,
+                        existingReverseAllocationReceipt: $reverseAllocReceipt,
+                        existingAdjustObligationReceipt: $adjustObligReceipt,
+                        causationCompensation: $causationCompensation,
+                    );
                     $comp['rejection_code'] = $e->problemCode;
 
                     return $comp;
@@ -365,9 +436,17 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
+     * B1, B3 & M1: Persist compensation intent via CAS before sending any missing compensation command,
+     * reuse already-committed remote compensation receipts (e.g., lost credit-note response), and retain
+     * recoverable `compensation_evidence` if compensation fails.
+     *
      * @param list<array<string, mixed>> $causationReceipts
      * @param array<string, mixed>|null $invoiceReceipt
      * @param array<string, mixed> $replay
+     * @param array<string, mixed>|null $existingCreditNoteReceipt
+     * @param array<string, mixed>|null $existingReverseAllocationReceipt
+     * @param array<string, mixed>|null $existingAdjustObligationReceipt
+     * @param array{any: bool, credit_note: bool, reverse_allocation: bool, adjust_obligation: bool} $causationCompensation
      * @return array<string, mixed>
      */
     private function compensate(
@@ -380,6 +459,10 @@ final readonly class AcquisitionSagaReconciler
         array $causationReceipts,
         ?array $invoiceReceipt,
         array $replay,
+        ?array $existingCreditNoteReceipt = null,
+        ?array $existingReverseAllocationReceipt = null,
+        ?array $existingAdjustObligationReceipt = null,
+        array $causationCompensation = ['any' => false, 'credit_note' => false, 'reverse_allocation' => false, 'adjust_obligation' => false],
     ): array {
         $allocationRef = null;
         $legacyDigest = null;
@@ -395,55 +478,131 @@ final readonly class AcquisitionSagaReconciler
             $invoiceRef ??= BilliumRustPaymentFacade::extractInvoiceRef($receipt);
         }
 
+        $reverseAllocKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_COMPENSATE_REVERSE_ALLOCATION);
+        $creditNoteKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_COMPENSATE_CREDIT_NOTE);
+        $adjustObligKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_COMPENSATE_ADJUST_OBLIGATION);
+
+        $creditNoteDone = $existingCreditNoteReceipt !== null || $causationCompensation['credit_note'];
+        $reverseAllocDone = $existingReverseAllocationReceipt !== null || $causationCompensation['reverse_allocation'];
+        $adjustObligDone = $existingAdjustObligationReceipt !== null || $causationCompensation['adjust_obligation'];
+
+        $needsRemoteWork = ($allocationRef !== null && !$reverseAllocDone)
+            || (($invoiceRef !== null || $invoiceReceipt !== null) && !$creditNoteDone)
+            || ($invoiceRef === null && $invoiceReceipt === null && $obligationRef !== null && !$adjustObligDone);
+
+        $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
+        if (!is_array($replay['compensation_intent'] ?? null)) {
+            $replay['compensation_intent'] = [
+                'started_at' => $now,
+                'reason' => 'reconciler_compensation',
+                'invoice_ref' => $invoiceRef,
+                'command_keys' => [
+                    'reverse_allocation' => $reverseAllocKey,
+                    'credit_note' => $creditNoteKey,
+                    'adjust_obligation' => $adjustObligKey,
+                ],
+            ];
+            if ($needsRemoteWork) {
+                // B3 & M1: Persist compensation intent via CAS BEFORE issuing any remote compensation command.
+                $intentCas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
+                    'state' => 'unknown',
+                    'invoice_ref' => $invoiceRef,
+                    'min_required_seq' => $minSeq,
+                    'replay_payload' => $replay,
+                ]);
+                if (!$intentCas['applied']) {
+                    return $this->outcomeFromRow($acquisitionId, $intentCas['row'], $minSeq, $invoiceRef, null);
+                }
+                $version = (int) ($intentCas['row']['version'] ?? ($version + 1));
+                $minSeq = max($minSeq, (int) ($intentCas['row']['min_required_seq'] ?? 0));
+            }
+        }
+
         $actions = [];
         try {
             if ($allocationRef !== null) {
-                $resp = $this->receivables->reverseAllocation(
-                    $sellerRef,
-                    $authorityEpoch,
-                    BilliumRustPaymentFacade::commandKey($acquisitionId, 'compensate:reverse_allocation'),
-                    $acquisitionId,
-                    BilliumRustPaymentFacade::buildReverseAllocationInput($replay, $allocationRef, $legacyDigest),
-                );
-                $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
-                $actions[] = 'reverseAllocation';
+                if (!$reverseAllocDone) {
+                    $resp = $this->receivables->reverseAllocation(
+                        $sellerRef,
+                        $authorityEpoch,
+                        $reverseAllocKey,
+                        $acquisitionId,
+                        BilliumRustPaymentFacade::buildReverseAllocationInput($replay, $allocationRef, $legacyDigest),
+                    );
+                    $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
+                    $actions[] = 'reverseAllocation';
+                } else {
+                    $actions[] = 'reverseAllocation:recovered';
+                }
             }
 
             if ($invoiceRef !== null || $invoiceReceipt !== null) {
-                $targetInvoiceRef = $invoiceRef ?? (string) ($replay['invoice_ref'] ?? '');
-                $resp = $this->receivables->issueCreditNote(
-                    $sellerRef,
-                    $authorityEpoch,
-                    BilliumRustPaymentFacade::commandKey($acquisitionId, 'compensate:credit_note'),
-                    $acquisitionId,
-                    BilliumRustPaymentFacade::buildIssueCreditNoteInput($replay, $targetInvoiceRef),
-                );
-                $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
-                $actions[] = 'issueCreditNote';
+                if (!$creditNoteDone) {
+                    $targetInvoiceRef = $invoiceRef ?? (string) ($replay['invoice_ref'] ?? '');
+                    $resp = $this->receivables->issueCreditNote(
+                        $sellerRef,
+                        $authorityEpoch,
+                        $creditNoteKey,
+                        $acquisitionId,
+                        BilliumRustPaymentFacade::buildIssueCreditNoteInput($replay, $targetInvoiceRef),
+                    );
+                    $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
+                    $actions[] = 'issueCreditNote';
+                } else {
+                    $actions[] = 'issueCreditNote:recovered';
+                }
             } elseif ($obligationRef !== null) {
-                $resp = $this->receivables->adjustObligation(
-                    $sellerRef,
-                    $authorityEpoch,
-                    BilliumRustPaymentFacade::commandKey($acquisitionId, 'compensate:adjust_obligation'),
-                    $acquisitionId,
-                    BilliumRustPaymentFacade::buildAdjustObligationInput($replay, $obligationRef),
-                );
-                $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
-                $actions[] = 'adjustObligation';
+                if (!$adjustObligDone) {
+                    $resp = $this->receivables->adjustObligation(
+                        $sellerRef,
+                        $authorityEpoch,
+                        $adjustObligKey,
+                        $acquisitionId,
+                        BilliumRustPaymentFacade::buildAdjustObligationInput($replay, $obligationRef),
+                    );
+                    $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
+                    $actions[] = 'adjustObligation';
+                } else {
+                    $actions[] = 'adjustObligation:recovered';
+                }
+            } elseif ($creditNoteDone) {
+                $actions[] = 'issueCreditNote:recovered';
+            } elseif ($adjustObligDone) {
+                $actions[] = 'adjustObligation:recovered';
             }
         } catch (ProblemException $e) {
             if (BilliumRustPaymentFacade::isDeterministicRejection($e)) {
-                return $this->markRejected($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null, $e->problemCode);
+                $replay['compensation_evidence'] = [
+                    'status' => 'rejected_requires_compensation',
+                    'invoice_ref' => $invoiceRef,
+                    'rejection_code' => $e->problemCode,
+                    'http_status' => $e->status,
+                    'requires_compensation' => true,
+                    'recorded_at' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP'),
+                ];
+
+                return $this->markRejected($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null, $e->problemCode, $replay);
             }
 
-            return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null);
+            return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null, $replay);
         } catch (ConnectionException|RequestException|UnexpectedValueException|DomainException) {
-            return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null);
+            return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null, $replay);
         }
+
+        $replay['compensation_intent']['completed_at'] = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
+        $replay['compensation_evidence'] = [
+            'status' => 'compensated',
+            'actions' => $actions,
+            'invoice_ref' => $invoiceRef,
+            'journal_seq' => $minSeq,
+            'recorded_at' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP'),
+        ];
 
         $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
             'state' => 'compensated',
+            'invoice_ref' => $invoiceRef,
             'min_required_seq' => $minSeq,
+            'replay_payload' => $replay,
         ]);
         $updated = $cas['row'];
 
@@ -452,6 +611,83 @@ final readonly class AcquisitionSagaReconciler
             'outcome' => (string) ($updated['state'] ?? 'compensated'),
             'actions' => $actions,
             'min_required_seq' => max($minSeq, (int) ($updated['min_required_seq'] ?? 0)),
+        ];
+    }
+
+    /**
+     * B3: Detect any remote compensation operation already committed in Rust causation receipts.
+     *
+     * @param list<array<string, mixed>> $causationReceipts
+     * @return array{any: bool, credit_note: bool, reverse_allocation: bool, adjust_obligation: bool}
+     */
+    private function detectCompensationInCausation(array $causationReceipts): array
+    {
+        $result = [
+            'any' => false,
+            'credit_note' => false,
+            'reverse_allocation' => false,
+            'adjust_obligation' => false,
+        ];
+
+        foreach ($causationReceipts as $receipt) {
+            if (!is_array($receipt)) {
+                continue;
+            }
+            $op = self::stringField($receipt, ['operation', 'command_class', 'commandClass', 'event_type', 'eventType']);
+            $hasCreditNoteRef = self::stringField($receipt, ['creditNoteRef', 'credit_note_ref']) !== null;
+            if ($hasCreditNoteRef || in_array($op, ['issueCreditNote', 'credit_note.issued'], true)) {
+                $result['credit_note'] = true;
+                $result['any'] = true;
+            }
+            if (in_array($op, ['reverseAllocation', 'allocation.reversed'], true)) {
+                $result['reverse_allocation'] = true;
+                $result['any'] = true;
+            }
+            if (in_array($op, ['adjustObligation', 'obligation.adjusted'], true)) {
+                $result['adjust_obligation'] = true;
+                $result['any'] = true;
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * M1: Determine whether an intermediate CAS update lost to a competing writer or saw a terminal / compensation state.
+     *
+     * @param array{applied: bool, row: array<string, mixed>} $cas
+     */
+    private function shouldAbortForwardAfterCas(array $cas): bool
+    {
+        if (!$cas['applied']) {
+            return true;
+        }
+        $rowState = (string) ($cas['row']['state'] ?? '');
+        if (in_array($rowState, BilliumRustPaymentFacade::TERMINAL_STATES, true)) {
+            return true;
+        }
+        $rowReplay = BilliumRustPaymentFacade::decodeReplayPayload($cas['row']['replay_payload'] ?? []);
+
+        return is_array($rowReplay['compensation_intent'] ?? null);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
+    private function outcomeFromRow(
+        string $acquisitionId,
+        array $row,
+        int $minSeq,
+        ?string $invoiceRef,
+        ?string $executionId,
+    ): array {
+        return [
+            'acquisition_id' => $acquisitionId,
+            'outcome' => (string) ($row['state'] ?? 'unknown'),
+            'invoice_ref' => is_string($row['invoice_ref'] ?? null) && $row['invoice_ref'] !== '' ? $row['invoice_ref'] : $invoiceRef,
+            'execution_id' => is_string($row['execution_id'] ?? null) && $row['execution_id'] !== '' ? $row['execution_id'] : $executionId,
+            'min_required_seq' => max($minSeq, (int) ($row['min_required_seq'] ?? 0)),
         ];
     }
 
@@ -494,7 +730,10 @@ final readonly class AcquisitionSagaReconciler
         return BilliumRustPaymentFacade::buildAdmitPaymentExecutionInput($replay, $invoiceRef);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed>|null $replay
+     * @return array<string, mixed>
+     */
     private function stayUnknown(
         string $acquisitionId,
         string $sellerRef,
@@ -502,6 +741,7 @@ final readonly class AcquisitionSagaReconciler
         int $minSeq,
         ?string $invoiceRef,
         ?string $executionId,
+        ?array $replay = null,
     ): array {
         $update = ['state' => 'unknown', 'min_required_seq' => $minSeq];
         if ($invoiceRef !== null) {
@@ -509,6 +749,9 @@ final readonly class AcquisitionSagaReconciler
         }
         if ($executionId !== null) {
             $update['execution_id'] = $executionId;
+        }
+        if ($replay !== null) {
+            $update['replay_payload'] = $replay;
         }
         $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $expectedVersion, $update);
         $updated = $cas['row'];
@@ -520,7 +763,10 @@ final readonly class AcquisitionSagaReconciler
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed>|null $replay
+     * @return array<string, mixed>
+     */
     private function markRejected(
         string $acquisitionId,
         string $sellerRef,
@@ -529,6 +775,7 @@ final readonly class AcquisitionSagaReconciler
         ?string $invoiceRef,
         ?string $executionId,
         string $problemCode,
+        ?array $replay = null,
     ): array {
         $update = ['state' => 'failed', 'min_required_seq' => $minSeq];
         if ($invoiceRef !== null) {
@@ -536,6 +783,9 @@ final readonly class AcquisitionSagaReconciler
         }
         if ($executionId !== null) {
             $update['execution_id'] = $executionId;
+        }
+        if ($replay !== null) {
+            $update['replay_payload'] = $replay;
         }
         $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $expectedVersion, $update);
         $updated = $cas['row'];
@@ -646,6 +896,12 @@ final readonly class AcquisitionSagaReconciler
                 $setClauses[] = "{$col} = ?";
                 $bindings[] = $fields[$col];
             }
+        }
+        if (array_key_exists('replay_payload', $fields) && $fields['replay_payload'] !== null) {
+            $setClauses[] = 'replay_payload = ?';
+            $bindings[] = is_string($fields['replay_payload'])
+                ? $fields['replay_payload']
+                : json_encode($fields['replay_payload'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
         }
 
         $placeholders = implode(', ', array_fill(0, count($allowedFrom), '?'));

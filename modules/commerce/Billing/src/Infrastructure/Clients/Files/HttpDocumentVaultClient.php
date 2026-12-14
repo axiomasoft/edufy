@@ -35,8 +35,14 @@ final readonly class HttpDocumentVaultClient
         return $wire->call(operationId: $operationId, payload: $payload, context: $context);
     }
 
-    public function upload(array $payload, string $bytes, CallContext $context): string
+    /**
+     * @param ?Closure(): void $beforeRequest Optional guard invoked before every HTTP request in the staged upload sequence (M5).
+     */
+    public function upload(array $payload, string $bytes, CallContext $context, ?Closure $beforeRequest = null): string
     {
+        if ($beforeRequest !== null) {
+            $beforeRequest();
+        }
         $init = $this->call('files.documents.uploads.init', $payload + ['chunk_size_bytes' => self::CHUNK_SIZE], $context);
         $session = self::result($init);
         $id = $session['staged_upload_id'] ?? null;
@@ -62,6 +68,9 @@ final readonly class HttpDocumentVaultClient
         if ($init->replayed) {
             // A repeated completion succeeds for an assembled session after a lost reply.
             DocumentRenderBindingStore::assertOutsideTransaction();
+            if ($beforeRequest !== null) {
+                $beforeRequest();
+            }
             $complete = $transport->request('POST', $completeUrl, $options);
             if ($complete->getStatusCode() === 200) {
                 return $this->assembled($complete->getBody()->getContents(), $id);
@@ -77,6 +86,9 @@ final readonly class HttpDocumentVaultClient
         for ($offset = 0; $offset < $length; $offset += strlen($chunk)) {
             $chunk = substr($bytes, $offset, self::CHUNK_SIZE);
             DocumentRenderBindingStore::assertOutsideTransaction();
+            if ($beforeRequest !== null) {
+                $beforeRequest();
+            }
             $response = $transport->request('PATCH', $chunkUrl, array_replace($options, [
                 'headers' => $options['headers'] + [
                     'Content-Type' => 'application/offset+octet-stream',
@@ -91,6 +103,9 @@ final readonly class HttpDocumentVaultClient
             }
         }
         DocumentRenderBindingStore::assertOutsideTransaction();
+        if ($beforeRequest !== null) {
+            $beforeRequest();
+        }
         $complete = $transport->request('POST', $completeUrl, $options);
         if ($complete->getStatusCode() !== 200) {
             throw new RuntimeException('Files did not assemble the staged document');
