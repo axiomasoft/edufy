@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Internal;
 
+use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
+use Billing\Infrastructure\BilliumRust\RustDocumentListQuery;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billium\Core\Database\RlsSessionContext;
 use DateTimeImmutable;
@@ -30,23 +32,29 @@ final readonly class DocumentListHandlers
             throw new WireException(ErrorCode::Invalid);
         }
 
-        $db = DB::connection(config('billium.connection'));
-        return $db->transaction(function () use ($db, $request, $payload, $from, $until, $cursor): HandlerResult {
+        $rust = config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST;
+        $db = $rust ? DB::connection() : DB::connection(config('billium.connection'));
+        return $db->transaction(function () use ($db, $request, $payload, $from, $until, $cursor, $rust): HandlerResult {
             [$seller, $environment, $installation, $profile] = self::account($db, $request, $payload['billing_account_ref']);
-            RlsSessionContext::applyForValues($db, $installation, $seller, $environment);
-            $rows = $db->table('commerce.billium_document_legal as d')
-                ->where(['d.seller_ref' => $seller, 'd.environment' => $environment])
-                ->where(function ($query) use ($profile): void {
-                    $query->whereRaw("coalesce(d.terms_snapshot->>'billingAccountRef', d.terms_snapshot->>'billing_account_ref') = ?",
-                        [$profile->billium_account_ref])
-                        ->orWhereExists(static fn ($binding) => $binding->selectRaw('1')->from('commerce.bil_document_render_bindings as b')
-                            ->whereColumn('b.seller_ref', 'd.seller_ref')->whereColumn('b.environment', 'd.environment')
-                            ->whereColumn('b.legal_document_ref', 'd.legal_document_ref')->where('b.billing_account_ref', $profile->billium_account_ref));
-                })
-                ->whereIn('d.document_type', $payload['document_types'])
-                ->where('d.issued_at', '>=', $from)->where('d.issued_at', '<', $until)
-                ->when($cursor !== null, static fn ($query) => $query->where('d.id', '<', $cursor))
-                ->orderByDesc('d.id')->limit($payload['limit'] + 1)->get();
+            if ($rust) {
+                $rows = app(RustDocumentListQuery::class)->rows($db, $seller, $profile->billium_account_ref,
+                    $environment, $payload, $from, $until);
+            } else {
+                RlsSessionContext::applyForValues($db, $installation, $seller, $environment);
+                $rows = $db->table('commerce.billium_document_legal as d')
+                    ->where(['d.seller_ref' => $seller, 'd.environment' => $environment])
+                    ->where(function ($query) use ($profile): void {
+                        $query->whereRaw("coalesce(d.terms_snapshot->>'billingAccountRef', d.terms_snapshot->>'billing_account_ref') = ?",
+                            [$profile->billium_account_ref])
+                            ->orWhereExists(static fn ($binding) => $binding->selectRaw('1')->from('commerce.bil_document_render_bindings as b')
+                                ->whereColumn('b.seller_ref', 'd.seller_ref')->whereColumn('b.environment', 'd.environment')
+                                ->whereColumn('b.legal_document_ref', 'd.legal_document_ref')->where('b.billing_account_ref', $profile->billium_account_ref));
+                    })
+                    ->whereIn('d.document_type', $payload['document_types'])
+                    ->where('d.issued_at', '>=', $from)->where('d.issued_at', '<', $until)
+                    ->when($cursor !== null, static fn ($query) => $query->where('d.id', '<', $cursor))
+                    ->orderByDesc('d.id')->limit($payload['limit'] + 1)->get();
+            }
             $page = $rows->take($payload['limit']);
             $refs = $page->pluck('legal_document_ref');
             $bindings = $db->table('commerce.bil_document_render_bindings')
@@ -55,7 +63,7 @@ final readonly class DocumentListHandlers
 
             return new HandlerResult(['result' => [
                 'items' => $page->map(static function (object $row) use ($bindings): array {
-                    $blob = $bindings[$row->legal_document_ref] ?? null;
+                    $blob = $bindings[$row->legal_document_ref] ?? $row->vaulter_file_ref ?? null;
                     [$scheme, $node, $revision] = array_pad(explode(':', $blob ?? '', 4), 3, null);
                     $hasArtifact = $scheme === 'vaulter' && is_string($node) && Str::isUuid($node)
                         && is_string($revision) && Str::isUuid($revision);
@@ -91,6 +99,11 @@ final readonly class DocumentListHandlers
         }
         if ($requestedAccount !== null && ! in_array($requestedAccount, [$profile->billium_account_ref, $owner.':'.$id], true)) {
             throw new WireException(ErrorCode::Forbidden);
+        }
+        if (config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST) {
+            $rust = app(EdufyBilliumRustConfig::class);
+
+            return ['seller:'.$owner.':'.$id, $rust->environment, $rust->installationRef, $profile];
         }
         $installation = config('billium.installation_ref');
         $environment = config('edufy-billing-host.environment');

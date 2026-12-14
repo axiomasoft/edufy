@@ -6,6 +6,8 @@ namespace Billing\Infrastructure\Billium\Relay;
 
 use Billing\Database\Seeders\BilliumUsageAndRatingSeeder;
 use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
+use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
+use Billing\Infrastructure\BilliumRust\RustOverageUsageRelay;
 use Billing\Infrastructure\Tariffler\EdufyQualifiedBillingRoute;
 use Billium\Contracts\Contracts\Codec;
 use Billium\Usage\Contracts\Usage;
@@ -25,9 +27,16 @@ final readonly class BillableRelay
     public function deliver(BillableWindow $window): void
     {
         EdufyDispatchEgress::assertTx0();
+        $rust = config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST
+            ? app(RustOverageUsageRelay::class) : null;
         $cursor = $this->store->cursor($window);
         while ($lines = $this->feed->readAfter($window, $cursor)) {
             foreach ($lines as $line) {
+                if ($rust !== null) {
+                    $this->store->record($line, $rust->ingest($window, $line));
+                    $cursor = $line->outSeq;
+                    continue;
+                }
                 $fact = $this->prepare($window, $line);
                 $receipt = $this->usage->submitUsageFact($fact);
                 if ($receipt->result !== 'accepted' || $receipt->factDigest !== $fact->digest || $receipt->factId !== $line->lineKey) {
@@ -80,7 +89,12 @@ final readonly class BillableRelay
                 'correctionRef' => $line->outboxId];
         }
         $body['digest'] = $codec->digest($body);
-        return $codec->decode($codec->canonicalize($body));
+        $fact = $codec->decode($codec->canonicalize($body));
+        if (!$fact instanceof \Billium\Contracts\Data\Envelopes\UsageFactV2) {
+            throw new DomainException('invalid_usage_fact');
+        }
+
+        return $fact;
     }
 
     private static function utc(string $at): string

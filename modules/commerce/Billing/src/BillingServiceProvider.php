@@ -104,7 +104,10 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Events\QueryExecuted;
 use Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck;
 use Billing\Infrastructure\BilliumRust\AcquisitionSagaReconciler;
+use Billing\Infrastructure\BilliumRust\BilliumProjectionConsumer;
 use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
+use Billing\Infrastructure\BilliumRust\RustOverageUsageRelay;
+use Billing\Infrastructure\BilliumRust\RustPaymentReconcileAdapter;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\PullHostSpiWorker;
 use Billing\Presentation\Console\AssignEntitlementCommand;
@@ -135,6 +138,7 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Server\AtomicIdempotencyRegistry;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\IdempotencyRegistry;
@@ -340,6 +344,16 @@ final class BillingServiceProvider extends ServiceProvider
             FakeProviderGuard::assertAllowed();
         }
         $this->registerBilliumDocumentPorts();
+        if ($this->app->runningInConsole() && config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST) {
+            \Illuminate\Support\Facades\Artisan::command('billing:project-billium {seller}', function (string $seller): int {
+                return app(TenantRuntime::class)->run(EdufyExecutionReadiness::sellerSelection($seller), new Purpose('billing:projections'),
+                    static function () use ($seller): int {
+                        app(BilliumProjectionConsumer::class)->consume($seller);
+
+                        return 0;
+                    });
+            })->purpose('Apply one seller page to the Commerce projections and carrier outbox');
+        }
         if ($this->app->runningInConsole() && config('edufy-billing-host.bindings.payment_drivers.bank_transfer')) {
             \Illuminate\Support\Facades\Artisan::command('commerce.payments.reconcile {seller} {namespace} {operation}',
                 function (string $seller, string $namespace, string $operation): int {
@@ -498,14 +512,19 @@ final class BillingServiceProvider extends ServiceProvider
             $handlers->bind('commerce.reservations.release', fn ($r) => $this->app->make(ReservationHandlers::class)->release($r), fn ($r): string => $this->app->make(ReservationHandlers::class)->authorizeCommand($r));
             $handlers->bind('commerce.reservations.renew', fn ($r) => $this->app->make(ReservationHandlers::class)->renew($r), fn ($r): string => $this->app->make(ReservationHandlers::class)->authorizeCommand($r));
             $handlers->bind('commerce.reservations.status', fn ($r) => $this->app->make(ReservationHandlers::class)->status($r));
-            $this->app->make(ReservationHandlers::class)->bindV2($handlers, $this->app->make(IdempotencyRegistry::class));
+            $registry = $this->app->make(IdempotencyRegistry::class);
+            if (!$registry instanceof AtomicIdempotencyRegistry) {
+                throw new WireException(ErrorCode::Unavailable);
+            }
+            $this->app->make(ReservationHandlers::class)->bindV2($handlers, $registry);
             $handlers->bind('commerce.entitlements.check', fn ($r) => $this->app->make(EntitlementHandlers::class)->check($r));
             $handlers->bind('commerce.credit_accounts.resolve', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->resolve($r));
             $handlers->bind('commerce.ledger.read', fn ($r) => $this->app->make(Presentation\Internal\SchoolCreditReadHandlers::class)->read($r));
             $handlers->bind('commerce.entitlements.check_many', fn ($r) => $this->app->make(BatchEntitlementHandlers::class)->check($r));
             $handlers->bind('commerce.documents.list', fn ($r) => $this->app->make(DocumentListHandlers::class)->handle($r));
             $handlers->bind('commerce.payments.reconcile', fn ($r) => $this->app->make(PaymentReconcileHandlers::class)->handle($r),
-                fn ($r) => $this->app->make(PaymentReconcileHandlers::class)->authorize($r));
+                fn ($r) => $this->app->make(PaymentReconcileHandlers::class)->authorize($r),
+                prepare: fn ($r) => $this->app->make(PaymentReconcileHandlers::class)->prepare($r));
             foreach ([
                 'commerce.overage_consents.manage' => OverageConsentHandlers::class,
                 'commerce.credit_policies.manage' => CreditPolicyHandlers::class,
@@ -531,7 +550,7 @@ final class BillingServiceProvider extends ServiceProvider
                 owner: 'commerce',
                 credentials: new CredentialStore('commerce', is_array($entries) ? $entries : [], $this->app->environment('production')),
                 handlers: $handlers,
-                registry: $this->app->make(IdempotencyRegistry::class),
+                registry: $registry,
             );
         });
     }
@@ -672,6 +691,28 @@ final class BillingServiceProvider extends ServiceProvider
             \Billium\Laravel\ReceiptRecoveryClient::class,
         ] as $client) {
             $this->app->bind($client);
+        }
+
+        $this->app->scoped(BilliumProjectionConsumer::class, static fn ($app) => new BilliumProjectionConsumer(
+            DB::connection('commerce'), $app->make(EdufyBilliumRustConfig::class),
+            static function (string $sellerRef, int $appliedSeq, int $limit) use ($app): array {
+                EdufyDispatchEgress::assertTx0();
+
+                return $app->make(\Billium\Laravel\EventFeedClient::class)->pullDomainEvents($sellerRef, $appliedSeq, $limit);
+            },
+        ));
+        $this->app->scoped(RustPaymentReconcileAdapter::class, static fn ($app) => new RustPaymentReconcileAdapter(
+            DB::connection(), $app->make(EdufyBilliumRustConfig::class),
+            static function (string $sellerRef, string $paymentRef) use ($app): array {
+                EdufyDispatchEgress::assertTx0();
+
+                return $app->make(\Billium\Laravel\ExecutionTaskClient::class)->paymentStatusLive($sellerRef, $paymentRef);
+            },
+        ));
+        // SealQuotaWindowCommand resolves this service only after the Tariffler manifest has been sealed.
+        if ($this->app['config']->get('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST) {
+            $this->app->bind(Infrastructure\Billium\Relay\PeriodBilling::class,
+                static fn ($app) => $app->make(RustOverageUsageRelay::class));
         }
 
         $this->app->scoped(BilliumRustPaymentFacade::class, static fn ($app): BilliumRustPaymentFacade => new BilliumRustPaymentFacade(

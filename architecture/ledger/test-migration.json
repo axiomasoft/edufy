@@ -46396,6 +46396,20 @@
         "original_sha256": null
       },
       {
+        "file": "modules/commerce/Billing/tests/Unit/OverageSingleFreezeRoundingTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/PaymentReconcileProjectionFenceTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/commerce/Billing/tests/Unit/PullHostSpiWorkerTest.php",
         "status": "moved",
         "runner_results": [

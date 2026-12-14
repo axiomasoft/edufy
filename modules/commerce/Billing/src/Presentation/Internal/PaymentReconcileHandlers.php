@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Internal;
 
+use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
+use Billing\Infrastructure\BilliumRust\RustPaymentReconcileAdapter;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billium\Core\Database\RlsSessionContext;
 use Edufy\Wire\ErrorCode;
@@ -21,6 +23,14 @@ final readonly class PaymentReconcileHandlers
         return $this->authority->authorizeManagement($request, null);
     }
 
+    public function prepare(OperationRequest $request): void
+    {
+        if (config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST) {
+            [$seller, , , $profile] = DocumentListHandlers::account(DB::connection(), $request);
+            app(RustPaymentReconcileAdapter::class)->prepare($request, $seller, $profile, $request->payload);
+        }
+    }
+
     public function handle(OperationRequest $request): HandlerResult
     {
         $db = DB::connection();
@@ -28,6 +38,16 @@ final readonly class PaymentReconcileHandlers
             throw new WireException(ErrorCode::Unavailable);
         }
         [$seller, $environment, $installation, $profile] = DocumentListHandlers::account($db, $request);
+        if (config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST) {
+            [$outcome, $operation] = app(RustPaymentReconcileAdapter::class)->decide($request, $seller, $profile, $request->payload);
+
+            // Wire v1 exposes pending for retryable projection lag and manual review.
+            return $this->record($request, $profile, $operation, match ($outcome) {
+                'pending_projection', 'manual_review' => 'pending',
+                'failed', 'succeeded' => $outcome,
+                default => throw new WireException(ErrorCode::Unavailable),
+            });
+        }
         RlsSessionContext::applyForValues($db, $installation, $seller, $environment);
         $payload = $request->payload;
         $invoice = $db->table('commerce.billium_invoice')->where([
@@ -69,8 +89,15 @@ final readonly class PaymentReconcileHandlers
             $invoice->status === 'void' || $profile->inn !== $payload['payer_inn'] || $payment !== null || $matches->count() > 1 => 'failed',
             default => 'pending',
         };
+        return $this->record($request, $profile, $payment->operation_ref ?? null, $outcome);
+    }
+
+    private function record(OperationRequest $request, object $profile, ?string $operation, string $outcome): HandlerResult
+    {
+        $db = DB::connection();
+        $payload = $request->payload;
         $result = [
-            'payment_operation_ref' => $payment->operation_ref ?? $request->operationId,
+            'payment_operation_ref' => $operation ?? $request->operationId,
             'outcome' => $outcome,
             'allocated_invoice_ref' => $payload['invoice_ref'],
         ];
