@@ -44919,6 +44919,13 @@
         ]
       },
       {
+        "file": "modules/ai/AiCore/tests/Feature/Run/Phase03ExitPaidContourSmokeTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/ai/AiCore/tests/Unit/LeafCostLedgerVectorsTest.php",
         "status": "moved",
         "original_sha256": null,
@@ -46409,6 +46416,13 @@
             "skipped": 0
           }
         ],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/commerce/Billing/tests/Unit/BilliumCutoverFencePolicyTest.php",
+        "status": "moved",
+        "runner_results": [],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },

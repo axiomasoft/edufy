@@ -112,6 +112,8 @@ use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\PullHostSpiWorker;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
+use Billing\Presentation\Console\BilliumCutoverFenceCommand;
+use Billing\Presentation\Console\BilliumInstallationPassportCommand;
 use Billing\Presentation\Console\BilliumSpiWorkerCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
 use Billing\Presentation\Console\ProcessWebhooksCommand;
@@ -396,6 +398,8 @@ final class BillingServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                BilliumCutoverFenceCommand::class,
+                BilliumInstallationPassportCommand::class,
                 BilliumSpiWorkerCommand::class,
                 Presentation\Console\RelayBillableUsageCommand::class,
                 Presentation\Console\SealQuotaWindowCommand::class,
