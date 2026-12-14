@@ -8,6 +8,8 @@ use Billing\Infrastructure\BilliumRust\AcquisitionSagaReconciler;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\PullHostSpiWorker;
 use Illuminate\Console\Command;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\Purpose;
 
 final class BilliumSpiWorkerCommand extends Command
 {
@@ -25,6 +27,7 @@ final class BilliumSpiWorkerCommand extends Command
         PullHostSpiWorker $worker,
         AcquisitionSagaReconciler $reconciler,
         EdufyBilliumRustConfig $config,
+        ?TenantRuntime $tenant = null,
     ): int {
         $sellers = array_values(array_filter(
             array_map('strval', (array) $this->option('seller')),
@@ -44,32 +47,52 @@ final class BilliumSpiWorkerCommand extends Command
         $once = (bool) $this->option('once');
         $runReconcile = (bool) $this->option('reconcile');
 
+        if ($tenant === null && function_exists('app') && app()->bound(TenantRuntime::class)) {
+            $tenant = app(TenantRuntime::class);
+        }
+
         do {
             $totalLeased = 0;
             foreach ($sellers as $sellerRef) {
-                if ($runReconcile) {
-                    $reconcileStats = $reconciler->reconcilePending($sellerRef);
-                    $this->line(sprintf(
-                        '[%s] reconcile: advanced=%d compensated=%d still_unknown=%d',
-                        $sellerRef,
-                        $reconcileStats['advanced'],
-                        $reconcileStats['compensated'],
-                        $reconcileStats['still_unknown'],
-                    ));
-                }
+                $runSeller = function () use ($sellerRef, $runReconcile, $reconciler, $worker, $maxTasks, $leaseTtl): int {
+                    if ($runReconcile) {
+                        $reconcileStats = $reconciler->reconcilePending($sellerRef);
+                        $this->line(sprintf(
+                            '[%s] reconcile: advanced=%d compensated=%d rejected=%d still_unknown=%d',
+                            $sellerRef,
+                            $reconcileStats['advanced'],
+                            $reconcileStats['compensated'],
+                            $reconcileStats['rejected'],
+                            $reconcileStats['still_unknown'],
+                        ));
+                    }
 
-                $stats = $worker->pollOnce($sellerRef, maxTasks: $maxTasks, leaseTtlSeconds: $leaseTtl);
-                $totalLeased += $stats['leased'];
-                $this->line(sprintf(
-                    '[%s] spi: leased=%d completed=%d blocked_outgoing=%d parked_stale_epoch=%d lease_lost=%d failed=%d',
-                    $sellerRef,
-                    $stats['leased'],
-                    $stats['completed'],
-                    $stats['blocked_outgoing'],
-                    $stats['parked_stale_epoch'],
-                    $stats['lease_lost'],
-                    $stats['failed'],
-                ));
+                    $stats = $worker->pollOnce($sellerRef, maxTasks: $maxTasks, leaseTtlSeconds: $leaseTtl);
+                    $this->line(sprintf(
+                        '[%s] spi: leased=%d completed=%d blocked_outgoing=%d parked_stale_epoch=%d lease_lost=%d failed=%d',
+                        $sellerRef,
+                        $stats['leased'],
+                        $stats['completed'],
+                        $stats['blocked_outgoing'],
+                        $stats['parked_stale_epoch'],
+                        $stats['lease_lost'],
+                        $stats['failed'],
+                    ));
+
+                    return $stats['leased'];
+                };
+
+                // B2: Establish an authenticated TenantRuntime frame per seller before reconciliation & polling.
+                if ($tenant !== null) {
+                    $selection = PullHostSpiWorker::sellerSelection($sellerRef, $config->defaultSellerRef);
+                    $totalLeased += (int) $tenant->run(
+                        $selection,
+                        new Purpose('billing:billium-spi-worker'),
+                        static fn (): int => $runSeller(),
+                    );
+                } else {
+                    $totalLeased += $runSeller();
+                }
             }
 
             if ($once) {

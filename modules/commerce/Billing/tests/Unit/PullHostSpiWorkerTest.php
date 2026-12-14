@@ -7,6 +7,7 @@ namespace Billing\Tests\Unit;
 use Accredify\JsonCanonicalize\JCS;
 use Billing\Infrastructure\Billium\Documents\DeterministicPdf;
 use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
+use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
 use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\PullHostSpiWorker;
@@ -17,7 +18,9 @@ use Billium\Documents\Contracts\DocumentRenderer;
 use Billium\Documents\Data\RenderDocumentInput;
 use Billium\Documents\Data\RenderedArtifact;
 use Billium\Execution\Contracts\Fiscal\FiscalDriver;
+use Billium\Execution\Contracts\MerchantRegistry;
 use Billium\Execution\Contracts\WriterAdmission;
+use Billium\Execution\Data\CapabilitySnapshot;
 use Billium\Execution\Data\DispatchRequest;
 use Billium\Execution\Data\DispatchTicket;
 use Billium\Execution\Data\ExecutionScope;
@@ -38,9 +41,13 @@ use Billium\Execution\Enums\Fiscal\FiscalIntentState;
 use Billium\Execution\Enums\Fiscal\FiscalReceiptKind;
 use Billium\Execution\Enums\Fiscal\FiscalRoute;
 use Billium\Laravel\ExecutionTaskClient;
+use Billium\Laravel\ReceiptRecoveryClient;
+use Billium\Laravel\ReceivablesClient;
 use Billium\Laravel\Wire\SignatureKeys;
 use Billium\Laravel\Wire\SignedTransport;
+use Closure;
 use DateTimeImmutable;
+use DomainException;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Contracts\ContractCatalog;
 use GuzzleHttp\Client;
@@ -56,6 +63,16 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Http;
 use PDO;
 use PHPUnit\Framework\TestCase;
+use Tariffler\Core\Data\Ref as TarifflerRef;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\ContextState;
+use Tenant\Data\Context\IsolationContext;
+use Tenant\Data\Context\IsolationIdentity;
+use Tenant\Data\Context\ProfileRef;
+use Tenant\Data\Context\Purpose;
+use Tenant\Data\Context\Selection;
+use Tenant\Data\Runtime\FrameToken;
+use Tenant\Data\Verification\BindingExpectation;
 
 final class PullHostSpiWorkerTest extends TestCase
 {
@@ -84,7 +101,7 @@ final class PullHostSpiWorkerTest extends TestCase
         $chargeAcqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-01');
         $refundAcqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'ref-01');
         $chargeExecId = BilliumRustPaymentFacade::executionIdFor($chargeAcqId, 'pay-01');
-        $refundExecId = 'exec:refund:'.$refundAcqId.':ref-01';
+        $refundExecId = BilliumRustPaymentFacade::refundExecutionIdFor($refundAcqId, 'ref-01');
 
         $db->table('bil_acquisitions')->insert([
             'acquisition_id' => $chargeAcqId,
@@ -101,7 +118,15 @@ final class PullHostSpiWorkerTest extends TestCase
             'execution_id' => $chargeExecId,
             'external_payment_ref' => null,
             'confirmation_url' => null,
-            'replay_payload' => '{}',
+            'replay_payload' => json_encode([
+                'acquisition_id' => $chargeAcqId,
+                'payment_ref' => 'pay-01',
+                'execution_id' => $chargeExecId,
+                'provider' => 'yookassa',
+                'amount_minor' => 150000,
+                'currency' => 'RUB',
+                'shadow_only' => false,
+            ], JSON_THROW_ON_ERROR),
             'created_at' => '2026-12-14 10:00:00+00',
             'updated_at' => '2026-12-14 10:00:00+00',
         ]);
@@ -120,22 +145,35 @@ final class PullHostSpiWorkerTest extends TestCase
             'execution_id' => $refundExecId,
             'external_payment_ref' => null,
             'confirmation_url' => null,
-            'replay_payload' => '{}',
+            'replay_payload' => json_encode([
+                'acquisition_id' => $refundAcqId,
+                'payment_ref' => 'ref-01',
+                'original_payment_ref' => 'pay-01',
+                'original_amount_minor' => 150000,
+                'execution_id' => $refundExecId,
+                'provider' => 'yookassa',
+                'amount_minor' => 50000,
+                'currency' => 'RUB',
+                'shadow_only' => false,
+                'freeze_token' => 'frz_01',
+                'tariffler_space_id' => 'edufy',
+            ], JSON_THROW_ON_ERROR),
             'created_at' => '2026-12-14 10:02:00+00',
             'updated_at' => '2026-12-14 10:02:00+00',
         ]);
         $db->table('trf_grant_freezes')->insert([
             'id' => 'frz_01',
             'space_id' => 'edufy',
+            'amount_minor' => '50000',
             'state' => 'frozen',
             'reason' => 'checkout_refund',
-            'evidence_ref' => 'edufy:refund:ref-01',
+            'evidence_ref' => (new TarifflerRef('edufy', 'refund', 'ref-01'))->key(),
         ]);
 
         // Intercept real EdufyDispatchEgress -> Http::... requests (NO paymentDispatcher closure!).
         $pspRequests = [];
         $httpFacadeFactory = new Factory;
-        $httpFacadeFactory->fake(function ($request) use (&$pspRequests) {
+        $httpFacadeFactory->fake(function ($request) use (&$pspRequests, $seller, $chargeExecId, $refundExecId) {
             $pspRequests[] = [
                 'method' => $request->method(),
                 'url' => $request->url(),
@@ -147,6 +185,15 @@ final class PullHostSpiWorkerTest extends TestCase
                 return Factory::response([
                     'id' => 'yk_pay_999',
                     'status' => 'pending',
+                    'test' => true,
+                    'amount' => ['value' => '1500.00', 'currency' => 'RUB'],
+                    'recipient' => ['account_id' => 'shop_42'],
+                    'metadata' => [
+                        'operation' => 'pay-01',
+                        'execution_id' => $chargeExecId,
+                        'seller_ref' => $seller,
+                        'kind' => 'charge',
+                    ],
                     'confirmation' => [
                         'type' => 'redirect',
                         'confirmation_url' => 'https://yookassa.ru/checkout/payments/yk_pay_999',
@@ -158,6 +205,14 @@ final class PullHostSpiWorkerTest extends TestCase
                     'id' => 'yk_ref_555',
                     'status' => 'succeeded',
                     'payment_id' => 'yk_pay_999',
+                    'amount' => ['value' => '500.00', 'currency' => 'RUB'],
+                    'metadata' => [
+                        'operation' => 'ref-01',
+                        'original_operation' => 'pay-01',
+                        'execution_id' => $refundExecId,
+                        'seller_ref' => $seller,
+                        'kind' => 'refund',
+                    ],
                 ], 200);
             }
             self::fail('Unexpected PSP URL: '.$request->url());
@@ -241,8 +296,10 @@ final class PullHostSpiWorkerTest extends TestCase
             sellerEpochs: [$seller => 3],
         );
 
-        $egress = new EdufyDispatchEgress($this->noopWriterAdmission());
-        $authVerified = 0;
+        $ticketCount = 0;
+        $verifyCount = 0;
+        $writer = $this->issuingWriterAdmission($ticketCount, $verifyCount);
+        $egress = new EdufyDispatchEgress($writer);
 
         $worker = new PullHostSpiWorker(
             execution: new ExecutionTaskClient($this->makeTransport($rustHttp, $serverPair)),
@@ -254,17 +311,16 @@ final class PullHostSpiWorkerTest extends TestCase
                 'returnUrl' => 'https://edufy.test/checkout/return',
                 'method' => 'bank_card',
             ],
-            dispatchAuthorizer: static function () use (&$authVerified): void {
-                $authVerified++;
-            },
             db: $db,
+            writer: $writer,
         );
 
         $stats = $worker->pollOnce($seller);
 
         self::assertSame(2, $stats['leased']);
         self::assertSame(2, $stats['completed']);
-        self::assertSame(2, $authVerified);
+        self::assertSame(2, $ticketCount);
+        self::assertGreaterThanOrEqual(4, $verifyCount);
         self::assertCount(2, $pspRequests);
 
         // B3: Charge went to /v3/payments with HTTP Basic auth, Idempotence-Key == execution_id, and exact YooKassa body.
@@ -903,7 +959,1220 @@ final class PullHostSpiWorkerTest extends TestCase
         self::assertSame('parked_stale_epoch', $stats['tasks'][2]['status']);
     }
 
-    private function bootMinimalFacades(Factory $httpFactory, SQLiteConnection $db): void
+    public function test_b2_worker_enters_authenticated_tenant_frame_and_rejects_mismatched_active_frame(): void
+    {
+        $schoolA = '11111111-1111-4111-8111-111111111111';
+        $schoolB = '22222222-2222-4222-8222-222222222222';
+        $sellerA = 'seller:school:'.$schoolA;
+        $sellerB = 'seller:school:'.$schoolB;
+
+        $runtime = $this->makeTenantRuntime(ContextState::missing());
+        $observedStates = [];
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x44", 32));
+        $rustHttp = new Factory;
+        $rustHttp->fake(function ($request) use ($serverPair, $runtime, &$observedStates) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $state = $runtime->current();
+            $observedStates[] = $state->kind.':'.($state->context?->identity?->id ?? 'none');
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => '10',
+                'tasks' => [],
+            ]);
+        })->preventStrayRequests();
+
+        $worker = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($this->makeTransport($rustHttp, $serverPair)),
+            config: new EdufyBilliumRustConfig(sellerEpochs: [$sellerA => 1, $sellerB => 1]),
+            tenant: $runtime,
+        );
+
+        // From missing console state, worker enters authenticated School A frame and restores afterwards.
+        $worker->pollOnce($sellerA);
+        self::assertSame(['active:'.$schoolA], $observedStates);
+        self::assertSame('missing', $runtime->current()->kind);
+
+        // If School A frame is active, polling School B MUST throw DomainException (cross-tenant isolation).
+        $runtime->run(
+            Selection::tenant(new IsolationIdentity('school', $schoolA), new ProfileRef('laravel-scoped', 1)),
+            new Purpose('billing:test'),
+            function () use ($worker, $sellerB): void {
+                try {
+                    $worker->pollOnce($sellerB);
+                    self::fail('Expected DomainException on mismatched active tenant frame.');
+                } catch (DomainException $e) {
+                    self::assertStringContainsString('does not match worker seller', $e->getMessage());
+                }
+            },
+        );
+    }
+
+    public function test_b3_production_egress_rejects_missing_acquisition_missing_writer_and_rejecting_writer(): void
+    {
+        $db = $this->createSqliteDb();
+        $seller = 'seller:school:11111111-1111-4111-8111-111111111111';
+        $acqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-auth-1');
+        $execId = BilliumRustPaymentFacade::executionIdFor($acqId, 'pay-auth-1');
+
+        $pspCalled = 0;
+        $httpFacadeFactory = new Factory;
+        $httpFacadeFactory->fake(function () use (&$pspCalled) {
+            $pspCalled++;
+
+            return Factory::response(['id' => 'should_never_happen'], 200);
+        })->preventStrayRequests();
+        $this->bootMinimalFacades($httpFacadeFactory, $db);
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x45", 32));
+        $makeRust = function () use ($serverPair, $acqId, $execId): ExecutionTaskClient {
+            $rustHttp = new Factory;
+            $rustHttp->fake(function ($request) use ($serverPair, $acqId, $execId) {
+                $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '20',
+                    'tasks' => [[
+                        'task_id' => 'tsk_auth_1',
+                        'kind' => 'dispatch_payment',
+                        'lease_token' => 'tok_1',
+                        'authority_epoch' => 1,
+                        'payload' => [
+                            'provider' => 'yookassa',
+                            'operation_kind' => 'charge',
+                            'acquisition_id' => $acqId,
+                            'operation_ref' => 'pay-auth-1',
+                            'execution_id' => $execId,
+                            'amount_minor' => 150000,
+                            'currency' => 'RUB',
+                            'shadow_only' => false,
+                        ],
+                    ]],
+                ]);
+            })->preventStrayRequests();
+
+            return new ExecutionTaskClient($this->makeTransport($rustHttp, $serverPair));
+        };
+
+        $config = new EdufyBilliumRustConfig(
+            engine: EdufyBilliumRustConfig::ENGINE_RUST,
+            outgoingEnabled: true,
+            returnUrl: 'https://edufy.test/return',
+            sellerEpochs: [$seller => 1],
+        );
+        $authResolver = static fn (): array => ['shopId' => 'shop_1', 'secretKey' => 'sec_1', 'returnUrl' => 'https://edufy.test/return'];
+
+        // Probe 1: Absent local acquisition -> MUST fail closed with 0 PSP HTTP calls!
+        $ticketCount = 0;
+        $verifyCount = 0;
+        $okWriter = $this->issuingWriterAdmission($ticketCount, $verifyCount);
+        $workerAbsent = new PullHostSpiWorker(
+            execution: $makeRust(),
+            config: $config,
+            egress: new EdufyDispatchEgress($okWriter),
+            merchantAuthResolver: $authResolver,
+            db: $db,
+            writer: $okWriter,
+        );
+        $stats1 = $workerAbsent->pollOnce($seller);
+        self::assertSame(1, $stats1['failed']);
+        self::assertSame(0, $pspCalled);
+        self::assertSame(0, $ticketCount);
+
+        // Seed valid local acquisition for probes 2 & 3.
+        $db->table('bil_acquisitions')->insert([
+            'acquisition_id' => $acqId,
+            'seller_ref' => $seller,
+            'authority_epoch' => 1,
+            'acquisition_kind' => 'acquiring',
+            'shadow_only' => 0,
+            'order_ref' => 'ord-auth-1',
+            'payment_ref' => 'pay-auth-1',
+            'state' => 'admitted',
+            'version' => 2,
+            'min_required_seq' => 15,
+            'execution_id' => $execId,
+            'replay_payload' => json_encode([
+                'acquisition_id' => $acqId,
+                'payment_ref' => 'pay-auth-1',
+                'execution_id' => $execId,
+                'provider' => 'yookassa',
+                'amount_minor' => 150000,
+                'currency' => 'RUB',
+                'shadow_only' => false,
+            ], JSON_THROW_ON_ERROR),
+            'created_at' => '2026-12-14 10:00:00+00',
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+
+        // Probe 2: Rejecting WriterAdmission (rejects every ticket()) -> MUST fail closed with 0 PSP HTTP calls!
+        $rejectingWriter = $this->noopWriterAdmission();
+        $workerReject = new PullHostSpiWorker(
+            execution: $makeRust(),
+            config: $config,
+            egress: new EdufyDispatchEgress($rejectingWriter),
+            merchantAuthResolver: $authResolver,
+            db: $db,
+            writer: $rejectingWriter,
+        );
+        $stats2 = $workerReject->pollOnce($seller);
+        self::assertSame(1, $stats2['failed']);
+        self::assertSame(0, $pspCalled);
+
+        // Probe 3: No WriterAdmission bound -> MUST fail closed with 0 PSP HTTP calls!
+        $workerNoWriter = new PullHostSpiWorker(
+            execution: $makeRust(),
+            config: $config,
+            egress: new EdufyDispatchEgress($okWriter),
+            merchantAuthResolver: $authResolver,
+            db: $db,
+            writer: null,
+        );
+        $stats3 = $workerNoWriter->pollOnce($seller);
+        self::assertSame(1, $stats3['failed']);
+        self::assertSame(0, $pspCalled);
+    }
+
+    public function test_b4_refund_dispatch_rejects_colon_delimited_or_missing_freeze_with_zero_psp_calls(): void
+    {
+        $db = $this->createSqliteDb();
+        $seller = 'seller:school:11111111-1111-4111-8111-111111111111';
+        $origAcqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-orig-b4');
+        $refAcqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'ref-bad-b4');
+        $refExecId = BilliumRustPaymentFacade::refundExecutionIdFor($refAcqId, 'ref-bad-b4');
+
+        $db->table('bil_acquisitions')->insert([
+            'acquisition_id' => $origAcqId,
+            'seller_ref' => $seller,
+            'authority_epoch' => 1,
+            'acquisition_kind' => 'acquiring',
+            'shadow_only' => 0,
+            'order_ref' => 'ord-b4',
+            'payment_ref' => 'pay-orig-b4',
+            'state' => 'succeeded',
+            'version' => 4,
+            'min_required_seq' => 10,
+            'external_payment_ref' => 'yk_orig_b4',
+            'replay_payload' => json_encode(['amount_minor' => 150000, 'currency' => 'RUB'], JSON_THROW_ON_ERROR),
+            'created_at' => '2026-12-14 10:00:00+00',
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+        $db->table('bil_acquisitions')->insert([
+            'acquisition_id' => $refAcqId,
+            'seller_ref' => $seller,
+            'authority_epoch' => 1,
+            'acquisition_kind' => 'refund',
+            'shadow_only' => 0,
+            'order_ref' => 'ord-b4',
+            'payment_ref' => 'ref-bad-b4',
+            'state' => 'admitted',
+            'version' => 2,
+            'min_required_seq' => 11,
+            'execution_id' => $refExecId,
+            'replay_payload' => json_encode([
+                'acquisition_id' => $refAcqId,
+                'payment_ref' => 'ref-bad-b4',
+                'original_payment_ref' => 'pay-orig-b4',
+                'original_amount_minor' => 150000,
+                'execution_id' => $refExecId,
+                'provider' => 'yookassa',
+                'amount_minor' => 50000,
+                'currency' => 'RUB',
+                'shadow_only' => false,
+                'freeze_token' => 'frz_bad_1',
+                'tariffler_space_id' => 'edufy',
+            ], JSON_THROW_ON_ERROR),
+            'created_at' => '2026-12-14 10:01:00+00',
+            'updated_at' => '2026-12-14 10:01:00+00',
+        ]);
+        // Legacy broken colon-delimited string instead of canonical Tariffler JSONB -> MUST BE REJECTED!
+        $db->table('trf_grant_freezes')->insert([
+            'id' => 'frz_bad_1',
+            'space_id' => 'edufy',
+            'amount_minor' => '50000',
+            'state' => 'frozen',
+            'reason' => 'checkout_refund',
+            'evidence_ref' => 'edufy:refund:ref-bad-b4',
+        ]);
+
+        $pspCalled = 0;
+        $httpFacadeFactory = new Factory;
+        $httpFacadeFactory->fake(function () use (&$pspCalled) {
+            $pspCalled++;
+
+            return Factory::response(['id' => 'never'], 200);
+        })->preventStrayRequests();
+        $this->bootMinimalFacades($httpFacadeFactory, $db);
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x4b", 32));
+        $rustHttp = new Factory;
+        $rustHttp->fake(function ($request) use ($serverPair, $refAcqId, $refExecId) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => '12',
+                'tasks' => [[
+                    'task_id' => 'tsk_ref_b4',
+                    'kind' => 'dispatch_payment',
+                    'lease_token' => 'tok_b4',
+                    'authority_epoch' => 1,
+                    'payload' => [
+                        'provider' => 'yookassa',
+                        'operation_kind' => 'refund',
+                        'acquisition_id' => $refAcqId,
+                        'refund_ref' => 'ref-bad-b4',
+                        'original_payment_ref' => 'pay-orig-b4',
+                        'execution_id' => $refExecId,
+                        'amount_minor' => 50000,
+                        'currency' => 'RUB',
+                        'shadow_only' => false,
+                    ],
+                ]],
+            ]);
+        })->preventStrayRequests();
+
+        $ticketCount = 0;
+        $verifyCount = 0;
+        $writer = $this->issuingWriterAdmission($ticketCount, $verifyCount);
+        $worker = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($this->makeTransport($rustHttp, $serverPair)),
+            config: new EdufyBilliumRustConfig(
+                engine: EdufyBilliumRustConfig::ENGINE_RUST,
+                outgoingEnabled: true,
+                sellerEpochs: [$seller => 1],
+            ),
+            egress: new EdufyDispatchEgress($writer),
+            merchantAuthResolver: static fn (): array => ['shopId' => 'shop_42', 'secretKey' => 'sec_42'],
+            db: $db,
+            writer: $writer,
+        );
+
+        $stats = $worker->pollOnce($seller);
+        self::assertSame(1, $stats['failed']);
+        self::assertStringContainsString('JSONB evidence does not match', $stats['tasks'][0]['error']);
+        self::assertSame(0, $pspCalled);
+    }
+
+    public function test_b5_unverified_provider_amount_mismatch_prohibits_false_financial_success(): void
+    {
+        $db = $this->createSqliteDb();
+        $seller = 'seller:school:11111111-1111-4111-8111-111111111111';
+        $acqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-mismatch');
+        $execId = BilliumRustPaymentFacade::executionIdFor($acqId, 'pay-mismatch');
+
+        $db->table('bil_acquisitions')->insert([
+            'acquisition_id' => $acqId,
+            'seller_ref' => $seller,
+            'authority_epoch' => 1,
+            'acquisition_kind' => 'acquiring',
+            'shadow_only' => 0,
+            'order_ref' => 'ord-mm',
+            'payment_ref' => 'pay-mismatch',
+            'state' => 'admitted',
+            'version' => 2,
+            'min_required_seq' => 25,
+            'invoice_ref' => 'invoice:pay-mismatch',
+            'execution_id' => $execId,
+            'replay_payload' => json_encode([
+                'acquisition_id' => $acqId,
+                'payment_ref' => 'pay-mismatch',
+                'execution_id' => $execId,
+                'provider' => 'yookassa',
+                'amount_minor' => 150000,
+                'currency' => 'RUB',
+                'shadow_only' => false,
+            ], JSON_THROW_ON_ERROR),
+            'created_at' => '2026-12-14 10:00:00+00',
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+
+        // Reproduce exact R2 B5 probe: YooKassa reports RUB 0.01 against RUB 1,500.00 acquisition!
+        $httpFacadeFactory = new Factory;
+        $httpFacadeFactory->fake(static fn () => Factory::response([
+            'id' => 'fake',
+            'status' => 'succeeded',
+            'test' => true,
+            'amount' => ['value' => '0.01', 'currency' => 'RUB'],
+            'recipient' => ['account_id' => 'shop_42'],
+            'metadata' => [
+                'operation' => 'pay-mismatch',
+                'execution_id' => $execId,
+                'seller_ref' => $seller,
+                'kind' => 'charge',
+            ],
+        ], 200))->preventStrayRequests();
+        $this->bootMinimalFacades($httpFacadeFactory, $db);
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x46", 32));
+        $completeCalled = 0;
+        $rustHttp = new Factory;
+        $rustHttp->fake(function ($request) use ($serverPair, &$completeCalled, $acqId, $execId) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            if (($body['query'] ?? null) === 'findCommandReceipt') {
+                return $this->signedJson($serverPair, ['seller_ref' => $envelope['seller_ref'], 'receipt' => null]);
+            }
+            if (($body['query'] ?? null) === 'listByCausation') {
+                return $this->signedJson($serverPair, ['seller_ref' => $envelope['seller_ref'], 'receipts' => []]);
+            }
+            if ($body['command']['operation'] === 'completeHostTask') {
+                $completeCalled++;
+            }
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => '26',
+                'tasks' => [[
+                    'task_id' => 'tsk_mm_1',
+                    'kind' => 'dispatch_payment',
+                    'lease_token' => 'tok_mm',
+                    'authority_epoch' => 1,
+                    'payload' => [
+                        'provider' => 'yookassa',
+                        'operation_kind' => 'charge',
+                        'acquisition_id' => $acqId,
+                        'operation_ref' => 'pay-mismatch',
+                        'invoice_ref' => 'invoice:pay-mismatch',
+                        'execution_id' => $execId,
+                        'amount_minor' => 150000,
+                        'currency' => 'RUB',
+                        'shadow_only' => false,
+                    ],
+                ]],
+            ]);
+        })->preventStrayRequests();
+
+        $ticketCount = 0;
+        $verifyCount = 0;
+        $writer = $this->issuingWriterAdmission($ticketCount, $verifyCount);
+        $config = new EdufyBilliumRustConfig(
+            engine: EdufyBilliumRustConfig::ENGINE_RUST,
+            outgoingEnabled: true,
+            returnUrl: 'https://edufy.test/return',
+            sellerEpochs: [$seller => 1],
+        );
+        $transport = $this->makeTransport($rustHttp, $serverPair);
+        $worker = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($transport),
+            config: $config,
+            egress: new EdufyDispatchEgress($writer),
+            merchantAuthResolver: static fn (): array => ['shopId' => 'shop_42', 'secretKey' => 'sec_42', 'returnUrl' => 'https://edufy.test/return'],
+            db: $db,
+            writer: $writer,
+        );
+
+        $stats = $worker->pollOnce($seller);
+        self::assertSame(0, $stats['completed']);
+        self::assertSame(1, $stats['failed']);
+        self::assertSame(0, $completeCalled);
+        self::assertStringContainsString('amount/currency mismatch', $stats['tasks'][0]['error']);
+
+        // Acquisition MUST NOT be succeeded, discrepancy MUST be marked, and facade MUST NOT return captured!
+        $row = $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
+        self::assertSame('admitted', $row->state);
+        $disc = $db->table('bil_payment_reconcile_projections')->where('operation_ref', 'pay-mismatch')->first();
+        self::assertNotNull($disc);
+        self::assertSame(1, (int) $disc->has_open_discrepancy);
+
+        $facade = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: $config,
+            sellerResolver: static fn (): array => ['seller_ref' => $seller, 'authority_epoch' => 1],
+            db: $db,
+        );
+        $lookup = $facade->findPaymentByReference('pay-mismatch');
+        self::assertSame('pending', $lookup?->status);
+        self::assertNull($lookup?->capturedMinor);
+    }
+
+    public function test_m2_persists_before_complete_recovers_unknown_acquisition_and_resumes_without_double_charge(): void
+    {
+        $db = $this->createSqliteDb();
+        $seller = 'seller:school:11111111-1111-4111-8111-111111111111';
+        $acqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-race');
+        $execId = BilliumRustPaymentFacade::executionIdFor($acqId, 'pay-race');
+
+        // Step 3 timed out -> local acquisition is in `unknown` with execution_id=NULL!
+        $db->table('bil_acquisitions')->insert([
+            'acquisition_id' => $acqId,
+            'seller_ref' => $seller,
+            'authority_epoch' => 2,
+            'acquisition_kind' => 'acquiring',
+            'shadow_only' => 0,
+            'order_ref' => 'ord-race',
+            'payment_ref' => 'pay-race',
+            'state' => 'unknown',
+            'version' => 3,
+            'min_required_seq' => 30,
+            'invoice_ref' => 'invoice:pay-race',
+            'execution_id' => null,
+            'external_payment_ref' => null,
+            'confirmation_url' => null,
+            'replay_payload' => json_encode([
+                'acquisition_id' => $acqId,
+                'payment_ref' => 'pay-race',
+                'execution_id' => $execId,
+                'provider' => 'yookassa',
+                'amount_minor' => 150000,
+                'currency' => 'RUB',
+                'shadow_only' => false,
+            ], JSON_THROW_ON_ERROR),
+            'created_at' => '2026-12-14 10:00:00+00',
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+
+        $pspCalls = 0;
+        $httpFacadeFactory = new Factory;
+        $httpFacadeFactory->fake(function () use (&$pspCalls, $seller, $execId) {
+            $pspCalls++;
+
+            return Factory::response([
+                'id' => 'yk_race_1',
+                'status' => 'pending',
+                'test' => true,
+                'amount' => ['value' => '1500.00', 'currency' => 'RUB'],
+                'recipient' => ['account_id' => 'shop_42'],
+                'metadata' => [
+                    'operation' => 'pay-race',
+                    'execution_id' => $execId,
+                    'seller_ref' => $seller,
+                    'kind' => 'charge',
+                ],
+                'confirmation' => [
+                    'type' => 'redirect',
+                    'confirmation_url' => 'https://yookassa.ru/checkout/payments/yk_race_1',
+                ],
+            ], 200);
+        })->preventStrayRequests();
+        $this->bootMinimalFacades($httpFacadeFactory, $db);
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x47", 32));
+        $completeAttempt = 0;
+        $rustHttp = new Factory;
+        $rustHttp->fake(function ($request) use ($serverPair, &$completeAttempt, $acqId, $execId) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $op = $body['command']['operation'];
+
+            if ($op === 'leaseHostTasks') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '31',
+                    'tasks' => [[
+                        'task_id' => 'tsk_race_1',
+                        'kind' => 'dispatch_payment',
+                        'lease_token' => 'tok_race_'.$completeAttempt,
+                        'authority_epoch' => 2,
+                        'payload' => [
+                            'provider' => 'yookassa',
+                            'operation_kind' => 'charge',
+                            'acquisition_id' => $acqId,
+                            'operation_ref' => 'pay-race',
+                            'execution_id' => $execId,
+                            'amount_minor' => 150000,
+                            'currency' => 'RUB',
+                            'shadow_only' => false,
+                        ],
+                    ]],
+                ]);
+            }
+
+            if ($op === 'completeHostTask') {
+                $completeAttempt++;
+                if ($completeAttempt === 1) {
+                    // Simulate lease_lost on first completeHostTask AFTER local persist succeeded!
+                    return $this->signedJson(
+                        $serverPair,
+                        ['code' => 'lease_lost', 'title' => 'Lease lost', 'detail' => 'lost', 'status' => 409, 'retryable' => true, 'sameKey' => false],
+                        status: 409,
+                        contentType: 'application/problem+json',
+                    );
+                }
+
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '35',
+                    'task_id' => 'tsk_race_1',
+                    'state' => 'completed',
+                ]);
+            }
+
+            self::fail("Unexpected op {$op}");
+        })->preventStrayRequests();
+
+        $ticketCount = 0;
+        $verifyCount = 0;
+        $writer = $this->issuingWriterAdmission($ticketCount, $verifyCount);
+        $config = new EdufyBilliumRustConfig(
+            engine: EdufyBilliumRustConfig::ENGINE_RUST,
+            outgoingEnabled: true,
+            returnUrl: 'https://edufy.test/return',
+            sellerEpochs: [$seller => 2],
+        );
+        $worker = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($this->makeTransport($rustHttp, $serverPair)),
+            config: $config,
+            egress: new EdufyDispatchEgress($writer),
+            merchantAuthResolver: static fn (): array => ['shopId' => 'shop_42', 'secretKey' => 'sec_42', 'returnUrl' => 'https://edufy.test/return'],
+            db: $db,
+            writer: $writer,
+        );
+
+        // Attempt 1: unknown -> dispatched persisted BEFORE completeHostTask failed!
+        $s1 = $worker->pollOnce($seller);
+        self::assertSame(1, $s1['lease_lost']);
+        self::assertSame(1, $pspCalls);
+        $rowAfter1 = $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
+        self::assertSame('dispatched', $rowAfter1->state);
+        self::assertSame($execId, $rowAfter1->execution_id);
+        self::assertSame('yk_race_1', $rowAfter1->external_payment_ref);
+        self::assertSame('https://yookassa.ru/checkout/payments/yk_race_1', $rowAfter1->confirmation_url);
+
+        // Attempt 2 (re-lease): resumes from durable local evidence -> completes Rust task with ZERO second PSP call!
+        $s2 = $worker->pollOnce($seller);
+        self::assertSame(1, $s2['completed']);
+        self::assertSame(1, $pspCalls);
+        $rowAfter2 = $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
+        self::assertSame(35, (int) $rowAfter2->min_required_seq);
+    }
+
+    public function test_m4_rust_deterministic_pdf_renders_and_uploads_via_real_files_vault_without_legacy_tables(): void
+    {
+        $db = $this->createSqliteDb();
+        $schoolId = '11111111-1111-4111-8111-111111111111';
+        $seller = 'seller:school:'.$schoolId;
+        $nodeId = '33333333-3333-4333-8333-333333333333';
+        $revId = '44444444-4444-4444-8444-444444444444';
+
+        $this->bootMinimalFacades(new Factory, $db);
+
+        $filesRequests = [];
+        $mock = new MockHandler([
+            function ($request) use (&$filesRequests, $nodeId, $revId) {
+                $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+                $filesRequests[] = $body;
+                $rawPdf = base64_decode((string) $body['payload']['content_base64'], true);
+                self::assertIsString($rawPdf);
+                self::assertStringStartsWith('%PDF-1.4', $rawPdf);
+
+                return new Psr7Response(200, ['Content-Type' => 'application/json'], json_encode([
+                    'operation_id' => $body['operation_id'],
+                    'status' => 'done',
+                    'revision' => 1,
+                    'data' => [
+                        'result' => [
+                            'drive_id' => '66666666-6666-4666-8666-666666666666',
+                            'node_id' => $nodeId,
+                            'file_id' => '77777777-7777-4777-8777-777777777777',
+                            'revision_id' => $revId,
+                            'blob_ref' => 'vaulter:55555555-5555-4555-8555-555555555555',
+                            'sha256' => hash('sha256', $rawPdf),
+                            'size_bytes' => strlen($rawPdf),
+                            'encrypted' => true,
+                            'scan_status' => 'clean',
+                            'legal_hold_id' => '88888888-8888-4888-8888-888888888888',
+                            'effective_hold_until' => '2032-01-01T00:00:00Z',
+                            'statutory_floor_until' => '2032-01-01T00:00:00Z',
+                        ],
+                    ],
+                ], JSON_THROW_ON_ERROR));
+            },
+        ]);
+        $guzzle = new Client(['handler' => HandlerStack::create($mock)]);
+        $catalog = new ContractCatalog(dirname(__DIR__, 5).'/contracts');
+        $vault = new HttpDocumentVaultClient(
+            endpoint: static fn (): OwnerEndpoint => new OwnerEndpoint('commerce', 'files', 'http://files.internal', str_repeat('a', 40), testing: true),
+            catalog: $catalog,
+            transport: $guzzle,
+        );
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x48", 32));
+        $completedPayload = null;
+        $rustHttp = new Factory;
+        $rustHttp->fake(function ($request) use ($serverPair, &$completedPayload, $schoolId) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            if ($body['command']['operation'] === 'leaseHostTasks') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '70',
+                    'tasks' => [[
+                        'task_id' => 'tsk_render_rust_1',
+                        'kind' => 'render_document',
+                        'lease_token' => 'tok_render',
+                        'authority_epoch' => 1,
+                        'journal_seq' => '70',
+                        'payload' => [
+                            'receipt' => ['invoiceRef' => 'invoice:pay-pdf-1', 'invoiceNo' => 'INV-2026-001'],
+                            'invoice' => [
+                                'invoiceRef' => 'invoice:pay-pdf-1',
+                                'billingAccountRef' => 'billing_account:'.$schoolId,
+                                'lines' => [['obligationRef' => 'debt:pay-pdf-1', 'taxMinor' => '25000']],
+                                'snapshot' => [
+                                    'placedAt' => '2026-12-14T10:00:00Z',
+                                    'sellerSnapshot' => [
+                                        'legalName' => 'OOO Edufy School',
+                                        'taxId' => '7701234567',
+                                        'bankName' => 'PAO Sberbank',
+                                        'bik' => '044525225',
+                                        'accountNumber' => '40702810900000000001',
+                                        'corrAccount' => '30101810400000000225',
+                                    ],
+                                    'buyerSnapshot' => ['legalName' => 'Ivanov I.I.', 'email' => 'buyer@school.test'],
+                                    'lines' => [['id' => 'l1', 'component' => 'subscription.base', 'name' => 'Portal', 'quantity' => 1, 'total' => 150000, 'tax' => 25000]],
+                                ],
+                            ],
+                            'obligation' => [
+                                'obligationRef' => 'debt:pay-pdf-1',
+                                'billingAccountRef' => 'billing_account:'.$schoolId,
+                                'componentRef' => 'subscription.base',
+                                'money' => ['currency' => 'RUB', 'minor' => '150000'],
+                            ],
+                        ],
+                    ]],
+                ]);
+            }
+            $completedPayload = $body['command']['input']['result'];
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => '71',
+                'task_id' => 'tsk_render_rust_1',
+                'state' => 'completed',
+            ]);
+        })->preventStrayRequests();
+
+        $worker = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($this->makeTransport($rustHttp, $serverPair)),
+            config: new EdufyBilliumRustConfig(
+                sellerEpochs: [$seller => 1],
+                filesActorCredential: 'actor-cred-files-1',
+            ),
+            renderer: null, // Rust-only deterministic PDF engine (no legacy billium_document_legal needed!)
+            vault: $vault,
+            db: $db,
+        );
+
+        $stats = $worker->pollOnce($seller);
+        self::assertSame(1, $stats['completed']);
+        self::assertCount(1, $filesRequests);
+        self::assertIsArray($completedPayload);
+        self::assertSame('vaulter:'.$nodeId.':'.$revId.':vaulter:55555555-5555-4555-8555-555555555555', $completedPayload['vaulter_file_ref']);
+        self::assertGreaterThan(1000, $completedPayload['size_bytes']);
+
+        $proj = $db->table('bil_document_projections')->where('seller_ref', $seller)->first();
+        self::assertNotNull($proj);
+        self::assertSame($completedPayload['vaulter_file_ref'], $proj->vaulter_file_ref);
+    }
+
+    public function test_m5_real_atol_fiscal_driver_registers_sale_and_recovers_refund_with_lookup_credentials(): void
+    {
+        $db = $this->createSqliteDb();
+        $schoolId = '11111111-1111-4111-8111-111111111111';
+        $seller = 'seller:school:'.$schoolId;
+        $acqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-atol-1');
+
+        $dir = sys_get_temp_dir().'/edufy_atol_test_'.bin2hex(random_bytes(6));
+        mkdir($dir, 0700, true);
+        $authorityKey = str_repeat('k', 40);
+        file_put_contents($dir.'/billing.authority.key', $authorityKey);
+
+        $prevDeclared = getenv('EDUFY_WIRE_CREDENTIAL_NAMES');
+        $prevSecret = getenv('ATOL_TEST_CREDENTIAL');
+        $atolSecret = json_encode([
+            'atolLogin' => 'atol_user',
+            'atolPassword' => 'atol_pass',
+            'atolGroup' => 'group_1',
+            'companyEmail' => 'school@edufy.test',
+            'paymentAddress' => 'https://edufy.test',
+            'sno' => 'usn_income',
+        ], JSON_THROW_ON_ERROR);
+        putenv('EDUFY_WIRE_CREDENTIAL_NAMES=ATOL_TEST_CREDENTIAL');
+        putenv('ATOL_TEST_CREDENTIAL='.$atolSecret);
+
+        try {
+            $scope = new ExecutionScope('edufy-test', $seller, 'test', 'checkout');
+            $secretRef = new SecretRef('secret://edufy/atol/main');
+            $merchantRev = new MerchantRevision(
+                revisionRef: 'rev:atol:1',
+                scope: $scope,
+                merchantAccountRef: 'macc:atol:1',
+                providerId: 'atol',
+                driverId: 'atol',
+                driverContractVersion: 'atol.v5',
+                capabilitySnapshotRef: 'cap:atol:1',
+                capabilityDigest: hash('sha256', 'atol.v5:macc:atol:1'),
+                credentialRef: $secretRef,
+                credentialVersionRef: 'v1',
+                currencyCodes: ['RUB'],
+                digest: hash('sha256', 'rev:atol:1'),
+                createdAt: new DateTimeImmutable('2026-12-14T10:00:00Z'),
+                policy: new MerchantRevisionPolicy(new DateTimeImmutable('2026-12-14T10:00:00Z'), null, null, 'atol.v5', 'wh:atol', 'cont:1', 'settle:1', 'mandate:1'),
+            );
+
+            $termsDigest = 'sha256:'.hash('sha256', 'terms:pay-atol-1');
+            $db->table('bil_acquisitions')->insert([
+                'acquisition_id' => $acqId,
+                'seller_ref' => $seller,
+                'authority_epoch' => 1,
+                'acquisition_kind' => 'acquiring',
+                'shadow_only' => 0,
+                'order_ref' => 'ord-atol-1',
+                'payment_ref' => 'pay-atol-1',
+                'state' => 'succeeded',
+                'version' => 4,
+                'min_required_seq' => 50,
+                'invoice_ref' => 'invoice:pay-atol-1',
+                'execution_id' => BilliumRustPaymentFacade::executionIdFor($acqId, 'pay-atol-1'),
+                'replay_payload' => json_encode([
+                    'acquisition_id' => $acqId,
+                    'payment_ref' => 'pay-atol-1',
+                    'invoice_ref' => 'invoice:pay-atol-1',
+                    'legal_document_ref' => 'legal:pay-atol-1',
+                    'intent_ref' => 'intent:pay-atol-1',
+                    'merchant_revision_ref' => 'rev:atol:1',
+                    'merchant_account_ref' => 'macc:atol:1',
+                    'capability_digest' => hash('sha256', 'atol.v5:macc:atol:1'),
+                    'terms_digest' => $termsDigest,
+                    'amount_minor' => 150000,
+                    'tax_minor' => 0,
+                    'currency' => 'RUB',
+                    'placed_at' => '2026-12-14T10:00:00Z',
+                    'seller_snapshot' => ['legalName' => 'OOO School', 'taxId' => '7701234567'],
+                    'buyer_snapshot' => ['email' => 'parent@school.test'],
+                    'tax_snapshot' => ['lines' => [['lineRef' => 'line-1', 'grossMinor' => 150000, 'taxCode' => 'RU_EXEMPT_EDU_ART_149_2_14']]],
+                    'lines' => [['id' => 'line-1', 'component' => 'subscription.base', 'name' => 'Portal', 'quantity' => '1']],
+                ], JSON_THROW_ON_ERROR),
+                'created_at' => '2026-12-14 10:00:00+00',
+                'updated_at' => '2026-12-14 10:00:00+00',
+            ]);
+
+            // Write real HMAC-signed dossiers required by EdufyMerchantCredentials for `new` (sale) and `lookup` (refund recovery).
+            foreach (['new', 'lookup'] as $purpose) {
+                $this->writeSignedDossier($dir, $authorityKey, 'credential', [
+                    $merchantRev->scope, $merchantRev->revisionRef, $merchantRev->merchantAccountRef,
+                    $merchantRev->credentialVersionRef, $merchantRev->credentialRef->locator, $purpose,
+                ], ['expiresAt' => time() + 3600, 'continuityProofRef' => 'proof:'.$purpose]);
+                $this->writeSignedDossier($dir, $authorityKey, 'material', [
+                    $merchantRev->credentialRef->locator, $merchantRev->merchantAccountRef, $merchantRev->credentialVersionRef,
+                    $purpose, 'proof:'.$purpose,
+                ], ['expiresAt' => time() + 3600, 'credentialName' => 'ATOL_TEST_CREDENTIAL', 'credentialDigest' => hash('sha256', $atolSecret)]);
+            }
+
+            $expectedBinding = new \Billium\Execution\Data\FrozenBinding(
+                scope: $scope,
+                executionProfile: 'remote-billium',
+                businessIntentRef: 'intent:pay-atol-1',
+                rootOperationRef: 'pay-atol-1',
+                merchantRevisionRef: 'rev:atol:1',
+                merchantAccountRef: 'macc:atol:1',
+                driverId: 'atol',
+                driverContractVersion: 'atol.v5',
+                capabilityDigest: hash('sha256', 'atol.v5:macc:atol:1'),
+                semanticDigest: $termsDigest,
+                canonicalizationVersion: 'jcs.v1',
+                collectionAuthorizationRef: null,
+                sourceContext: 'checkout',
+            );
+            $this->writeSignedDossier($dir, $authorityKey, 'payment', [$expectedBinding, 'pay-atol-1'], [
+                'expiresAt' => time() + 3600,
+                'legalDocumentRef' => 'legal:pay-atol-1',
+            ]);
+
+            $atolCalls = [];
+            $httpFacadeFactory = new Factory;
+            $httpFacadeFactory->fake(function ($request) use (&$atolCalls) {
+                $atolCalls[] = $request->method().' '.$request->url();
+                if (str_ends_with($request->url(), '/getToken')) {
+                    return Factory::response(['token' => 'atol-tok-1'], 200);
+                }
+                if (str_ends_with($request->url(), '/group_1/sell')) {
+                    return Factory::response([
+                        'uuid' => 'atol-uuid-sale-1',
+                        'status' => 'done',
+                        'payload' => ['fiscal_document_number' => 987654],
+                    ], 200);
+                }
+                if (str_ends_with($request->url(), '/group_1/report/atol-uuid-ref-1')) {
+                    return Factory::response([
+                        'uuid' => 'atol-uuid-ref-1',
+                        'external_id' => 'ext-ref-1',
+                        'status' => 'done',
+                        'payload' => ['fiscal_document_number' => 555777],
+                    ], 200);
+                }
+                self::fail('Unexpected ATOL URL: '.$request->url());
+            })->preventStrayRequests();
+            $this->bootMinimalFacades($httpFacadeFactory, $db, ['edufy-billing-host.execution.directory' => $dir]);
+
+            $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x49", 32));
+            $completed = [];
+            $rustHttp = new Factory;
+            $rustHttp->fake(function ($request) use ($serverPair, &$completed) {
+                $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+                $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+                if ($body['command']['operation'] === 'leaseHostTasks') {
+                    return $this->signedJson($serverPair, [
+                        'seller_ref' => $envelope['seller_ref'],
+                        'journal_seq' => '80',
+                        'tasks' => [
+                            [
+                                'task_id' => 'tsk_atol_sale',
+                                'kind' => 'fiscalize',
+                                'lease_token' => 'tok_a1',
+                                'authority_epoch' => 1,
+                                'payload' => [
+                                    'external_id' => 'ext-sale-1',
+                                    'operation_ref' => 'pay-atol-1',
+                                    'receipt_kind' => 'sale',
+                                    'amount_minor' => 150000,
+                                    'currency' => 'RUB',
+                                    'merchant_revision_ref' => 'rev:atol:1',
+                                ],
+                            ],
+                            [
+                                'task_id' => 'tsk_atol_refund_lookup',
+                                'kind' => 'fiscalize',
+                                'lease_token' => 'tok_a2',
+                                'authority_epoch' => 1,
+                                'payload' => [
+                                    'external_id' => 'ext-ref-1',
+                                    'operation_ref' => 'ref-atol-1',
+                                    'root_operation_ref' => 'pay-atol-1',
+                                    'receipt_kind' => 'refund',
+                                    'provider_receipt_id' => 'atol-uuid-ref-1',
+                                    'amount_minor' => 50000,
+                                    'currency' => 'RUB',
+                                    'merchant_revision_ref' => 'rev:atol:1',
+                                ],
+                            ],
+                        ],
+                    ]);
+                }
+                $completed[$body['command']['input']['task_id']] = $body['command']['input']['result'];
+
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '81',
+                    'task_id' => $body['command']['input']['task_id'],
+                    'state' => 'completed',
+                ]);
+            })->preventStrayRequests();
+
+            $config = new EdufyBilliumRustConfig(
+                installationRef: 'edufy-test',
+                environment: 'test',
+                sellerEpochs: [$seller => 1],
+            );
+            $egress = new EdufyDispatchEgress($this->noopWriterAdmission());
+            $credentials = new EdufyMerchantCredentials;
+            $atolDriver = PullHostSpiWorker::createRustFiscalDriver($egress, $credentials, $config, $db);
+            $merchants = new readonly class($merchantRev) implements MerchantRegistry
+            {
+                public function __construct(private MerchantRevision $rev) {}
+                public function forAdmission(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
+                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->rev; }
+                public function capabilities(string $snapshotRef): CapabilitySnapshot { throw new \LogicException('unused'); }
+                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
+                public function active(ExecutionScope $scope, string $driverId): MerchantRevision { return $this->rev; }
+                public function recordRevision(\Billium\Core\Contracts\Runner\TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void { throw new \LogicException('unused'); }
+            };
+
+            $worker = new PullHostSpiWorker(
+                execution: new ExecutionTaskClient($this->makeTransport($rustHttp, $serverPair)),
+                config: $config,
+                egress: $egress,
+                fiscalDriver: $atolDriver,
+                credentials: $credentials,
+                merchants: $merchants,
+                db: $db,
+            );
+
+            $stats = $worker->pollOnce($seller);
+            self::assertSame(2, $stats['completed'], json_encode($stats['tasks']));
+            self::assertSame('987654', $completed['tsk_atol_sale']['fiscal_document_number']);
+            self::assertSame('555777', $completed['tsk_atol_refund_lookup']['fiscal_document_number']);
+            self::assertContains('POST https://testonline.atol.ru/possystem/v5/group_1/sell', $atolCalls);
+            self::assertContains('GET https://testonline.atol.ru/possystem/v5/group_1/report/atol-uuid-ref-1', $atolCalls);
+        } finally {
+            $prevDeclared === false ? putenv('EDUFY_WIRE_CREDENTIAL_NAMES') : putenv('EDUFY_WIRE_CREDENTIAL_NAMES='.$prevDeclared);
+            $prevSecret === false ? putenv('ATOL_TEST_CREDENTIAL') : putenv('ATOL_TEST_CREDENTIAL='.$prevSecret);
+            array_map('unlink', glob($dir.'/*') ?: []);
+            @rmdir($dir);
+        }
+    }
+
+    public function test_m6_renews_when_11s_remaining_uses_pre_heartbeat_deadline_and_aborts_multi_request_on_expiry(): void
+    {
+        $db = $this->createSqliteDb();
+        $schoolId = '11111111-1111-4111-8111-111111111111';
+        $seller = 'seller:school:'.$schoolId;
+        $this->bootMinimalFacades(new Factory, $db);
+
+        // Part 1: Task starting with 11s remaining on a 30s lease MUST proactively renew BEFORE work!
+        $now = 1000.0;
+        $events = [];
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x4a", 32));
+        $rustHttp1 = new Factory;
+        $rustHttp1->fake(function ($request) use ($serverPair, &$now, &$events) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $op = $body['command']['operation'];
+            if ($op === 'leaseHostTasks') {
+                // Simulate 19s elapsed before task starts -> only 11s remaining (< 20s bounded op window!).
+                $now = 1019.0;
+
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '90',
+                    'tasks' => [[
+                        'task_id' => 'tsk_11s',
+                        'kind' => 'dispatch_payment',
+                        'lease_token' => 'tok_11s',
+                        'authority_epoch' => 1,
+                        'payload' => ['execution_id' => 'ex_p_'.str_repeat('a', 56)],
+                    ]],
+                ]);
+            }
+            if ($op === 'heartbeatHostTask') {
+                $events[] = 'heartbeat';
+                $now += 2.0; // Simulate slow heartbeat response; deadline must anchor to pre-heartbeat time!
+
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '91',
+                    'lease_token' => 'tok_11s_renewed',
+                ]);
+            }
+            $events[] = 'complete';
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => '92',
+                'task_id' => 'tsk_11s',
+                'state' => 'completed',
+            ]);
+        })->preventStrayRequests();
+
+        $worker1 = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($this->makeTransport($rustHttp1, $serverPair)),
+            config: new EdufyBilliumRustConfig(
+                engine: EdufyBilliumRustConfig::ENGINE_RUST,
+                outgoingEnabled: true,
+                sellerEpochs: [$seller => 1],
+                spiLeaseTtlSeconds: 30,
+                spiLeaseRenewMarginSeconds: 10,
+            ),
+            paymentDispatcher: static function () use (&$events): array {
+                $events[] = 'dispatch';
+
+                return ['provider' => 'yookassa', 'external_payment_ref' => 'yk_11s', 'provider_status' => 'pending'];
+            },
+            clock: static function () use (&$now): float {
+                return $now;
+            },
+        );
+        $s1 = $worker1->pollOnce($seller);
+        self::assertSame(1, $s1['completed']);
+        self::assertSame(['heartbeat', 'dispatch', 'complete'], $events);
+
+        // Part 2: Multi-request staged document upload where lease expires DURING upload ->
+        // files.documents.store_immutable MUST NEVER be called and task returns lease_expired!
+        $now2 = 2000.0;
+        $filesCalls = [];
+        $stagedId = '55555555-5555-4555-8555-555555555555';
+        $mock = new MockHandler([
+            function ($request) use (&$filesCalls, $stagedId, $schoolId) {
+                $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+                $filesCalls[] = 'init';
+
+                return new Psr7Response(200, ['Content-Type' => 'application/json'], json_encode([
+                    'operation_id' => $body['operation_id'],
+                    'status' => 'done',
+                    'revision' => 1,
+                    'data' => [
+                        'result' => [
+                            'staged_upload_id' => $stagedId,
+                            'drive_id' => '66666666-6666-4666-8666-666666666666',
+                            'upload_chunk_url' => "http://files.internal/internal/v1/document-uploads/{$stagedId}/chunks?tenant=school:{$schoolId}&environment=test",
+                            'complete_url' => "http://files.internal/internal/v1/document-uploads/{$stagedId}/complete?tenant=school:{$schoolId}&environment=test",
+                            'expires_at' => '2026-12-14T12:00:00Z',
+                            'max_bytes' => 524288000,
+                        ],
+                    ],
+                ], JSON_THROW_ON_ERROR));
+            },
+            function ($request) use (&$filesCalls) {
+                $filesCalls[] = 'chunk';
+                $len = strlen((string) $request->getBody());
+
+                return new Psr7Response(200, ['Upload-Offset' => (string) $len]);
+            },
+            function ($request) use (&$filesCalls, &$now2, $stagedId) {
+                $filesCalls[] = 'complete_staged';
+                // Simulate long upload consuming entire 30s lease!
+                $now2 = 2035.0;
+
+                return new Psr7Response(200, ['Content-Type' => 'application/json'], json_encode([
+                    'status' => 'assembled',
+                    'staged_upload_id' => $stagedId,
+                ], JSON_THROW_ON_ERROR));
+            },
+            function () use (&$filesCalls) {
+                $filesCalls[] = 'store_immutable_MUST_NOT_RUN';
+
+                return new Psr7Response(500);
+            },
+        ]);
+        $vault = new HttpDocumentVaultClient(
+            endpoint: static fn (): OwnerEndpoint => new OwnerEndpoint('commerce', 'files', 'http://files.internal', str_repeat('a', 40), testing: true),
+            catalog: new ContractCatalog(dirname(__DIR__, 5).'/contracts'),
+            transport: new Client(['handler' => HandlerStack::create($mock)]),
+        );
+        $rustHttp2 = new Factory;
+        $rustHttp2->fake(function ($request) use ($serverPair, $schoolId) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            if ($body['command']['operation'] === 'leaseHostTasks') {
+                return $this->signedJson($serverPair, [
+                    'seller_ref' => $envelope['seller_ref'],
+                    'journal_seq' => '95',
+                    'tasks' => [[
+                        'task_id' => 'tsk_staged_exp',
+                        'kind' => 'render_document',
+                        'lease_token' => 'tok_staged',
+                        'authority_epoch' => 1,
+                        'payload' => [
+                            'force_staged_upload' => true,
+                            'receipt' => ['invoiceRef' => 'invoice:pay-staged', 'invoiceNo' => 'INV-95'],
+                            'invoice' => ['invoiceRef' => 'invoice:pay-staged', 'billingAccountRef' => 'billing_account:'.$schoolId],
+                            'obligation' => ['obligationRef' => 'debt:pay-staged', 'billingAccountRef' => 'billing_account:'.$schoolId, 'money' => ['currency' => 'RUB', 'minor' => '150000']],
+                        ],
+                    ]],
+                ]);
+            }
+            self::fail('Should not heartbeat or complete after lease expired: '.$body['command']['operation']);
+        })->preventStrayRequests();
+
+        $worker2 = new PullHostSpiWorker(
+            execution: new ExecutionTaskClient($this->makeTransport($rustHttp2, $serverPair)),
+            config: new EdufyBilliumRustConfig(
+                sellerEpochs: [$seller => 1],
+                spiLeaseTtlSeconds: 30,
+                filesActorCredential: 'actor-cred-files-1',
+            ),
+            vault: $vault,
+            clock: static function () use (&$now2): float {
+                return $now2;
+            },
+        );
+        $s2 = $worker2->pollOnce($seller);
+        self::assertSame(0, $s2['completed']);
+        self::assertSame(1, $s2['lease_lost']);
+        self::assertSame('lease_expired', $s2['tasks'][0]['status']);
+        self::assertSame(['init', 'chunk', 'complete_staged'], $filesCalls);
+    }
+
+    /** @param array<string, mixed> $claims */
+    private function writeSignedDossier(string $dir, string $authorityKey, string $kind, array $identity, array $claims): void
+    {
+        $digest = hash('sha256', EdufyMerchantCredentials::json($identity));
+        $fullClaims = $claims + ['kind' => $kind, 'identity' => $digest];
+        $sig = hash_hmac('sha256', EdufyMerchantCredentials::json($fullClaims), $authorityKey);
+        file_put_contents(
+            $dir.'/'.$kind.'-'.$digest.'.json',
+            json_encode(['claims' => $fullClaims, 'signature' => $sig], JSON_THROW_ON_ERROR),
+        );
+    }
+
+    private function issuingWriterAdmission(int &$ticketCount, int &$verifyCount): WriterAdmission
+    {
+        return new class($ticketCount, $verifyCount) implements WriterAdmission
+        {
+            public function __construct(private int &$tickets, private int &$verifies) {}
+
+            public function ticket(DispatchRequest $request): DispatchTicket
+            {
+                $this->tickets++;
+                $now = new DateTimeImmutable('-1 second');
+
+                return new DispatchTicket(
+                    ticketRef: 'dispatch:test:'.$this->tickets,
+                    claims: $request,
+                    issuerRef: 'test-issuer',
+                    issuedAt: $now,
+                    expiresAt: new DateTimeImmutable('+60 seconds'),
+                    nonce: bin2hex(random_bytes(8)),
+                    egressFenceRef: 'fence:'.$this->tickets,
+                    signatureDigest: 'sig:'.$this->tickets,
+                );
+            }
+
+            public function verify(DispatchTicket $ticket, DispatchRequest $request): void
+            {
+                $this->verifies++;
+            }
+        };
+    }
+
+    private function makeTenantRuntime(ContextState $initial): TenantRuntime
+    {
+        return new class($initial) implements TenantRuntime
+        {
+            /** @var list<ContextState> */
+            private array $stack;
+
+            public function __construct(ContextState $initial)
+            {
+                $this->stack = [$initial];
+            }
+
+            public function current(): ContextState
+            {
+                return $this->stack[array_key_last($this->stack)];
+            }
+
+            public function enter(Selection $selection, Purpose $purpose): FrameToken
+            {
+                $state = $selection->mode === 'central'
+                    ? ContextState::central()
+                    : ContextState::active(new IsolationContext(
+                        'tenant',
+                        $selection->identity,
+                        $selection->expectedProfile,
+                        new BindingExpectation('db:commerce', 'inc-1', 'rev-1'),
+                    ));
+                $this->stack[] = $state;
+
+                return new FrameToken(count($this->stack));
+            }
+
+            public function run(Selection $selection, Purpose $purpose, Closure $callback): mixed
+            {
+                $token = $this->enter($selection, $purpose);
+                try {
+                    return $callback($this->current());
+                } finally {
+                    $this->restore($token);
+                }
+            }
+
+            public function restore(FrameToken $token): void
+            {
+                if (count($this->stack) > 1) {
+                    array_pop($this->stack);
+                }
+            }
+        };
+    }
+
+    /** @param array<string, mixed> $extraConfig */
+    private function bootMinimalFacades(Factory $httpFactory, SQLiteConnection $db, array $extraConfig = []): void
     {
         $app = new class extends Container
         {
@@ -913,10 +2182,17 @@ final class PullHostSpiWorkerTest extends TestCase
             }
         };
         $app->instance('http', $httpFactory);
-        $app->instance('config', new class
+        $app->instance('config', new class($extraConfig)
         {
+            /** @param array<string, mixed> $extra */
+            public function __construct(private array $extra) {}
+
             public function get(string $key, mixed $default = null): mixed
             {
+                if (array_key_exists($key, $this->extra)) {
+                    return $this->extra[$key];
+                }
+
                 return match ($key) {
                     'edufy-billing-host.environment' => 'test',
                     default => $default,
@@ -1054,9 +2330,49 @@ final class PullHostSpiWorkerTest extends TestCase
             CREATE TABLE trf_grant_freezes (
                 id TEXT PRIMARY KEY,
                 space_id TEXT,
+                amount_minor TEXT NOT NULL DEFAULT '1000',
                 state TEXT NOT NULL,
                 reason TEXT NOT NULL,
                 evidence_ref TEXT NOT NULL
+            );
+            CREATE TABLE bil_projection_cursors (
+                seller_ref TEXT PRIMARY KEY,
+                applied_seq INTEGER NOT NULL DEFAULT 0,
+                halted_gap INTEGER NOT NULL DEFAULT 0,
+                updated_at TEXT NOT NULL
+            );
+            CREATE TABLE bil_document_projections (
+                seller_ref TEXT NOT NULL,
+                legal_document_ref TEXT NOT NULL,
+                billing_account_ref TEXT NOT NULL,
+                economic_ref TEXT NOT NULL,
+                document_type TEXT NOT NULL,
+                status TEXT NOT NULL,
+                currency TEXT NOT NULL,
+                total_minor INTEGER NOT NULL,
+                vaulter_file_ref TEXT,
+                pdf_sha256 TEXT,
+                source_seq INTEGER NOT NULL,
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (seller_ref, legal_document_ref)
+            );
+            CREATE TABLE bil_payment_reconcile_projections (
+                seller_ref TEXT NOT NULL,
+                operation_ref TEXT NOT NULL,
+                billing_account_ref TEXT NOT NULL,
+                invoice_ref TEXT NOT NULL,
+                currency TEXT NOT NULL,
+                captured_minor INTEGER NOT NULL DEFAULT 0,
+                refunded_minor INTEGER NOT NULL DEFAULT 0,
+                allocated_minor INTEGER NOT NULL DEFAULT 0,
+                observed_state TEXT,
+                execution_state TEXT,
+                evidence_ref TEXT,
+                value_date_utc TEXT,
+                has_open_discrepancy INTEGER NOT NULL DEFAULT 0,
+                source_seq INTEGER NOT NULL,
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (seller_ref, operation_ref, invoice_ref)
             );
             SQL);
 

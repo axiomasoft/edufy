@@ -688,22 +688,44 @@ final class BillingServiceProvider extends ServiceProvider
             $app->make(EdufyBilliumRustConfig::class),
         ));
 
-        $this->app->scoped(PullHostSpiWorker::class, static fn ($app): PullHostSpiWorker => new PullHostSpiWorker(
-            execution: $app->make(\Billium\Laravel\ExecutionTaskClient::class),
-            config: $app->make(EdufyBilliumRustConfig::class),
-            egress: $app->bound(EdufyDispatchEgress::class) ? $app->make(EdufyDispatchEgress::class) : null,
-            renderer: $app->bound(DocumentRenderer::class)
-                ? $app->make(DocumentRenderer::class)
-                : ($app->bound(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
-                    ? $app->make(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
-                    : null),
-            vault: $app->bound(HttpDocumentVaultClient::class) ? $app->make(HttpDocumentVaultClient::class) : null,
-            fiscalDriver: $app->bound(AtolFiscalDriver::class)
-                ? $app->make(AtolFiscalDriver::class)
-                : ($app->bound(FiscalDrivers::class) ? $app->make(FiscalDrivers::class)->resolve('atol', 'atol.v5') : null),
-            credentials: $app->bound(EdufyMerchantCredentials::class) ? $app->make(EdufyMerchantCredentials::class) : null,
-            merchants: $app->bound(MerchantRegistry::class) ? $app->make(MerchantRegistry::class) : null,
-        ));
+        $this->app->scoped(PullHostSpiWorker::class, static function ($app): PullHostSpiWorker {
+            $config = $app->make(EdufyBilliumRustConfig::class);
+            $egress = $app->bound(EdufyDispatchEgress::class) ? $app->make(EdufyDispatchEgress::class) : null;
+            $credentials = $app->bound(EdufyMerchantCredentials::class) ? $app->make(EdufyMerchantCredentials::class) : null;
+            $fiscalDriver = ($egress !== null && $credentials !== null)
+                ? PullHostSpiWorker::createRustFiscalDriver(
+                    egress: $egress,
+                    credentials: $credentials,
+                    config: $config,
+                    legacyStore: $app->bound(\Billium\Execution\Contracts\ExecutionStore::class)
+                        ? $app->make(\Billium\Execution\Contracts\ExecutionStore::class)
+                        : null,
+                    legacyDocuments: $app->bound(\Billium\Documents\Contracts\LegalDocumentQueries::class)
+                        ? $app->make(\Billium\Documents\Contracts\LegalDocumentQueries::class)
+                        : null,
+                    callbackKey: self::mountedExecutionKey('atol-callback'),
+                )
+                : ($app->bound(AtolFiscalDriver::class)
+                    ? $app->make(AtolFiscalDriver::class)
+                    : ($app->bound(FiscalDrivers::class) ? $app->make(FiscalDrivers::class)->resolve('atol', 'atol.v5') : null));
+
+            return new PullHostSpiWorker(
+                execution: $app->make(\Billium\Laravel\ExecutionTaskClient::class),
+                config: $config,
+                egress: $egress,
+                renderer: $app->bound(DocumentRenderer::class)
+                    ? $app->make(DocumentRenderer::class)
+                    : ($app->bound(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
+                        ? $app->make(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
+                        : null),
+                vault: $app->bound(HttpDocumentVaultClient::class) ? $app->make(HttpDocumentVaultClient::class) : null,
+                fiscalDriver: $fiscalDriver,
+                credentials: $credentials,
+                merchants: $app->bound(MerchantRegistry::class) ? $app->make(MerchantRegistry::class) : null,
+                writer: $app->bound(WriterAdmission::class) ? $app->make(WriterAdmission::class) : null,
+                tenant: $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
+            );
+        });
     }
 
     private function registerBillium(): void

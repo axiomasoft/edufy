@@ -27,8 +27,10 @@ use UnexpectedValueException;
  * from the immutable Step-0 `replay_payload` (same command keys!) or compensates via
  * `reverseAllocation` / `issueCreditNote` / `adjustObligation` (S03 §2.2).
  *
- * Strictly honors `acquisition_kind` (`b2b_invoice` never advances to settlement/payment dispatch, B4)
- * and enforces seller-scoped CAS version + monotonic `min_required_seq` updates (M2).
+ * Strictly honors `acquisition_kind` (`b2b_invoice` never advances to settlement/payment dispatch, B4),
+ * short-circuits terminal sagas before network calls (M1), distinguishes deterministic 4xx rejections
+ * from transient/ambiguous timeouts (B1), recovers refund `execution_id` from immutable replay data (M2),
+ * and enforces seller-scoped CAS version + monotonic `min_required_seq` updates (M1, M2).
  */
 final readonly class AcquisitionSagaReconciler
 {
@@ -46,18 +48,19 @@ final readonly class AcquisitionSagaReconciler
         private ?ConnectionInterface $db = null,
     ) {}
 
-    /** @return array{advanced: int, compensated: int, still_unknown: int, results: list<array<string, mixed>>} */
+    /** @return array{advanced: int, compensated: int, rejected: int, still_unknown: int, results: list<array<string, mixed>>} */
     public function reconcilePending(?string $sellerRef = null, ?int $limit = null): array
     {
         $sagas = $this->fetchStuck($sellerRef, $limit ?? $this->config->reconcileBatchLimit);
-        $summary = ['advanced' => 0, 'compensated' => 0, 'still_unknown' => 0, 'results' => []];
+        $summary = ['advanced' => 0, 'compensated' => 0, 'rejected' => 0, 'still_unknown' => 0, 'results' => []];
 
         foreach ($sagas as $saga) {
             $result = $this->reconcileOne($saga);
             $summary['results'][] = $result;
             match ($result['outcome']) {
-                'admitted', 'invoiced' => $summary['advanced']++,
+                'admitted', 'invoiced', 'dispatched', 'succeeded' => $summary['advanced']++,
                 'compensated' => $summary['compensated']++,
+                'failed' => $summary['rejected']++,
                 default => $summary['still_unknown']++,
             };
         }
@@ -82,10 +85,32 @@ final readonly class AcquisitionSagaReconciler
         $paymentRef = (string) $saga['payment_ref'];
         $version = (int) ($saga['version'] ?? 1);
         $minSeq = (int) ($saga['min_required_seq'] ?? 0);
-        $invoiceRef = is_string($saga['invoice_ref'] ?? null) ? $saga['invoice_ref'] : null;
-        $executionId = is_string($saga['execution_id'] ?? null) ? $saga['execution_id'] : null;
+        $invoiceRef = is_string($saga['invoice_ref'] ?? null) && $saga['invoice_ref'] !== '' ? $saga['invoice_ref'] : null;
+        $executionId = is_string($saga['execution_id'] ?? null) && $saga['execution_id'] !== '' ? $saga['execution_id'] : null;
         $state = (string) ($saga['state'] ?? 'unknown');
         $replay = BilliumRustPaymentFacade::decodeReplayPayload($saga['replay_payload'] ?? []);
+
+        // M1: Short-circuit terminal sagas BEFORE any network calls!
+        if (in_array($state, BilliumRustPaymentFacade::TERMINAL_STATES, true)) {
+            return [
+                'acquisition_id' => $acquisitionId,
+                'outcome' => $state,
+                'invoice_ref' => $invoiceRef,
+                'execution_id' => $executionId,
+                'min_required_seq' => $minSeq,
+            ];
+        }
+
+        // Already-admitted/dispatched sagas do not re-submit admission when not compensating.
+        if (!$compensate && in_array($state, ['admitted', 'dispatched'], true)) {
+            return [
+                'acquisition_id' => $acquisitionId,
+                'outcome' => $state,
+                'invoice_ref' => $invoiceRef,
+                'execution_id' => $executionId,
+                'min_required_seq' => $minSeq,
+            ];
+        }
 
         // B4: An already-invoiced B2B invoice is complete — NEVER convert it into a payment dispatch!
         if (!$compensate && $acquisitionKind === BilliumRustPaymentFacade::KIND_B2B_INVOICE && $state === 'invoiced') {
@@ -127,11 +152,13 @@ final readonly class AcquisitionSagaReconciler
         if (is_array($invoiceReceipt)) {
             $invoiceRef = BilliumRustPaymentFacade::extractInvoiceRef($invoiceReceipt)
                 ?? $invoiceRef
+                ?? (is_string($replay['invoice_ref'] ?? null) && $replay['invoice_ref'] !== '' ? $replay['invoice_ref'] : null)
                 ?? BilliumRustPaymentFacade::invoiceRefFor($paymentRef);
         }
         if (is_array($admitReceipt)) {
             $executionId = BilliumRustPaymentFacade::extractExecutionId($admitReceipt)
                 ?? $executionId
+                ?? (is_string($replay['execution_id'] ?? null) && $replay['execution_id'] !== '' ? $replay['execution_id'] : null)
                 ?? BilliumRustPaymentFacade::executionIdFor($acquisitionId, $paymentRef);
         }
 
@@ -156,15 +183,22 @@ final readonly class AcquisitionSagaReconciler
                         ?? $invoiceRef
                         ?? BilliumRustPaymentFacade::invoiceRefFor($paymentRef);
                 }
-            } catch (ConnectionException|RequestException|UnexpectedValueException|ProblemException|DomainException) {
+            } catch (ProblemException $e) {
+                if (BilliumRustPaymentFacade::isDeterministicRejection($e)) {
+                    return $this->markRejected($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null, $e->problemCode);
+                }
+
+                return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null);
+            } catch (ConnectionException|RequestException|UnexpectedValueException|DomainException) {
                 return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null);
             }
 
-            $updated = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
+            $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
                 'state' => 'invoiced',
                 'invoice_ref' => $invoiceRef,
                 'min_required_seq' => $minSeq,
             ]);
+            $updated = $cas['row'];
 
             return [
                 'acquisition_id' => $acquisitionId,
@@ -189,6 +223,7 @@ final readonly class AcquisitionSagaReconciler
                 $invoiceRef = BilliumRustPaymentFacade::extractInvoiceRef($resp)
                     ?? $invoiceRef
                     ?? BilliumRustPaymentFacade::invoiceRefFor($paymentRef);
+                $invoiceReceipt = $resp;
             }
 
             if ($intentReceipt === null) {
@@ -205,7 +240,7 @@ final readonly class AcquisitionSagaReconciler
 
             if ($admitReceipt === null) {
                 $candidateExecId = $executionId
-                    ?? (is_string($replay['execution_id'] ?? null) ? $replay['execution_id'] : null)
+                    ?? (is_string($replay['execution_id'] ?? null) && $replay['execution_id'] !== '' ? $replay['execution_id'] : null)
                     ?? BilliumRustPaymentFacade::executionIdFor($acquisitionId, $paymentRef);
                 $admitInput = $stepInputs['admit'] ?? $this->buildAdmitInputFromReplay($replay, $invoiceRef);
                 $resp = $this->execution->admitPaymentExecution(
@@ -218,16 +253,31 @@ final readonly class AcquisitionSagaReconciler
                 $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
                 $executionId = BilliumRustPaymentFacade::extractExecutionId($resp) ?? $candidateExecId;
             }
-        } catch (ConnectionException|RequestException|UnexpectedValueException|ProblemException|DomainException) {
+        } catch (ProblemException $e) {
+            if (BilliumRustPaymentFacade::isDeterministicRejection($e)) {
+                // B1: Deterministic 4xx rejection MUST NOT spin forever in `unknown`!
+                if ($invoiceReceipt !== null || $invoiceRef !== null) {
+                    $comp = $this->compensate($acquisitionId, $sellerRef, $authorityEpoch, $version, $minSeq, $invoiceRef, $causationReceipts, $invoiceReceipt, $replay);
+                    $comp['rejection_code'] = $e->problemCode;
+
+                    return $comp;
+                }
+
+                return $this->markRejected($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, $executionId, $e->problemCode);
+            }
+
+            return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, $executionId);
+        } catch (ConnectionException|RequestException|UnexpectedValueException|DomainException) {
             return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, $executionId);
         }
 
-        $updated = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
+        $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
             'state' => 'admitted',
             'invoice_ref' => $invoiceRef,
             'execution_id' => $executionId,
             'min_required_seq' => $minSeq,
         ]);
+        $updated = $cas['row'];
 
         return [
             'acquisition_id' => $acquisitionId,
@@ -239,6 +289,9 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
+     * M2: Recover refund sagas, ALWAYS restoring `execution_id` from immutable `replay_payload`
+     * when the Rust admission receipt only carries `task_id` and `journal_seq`.
+     *
      * @param array<string, mixed> $saga
      * @param array<string, mixed> $replay
      * @param array<string, mixed> $stepInputs
@@ -256,6 +309,13 @@ final readonly class AcquisitionSagaReconciler
         array $replay,
         array $stepInputs,
     ): array {
+        $replayExecutionId = is_string($replay['execution_id'] ?? null) && $replay['execution_id'] !== ''
+            ? $replay['execution_id']
+            : null;
+        $fallbackExecutionId = $executionId
+            ?? $replayExecutionId
+            ?? BilliumRustPaymentFacade::refundExecutionIdFor($acquisitionId, $paymentRef);
+
         $refundKey = BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_REFUND_ADMIT);
         try {
             $refundReceipt = $this->recovery->findCommandReceipt($sellerRef, $refundKey, $authorityEpoch);
@@ -265,7 +325,7 @@ final readonly class AcquisitionSagaReconciler
 
         if (is_array($refundReceipt)) {
             $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($refundReceipt));
-            $executionId = BilliumRustPaymentFacade::extractExecutionId($refundReceipt) ?? $executionId;
+            $executionId = BilliumRustPaymentFacade::extractExecutionId($refundReceipt) ?? $fallbackExecutionId;
         } else {
             try {
                 $admitInput = $stepInputs['admit'] ?? $this->buildAdmitInputFromReplay($replay, null);
@@ -277,17 +337,24 @@ final readonly class AcquisitionSagaReconciler
                     $admitInput,
                 );
                 $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
-                $executionId = BilliumRustPaymentFacade::extractExecutionId($resp) ?? ($replay['execution_id'] ?? $executionId);
-            } catch (ConnectionException|RequestException|UnexpectedValueException|ProblemException|DomainException) {
+                $executionId = BilliumRustPaymentFacade::extractExecutionId($resp) ?? $fallbackExecutionId;
+            } catch (ProblemException $e) {
+                if (BilliumRustPaymentFacade::isDeterministicRejection($e)) {
+                    return $this->markRejected($acquisitionId, $sellerRef, $version, $minSeq, null, $executionId, $e->problemCode);
+                }
+
+                return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, null, $executionId);
+            } catch (ConnectionException|RequestException|UnexpectedValueException|DomainException) {
                 return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, null, $executionId);
             }
         }
 
-        $updated = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
+        $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
             'state' => 'admitted',
             'execution_id' => $executionId,
             'min_required_seq' => $minSeq,
         ]);
+        $updated = $cas['row'];
 
         return [
             'acquisition_id' => $acquisitionId,
@@ -364,14 +431,21 @@ final readonly class AcquisitionSagaReconciler
                 $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
                 $actions[] = 'adjustObligation';
             }
-        } catch (ConnectionException|RequestException|UnexpectedValueException|ProblemException|DomainException) {
+        } catch (ProblemException $e) {
+            if (BilliumRustPaymentFacade::isDeterministicRejection($e)) {
+                return $this->markRejected($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null, $e->problemCode);
+            }
+
+            return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null);
+        } catch (ConnectionException|RequestException|UnexpectedValueException|DomainException) {
             return $this->stayUnknown($acquisitionId, $sellerRef, $version, $minSeq, $invoiceRef, null);
         }
 
-        $updated = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
+        $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
             'state' => 'compensated',
             'min_required_seq' => $minSeq,
         ]);
+        $updated = $cas['row'];
 
         return [
             'acquisition_id' => $acquisitionId,
@@ -436,11 +510,40 @@ final readonly class AcquisitionSagaReconciler
         if ($executionId !== null) {
             $update['execution_id'] = $executionId;
         }
-        $updated = $this->persistCasUpdate($acquisitionId, $sellerRef, $expectedVersion, $update);
+        $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $expectedVersion, $update);
+        $updated = $cas['row'];
 
         return [
             'acquisition_id' => $acquisitionId,
             'outcome' => (string) ($updated['state'] ?? 'unknown'),
+            'min_required_seq' => max($minSeq, (int) ($updated['min_required_seq'] ?? 0)),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function markRejected(
+        string $acquisitionId,
+        string $sellerRef,
+        int $expectedVersion,
+        int $minSeq,
+        ?string $invoiceRef,
+        ?string $executionId,
+        string $problemCode,
+    ): array {
+        $update = ['state' => 'failed', 'min_required_seq' => $minSeq];
+        if ($invoiceRef !== null) {
+            $update['invoice_ref'] = $invoiceRef;
+        }
+        if ($executionId !== null) {
+            $update['execution_id'] = $executionId;
+        }
+        $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $expectedVersion, $update);
+        $updated = $cas['row'];
+
+        return [
+            'acquisition_id' => $acquisitionId,
+            'outcome' => (string) ($updated['state'] ?? 'failed'),
+            'rejection_code' => $problemCode,
             'min_required_seq' => max($minSeq, (int) ($updated['min_required_seq'] ?? 0)),
         ];
     }
@@ -488,10 +591,10 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * Seller-scoped CAS update with monotonic `min_required_seq` (M2).
+     * Seller-scoped CAS update with monotonic `min_required_seq` (M1, M2).
      *
      * @param array<string, mixed> $fields
-     * @return array<string, mixed>
+     * @return array{applied: bool, row: array<string, mixed>}
      */
     private function persistCasUpdate(
         string $acquisitionId,
@@ -505,12 +608,23 @@ final readonly class AcquisitionSagaReconciler
 
         if ($this->updateSaga !== null) {
             $updated = ($this->updateSaga)($acquisitionId, $sellerRef, $expectedVersion, $fields, $allowedFrom);
+            if ($updated === null) {
+                return [
+                    'applied' => true,
+                    'row' => $fields + [
+                        'acquisition_id' => $acquisitionId,
+                        'seller_ref' => $sellerRef,
+                        'version' => $expectedVersion + 1,
+                    ],
+                ];
+            }
+            $applied = (bool) ($updated['_cas_applied'] ?? (
+                (string) ($updated['state'] ?? '') === $targetState
+                && (int) ($updated['version'] ?? 0) === $expectedVersion + 1
+            ));
+            unset($updated['_cas_applied']);
 
-            return $updated ?? ($fields + [
-                'acquisition_id' => $acquisitionId,
-                'seller_ref' => $sellerRef,
-                'version' => $expectedVersion + 1,
-            ]);
+            return ['applied' => $applied, 'row' => $updated];
         }
 
         $db = $this->connection();
@@ -543,16 +657,19 @@ final readonly class AcquisitionSagaReconciler
         );
         $bindings = array_merge($bindings, [$acquisitionId, $sellerRef, $expectedVersion], $allowedFrom);
 
-        $db->affectingStatement($sql, $bindings);
+        $affected = $db->affectingStatement($sql, $bindings);
 
         $reloaded = $db->table($table)
             ->where('acquisition_id', $acquisitionId)
             ->where('seller_ref', $sellerRef)
             ->first();
 
-        return $reloaded !== null
-            ? (array) $reloaded
-            : ($fields + ['acquisition_id' => $acquisitionId, 'seller_ref' => $sellerRef, 'version' => $expectedVersion]);
+        return [
+            'applied' => $affected === 1,
+            'row' => $reloaded !== null
+                ? (array) $reloaded
+                : ($fields + ['acquisition_id' => $acquisitionId, 'seller_ref' => $sellerRef, 'version' => $expectedVersion]),
+        ];
     }
 
     private function connection(): ConnectionInterface

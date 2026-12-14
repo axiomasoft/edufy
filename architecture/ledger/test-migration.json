@@ -46301,7 +46301,15 @@
       {
         "file": "modules/commerce/Billing/tests/Unit/BilliumRustFacadeSagaTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "suite": "unit",
+            "passed": 16,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
@@ -46315,7 +46323,15 @@
       {
         "file": "modules/commerce/Billing/tests/Unit/PullHostSpiWorkerTest.php",
         "status": "moved",
-        "runner_results": [],
+        "runner_results": [
+          {
+            "suite": "unit",
+            "passed": 14,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
         "dependency_scan_exempt": false,
         "original_sha256": null
       },
