@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\BilliumRust;
 
+use Billium\Execution\Data\ProviderLookupResult;
+use Billium\Execution\Enums\ProviderLookupState;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\ProblemException;
 use Billium\Laravel\ReceiptRecoveryClient;
@@ -102,6 +104,25 @@ final readonly class AcquisitionSagaReconciler
         }
 
         $hasLocalCompensationIntent = is_array($replay['compensation_intent'] ?? null);
+
+        // B3: An active/unresolved dispatch claim or recorded provider execution owns the acquisition.
+        // Reject/defer compensation until ambiguous provider execution is explicitly resolved via
+        // `resolveAmbiguousDispatchOwnership()`, preventing credit-note issuance against in-flight PSP egress!
+        if ($this->hasUnresolvedDispatchOwnership($state, $saga, $replay)) {
+            $result = [
+                'acquisition_id' => $acquisitionId,
+                'outcome' => $state,
+                'invoice_ref' => $invoiceRef,
+                'execution_id' => $executionId,
+                'min_required_seq' => $minSeq,
+            ];
+            if ($compensate || $hasLocalCompensationIntent) {
+                $result['compensation_deferred'] = true;
+                $result['deferral_reason'] = 'unresolved_dispatch_claim';
+            }
+
+            return $result;
+        }
 
         // Already-admitted/dispatched sagas do not re-submit admission when not compensating.
         if (!$compensate && !$hasLocalCompensationIntent && in_array($state, ['admitted', 'dispatched'], true)) {
@@ -519,10 +540,33 @@ final readonly class AcquisitionSagaReconciler
                     || (int) ($intentCas['row']['version'] ?? 0) !== $expectedIntentVersion
                     || !is_array($intentRowReplay['compensation_intent'] ?? null)
                 ) {
-                    return $this->outcomeFromRow($acquisitionId, $intentCas['row'], $minSeq, $invoiceRef, null);
+                    $outcome = $this->outcomeFromRow($acquisitionId, $intentCas['row'], $minSeq, $invoiceRef, null);
+                    if ($this->hasUnresolvedDispatchOwnership((string) ($intentCas['row']['state'] ?? ''), $intentCas['row'], $intentRowReplay)) {
+                        $outcome['compensation_deferred'] = true;
+                        $outcome['deferral_reason'] = 'unresolved_dispatch_claim';
+                    }
+
+                    return $outcome;
                 }
                 $version = $expectedIntentVersion;
                 $minSeq = max($minSeq, (int) ($intentCas['row']['min_required_seq'] ?? 0));
+            }
+        } elseif ($this->updateSaga === null) {
+            // B3: Even on retry with pre-existing compensation_intent in memory, verify current DB row
+            // was not claimed for dispatch or resolved terminally before issuing remote compensation commands.
+            $liveRow = $this->loadCurrentRow($acquisitionId, $sellerRef);
+            if ($liveRow !== null) {
+                $liveState = (string) ($liveRow['state'] ?? '');
+                $liveReplay = BilliumRustPaymentFacade::decodeReplayPayload($liveRow['replay_payload'] ?? []);
+                if (in_array($liveState, BilliumRustPaymentFacade::TERMINAL_STATES, true)) {
+                    return $this->outcomeFromRow($acquisitionId, $liveRow, $minSeq, $invoiceRef, null);
+                }
+                if ($this->hasUnresolvedDispatchOwnership($liveState, $liveRow, $liveReplay)) {
+                    return $this->outcomeFromRow($acquisitionId, $liveRow, $minSeq, $invoiceRef, null) + [
+                        'compensation_deferred' => true,
+                        'deferral_reason' => 'unresolved_dispatch_claim',
+                    ];
+                }
             }
         }
 
@@ -620,6 +664,245 @@ final readonly class AcquisitionSagaReconciler
             'actions' => $actions,
             'min_required_seq' => max($minSeq, (int) ($updated['min_required_seq'] ?? 0)),
         ];
+    }
+
+    /**
+     * B3: Explicitly resolve ambiguous provider execution on a dispatch-claimed acquisition before
+     * compensation is allowed to acquire ownership.
+     *
+     * - `CertifiedAbsent` (with seller- and operation-bound `AbsenceCertificate`) or provider-terminal
+     *   `canceled`/`failed` (`Found` with `MaterialSnapshot`) atomically releases the dispatch claim
+     *   and records `compensation_intent` in a single seller-scoped CAS (`dispatched -> unknown`) so
+     *   no subsequent worker can initiate PSP egress.
+     * - `Found` / `Pending` with non-failed provider evidence preserves verified provider evidence
+     *   (`succeeded` or `dispatched`) and refuses compensation.
+     * - `Unavailable` / `Ambiguous` / `Unsupported` leaves the acquisition owned by the unresolved
+     *   dispatch claim and refuses compensation.
+     *
+     * @param array<string, mixed> $saga
+     * @param array<string, mixed> $stepInputs
+     * @return array<string, mixed>
+     */
+    public function resolveAmbiguousDispatchOwnership(
+        array $saga,
+        ProviderLookupResult $providerResolution,
+        bool $compensateAfterRelease = false,
+        array $stepInputs = [],
+    ): array {
+        $acquisitionId = (string) $saga['acquisition_id'];
+        $sellerRef = (string) $saga['seller_ref'];
+        $paymentRef = (string) ($saga['payment_ref'] ?? '');
+        $version = (int) ($saga['version'] ?? 1);
+        $minSeq = (int) ($saga['min_required_seq'] ?? 0);
+        $invoiceRef = is_string($saga['invoice_ref'] ?? null) && $saga['invoice_ref'] !== '' ? $saga['invoice_ref'] : null;
+        $executionId = is_string($saga['execution_id'] ?? null) && $saga['execution_id'] !== '' ? $saga['execution_id'] : null;
+        $state = (string) ($saga['state'] ?? 'unknown');
+        $replay = BilliumRustPaymentFacade::decodeReplayPayload($saga['replay_payload'] ?? []);
+
+        if (in_array($state, BilliumRustPaymentFacade::TERMINAL_STATES, true)) {
+            return $this->outcomeFromRow($acquisitionId, $saga, $minSeq, $invoiceRef, $executionId);
+        }
+
+        $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
+        $snapshot = $providerResolution->snapshot;
+        $evidence = $providerResolution->evidence;
+        $absence = $providerResolution->absence;
+        $providerStatus = strtolower(trim((string) ($snapshot?->normalizedStatus ?? '')));
+        $providerRef = $snapshot?->providerOperationId
+            ?? $snapshot?->providerReference
+            ?? (is_string($evidence?->sanitizedPayload['id'] ?? null) ? $evidence->sanitizedPayload['id'] : null);
+        $evidenceDigest = $evidence?->payloadDigest ?? $snapshot?->materialDigest;
+
+        $isCertifiedAbsent = $providerResolution->state === ProviderLookupState::CertifiedAbsent
+            && $absence !== null
+            && $absence->binding->scope->sellerRef === $sellerRef
+            && ($paymentRef === '' || $absence->binding->rootOperationRef === $paymentRef);
+        $isTerminalProviderFailure = $providerResolution->state === ProviderLookupState::Found
+            && $snapshot !== null
+            && $evidence !== null
+            && $evidence->scope->sellerRef === $sellerRef
+            && ($paymentRef === '' || $snapshot->operationRef === $paymentRef)
+            && in_array($providerStatus, ['canceled', 'cancelled', 'failed', 'failed-terminal'], true);
+
+        if ($isCertifiedAbsent || $isTerminalProviderFailure) {
+            $dispatchClaim = is_array($replay['dispatch_claim'] ?? null) ? $replay['dispatch_claim'] : [];
+            $dispatchClaim['status'] = 'released_verified_absent';
+            $dispatchClaim['resolved_at'] = $now;
+            $dispatchClaim['resolution_state'] = $providerResolution->state->value;
+            $dispatchClaim['resolution_provider_status'] = $providerStatus !== '' ? $providerStatus : null;
+            $replay['dispatch_claim'] = $dispatchClaim;
+            $replay['dispatch_resolution'] = [
+                'state' => $providerResolution->state->value,
+                'provider_status' => $providerStatus !== '' ? $providerStatus : null,
+                'provider_ref' => $providerRef,
+                'absence_certificate_ref' => $absence?->certificateRef,
+                'reason' => $providerResolution->reasonCode,
+                'resolved_at' => $now,
+            ];
+            if ($isTerminalProviderFailure && is_string($providerRef) && $providerRef !== '') {
+                $replay['verified_dispatch'] = [
+                    'external_payment_ref' => $providerRef,
+                    'execution_id' => $executionId ?? ($replay['execution_id'] ?? null),
+                    'provider_status' => $providerStatus,
+                    'verified_amount_minor' => (int) ($replay['amount_minor'] ?? 0),
+                    'verified_currency' => (string) ($replay['currency'] ?? ''),
+                    'provider_evidence_digest' => $evidenceDigest,
+                ];
+            }
+            $replay['compensation_intent'] = [
+                'started_at' => $now,
+                'reason' => 'ambiguous_dispatch_resolved_for_compensation',
+                'invoice_ref' => $invoiceRef,
+                'command_keys' => [
+                    'reverse_allocation' => BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_COMPENSATE_REVERSE_ALLOCATION),
+                    'credit_note' => BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_COMPENSATE_CREDIT_NOTE),
+                    'adjust_obligation' => BilliumRustPaymentFacade::commandKey($acquisitionId, BilliumRustPaymentFacade::STEP_COMPENSATE_ADJUST_OBLIGATION),
+                ],
+            ];
+
+            $fields = [
+                'state' => 'unknown',
+                'invoice_ref' => $invoiceRef,
+                'min_required_seq' => $minSeq,
+                'replay_payload' => $replay,
+            ];
+            if ($isTerminalProviderFailure && is_string($providerRef) && $providerRef !== '') {
+                $fields['external_payment_ref'] = $providerRef;
+            }
+
+            $expectedVersion = $version + 1;
+            $cas = $this->persistCasUpdate(
+                $acquisitionId,
+                $sellerRef,
+                $version,
+                $fields,
+                allowedFromOverride: ['dispatched', 'admitted', 'unknown'],
+            );
+            $reloadedReplay = BilliumRustPaymentFacade::decodeReplayPayload($cas['row']['replay_payload'] ?? []);
+            if (!$cas['applied']
+                || (string) ($cas['row']['state'] ?? '') !== 'unknown'
+                || (int) ($cas['row']['version'] ?? 0) !== $expectedVersion
+                || !is_array($reloadedReplay['compensation_intent'] ?? null)
+            ) {
+                return $this->outcomeFromRow($acquisitionId, $cas['row'], $minSeq, $invoiceRef, $executionId) + [
+                    'dispatch_claim_released' => false,
+                ];
+            }
+
+            if ($compensateAfterRelease) {
+                return $this->reconcileOne($cas['row'], compensate: true, stepInputs: $stepInputs) + [
+                    'dispatch_claim_released' => true,
+                ];
+            }
+
+            return $this->outcomeFromRow($acquisitionId, $cas['row'], $minSeq, $invoiceRef, $executionId) + [
+                'dispatch_claim_released' => true,
+            ];
+        }
+
+        if (in_array($providerResolution->state, [ProviderLookupState::Found, ProviderLookupState::Pending], true)
+            && $snapshot !== null
+            && $evidence !== null
+            && $evidence->scope->sellerRef === $sellerRef
+            && ($paymentRef === '' || $snapshot->operationRef === $paymentRef)
+        ) {
+            $isSucceeded = in_array($providerStatus, ['succeeded', 'captured'], true);
+            $targetState = $isSucceeded ? 'succeeded' : 'dispatched';
+            $dispatchClaim = is_array($replay['dispatch_claim'] ?? null) ? $replay['dispatch_claim'] : [];
+            $dispatchClaim['status'] = $isSucceeded ? 'resolved' : 'active';
+            $dispatchClaim['resolved_provider_status'] = $providerStatus !== '' ? $providerStatus : 'pending';
+            $dispatchClaim['resolved_at'] = $now;
+            $replay['dispatch_claim'] = $dispatchClaim;
+            if (is_string($providerRef) && $providerRef !== '') {
+                $replay['verified_dispatch'] = [
+                    'external_payment_ref' => $providerRef,
+                    'execution_id' => $executionId ?? ($replay['execution_id'] ?? null),
+                    'provider_status' => $providerStatus !== '' ? $providerStatus : 'pending',
+                    'verified_amount_minor' => (int) ($replay['amount_minor'] ?? 0),
+                    'verified_currency' => (string) ($replay['currency'] ?? ''),
+                    'provider_evidence_digest' => $evidenceDigest,
+                ];
+            }
+            $fields = [
+                'state' => $targetState,
+                'invoice_ref' => $invoiceRef,
+                'min_required_seq' => $minSeq,
+                'replay_payload' => $replay,
+            ];
+            if (is_string($providerRef) && $providerRef !== '') {
+                $fields['external_payment_ref'] = $providerRef;
+            }
+            $cas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, $fields);
+
+            return $this->outcomeFromRow($acquisitionId, $cas['row'], $minSeq, $invoiceRef, $executionId) + [
+                'dispatch_claim_released' => false,
+                'compensation_deferred' => true,
+                'deferral_reason' => 'provider_execution_exists',
+            ];
+        }
+
+        return [
+            'acquisition_id' => $acquisitionId,
+            'outcome' => $state,
+            'invoice_ref' => $invoiceRef,
+            'execution_id' => $executionId,
+            'min_required_seq' => $minSeq,
+            'dispatch_claim_released' => false,
+            'compensation_deferred' => true,
+            'deferral_reason' => 'ambiguous_provider_execution',
+        ];
+    }
+
+    /**
+     * B3: Return true when a worker dispatch claim or unresolved provider execution currently owns the
+     * acquisition and therefore prohibits competing compensation until explicitly resolved.
+     *
+     * @param array<string, mixed> $row
+     * @param array<string, mixed> $replay
+     */
+    private function hasUnresolvedDispatchOwnership(string $state, array $row, array $replay): bool
+    {
+        if ($state === 'dispatched') {
+            return true;
+        }
+
+        $claim = $replay['dispatch_claim'] ?? null;
+        if (is_array($claim)) {
+            $claimStatus = (string) ($claim['status'] ?? 'active');
+            if ($claimStatus !== 'released_verified_absent') {
+                return true;
+            }
+        }
+
+        $verified = $replay['verified_dispatch'] ?? null;
+        $providerStatus = is_array($verified) ? strtolower(trim((string) ($verified['provider_status'] ?? ''))) : '';
+        $providerTerminalFailure = in_array($providerStatus, ['canceled', 'cancelled', 'failed', 'failed-terminal'], true);
+        if (is_array($verified) && !$providerTerminalFailure) {
+            return true;
+        }
+
+        $extRef = $row['external_payment_ref'] ?? null;
+        if (is_string($extRef) && trim($extRef) !== '' && !$providerTerminalFailure) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function loadCurrentRow(string $acquisitionId, string $sellerRef): ?array
+    {
+        try {
+            $db = $this->connection();
+            $row = $db->table($this->acquisitionsTable($db))
+                ->where('acquisition_id', $acquisitionId)
+                ->where('seller_ref', $sellerRef)
+                ->first();
+
+            return $row !== null ? (array) $row : null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**
@@ -858,6 +1141,7 @@ final readonly class AcquisitionSagaReconciler
      * Seller-scoped CAS update with monotonic `min_required_seq` (M1, M2).
      *
      * @param array<string, mixed> $fields
+     * @param ?list<string> $allowedFromOverride
      * @return array{applied: bool, row: array<string, mixed>}
      */
     private function persistCasUpdate(
@@ -865,10 +1149,12 @@ final readonly class AcquisitionSagaReconciler
         string $sellerRef,
         int $expectedVersion,
         array $fields,
+        ?array $allowedFromOverride = null,
     ): array {
         $targetState = (string) ($fields['state'] ?? '');
-        $allowedFrom = BilliumRustPaymentFacade::ALLOWED_TRANSITIONS[$targetState]
-            ?? throw new LogicException("Unsupported saga target state '{$targetState}'.");
+        $allowedFrom = $allowedFromOverride
+            ?? (BilliumRustPaymentFacade::ALLOWED_TRANSITIONS[$targetState]
+                ?? throw new LogicException("Unsupported saga target state '{$targetState}'."));
 
         if ($this->updateSaga !== null) {
             $updated = ($this->updateSaga)($acquisitionId, $sellerRef, $expectedVersion, $fields, $allowedFrom);

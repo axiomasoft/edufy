@@ -729,6 +729,7 @@ final class BillingServiceProvider extends ServiceProvider
                 writer: $app->bound(WriterAdmission::class) ? $app->make(WriterAdmission::class) : null,
                 tenant: $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
                 financialCaller: $app->bound(CheckoutFinancialCaller::class) ? $app->make(CheckoutFinancialCaller::class) : null,
+                documents: $app->make(\Billium\Laravel\DocumentsClient::class),
             );
         });
     }

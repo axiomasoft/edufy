@@ -80,6 +80,7 @@ use Billium\Execution\Enums\QualificationMode;
 use Billium\Execution\Enums\ReservationState;
 use Billium\Execution\Enums\WorkState;
 use Billium\Execution\Internal\Authority\AuthorityClaims;
+use Billium\Laravel\DocumentsClient;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\ProblemException;
 use chillerlan\QRCode\QRCode;
@@ -89,6 +90,8 @@ use DateTimeZone;
 use DomainException;
 use Edufy\Wire\Client\CallContext;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -172,6 +175,7 @@ final readonly class PullHostSpiWorker
         private ?WriterAdmission $writer = null,
         private ?TenantRuntime $tenant = null,
         private ?CheckoutFinancialCaller $financialCaller = null,
+        private ?DocumentsClient $documents = null,
     ) {}
 
     /**
@@ -223,6 +227,71 @@ final readonly class PullHostSpiWorker
         return $this->runInSellerFrame(
             $sellerRef,
             fn (): array => $this->pollOnceScoped($sellerRef, $kinds, $maxTasks, $leaseTtlSeconds, $authorityEpoch),
+        );
+    }
+
+    /**
+     * M4b.1: Reconcile stranded `rendered` legal-document projections (e.g., after a lost
+     * `completeHostTask()` acknowledgement) against Rust's authoritative `listLegalDocuments()` stream.
+     *
+     * @return array{seller_ref: string, checked: int, promoted: int, still_rendered: int, errors: int}
+     */
+    public function reconcileRenderedDocuments(string $sellerRef, ?int $authorityEpoch = null, int $limit = 50): array
+    {
+        self::assertConsoleOnly();
+        if ($this->egress !== null) {
+            EdufyDispatchEgress::assertTx0();
+        }
+
+        return $this->runInSellerFrame(
+            $sellerRef,
+            function () use ($sellerRef, $authorityEpoch, $limit): array {
+                $summary = [
+                    'seller_ref' => $sellerRef,
+                    'checked' => 0,
+                    'promoted' => 0,
+                    'still_rendered' => 0,
+                    'errors' => 0,
+                ];
+                $db = $this->dbOrNull();
+                if ($db === null || $this->documents === null) {
+                    return $summary;
+                }
+                $table = $this->isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
+                if (!$db->getSchemaBuilder()->hasTable($table) && !$db->getSchemaBuilder()->hasTable('bil_document_projections')) {
+                    return $summary;
+                }
+
+                $epoch = $authorityEpoch ?? $this->config->authorityEpochFor($sellerRef);
+                $rows = $db->table($table)
+                    ->where('seller_ref', $sellerRef)
+                    ->where('status', 'rendered')
+                    ->orderBy('source_seq', 'asc')
+                    ->limit(max(1, $limit))
+                    ->get();
+
+                foreach ($rows as $row) {
+                    $summary['checked']++;
+                    $descriptor = [
+                        'accountRef' => (string) ($row->billing_account_ref ?? ''),
+                        'documentType' => (string) ($row->document_type ?? ''),
+                        'legalDocumentRef' => (string) ($row->legal_document_ref ?? ''),
+                        'economicRef' => (string) ($row->economic_ref ?? ''),
+                    ];
+                    $minSeq = ((int) ($row->source_seq ?? 0)) + 1;
+                    $verification = $this->verifyAndPromoteIssuedDocument($sellerRef, $epoch, $descriptor, $minSeq);
+                    if ($verification['promoted']) {
+                        $summary['promoted']++;
+                    } elseif ($verification['error']) {
+                        $summary['errors']++;
+                        $summary['still_rendered']++;
+                    } else {
+                        $summary['still_rendered']++;
+                    }
+                }
+
+                return $summary;
+            },
         );
     }
 
@@ -354,11 +423,15 @@ final readonly class PullHostSpiWorker
             return $stats;
         }
 
+        $leaseSeq = BilliumRustPaymentFacade::extractJournalSeq($leaseResponse);
         $stats['leased'] = count($tasks);
 
         foreach ($tasks as $task) {
             if (!is_array($task)) {
                 continue;
+            }
+            if (!isset($task['journal_seq']) && $leaseSeq >= 1) {
+                $task['journal_seq'] = $leaseSeq;
             }
             $outcome = $this->processTask($sellerRef, $currentEpoch, $task, $leasedAt, $effectiveTtl);
             $stats['tasks'][] = $outcome;
@@ -483,7 +556,7 @@ final readonly class PullHostSpiWorker
             $result = match ($kind) {
                 'dispatch_payment' => $this->handleDispatchPayment($sellerRef, $currentEpoch, $task, $guardLease),
                 'render_document' => $this->handleRenderDocument($sellerRef, $task, $guardLease),
-                'fiscalize' => $this->handleFiscalize($sellerRef, $task, $guardLease),
+                'fiscalize' => $this->handleFiscalize($sellerRef, $currentEpoch, $task, $guardLease),
                 default => throw new DomainException("Unsupported Billium-Rust Host SPI task kind '{$kind}'."),
             };
 
@@ -548,9 +621,42 @@ final readonly class PullHostSpiWorker
                 ];
             }
             throw $e;
+        } catch (ConnectionException|RequestException $e) {
+            // M4b.1: If a `render_document` completion acknowledgement was lost in flight after Rust
+            // committed it, probe Rust's authoritative `listLegalDocuments()` stream immediately so
+            // verified issuance is recovered without stranding the document in `rendered`.
+            if ($kind === 'render_document' && is_array($result['legalDocument'] ?? null)) {
+                $recovered = $this->verifyAndPromoteIssuedDocument(
+                    $sellerRef,
+                    $currentEpoch,
+                    $result['legalDocument'],
+                    max(1, ((int) ($task['journal_seq'] ?? 0)) + 1),
+                );
+                if ($recovered['promoted']) {
+                    return [
+                        'task_id' => $taskId,
+                        'kind' => $kind,
+                        'status' => 'completed',
+                        'result' => $result,
+                        'recovered_from_documents_stream' => true,
+                        'issued_seq' => $recovered['issued_seq'],
+                    ];
+                }
+            }
+
+            return [
+                'task_id' => $taskId,
+                'kind' => $kind,
+                'status' => 'failed',
+                'error' => 'Host task completion acknowledgement lost: '.$e->getMessage(),
+                'completion_uncertain' => true,
+            ];
         }
 
-        $completionState = (string) ($completion['state'] ?? $completion['receipt']['state'] ?? 'completed');
+        // M4b.1: NEVER default a missing completion state to `'completed'`!
+        $rawCompletionState = $completion['state']
+            ?? (is_array($completion['receipt'] ?? null) ? ($completion['receipt']['state'] ?? null) : null);
+        $completionState = is_string($rawCompletionState) ? trim($rawCompletionState) : '';
         if ($completionState === 'parked_stale_epoch') {
             return [
                 'task_id' => $taskId,
@@ -558,24 +664,45 @@ final readonly class PullHostSpiWorker
                 'status' => 'parked_stale_epoch',
             ];
         }
+        $completionTaskId = $completion['task_id']
+            ?? (is_array($completion['receipt'] ?? null) ? ($completion['receipt']['task_id'] ?? null) : null);
+        if ($completionState !== 'completed'
+            || (is_string($completionTaskId) && $completionTaskId !== '' && $completionTaskId !== $taskId)
+        ) {
+            return [
+                'task_id' => $taskId,
+                'kind' => $kind,
+                'status' => 'failed',
+                'error' => 'Host task completion response lacked an affirmative matching completed state.',
+                'completion' => $completion,
+            ];
+        }
 
-        // M2 & M4b: Advance monotonic `min_required_seq` after dispatch completion, and mark rendered
-        // legal documents affirmatively `issued` ONLY AFTER Rust acknowledges `completeHostTask()`!
+        // M2 & M4b.1: Advance monotonic `min_required_seq` after dispatch completion, and promote rendered
+        // legal documents to `issued` ONLY AFTER affirmative Rust completion AND authoritative
+        // `DocumentsClient::listLegalDocuments()` verification confirms Rust recorded the document!
         $completionSeq = BilliumRustPaymentFacade::extractJournalSeq($completion);
         if ($kind === 'dispatch_payment' && $completionSeq > 0) {
             $this->advanceAcquisitionMinSeq($sellerRef, $payload, $completionSeq);
         }
-        if ($kind === 'render_document' && $completionState === 'completed' && $completionSeq >= 1 && is_array($result['legalDocument'] ?? null)) {
-            $this->markDocumentProjectionIssued($sellerRef, $result, $completionSeq);
+        $documentIssued = null;
+        if ($kind === 'render_document' && $completionSeq >= 1 && is_array($result['legalDocument'] ?? null)) {
+            $verification = $this->verifyAndPromoteIssuedDocument($sellerRef, $currentEpoch, $result['legalDocument'], $completionSeq);
+            $documentIssued = $verification['promoted'];
         }
 
-        return [
+        $out = [
             'task_id' => $taskId,
             'kind' => $kind,
             'status' => 'completed',
             'result' => $result,
             'completion' => $completion,
         ];
+        if ($documentIssued !== null) {
+            $out['document_issued'] = $documentIssued;
+        }
+
+        return $out;
     }
 
     /**
@@ -1223,7 +1350,7 @@ final readonly class PullHostSpiWorker
      * @param Closure(float): void $guardLease
      * @return array<string, mixed>
      */
-    private function handleFiscalize(string $sellerRef, array $task, Closure $guardLease): array
+    private function handleFiscalize(string $sellerRef, int $currentEpoch, array $task, Closure $guardLease): array
     {
         if ($this->fiscalizer !== null) {
             return ($this->fiscalizer)($task);
@@ -1239,6 +1366,12 @@ final readonly class PullHostSpiWorker
         $this->assertActiveTenantMatchesSeller($sellerRef);
 
         $payload = is_array($task['payload'] ?? null) ? $task['payload'] : [];
+
+        // M4b.1: Before fiscal registration, reconcile any stranded `rendered` document projection
+        // (e.g., committed upstream after a lost render completion acknowledgement) via Rust's
+        // authoritative `DocumentsClient::listLegalDocuments()` stream.
+        $this->reconcileRenderedDocumentForFiscal($sellerRef, $currentEpoch, $payload, $guardLease);
+
         $ctx = $this->resolveFiscalContext($sellerRef, $task, $payload);
         $intent = $ctx['intent'];
         $merchantRevision = $ctx['merchantRevision'];
@@ -1737,6 +1870,7 @@ final readonly class PullHostSpiWorker
         if (is_array($localReplay['compensation_intent'] ?? null)
             || is_array($localReplay['compensation_evidence'] ?? null)
             || $currentState === 'compensated'
+            || (($localReplay['dispatch_claim']['status'] ?? null) === 'released_verified_absent')
         ) {
             throw new DomainException('Compensation intent is recorded on local acquisition; forward PSP dispatch is prohibited.');
         }
@@ -1749,13 +1883,17 @@ final readonly class PullHostSpiWorker
             throw new DomainException("Local acquisition state '{$currentState}' cannot be claimed for PSP dispatch.");
         }
 
-        $targetState = $currentState === 'unknown' ? 'admitted' : $currentState;
+        // B3: Transition atomically into `dispatched` with an active `dispatch_claim`.
+        // `ALLOWED_TRANSITIONS['unknown']` and `ALLOWED_TRANSITIONS['compensated']` exclude `dispatched`,
+        // making dispatch ownership and compensation mutually exclusive at BOTH the SQL CAS and reconciler layers!
+        $targetState = 'dispatched';
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
         $claimedReplay = $localReplay;
         $claimedReplay['dispatch_claim'] = [
             'execution_id' => $executionId,
             'task_id' => $taskId,
             'claimed_at' => $now,
+            'status' => 'active',
         ];
         $encodedReplay = json_encode($claimedReplay, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
@@ -1790,6 +1928,7 @@ final readonly class PullHostSpiWorker
             || is_array($reloadedReplay['compensation_intent'] ?? null)
             || is_array($reloadedReplay['compensation_evidence'] ?? null)
             || ($reloadedReplay['dispatch_claim']['execution_id'] ?? null) !== $executionId
+            || ($reloadedReplay['dispatch_claim']['status'] ?? null) !== 'active'
         ) {
             throw new DomainException('Local acquisition dispatch claim was superseded by a competing transition or compensation.');
         }
@@ -2261,6 +2400,12 @@ final readonly class PullHostSpiWorker
                 $verifiedDispatch['frozen_binding'] = $result['_frozen_binding'];
             }
             $existingReplay['verified_dispatch'] = $verifiedDispatch;
+            $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
+            if (is_array($existingReplay['dispatch_claim'] ?? null)) {
+                $existingReplay['dispatch_claim']['status'] = $targetState === 'dispatched' ? 'active' : 'resolved';
+                $existingReplay['dispatch_claim']['resolved_provider_status'] = $providerStatus;
+                $existingReplay['dispatch_claim']['resolved_at'] = $now;
+            }
             $encodedReplay = json_encode($existingReplay, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
             // B3: If compensation was started/completed concurrently, preserve the verified provider evidence
@@ -2272,7 +2417,6 @@ final readonly class PullHostSpiWorker
             $effectiveState = $hasCompensation ? $rowState : $targetState;
             $effectiveAllowedFrom = $hasCompensation ? [$rowState] : $allowedFrom;
 
-            $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
             $setClauses = [
                 'state = ?',
                 "min_required_seq = {$maxFn}(min_required_seq, ?)",
@@ -2449,6 +2593,31 @@ final readonly class PullHostSpiWorker
                 return;
             }
             $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
+
+            // M4b.2: Atomic conditional update strictly limited to mutable pre-issuance states
+            // (`draft`, `rendered`) with non-regressing sequence. Never overwrites `issued`, `voided`,
+            // `cancelled`, `superseded`, `failed`, or newer projections!
+            $affected = $db->affectingStatement(
+                "UPDATE {$table} SET status = 'rendered', vaulter_file_ref = ?, pdf_sha256 = ?, source_seq = ?, updated_at = ? "
+                ."WHERE seller_ref = ? AND legal_document_ref = ? AND economic_ref = ? AND billing_account_ref = ? AND document_type = ? "
+                ."AND status IN ('draft', 'rendered') AND source_seq <= ?",
+                [
+                    $vaulterFileRef,
+                    $pdfSha256,
+                    $sourceSeq,
+                    $now,
+                    $sellerRef,
+                    $legalDocumentRef,
+                    $economicRef,
+                    $billingAccountRef,
+                    $documentType,
+                    $sourceSeq,
+                ],
+            );
+            if ($affected === 1) {
+                return;
+            }
+
             $existing = $db->table($table)
                 ->where('seller_ref', $sellerRef)
                 ->where('legal_document_ref', $legalDocumentRef)
@@ -2468,67 +2637,272 @@ final readonly class PullHostSpiWorker
                     'source_seq' => $sourceSeq,
                     'updated_at' => $now,
                 ]);
-            } elseif ((int) $existing->source_seq <= $sourceSeq) {
-                $nextStatus = (string) ($existing->status ?? '') === 'issued' ? 'issued' : 'rendered';
-                $db->table($table)
-                    ->where('seller_ref', $sellerRef)
-                    ->where('legal_document_ref', $legalDocumentRef)
-                    ->update([
-                        'status' => $nextStatus,
-                        'vaulter_file_ref' => $vaulterFileRef,
-                        'pdf_sha256' => $pdfSha256,
-                        'source_seq' => $sourceSeq,
-                        'updated_at' => $now,
-                    ]);
             }
         } catch (Throwable) {
-            // Document projection update is best-effort when running without projection tables.
+            // Document projection update is best-effort when running without projection tables or on concurrent insert race.
         }
     }
 
     /**
-     * M4b: Record affirmative legal-document issuance evidence ONLY AFTER Rust commits `completeHostTask()`
-     * for `render_document` with `state='completed'` and a positive `journal_seq`.
+     * M4b.1: Query Rust's authoritative `DocumentsClient::listLegalDocuments()` stream to confirm
+     * that Rust actually recorded the issued legal document (distinguishing `caps.documents` enabled
+     * from receivables-only render completion and enabling lost-acknowledgement recovery), then
+     * atomically promote the local projection if eligible.
      *
-     * @param array<string, mixed> $result
+     * @param array<string, mixed> $legalDocument
+     * @return array{promoted: bool, issued_seq: ?int, error: bool}
      */
-    private function markDocumentProjectionIssued(string $sellerRef, array $result, int $completionSeq): void
-    {
+    private function verifyAndPromoteIssuedDocument(
+        string $sellerRef,
+        int $authorityEpoch,
+        array $legalDocument,
+        int $minExpectedSeq = 1,
+    ): array {
+        $accountRef = is_string($legalDocument['accountRef'] ?? null) ? trim($legalDocument['accountRef']) : '';
+        $documentType = is_string($legalDocument['documentType'] ?? null) ? trim($legalDocument['documentType']) : '';
+        $legalDocumentRef = is_string($legalDocument['legalDocumentRef'] ?? null) ? trim($legalDocument['legalDocumentRef']) : '';
+        $economicRef = is_string($legalDocument['economicRef'] ?? null) ? trim($legalDocument['economicRef']) : '';
+        if ($this->documents === null
+            || $accountRef === ''
+            || $documentType === ''
+            || $legalDocumentRef === ''
+            || $economicRef === ''
+            || $minExpectedSeq < 1
+        ) {
+            return ['promoted' => false, 'issued_seq' => null, 'error' => false];
+        }
+
+        $filters = [
+            'legalDocumentRef' => $legalDocumentRef,
+            'economicRef' => $economicRef,
+            'documentType' => $documentType,
+        ];
+
+        $afterSeq = 0;
+        $latestMatch = null;
+        $latestSeq = 0;
+        $pageLimit = 50;
+
+        try {
+            for ($pageIdx = 0; $pageIdx < 10; $pageIdx++) {
+                $page = $this->documents->listLegalDocuments(
+                    sellerRef: $sellerRef,
+                    authorityEpoch: $authorityEpoch,
+                    accountRef: $accountRef,
+                    filters: $filters,
+                    afterSeq: $afterSeq,
+                    limit: $pageLimit,
+                );
+                $docs = is_array($page['documents'] ?? null) ? $page['documents'] : [];
+                $maxPageSeq = $afterSeq;
+                foreach ($docs as $doc) {
+                    if (!is_array($doc)) {
+                        continue;
+                    }
+                    $rawSeq = $doc['journal_seq'] ?? null;
+                    if (!is_int($rawSeq) && !(is_string($rawSeq) && ctype_digit($rawSeq))) {
+                        continue;
+                    }
+                    $seq = (int) $rawSeq;
+                    if ($seq < 1) {
+                        continue;
+                    }
+                    if ($seq > $maxPageSeq) {
+                        $maxPageSeq = $seq;
+                    }
+                    if (($doc['seller_ref'] ?? null) !== $sellerRef
+                        || ($doc['accountRef'] ?? null) !== $accountRef
+                        || ($doc['legalDocumentRef'] ?? null) !== $legalDocumentRef
+                        || ($doc['economicRef'] ?? null) !== $economicRef
+                        || ($doc['documentType'] ?? null) !== $documentType
+                    ) {
+                        continue;
+                    }
+                    if ($seq >= $latestSeq) {
+                        $latestSeq = $seq;
+                        $latestMatch = $doc;
+                    }
+                }
+                if (count($docs) < $pageLimit || $maxPageSeq <= $afterSeq) {
+                    break;
+                }
+                $afterSeq = $maxPageSeq;
+            }
+        } catch (ProblemException|ConnectionException|RequestException|Throwable) {
+            return ['promoted' => false, 'issued_seq' => null, 'error' => true];
+        }
+
+        if ($latestMatch === null || $latestSeq < $minExpectedSeq) {
+            return ['promoted' => false, 'issued_seq' => null, 'error' => false];
+        }
+        $remoteStatus = isset($latestMatch['status']) && is_string($latestMatch['status'])
+            ? strtolower(trim($latestMatch['status']))
+            : 'issued';
+        if ($remoteStatus !== 'issued') {
+            return ['promoted' => false, 'issued_seq' => null, 'error' => false];
+        }
+
+        $promoted = $this->markDocumentProjectionIssued(
+            sellerRef: $sellerRef,
+            legalDocumentRef: $legalDocumentRef,
+            economicRef: $economicRef,
+            billingAccountRef: $accountRef,
+            documentType: $documentType,
+            issuedSeq: $latestSeq,
+        );
+
+        return ['promoted' => $promoted, 'issued_seq' => $promoted ? $latestSeq : null, 'error' => false];
+    }
+
+    /**
+     * M4b.1: Before ATOL fiscalization, check if the target payment's legal document projection is
+     * stranded in `rendered` (e.g., after a lost `completeHostTask()` acknowledgement) and reconcile
+     * it against Rust's authoritative `listLegalDocuments()` stream.
+     *
+     * @param array<string, mixed> $payload
+     * @param Closure(float): void $guardLease
+     */
+    private function reconcileRenderedDocumentForFiscal(
+        string $sellerRef,
+        int $authorityEpoch,
+        array $payload,
+        Closure $guardLease,
+    ): void {
         $db = $this->dbOrNull();
-        if ($db === null) {
+        if ($db === null || $this->documents === null) {
             return;
         }
-        $legalDoc = is_array($result['legalDocument'] ?? null) ? $result['legalDocument'] : [];
-        $legalDocumentRef = is_string($legalDoc['legalDocumentRef'] ?? null) ? trim($legalDoc['legalDocumentRef']) : '';
-        $economicRef = is_string($legalDoc['economicRef'] ?? null) ? trim($legalDoc['economicRef']) : '';
-        if ($legalDocumentRef === '' || $economicRef === '' || $completionSeq < 1) {
+        $docTable = $this->isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
+        if (!$db->getSchemaBuilder()->hasTable($docTable) && !$db->getSchemaBuilder()->hasTable('bil_document_projections')) {
             return;
+        }
+
+        $opRef = is_string($payload['operation_ref'] ?? null) ? trim($payload['operation_ref']) : '';
+        $origRef = is_string($payload['original_payment_ref'] ?? null) ? trim($payload['original_payment_ref']) : '';
+        $economicRef = is_string($payload['invoice_ref'] ?? null) ? trim($payload['invoice_ref']) : '';
+
+        if ($economicRef === '' && ($opRef !== '' || $origRef !== '')) {
+            $acqTable = $this->acquisitionsTable($db);
+            $lookupRef = $origRef !== '' ? $origRef : $opRef;
+            $acq = $db->table($acqTable)
+                ->where('seller_ref', $sellerRef)
+                ->where('payment_ref', $lookupRef)
+                ->where('shadow_only', false)
+                ->first();
+            if ($acq !== null) {
+                $replay = BilliumRustPaymentFacade::decodeReplayPayload($acq->replay_payload ?? []);
+                if (($acq->acquisition_kind ?? '') === BilliumRustPaymentFacade::KIND_REFUND
+                    && is_string($replay['original_payment_ref'] ?? null)
+                    && $replay['original_payment_ref'] !== ''
+                ) {
+                    $origAcq = $db->table($acqTable)
+                        ->where('seller_ref', $sellerRef)
+                        ->where('payment_ref', $replay['original_payment_ref'])
+                        ->where('shadow_only', false)
+                        ->first();
+                    if ($origAcq !== null && is_string($origAcq->invoice_ref ?? null)) {
+                        $economicRef = trim($origAcq->invoice_ref);
+                    }
+                } elseif (is_string($acq->invoice_ref ?? null)) {
+                    $economicRef = trim($acq->invoice_ref);
+                }
+            }
+        }
+
+        if ($economicRef === '') {
+            return;
+        }
+
+        $renderedRows = $db->table($docTable)
+            ->where('seller_ref', $sellerRef)
+            ->where('economic_ref', $economicRef)
+            ->where('status', 'rendered')
+            ->get();
+
+        foreach ($renderedRows as $row) {
+            $guardLease(self::MIN_OPERATION_LEASE_SECONDS);
+            $this->verifyAndPromoteIssuedDocument(
+                $sellerRef,
+                $authorityEpoch,
+                [
+                    'accountRef' => (string) ($row->billing_account_ref ?? ''),
+                    'documentType' => (string) ($row->document_type ?? ''),
+                    'legalDocumentRef' => (string) ($row->legal_document_ref ?? ''),
+                    'economicRef' => (string) ($row->economic_ref ?? ''),
+                ],
+                max(1, ((int) ($row->source_seq ?? 0)) + 1),
+            );
+        }
+    }
+
+    /**
+     * M4b.2: Atomically promote a pre-issuance legal-document projection to `issued` ONLY WHEN:
+     * - seller_ref, legal_document_ref, economic_ref, billing_account_ref, and document_type match;
+     * - existing status is mutable pre-issuance (`draft` or `rendered`);
+     * - authoritative issuance sequence is strictly newer (`source_seq < $issuedSeq`).
+     *
+     * Preserves all later authoritative terminal states (`voided`, `cancelled`, `superseded`, `failed`)
+     * and treats an identical already-issued acknowledgement as idempotent.
+     */
+    private function markDocumentProjectionIssued(
+        string $sellerRef,
+        string $legalDocumentRef,
+        string $economicRef,
+        string $billingAccountRef,
+        string $documentType,
+        int $issuedSeq,
+    ): bool {
+        $db = $this->dbOrNull();
+        if ($db === null) {
+            return false;
+        }
+        if ($legalDocumentRef === ''
+            || $economicRef === ''
+            || $billingAccountRef === ''
+            || $documentType === ''
+            || $issuedSeq < 1
+        ) {
+            return false;
         }
 
         $table = $this->isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
         if (!$db->getSchemaBuilder()->hasTable($table) && !$db->getSchemaBuilder()->hasTable('bil_document_projections')) {
-            return;
-        }
-
-        $existing = $db->table($table)
-            ->where('seller_ref', $sellerRef)
-            ->where('legal_document_ref', $legalDocumentRef)
-            ->where('economic_ref', $economicRef)
-            ->first();
-        if ($existing === null) {
-            return;
+            return false;
         }
 
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
-        $db->table($table)
+        $affected = $db->affectingStatement(
+            "UPDATE {$table} SET status = 'issued', source_seq = ?, updated_at = ? "
+            ."WHERE seller_ref = ? AND legal_document_ref = ? AND economic_ref = ? AND billing_account_ref = ? AND document_type = ? "
+            ."AND status IN ('draft', 'rendered') AND source_seq < ?",
+            [
+                $issuedSeq,
+                $now,
+                $sellerRef,
+                $legalDocumentRef,
+                $economicRef,
+                $billingAccountRef,
+                $documentType,
+                $issuedSeq,
+            ],
+        );
+        if ($affected === 1) {
+            return true;
+        }
+
+        // Idempotent acknowledgement check: if the exact row is already `issued` at >= $issuedSeq, return true;
+        // if it has moved to a terminal state (e.g., `voided` at seq 90) or mismatched, preserve it and return false!
+        $current = $db->table($table)
             ->where('seller_ref', $sellerRef)
             ->where('legal_document_ref', $legalDocumentRef)
             ->where('economic_ref', $economicRef)
-            ->update([
-                'status' => 'issued',
-                'source_seq' => max((int) $existing->source_seq, $completionSeq),
-                'updated_at' => $now,
-            ]);
+            ->where('billing_account_ref', $billingAccountRef)
+            ->where('document_type', $documentType)
+            ->first();
+
+        return $current !== null
+            && (string) ($current->status ?? '') === 'issued'
+            && (int) ($current->source_seq ?? 0) >= $issuedSeq;
     }
 
     /**
