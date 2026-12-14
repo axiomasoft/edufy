@@ -44,14 +44,22 @@
       "aliases": [
         "https://github.com/axioma-studio/chatom.git"
       ],
-      "commit": "d8a319c3b83daad8aed37ea2df9349b3371e7f24",
-      "commit_date": "2026-11-30T06:46:14+04:00",
-      "commit_note": "P8.1 pinned Chatom 1.0 Packman integration.",
+      "commit": "4476b83760c5c369526d53b1c00c429675eee550",
+      "commit_date": "2026-12-14T19:38:14+04:00",
+      "commit_note": "P2.1 direct Chatom history, routing and response adapters.",
       "token_env": "CHATOM_TOKEN",
       "consumers": [
         "community"
       ],
       "packages": [
+        {
+          "name": "agentools/chatom",
+          "subdir": "integrations/agentools-chatom",
+          "branch_alias": null,
+          "providers_deferred": {
+            "community": "Messenger registers TranscriptServiceProvider only when the Chatom bridge is enabled."
+          }
+        },
         {
           "name": "axiomasoft/chatom",
           "subdir": "packages/core",
@@ -84,11 +92,14 @@
     {
       "id": "agentools-platform",
       "url": "https://github.com/axiomasoft/agentools.git",
-      "commit": "c35c2762ee693eb75f29208806cb5e4665c97413",
-      "commit_note": "N1.3 isolated core/compiler subset from clean immutable checkout; no managed runtime, provider or deployment activation.",
+      "local_dir": "agentools",
+      "commit": "d970b02c5703fe42def12a4610d2937e38ad96bc",
+      "commit_date": "2026-12-14T19:02:21+04:00",
+      "commit_note": "P2.1 shared SDK and platform core for AI and the direct Messenger bridge.",
       "token_env": "AGENTOOLS_TOKEN",
       "consumers": [
-        "ai"
+        "ai",
+        "community"
       ],
       "packages": [
         {

@@ -22,7 +22,7 @@ use Edufy\Wire\Server\HandlerRegistry;
 use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
 use Illuminate\Broadcasting\BroadcastManager;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Contracts\Routing\Registrar;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Reverb\Servers\Reverb\Console\Commands\RestartServer;
@@ -100,6 +100,9 @@ final class MessengerServiceProvider extends ServiceProvider
 
         if (config('messenger.chatom.enabled') === true) {
             $this->app->register(Infrastructure\Chatom\MessengerChatomServiceProvider::class);
+            if (env('MESSENGER_CHATOM_BRIDGE_ENABLED', false) === true) {
+                $this->app->register(Infrastructure\Chatom\EdufyChatomBridgeServiceProvider::class);
+            }
         }
         $this->registerRealtime();
         $this->app->afterResolving('community.wire.handlers', function (HandlerRegistry $handlers): void {
@@ -143,7 +146,7 @@ final class MessengerServiceProvider extends ServiceProvider
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
 
-        $this->app->make(abstract: Registrar::class)
+        $this->app->make(abstract: Router::class)
             ->aliasMiddleware(name: 'messenger.block_chatom_routes', class: BlockPackageRoutes::class);
 
         $registry = $this->app->make(LifecycleRegistrar::class);
@@ -189,7 +192,7 @@ final class MessengerServiceProvider extends ServiceProvider
         });
 
         $this->callAfterResolving(BroadcastManager::class, static function (BroadcastManager $manager): void {
-            $manager->extend('reverb', static fn ($app, array $config) => new class($manager->pusher($config)) extends PusherBroadcaster
+            $manager->extend('reverb', fn ($app, array $config) => new class($manager->pusher($config)) extends PusherBroadcaster
             {
                 public function broadcast(array $channels, $event, array $payload = []): void
                 {
@@ -244,7 +247,7 @@ final class MessengerServiceProvider extends ServiceProvider
             throw new CapabilityUnavailable($capability, 'community', 'ack_directory_approval_owner_mismatch');
         }
 
-        return new HttpAcknowledgedLifecycleSchoolDirectory($this->app->makeWith(WireClient::class, [
+        return new HttpAcknowledgedLifecycleSchoolDirectory($this->app->make(WireClient::class, [
             'catalog' => new ContractCatalog($this->moderationContractsDir()),
             'endpoint' => new OwnerEndpoint('community', 'platform', $url, $secret, testing: $this->app->environment('local', 'testing')),
         ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [

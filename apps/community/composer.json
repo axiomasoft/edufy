@@ -7,6 +7,9 @@
         "php": "~8.6.0",
         "ext-ctype": "*",
         "ext-filter": "*",
+        "agentools/chatom": "dev-main",
+        "agentools/platform-core": "dev-main",
+        "agentools/sdk": "dev-main",
         "axiomasoft/chatom": "^1.0",
         "axiomasoft/chatom-forum": "^1.0",
         "axiomasoft/chatom-poll": "^1.0",
@@ -66,6 +69,36 @@
                 "versions": {
                     "edufy/messenger": "dev-main",
                     "edufy/social": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/chatom/integrations/agentools-chatom",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "agentools/chatom": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/agentools-platform/packages/agentools-core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "agentools/platform-core": "dev-main"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/agentools-platform/php",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "agentools/sdk": "dev-main"
                 }
             }
         },

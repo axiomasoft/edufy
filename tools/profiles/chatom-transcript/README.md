@@ -1,4 +1,10 @@
-# Isolated Chatom transcript candidate
+# DEPRECATED — Isolated Chatom transcript candidate
+
+Community now loads `agentools/chatom` directly from the pinned private
+checkout. Enable the Messenger Chatom driver and set
+`MESSENGER_CHATOM_BRIDGE_ENABLED=true` to register the bridge. The host must
+provide durable intake and delivery authority before processing turns.
+The SHA overlays and installation steps below are historical only.
 
 Package 9 composition: the optional host implementation is now the Composer
 library `modules/community/Messenger/integrations/transcript`, installed as
