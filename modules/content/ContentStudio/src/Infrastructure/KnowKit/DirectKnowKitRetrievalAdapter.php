@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ContentStudio\Infrastructure\KnowKit;
 
+use ContentStudio\Domain\Knowledge\R1SummaryArtifact;
 use ContentStudio\Domain\Knowledge\SummaryOnlyPassage;
 use KnowKit\Domain\Layers\DisclosureMode;
 use KnowKit\Domain\Layers\ResolutionTier;

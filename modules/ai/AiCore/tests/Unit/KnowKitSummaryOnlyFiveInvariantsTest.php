@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Tests\Unit;
 
 use Composer\Autoload\ClassLoader;
+use ContentStudio\Domain\Knowledge\R1SummaryArtifact;
 use ContentStudio\Domain\Knowledge\SummaryOnlyPassage;
 use ContentStudio\Infrastructure\KnowKit\AtomicFormulaGraphemeGuard;
 use ContentStudio\Infrastructure\KnowKit\DirectKnowKitRetrievalAdapter;
@@ -12,6 +13,7 @@ use ContentStudio\Infrastructure\KnowKit\R1VerbatimOverlapGate;
 use DomainException;
 use KnowKit\Domain\Layers\DisclosureMode;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use TypeError;
 
 /** The isolated AI test harness does not install ContentStudio or the optional KnowKit packages. */
@@ -42,6 +44,19 @@ final class KnowKitSummaryOnlyFiveInvariantsTest extends TestCase
 
     private const string SCHOOL = 'school:11111111-1111-4111-8111-111111111111';
     private const string FORMULA = 'При x ≠ 0 дробь x/x равна 1';
+    private const string ELEVEN_MORE_TOKENS = ' два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать';
+
+    public function test_index_artifact_autoloads_and_round_trips_without_the_source(): void
+    {
+        self::assertNotFalse(self::$packages->findFile(R1SummaryArtifact::class));
+        self::assertTrue(class_exists(R1SummaryArtifact::class));
+        $artifact = new R1SummaryArtifact(self::SCHOOL, 'proof', 'A7:2', 7, 'private original', 'Равные части', []);
+        $serialized = serialize($artifact);
+        self::assertStringNotContainsString('private original', $serialized);
+        $restored = unserialize($serialized, ['allowed_classes' => [R1SummaryArtifact::class]]);
+        self::assertInstanceOf(R1SummaryArtifact::class, $restored);
+        self::assertEquals($artifact, SummaryOnlyPassage::fromIndex($restored)?->summary);
+    }
 
     public function test_filter_precedes_top_k_and_only_the_r1_index_can_affect_ranking(): void
     {
@@ -80,7 +95,7 @@ final class KnowKitSummaryOnlyFiveInvariantsTest extends TestCase
         self::assertSame([], $adapter->search(self::SCHOOL, 'proof', 'summary', [null, $row], $grant, 1, 50));
         self::assertSame([], $grants);
         $this->expectException(TypeError::class);
-        new SummaryOnlyPassage('raw R3');
+        (new ReflectionClass(SummaryOnlyPassage::class))->newInstance('raw R3');
     }
 
     public function test_any_twelve_token_window_is_rejected_at_build_time(): void
@@ -92,12 +107,25 @@ final class KnowKitSummaryOnlyFiveInvariantsTest extends TestCase
         R1VerbatimOverlapGate::build(self::SCHOOL, 'p', 'A', 1, $source, 'иной текст '.$eleven."\nдвенадцать конец");
     }
 
+    public function test_case_change_does_not_hide_twelve_copied_tokens(): void
+    {
+        $this->expectException(DomainException::class);
+        R1VerbatimOverlapGate::build(self::SCHOOL, 'p', 'A', 1, 'Один'.self::ELEVEN_MORE_TOKENS, 'один'.self::ELEVEN_MORE_TOKENS);
+    }
+
+    public function test_decomposed_letter_does_not_hide_twelve_copied_tokens(): void
+    {
+        $this->expectException(DomainException::class);
+        R1VerbatimOverlapGate::build(self::SCHOOL, 'p', 'A', 1, 'май'.self::ELEVEN_MORE_TOKENS, "маи\u{0306}".self::ELEVEN_MORE_TOKENS);
+    }
+
     public function test_formula_and_condition_are_kept_together_and_graphemes_stay_intact(): void
     {
         $guard = new AtomicFormulaGraphemeGuard;
         $intro = "и\u{0306}👩‍🏫 ";
         $text = $intro.self::FORMULA;
         $size = grapheme_strlen($text);
+        self::assertIsInt($size);
         self::assertSame("и\u{0306}👩‍🏫", $guard->truncate($text, 2, [self::FORMULA]));
         for ($budget = 3; $budget < $size; ++$budget) {
             self::assertSame($intro, $guard->truncate($text, $budget, [self::FORMULA]));
