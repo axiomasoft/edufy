@@ -17,7 +17,7 @@
 ```mermaid
 flowchart LR
   Tutor["Чат ученика · Chatom"] --> AI["AiCore · запуск, публикация"]
-  Agent["AgenTools · Loqum"] -->|результат и данные об использовании| AI
+  Agent["AgenTools и опциональный плагин Loqum"] -->|результат и данные об использовании| AI
   AI -->|оценка и квитанции| Cost["ControLLM в ai"]
   AI -->|резерв по прежнему протоколу| B["Commerce · Billing"]
   Cost -->|резерв и расчёт v2| B

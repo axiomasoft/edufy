@@ -6,7 +6,7 @@
 
 На GitHub в [плане aiResto](https://github.com/axiomasoft/airesto/blob/main/plan/README.md) и [реестре](https://github.com/axiomasoft/airesto/blob/main/plan/research/INDEX.md) на дату просмотра 125 заданий и 500 вопросов. В соседнем локальном checkout виден более ранний архив. Здесь за образец принята версия с GitHub от 12 декабря. Сверены [руководство](https://github.com/axiomasoft/airesto/blob/main/plan/DEEP-RESEARCH-PROMPT-GUIDELINE.md), примеры [P01](https://github.com/axiomasoft/airesto/blob/main/plan/research/P01-rust-sdk.md) и [A09](https://github.com/axiomasoft/airesto/blob/main/plan/research/A09-agentools-mcp.md), [карта решений](https://github.com/axiomasoft/airesto/blob/main/plan/DECISIONS.md) и [переход к синтезу](https://github.com/axiomasoft/airesto/blob/main/plan/NEXT_SESSION_PROMPT.md).
 
-Для Edufy остались самостоятельные задания по четыре вопроса, проверяемые результаты и отчёты в Markdown. В [12 промптах](../research/INDEX.md) объединены вопросы с общим примером и источниками. Восемь тематических списков в `research/checks/` содержат все 64 исходные темы, включая граничные случаи. Коды в таблице ниже отсылают к этим темам. Сильнейшее возражение и неизвестные условия фиксируются при [синтезе](../research/synthesized/README.md).
+Для Edufy остались самостоятельные задания по четыре вопроса, проверяемые результаты и отчёты в Markdown. В [18 промптах](../research/INDEX.md) объединены вопросы с общим примером и источниками. Восемь тематических списков в `research/checks/` содержат все 64 исходные темы, включая граничные случаи. Коды в таблице ниже отсылают к этим темам. Сильнейшее возражение и неизвестные условия фиксируются при [синтезе](../research/synthesized/README.md).
 
 ## Кандидаты, которые стоит проверять до разработки
 

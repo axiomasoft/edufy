@@ -7,10 +7,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 
-def has_report(directory, filename):
+def has_report(directory, code):
     """Only existence is public. Do not copy report names, text or metadata."""
-    for path in directory.glob("*.md"):
-        if path.name != filename and not re.fullmatch(re.escape(filename[:-3]) + r"--.+\.md", path.name):
+    prefix = re.compile(re.escape(code) + r"(?!\d)", re.IGNORECASE)
+    for path in directory.glob("*"):
+        if path.suffix.lower() not in {".docx", ".md"} or not prefix.match(path.stem):
             continue
         if path.is_file() and not path.is_symlink():
             with path.open("rb") as stream:
@@ -24,12 +25,13 @@ def catalogue(root):
     section = None
     ids = set()
     assigned = set()
+    topics = set()
     for line in (root / "INDEX.md").read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             section = line[3:].strip()
         if not line.startswith("| [") or "](prompts/" not in line:
             continue
-        link, wave, decisions, title, questions, goal = (v.strip() for v in line.strip("|").split("|"))
+        link, wave, decisions, title, questions, goal, areas = (v.strip() for v in line.strip("|").split("|"))
         match = re.fullmatch(r"\[(Q\d\d)\]\(prompts/([\w-]+\.md)\)", link)
         if not match or not section or wave not in {"1", "2", "3"}:
             raise ValueError(f"Проверьте строку INDEX.md — {line}")
@@ -37,22 +39,29 @@ def catalogue(root):
         if code in ids or not name.startswith(code + "-"):
             raise ValueError(f"Дублирующийся или неверный ID — {code}")
         text = (root / "prompts" / name).read_text(encoding="utf-8")
-        if not text.startswith(f"# {code} · {title}\n") or f"`{name}`" not in text:
-            raise ValueError(f"Проверьте заголовок и имя отчёта — {name}")
+        if not text.startswith(f"# {code} · {title}\n") or f"`# {code} · {title}`" not in text.partition("## Что вернуть")[2]:
+            raise ValueError(f"Проверьте заголовки задания и отчёта — {name}")
         refs = re.findall(r"^### (DF-[A-Z]\d\d-[1-4])$", text, re.MULTILINE)
         if len(refs) != 4 or len(set(refs)) != 4 or refs != questions.split(", ") or assigned.intersection(refs):
             raise ValueError(f"Проверьте состав и уникальность вопросов — {name}")
         intro = text.partition("\n## ")[0]
         if decisions.split(", ") != re.findall(r"\bD\d\d\b", intro):
             raise ValueError(f"Проверьте коды решений — {name}")
+        primary = areas.split(", ")
+        if len(set(primary)) != len(primary) or topics.intersection(primary):
+            raise ValueError(f"У темы два основных промпта — {areas}")
+        topics.update(primary)
         assigned.update(refs)
         ids.add(code)
         entries.append(dict(code=code, name=name, wave=wave, decisions=decisions.split(", "), section=section,
-                            title=title, questions=questions, goal=goal, text=text,
-                            report=has_report(root / "outputs", name)))
+                            title=title, questions=questions, topics=primary, goal=goal, text=text,
+                            report=has_report(root / "outputs", code)))
     missing = {f.name for f in (root / "prompts").glob("*.md")} - {row["name"] for row in entries}
     if missing or not any(row["wave"] == "1" for row in entries):
         raise ValueError(f"Проверьте первую волну и файлы вне INDEX.md — {sorted(missing)}")
+    expected = {f"{area}0{n}" for area in "KMCRTVBE" for n in range(1, 9)}
+    if topics != expected:
+        raise ValueError(f"Проверьте распределение тем — {sorted(topics ^ expected)}")
     return sorted(entries, key=lambda row: row["code"])
 
 
@@ -166,9 +175,9 @@ textarea{flex:auto;height:56vh;padding:14px;font-size:14px}
 <span id="report"></span>
 </div>
 <p id="status" role="status"></p>
-<p class="file">Файл ответа <code id="filename"></code></p>
+<p class="file">Пример имени <code id="filename"></code></p>
 <textarea id="source" readonly spellcheck="false" aria-label="Полный Markdown задания"></textarea>
-<p class="hint">Один промпт — одно исследование Gemini. Сохраните ответ в <code>outputs/</code> и выполните <code>python3 desk.py</code> из папки research. Затем обновите страницу.</p>
+<p class="hint">Сохраните Word или Markdown в <code>outputs/</code>. Достаточно префикса Q с номером задания. Выполните <code>python3 desk.py</code> из папки research. Затем обновите страницу.</p>
 </article>
 </main>
 <script type="application/json" id="data">__CATALOGUE__</script>
@@ -198,7 +207,8 @@ for (const w of [...values('wave').sort(), '']) {
 }
 const normalize = str => str.toLowerCase().replaceAll('ё', 'е');
 const searchText = new Map(items.map(item => [item.code, normalize(
-  [item.section, item.name, item.text.split('## Что вернуть')[0]].join(' ')
+  [item.section, item.name, item.text.split('## Что вернуть')[0]
+    .replace(/## Для чего нужна система.*?## Какие решения должен поддержать отчёт/s, '')].join(' ')
 )]));
 function matches(item, words) {
   if (wave && item.wave !== wave) return false;
@@ -209,7 +219,8 @@ function matches(item, words) {
   return words.every(word => {
     if (/^q\d\d$/.test(word)) return item.code === word.toUpperCase();
     if (/^d\d\d$/.test(word)) return item.decisions.includes(word.toUpperCase());
-    if (/^[kmcrtvbe]0[1-8]$/.test(word)) return item.questions.includes('DF-' + word.toUpperCase() + '-');
+    if (/^[kmcrtvbe]0[1-8]$/.test(word)) return item.topics.includes(word.toUpperCase()) ||
+      item.questions.includes('DF-' + word.toUpperCase() + '-');
     return searchText.get(item.code).includes(word);
   });
 }
@@ -220,10 +231,10 @@ function select(item) {
   if (!item) return;
   for (const btn of el('list').children) btn.setAttribute('aria-current', btn.dataset.code === item.code);
   el('meta').textContent = [item.code, item.section, 'Волна ' + item.wave].join(' · ');
-  el('questions').textContent = item.decisions.join(', ') + '  ·  ' + item.questions;
+  el('questions').textContent = item.decisions.join(', ') + '  ·  ' + item.questions + '  ·  Темы ' + item.topics.join(', ');
   el('title').textContent = item.title;
   el('goal').textContent = 'Результат — ' + item.goal + '.';
-  el('filename').textContent = 'outputs/' + item.name;
+  el('filename').textContent = 'outputs/' + item.code + ' · ' + item.title + '.docx';
   el('source').value = item.text;
   el('source').scrollTop = 0;
   el('report').textContent = item.report ? '✓ Есть отчёт' : '';
