@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AiCore;
 
+use AgenTools\Bot\LoqumVoiceClient;
+use AgenTools\Ports\VoicePluginPort;
 use AgenTools\Schema\CanonicalizationException;
 use AgenTools\Schema\HashProfileVerifier;
 use AgenToolsPlatform\Core\Common\CanonicalHasher;
@@ -174,6 +176,7 @@ use AiCore\Infrastructure\Unavailable\PlatformErasureReviewSource;
 use AiCore\Infrastructure\Unavailable\PlatformRetentionHoldFacts;
 use AiCore\Infrastructure\Unavailable\SchoolCrisisStakeholderReader;
 use AiCore\Infrastructure\Unavailable\SchoolSchoolMembershipReader;
+use AiCore\Infrastructure\Voice\Drivers\LoqumVoiceSessionDriver;
 use AiCore\Infrastructure\Voice\FakeVoiceSessionDriver;
 use AiCore\Infrastructure\Voice\VoiceDriverManager;
 use AiCore\Policies\CrisisEventPolicy;
@@ -261,7 +264,6 @@ final class AiCoreServiceProvider extends ServiceProvider
         config(['packman.schema.auto_load_migrations' => false]);
         $this->app->singleton(Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::class, fn ($app) =>
             new Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter($this->commerceClient($app)));
-        $this->app->scoped(Infrastructure\Voice\Drivers\LoqumVoiceSessionDriver::class);
         $this->app->singleton(\ControLLM\Receipts\ReceiptStore::class, fn () =>
             new \ControLLM\Receipts\ReceiptStore(config('controllm.receipts_path'), DB::connection()));
         $this->app->bind(PersonalArtifactLock::class, SerializePersonalArtifacts::class);
@@ -275,28 +277,7 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->singleton(abstract: AgentRegistry::class, concrete: AgentRegistryImpl::class);
         $this->app->scoped(abstract: ResolveEffectiveAutonomy::class, concrete: ResolveEffectiveAutonomy::class);
         $this->app->scoped(abstract: LlmPort::class, concrete: LlmDriverManager::class);
-        $this->app->singleton(abstract: FakeVoiceSessionDriver::class, concrete: FakeVoiceSessionDriver::class);
-        $this->app->scoped(VoiceSessionPort::class, static fn (Application $app) =>
-            new readonly class($app->make(VoiceDriverManager::class)) implements VoiceSessionPort {
-                public function __construct(private VoiceDriverManager $driver) {}
-
-                public function open(Contracts\VoiceSessionRequest $request): Contracts\VoiceSessionHandle
-                {
-                    AiCoreApplication\Run\ReserveRunIntent::assertTextOnly((string) config('aicore.voice.driver'));
-
-                    return $this->driver->open($request);
-                }
-
-                public function close(Contracts\VoiceSessionHandle $handle): void
-                {
-                    $this->driver->close($handle);
-                }
-
-                public function onTranscript(callable $listener): void
-                {
-                    $this->driver->onTranscript($listener);
-                }
-            });
+        $this->registerVoice();
         $this->app->scoped(abstract: AiDisclosureService::class, concrete: AiDisclosureService::class);
         $this->app->scoped(abstract: StartDictation::class, concrete: StartDictation::class);
         $this->app->scoped(abstract: RouteDictationDraft::class, concrete: RouteDictationDraft::class);
@@ -799,6 +780,39 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf($port, static fn (Application $app) => $app->make(
             config('aicore.real_adapters.'.$flag) === true ? $enabled : $disabled
         ));
+    }
+
+    private function registerVoice(): void
+    {
+        $enabled = config('aicore.voice.loqum_enabled', env('VOICE_LOQUM_ENABLED', false)) === true;
+        $this->app->singleton(FakeVoiceSessionDriver::class);
+        if ($enabled) {
+            config(['aicore.voice.profile' => config('aicore.voice.profile', env('VOICE_LOQUM_PROFILE'))]);
+            $this->app->scopedIf(VoicePluginPort::class, static function (): VoicePluginPort {
+                // The pinned platform checkout ships the bot client separately from agentools/sdk.
+                if (! class_exists(LoqumVoiceClient::class)) {
+                    $client = base_path('../../.private/agentools-platform/packages/agentools-bot/src/LoqumVoiceClient.php');
+                    if (! is_file($client)) {
+                        throw new LogicException('Loqum voice/1 client unavailable.');
+                    }
+                    require_once $client;
+                }
+
+                return new LoqumVoiceClient((string) config('aicore.providers.loqum.url'),
+                    (string) config('aicore.providers.loqum.credential'));
+            });
+        }
+        $this->app->scoped(LoqumVoiceSessionDriver::class, static fn (Application $app) =>
+            new LoqumVoiceSessionDriver($enabled ? $app->make(VoicePluginPort::class) : null,
+                $app->make(Infrastructure\Voice\EdufyLoqumVoicePluginAdapter::class)));
+        $this->app->scoped(VoiceSessionPort::class, static function (Application $app) use ($enabled): VoiceSessionPort {
+            $driver = config('aicore.voice.driver');
+            if ($enabled && in_array($driver, [null, '', 'loqum'], true)) {
+                return $app->make(LoqumVoiceSessionDriver::class);
+            }
+
+            return $app->make(VoiceDriverManager::class);
+        });
     }
 
     private function canonicalJson(Application $app, bool $hashEnvelope): CanonicalJson

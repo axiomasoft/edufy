@@ -45121,6 +45121,20 @@
         ]
       },
       {
+        "file": "modules/ai/AiCore/tests/Unit/DatabaseLiveVoiceEpochFixTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/LoqumVoiceV1DriverTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
         "file": "modules/ai/AiCore/tests/Unit/Voice/LiveVoiceContinuityTest.php",
         "status": "moved",
         "original_sha256": null,
