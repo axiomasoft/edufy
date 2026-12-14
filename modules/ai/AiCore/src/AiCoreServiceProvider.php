@@ -189,6 +189,7 @@ use AiCore\Presentation\Console\ReconcileCreditsCommand;
 use AiCore\Presentation\Console\RunAiDetectorsCommand;
 use AiCore\Presentation\Console\SweepAiSessionsCommand;
 use AiCore\Presentation\Console\SweepAiTasksCommand;
+use AiCore\Presentation\Console\TutorLabRunCommand;
 use BackedEnum;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\PersonalDataSubjectResolvers;
@@ -358,6 +359,14 @@ final class AiCoreServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            if (TutorLabRunCommand::allowed($this->app)) {
+                $this->commands([TutorLabRunCommand::class]);
+            } elseif ((new \Symfony\Component\Console\Input\ArgvInput)->getFirstArgument() === TutorLabRunCommand::NAME) {
+                throw new LogicException(TutorLabRunCommand::FORBIDDEN);
+            }
+        }
+
         $this->registerCrisisTransport();
         $this->registerCrisisSlaSnapshot();
 
