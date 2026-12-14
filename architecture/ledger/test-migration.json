@@ -45919,6 +45919,32 @@
         ]
       },
       {
+        "file": "modules/ai/AiCore/tests/Unit/CrisisSingleClockAndTransportF4Test.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "p23_stage1"
+          }
+        ]
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/HumanHandoffCasAndWithdrawTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "p23_stage1"
+          }
+        ]
+      },
+      {
         "file": "modules/school/Journal/tests/Feature/HomeworkDecision/ExactOwnerActionJourneyTest.php",
         "status": "moved",
         "original_sha256": null,

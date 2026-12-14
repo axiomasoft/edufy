@@ -40,12 +40,24 @@ final readonly class ApplyCrisisInboxReceipt
             if ($crisis === null) {
                 throw new LogicException('Receipt does not match the owned crisis source and school.');
             }
-            if ($crisis->notification_receipt_event_id !== null) {
+            if ($crisis->notification_receipt_event_id !== null || $crisis->receipt_received_at !== null) {
                 return;
             }
-            // Receipt observation is a conservative delivery-latency bound in AI's own clock.
-            // A legacy timestamp without a receipt never certifies delivery.
-            $crisis->update(['notification_receipt_event_id' => $event->eventId, 'parent_notified_at' => now()]);
+
+            // The verified Notifications inbox time is evidence only. Both SLA endpoints use AiCore now().
+            $providerAt = $event->payload['inbox_recorded_at'];
+            DB::update(<<<'SQL'
+                UPDATE ai_crisis_events
+                SET notification_receipt_event_id = ?, parent_notified_at = now(),
+                    receipt_received_at = now(), provider_delivered_at = ?,
+                    clock_anomaly = (now() < detected_at OR ? < detected_at)
+                WHERE id = ? AND student_id = ? AND notification_school_id = ?
+                  AND notification_source_event_id = ?
+                  AND notification_receipt_event_id IS NULL AND receipt_received_at IS NULL
+                SQL, [
+                $event->eventId, $providerAt, $providerAt, $crisis->id, $event->payload['student_id'],
+                $event->schoolId, $event->payload['source_event_id'],
+            ]);
         });
     }
 }

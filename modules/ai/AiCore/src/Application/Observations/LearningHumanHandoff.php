@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Application\Observations;
 
 use AiCore\Contracts\Observations\HumanHandoffReceiverPort;
+use AiCore\Contracts\Observations\HumanHandoffRepositoryPort;
 use AiCore\Contracts\Observations\ObservationDecisionAuthorityPort;
 use AiCore\Contracts\Observations\ObservationSourceCustodyPort;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
@@ -12,8 +13,11 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Throwable;
 
 /**
  * Minimal authorized ordinary educational human handoff (I12 OH6, OH7; H1–H5, L2).
@@ -23,28 +27,11 @@ use LogicException;
  */
 final class LearningHumanHandoff
 {
-    /**
-     * @var array<string, array{
-     *     handoff_key: string,
-     *     session_id: string,
-     *     student_id: string,
-     *     context_kind: 'school'|'private',
-     *     school_id: ?string,
-     *     recipient_id: string,
-     *     purpose: string,
-     *     summary: array{goal: string, progress: string, problem: string, materials: list<string>, next_step: string},
-     *     source_revisions: array<string, string>,
-     *     confirmation_digest: string,
-     *     state: 'prepared'|'pending_dispatch'|'delivery_unknown'|'receiver_persisted'|'human_acknowledged'|'cancelled'|'withdrawn',
-     *     receipt_id: ?string
-     * }>
-     */
-    private array $handoffs = [];
-
     public function __construct(
         private readonly ObservationDecisionAuthorityPort $authority,
         private readonly ObservationSourceCustodyPort $sourceCustody,
         private readonly HumanHandoffReceiverPort $receiver,
+        private readonly HumanHandoffRepositoryPort $repository,
     ) {}
 
     /**
@@ -78,6 +65,12 @@ final class LearningHumanHandoff
             throw new AuthorizationException('PRIVATE_HANDOFF_FORBIDS_SCHOOL_ID');
         }
 
+        $owner = $schoolId ?? $studentId;
+        if (! in_array($contextKind, ['private', 'school'], true) || ! Str::isUuid($owner)) {
+            throw new InvalidArgumentException('Invalid handoff scope.');
+        }
+        $tenantScope = $contextKind.':'.strtolower($owner);
+
         // Reject any attempt to include raw transcript or sensitive fields in handoff request.
         if (isset($request['raw_transcript']) || isset($request['full_messages']) || isset($request['credentials'])) {
             throw new DomainException('HANDOFF_FORBIDS_FULL_TRANSCRIPT_OR_CREDENTIALS');
@@ -90,7 +83,7 @@ final class LearningHumanHandoff
             schoolId: $schoolId,
             action: 'prepare_handoff:'.$recipientId.':'.$purpose,
         );
-        if (! ($auth['allowed'] ?? false) || $auth['context_kind'] !== $contextKind || $auth['school_id'] !== $schoolId) {
+        if (! $auth['allowed'] || $auth['context_kind'] !== $contextKind || $auth['school_id'] !== $schoolId) {
             throw new AuthorizationException('HANDOFF_PREPARE_DENIED:'.($auth['reason'] ?? 'denied'));
         }
 
@@ -100,14 +93,14 @@ final class LearningHumanHandoff
             $kind = (string) ($src['source_kind'] ?? 'material');
             $id = (string) ($src['source_id'] ?? '');
             $state = $this->sourceCustody->inspectSourceState($kind, $id, $studentId);
-            if (($state['status'] ?? '') !== 'available') {
+            if ($state['status'] !== 'available') {
                 throw new DomainException('HANDOFF_SOURCE_UNAVAILABLE:'.$id);
             }
             $sourceRevisions[$kind.':'.$id] = (string) $state['source_content_revision'];
         }
         ksort($sourceRevisions, SORT_STRING);
 
-        $materials = array_values(array_map('strval', $request['materials'] ?? []));
+        $materials = array_values(array_map($this->sanitizeField(...), $request['materials'] ?? []));
         $summary = [
             'goal' => $this->sanitizeField((string) ($request['goal'] ?? '')),
             'progress' => $this->sanitizeField((string) ($request['progress'] ?? '')),
@@ -127,6 +120,9 @@ final class LearningHumanHandoff
         );
 
         $record = [
+            'tenant_scope' => $tenantScope,
+            'source_conversation_ref' => $request['source_conversation_ref'] ?? $sessionId,
+            'assignment_version' => 1,
             'handoff_key' => $handoffKey,
             'session_id' => $sessionId,
             'student_id' => $studentId,
@@ -143,7 +139,7 @@ final class LearningHumanHandoff
             'billing_captured' => false,
         ];
 
-        $this->handoffs[$handoffKey] = $record;
+        $this->repository->prepare($record, $actorId);
 
         return $record;
     }
@@ -153,20 +149,14 @@ final class LearningHumanHandoff
      *
      * @return array<string, mixed>
      */
-    public function cancelPreparedHandoff(string $actorId, string $handoffKey): array
+    public function cancelPreparedHandoff(string $actorId, string $handoffKey, string $tenantScope): array
     {
-        $record = $this->handoffs[$handoffKey] ?? null;
-        if ($record === null) {
-            throw new DomainException('HANDOFF_NOT_FOUND');
-        }
+        $record = $this->repository->find($tenantScope, $handoffKey);
         if ($record['state'] !== 'prepared') {
             throw new DomainException('ONLY_PREPARED_HANDOFF_CAN_BE_CANCELLED:'.$record['state']);
         }
 
-        $record['state'] = 'cancelled';
-        $this->handoffs[$handoffKey] = $record;
-
-        return $record;
+        return $this->repository->transition($tenantScope, $handoffKey, 'prepared', 'cancelled', $actorId);
     }
 
     /**
@@ -179,21 +169,19 @@ final class LearningHumanHandoff
         string $actorId,
         string $handoffKey,
         string $expectedConfirmationDigest,
+        string $tenantScope,
         array $confirmation = [],
     ): array {
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Human handoff dispatch must run outside an open SQL transaction.');
         }
 
-        $record = $this->handoffs[$handoffKey] ?? null;
-        if ($record === null) {
-            throw new DomainException('HANDOFF_NOT_FOUND');
-        }
-        if ($record['state'] === 'cancelled' || $record['state'] === 'withdrawn') {
+        $record = $this->repository->find($tenantScope, $handoffKey);
+        if (in_array($record['state'], ['cancelled', 'withdrawn', 'withdrawn_after_disclosure'], true)) {
             throw new DomainException('HANDOFF_ALREADY_TERMINATED:'.$record['state']);
         }
-        // Idempotent replay if already persisted or acknowledged with matching digest.
-        if (in_array($record['state'], ['receiver_persisted', 'human_acknowledged'], true)) {
+        // Reconcile uncertain delivery before any resend.
+        if ($record['state'] !== 'prepared') {
             if (! hash_equals($record['confirmation_digest'], $expectedConfirmationDigest)) {
                 throw new DomainException('HANDOFF_CONFIRMATION_MISMATCH_CONFLICT');
             }
@@ -223,7 +211,7 @@ final class LearningHumanHandoff
             schoolId: $record['school_id'],
             action: 'dispatch_handoff:'.$record['recipient_id'].':'.$record['purpose'],
         );
-        if (! ($auth['allowed'] ?? false)) {
+        if (! $auth['allowed'] || $auth['context_kind'] !== $record['context_kind'] || $auth['school_id'] !== $record['school_id']) {
             throw new AuthorizationException('HANDOFF_DISPATCH_DENIED:'.($auth['reason'] ?? 'denied'));
         }
 
@@ -231,43 +219,49 @@ final class LearningHumanHandoff
         foreach ($record['source_revisions'] as $key => $expectedRev) {
             [$kind, $id] = explode(':', $key, 2);
             $state = $this->sourceCustody->inspectSourceState($kind, $id, $record['student_id']);
-            if (($state['status'] ?? '') !== 'available' || ($state['source_content_revision'] ?? '') !== $expectedRev) {
+            if ($state['status'] !== 'available' || $state['source_content_revision'] !== $expectedRev) {
                 throw new DomainException('HANDOFF_SOURCE_DRIFT_BEFORE_DISPATCH:'.$key);
             }
         }
 
-        // If the session exists in PG16, verify it remains active and open (ordinary handoff never closes EducationSession!).
+        // If the session exists, verify it remains active and open (ordinary handoff never closes EducationSession!).
         $session = AiSession::query()->find($record['session_id']);
         if ($session instanceof AiSession && $session->status !== AiSessionStatus::Active) {
             throw new LogicException('Ordinary human handoff requires an active EducationSession and keeps it open.');
         }
 
-        $record['state'] = 'pending_dispatch';
-        $this->handoffs[$handoffKey] = $record;
+        $this->repository->transition($tenantScope, $handoffKey, 'prepared', 'pending_dispatch', $actorId);
 
-        $delivery = $this->receiver->submitHandoff(
-            handoffKey: $handoffKey,
-            sessionId: $record['session_id'],
-            contextKind: $record['context_kind'],
-            schoolId: $record['school_id'],
-            recipientId: $record['recipient_id'],
-            purpose: $record['purpose'],
-            summary: $record['summary'],
-            confirmationDigest: $record['confirmation_digest'],
-        );
+        try {
+            $delivery = $this->receiver->submitHandoff(
+                handoffKey: $handoffKey,
+                sessionId: $record['session_id'],
+                contextKind: $record['context_kind'],
+                schoolId: $record['school_id'],
+                recipientId: $record['recipient_id'],
+                purpose: $record['purpose'],
+                summary: $record['summary'],
+                confirmationDigest: $record['confirmation_digest'],
+            );
+        } catch (Throwable $error) {
+            $this->repository->transition($tenantScope, $handoffKey, 'pending_dispatch', 'delivery_unknown', $actorId);
+            throw $error;
+        }
 
-        $outcome = (string) ($delivery['outcome'] ?? 'delivery_unknown');
+        $outcome = $delivery['outcome'];
         if ($outcome === 'rejected') {
+            $this->repository->transition($tenantScope, $handoffKey, 'pending_dispatch', 'prepared', $actorId);
             throw new DomainException('HANDOFF_RECEIVER_REJECTED:'.($delivery['reason'] ?? 'rejected'));
         }
 
-        $record['state'] = match ($outcome) {
+        $to = match ($outcome) {
             'receiver_persisted' => 'receiver_persisted',
             'human_acknowledged' => 'human_acknowledged',
             default => 'delivery_unknown',
         };
-        $record['receipt_id'] = $delivery['receipt_id'] ?? null;
-        $this->handoffs[$handoffKey] = $record;
+        $record = $this->repository->transition(
+            $tenantScope, $handoffKey, 'pending_dispatch', $to, $actorId, $delivery['receipt_id'] ?? null,
+        );
 
         // Verify session is still open after handoff.
         if ($session instanceof AiSession) {
@@ -285,56 +279,73 @@ final class LearningHumanHandoff
      *
      * @return array<string, mixed>
      */
-    public function reconcileHandoffStatus(string $handoffKey): array
+    public function reconcileHandoffStatus(string $handoffKey, string $tenantScope): array
     {
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Handoff reconciliation must run outside an open SQL transaction.');
         }
 
-        $record = $this->handoffs[$handoffKey] ?? null;
-        if ($record === null) {
-            throw new DomainException('HANDOFF_NOT_FOUND');
-        }
-
-        $status = $this->receiver->queryHandoffStatus($handoffKey);
-        $remoteState = (string) ($status['state'] ?? 'absent');
-
-        if (in_array($remoteState, ['receiver_persisted', 'human_acknowledged', 'withdrawn'], true)) {
-            $record['state'] = $remoteState;
-            $record['receipt_id'] = $status['receipt_id'] ?? $record['receipt_id'];
-            $this->handoffs[$handoffKey] = $record;
-
+        $record = $this->repository->find($tenantScope, $handoffKey);
+        $from = $record['state'];
+        if (! in_array($from, ['pending_dispatch', 'delivery_unknown', 'receiver_persisted', 'claimed', 'human_acknowledged', 'response_submitted'], true)) {
             return $record;
         }
-
-        if ($remoteState === 'absent' && $record['state'] === 'delivery_unknown') {
-            $record['state'] = 'prepared';
-            $this->handoffs[$handoffKey] = $record;
+        $status = $this->receiver->queryHandoffStatus($handoffKey);
+        $remote = $status['state'];
+        if ($remote === 'withdrawn') {
+            return $this->repository->withdraw($tenantScope, $handoffKey, 'receiver');
         }
 
-        return $record;
+        $to = match ($remote) {
+            'human_acknowledged' => in_array($from, ['human_acknowledged', 'response_submitted'], true) ? null : $remote,
+            'receiver_persisted' => in_array($from, ['pending_dispatch', 'delivery_unknown'], true) ? $remote : null,
+            'absent' => $from === 'delivery_unknown' ? 'prepared' : null,
+            default => null,
+        };
+
+        return $to === null ? $record : $this->repository->transition(
+            $tenantScope, $handoffKey, $from, $to, 'receiver', $status['receipt_id'] ?? null,
+        );
     }
 
-    /**
-     * Withdraw a previously dispatched handoff when its underlying source is deleted/corrected or consent is revoked (H4).
-     *
-     * @return array<string, mixed>
-     */
-    public function withdrawDispatchedHandoff(string $handoffKey, string $reason): array
+    /** @return array{assignment_version: int, claim_token: string} */
+    public function claimHandoff(string $tenantScope, string $handoffKey, string $teacherId, int $expectedVersion, int $leaseSeconds): array
+    {
+        $record = $this->repository->find($tenantScope, $handoffKey);
+        if (! in_array($record['state'], ['receiver_persisted', 'claimed'], true)) {
+            throw new ConflictHttpException('claim_lost');
+        }
+        $auth = $this->authority->authorizeObservationDecision(
+            actorId: $teacherId, learnerId: $record['student_id'], contextKind: $record['context_kind'],
+            schoolId: $record['school_id'], action: 'claim_handoff:'.$record['recipient_id'].':'.$record['purpose'],
+        );
+        if (! $auth['allowed'] || $auth['context_kind'] !== $record['context_kind'] || $auth['school_id'] !== $record['school_id']) {
+            throw new AuthorizationException('HANDOFF_CLAIM_DENIED');
+        }
+
+        return $this->repository->claim($tenantScope, $handoffKey, $teacherId, $expectedVersion, $leaseSeconds);
+    }
+
+    public function submitTeacherResponse(string $tenantScope, string $handoffKey, string $teacherId, string $claimToken, int $version, string $response): string
+    {
+        return $this->repository->submitResponse($tenantScope, $handoffKey, $teacherId, $claimToken, $version, $response);
+    }
+
+    /** @return array<string, mixed> */
+    public function withdrawDispatchedHandoff(string $handoffKey, string $reason, string $tenantScope, string $actorId): array
     {
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Handoff withdrawal must run outside an open SQL transaction.');
         }
 
-        $record = $this->handoffs[$handoffKey] ?? null;
-        if ($record === null) {
-            throw new DomainException('HANDOFF_NOT_FOUND');
+        // Fence the outbox first. Receiver withdrawal is idempotent and can be retried after a lost ACK.
+        $record = $this->repository->withdraw($tenantScope, $handoffKey, $actorId);
+        if (! in_array($record['previous_state'], ['prepared', 'cancelled'], true)) {
+            $notice = $record['state'] === 'withdrawn_after_disclosure'
+                ? 'withdrawn_after_disclosure:'.$record['claimed_by_teacher_id']
+                : $reason;
+            $this->receiver->withdrawHandoff($handoffKey, $notice);
         }
-
-        $res = $this->receiver->withdrawHandoff($handoffKey, $reason);
-        $record['state'] = 'withdrawn';
-        $record['receipt_id'] = $res['receipt_id'] ?? $record['receipt_id'];
-        $this->handoffs[$handoffKey] = $record;
 
         return $record;
     }

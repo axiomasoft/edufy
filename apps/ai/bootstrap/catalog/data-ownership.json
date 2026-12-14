@@ -936,6 +936,10 @@
         {
           "path": "modules/ai/AiCore/database/migrations/2026_09_21_170030_add_ai_session_fk_to_ai_crisis_events_table.php",
           "sha256": "a45547f41a8eacf5db9c2cf2de2f6cbcc7afbec5e4abe719aee082f3bdc7522d"
+        },
+        {
+          "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
+          "sha256": "31b45dab5637cd94ea78cbad3a61915a6a7a46cb68b2120990bdfff115601cb6"
         }
       ],
       "models": [
@@ -1048,6 +1052,50 @@
       ],
       "status": "installed_per_service_schema",
       "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "table:ai_human_handoff_events",
+      "name": "ai_human_handoff_events",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
+        "line": 48,
+        "sha256": "31b45dab5637cd94ea78cbad3a61915a6a7a46cb68b2120990bdfff115601cb6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P2.3",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": []
+    },
+    {
+      "id": "table:ai_human_handoffs",
+      "name": "ai_human_handoffs",
+      "kind": "table",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "creator": {
+        "migration_owner": "AiCore",
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
+        "line": 13,
+        "sha256": "31b45dab5637cd94ea78cbad3a61915a6a7a46cb68b2120990bdfff115601cb6"
+      },
+      "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
+      "status": "source_declared",
+      "owning_slice": "P2.3",
+      "availability": "source-declared object; existence/applied migration state not queried",
+      "models": []
     },
     {
       "id": "table:ai_lesson_summaries",

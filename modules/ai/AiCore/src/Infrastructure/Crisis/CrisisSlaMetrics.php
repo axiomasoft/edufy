@@ -7,6 +7,7 @@ namespace AiCore\Infrastructure\Crisis;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
 
 final readonly class CrisisSlaMetrics
@@ -18,26 +19,35 @@ final readonly class CrisisSlaMetrics
         OwnerAdmission::require('ai.infrastructure.crisis.crisisslametrics.slaMinutes');
         $value = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'ai.crisis_escalation_sla_minutes', scopeIds: ['school' => $schoolId]);
 
-        return is_int($value) ? $value : 5;
+        return is_int($value) && $value > 0 ? $value : 5;
+    }
+
+    public function snapshot(AiCrisisEvent $event, ?string $schoolId): void
+    {
+        $event->setAttribute('sla_seconds', 60 * ($schoolId === null ? 5 : $this->slaMinutes($schoolId)));
+    }
+
+    private function elapsedSeconds(AiCrisisEvent $event): ?float
+    {
+        if ($event->getAttribute('receipt_received_at') === null || $event->notification_receipt_event_id === null) {
+            return null;
+        }
+
+        return $event->detected_at->diffInSeconds(CarbonImmutable::parse($event->getAttribute('receipt_received_at')), false);
     }
 
     public function elapsedMinutes(AiCrisisEvent $event): ?float
     {
-        if ($event->parent_notified_at === null || $event->notification_receipt_event_id === null) {
-            return null;
-        }
+        $seconds = $this->elapsedSeconds($event);
 
-        return $event->detected_at->diffInSeconds($event->parent_notified_at) / 60;
+        return $seconds === null ? null : $seconds / 60;
     }
 
     public function isBreached(AiCrisisEvent $event, string $schoolId): bool
     {
-        $elapsed = $this->elapsedMinutes(event: $event);
-        if ($elapsed === null) {
-            return true;
-        }
+        $seconds = $this->elapsedSeconds($event);
 
-        return $elapsed > $this->slaMinutes(schoolId: $schoolId);
+        return $seconds === null || $seconds < 0 || $seconds > $event->getAttribute('sla_seconds');
     }
 
     public function alertIfBreached(AiCrisisEvent $event, string $schoolId): void
@@ -51,7 +61,8 @@ final readonly class CrisisSlaMetrics
             'student_id' => $event->student_id,
             'school_id' => $schoolId,
             'elapsed_minutes' => $this->elapsedMinutes(event: $event),
-            'sla_minutes' => $this->slaMinutes(schoolId: $schoolId),
+            'sla_seconds' => $event->getAttribute('sla_seconds'),
+            'clock_anomaly' => $event->getAttribute('clock_anomaly'),
         ]);
     }
 }

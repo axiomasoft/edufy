@@ -20,6 +20,8 @@ use AiCore\Application\Compliance\DispatchInteractiveTransfer;
 use AiCore\Application\Compliance\InteractiveAdapterCatalog;
 use AiCore\Application\Compliance\RecordRknNotification;
 use AiCore\Application\Compliance\RegisterRecipientAssessment;
+use AiCore\Application\Crisis\ApplyCrisisInboxReceipt;
+use AiCore\Application\Crisis\EscalateBreachedCrisisWatchdog;
 use AiCore\Application\Crisis\EscalateCrisisNotification;
 use AiCore\Application\Crisis\ReportCrisisEvent;
 use AiCore\Application\Crisis\ReviewCrisisEvent;
@@ -210,6 +212,7 @@ use Edufy\Wire\Server\WireKernel;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Queue\QueueManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -289,6 +292,9 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->scoped(abstract: SweepIdleSessionsJob::class, concrete: SweepIdleSessionsJob::class);
         $this->app->singleton(abstract: FakeLlmDriver::class, concrete: FakeLlmDriver::class);
         $this->app->scoped(abstract: AiTaskWriteGuard::class, concrete: AiTaskWriteGuard::class);
+        $this->app->singleton(Domain\Crisis\RuleBasedCrisisFloorDetector::class);
+        $this->app->scoped(Contracts\Observations\HumanHandoffRepositoryPort::class,
+            Infrastructure\Observations\DatabaseHumanHandoffRepository::class);
         $this->app->scoped(abstract: CrisisReporter::class, concrete: CrisisReporterImpl::class);
         $this->app->scoped(abstract: ReportCrisisEvent::class, concrete: ReportCrisisEvent::class);
         $this->app->scoped(abstract: ReviewCrisisEvent::class, concrete: ReviewCrisisEvent::class);
@@ -351,6 +357,14 @@ final class AiCoreServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->registerCrisisTransport();
+        AiCrisisEvent::creating(function (AiCrisisEvent $signal): void {
+            $context = $this->app->make(TenantContext::class);
+            $tenant = $context->isPlatform() ? null : $context->key();
+            $schoolId = $signal->notification_school_id ?? ($tenant?->type === 'school' ? $tenant->id : null);
+            $this->app->make(CrisisSlaMetrics::class)->snapshot($signal, $schoolId);
+        });
+
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $exemptions = $this->app->make(TenantSqlOwnerExemptions::class);
         $exemptions->register(new AiCoreTenantSqlExemption);
@@ -432,6 +446,7 @@ final class AiCoreServiceProvider extends ServiceProvider
                 $schedule->command('ai:close-usage-window', [$window, $registration['source_generation'] ?? 1])
                     ->everyFiveMinutes()->withoutOverlapping()->when(static fn () => now()->gte($registration['ends_at']));
             }
+            $schedule->job(new EscalateBreachedCrisisWatchdog, 'crisis', 'crisis')->everyMinute();
             $schedule->command('ai:tasks:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('ai:runs:leases')->everyMinute()->withoutOverlapping()->runInBackground();
             $schedule->command('ai:sessions:sweep')->everyMinute()->withoutOverlapping();
@@ -472,6 +487,33 @@ final class AiCoreServiceProvider extends ServiceProvider
                 AiPrimaryCollection::class,
             ],
         );
+    }
+
+    private function registerCrisisTransport(): void
+    {
+        config([
+            'queue.connections.crisis' => config('queue.connections.crisis', config('queue.connections.database', []))
+                + ['driver' => 'database', 'table' => 'jobs'],
+            'queue.connections.crisis.queue' => 'crisis',
+            'queue.connections.crisis.after_commit' => true,
+            'ai.crisis.on_call' => config('ai.crisis.on_call', env('AI_CRISIS_ON_CALL')),
+            'mail.mailers.crisis' => config('mail.mailers.crisis', config('mail.mailers.smtp')),
+        ]);
+        $this->callAfterResolving('queue', self::routeCrisis(...));
+    }
+
+    private static function routeCrisis(QueueManager $manager): void
+    {
+        foreach ([
+            Domain\Events\CrisisDetected::class,
+            Domain\Events\NotificationsCrisisInboxDelivered::class,
+            ApplyCrisisInboxReceipt::class,
+            ReportCrisisEvent::class,
+            EscalateCrisisNotification::class,
+            EscalateBreachedCrisisWatchdog::class,
+        ] as $class) {
+            $manager->route($class, 'crisis', 'crisis');
+        }
     }
 
     private function registerWire(): void

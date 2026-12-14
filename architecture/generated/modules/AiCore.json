@@ -218,6 +218,8 @@
     "ai_crisis_events",
     "ai_cross_border_notifications",
     "ai_cross_border_recipients",
+    "ai_human_handoff_events",
+    "ai_human_handoffs",
     "ai_lesson_summaries",
     "ai_partition_maintenance_steps",
     "ai_primary_collections",
@@ -251,6 +253,6 @@
   "tests": {
     "Feature": 134,
     "Integration": 0,
-    "Unit": 47
+    "Unit": 49
   }
 }
