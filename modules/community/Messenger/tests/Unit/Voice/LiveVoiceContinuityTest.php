@@ -62,13 +62,18 @@ final class LiveVoiceContinuityTest extends TestCase
         self::assertSame('turn-1', $replayed->turnId);
         self::assertNull($replayed->heardText);
 
-        // Overlapping ranges are rejected
+        $merged = $service->project('school-1', 'chan-1', 'sess-1', 'utt-2', 'turn-2', 'Текст', playedMsRanges: [
+            ['start' => 0, 'end' => 300],
+            ['start' => 250, 'end' => 500],
+        ]);
+        self::assertSame([['start' => 0, 'end' => 500]], $merged->playedMsRanges);
+
         try {
-            $service->project('school-1', 'chan-1', 'sess-1', 'utt-2', 'turn-2', 'Текст', [], [
-                ['start' => 0, 'end' => 300],
-                ['start' => 250, 'end' => 500],
+            $service->project('school-1', 'chan-1', 'sess-1', 'utt-3', 'turn-3', 'Текст', displayedCodepointRanges: [
+                ['start' => 0, 'end' => 3],
+                ['start' => 2, 'end' => 5],
             ]);
-            self::fail('Expected overlapping range rejection');
+            self::fail('Expected overlapping displayed codepoint ranges to be rejected');
         } catch (InvalidArgumentException $e) {
             self::assertStringContainsString('disjoint', $e->getMessage());
         }

@@ -142,7 +142,7 @@ final class VoiceEventGapRecovery
         while (isset($this->buffer[$this->cursor + 1])) {
             $event = $this->buffer[$this->cursor + 1];
             if (in_array($event['type'], ['interactive.revoke', 'interactive.command'], true)) {
-                $command = $event['command'] ?? $event;
+                $command = $event['command'] ?? (is_array($event['payload'] ?? null) ? $event['payload'] : $event);
                 $this->validateCommand($command);
                 $id = $command['command_id'];
                 if ($event['type'] === 'interactive.revoke') {

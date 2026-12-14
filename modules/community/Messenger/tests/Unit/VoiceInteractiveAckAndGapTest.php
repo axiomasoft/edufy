@@ -89,24 +89,28 @@ final class VoiceInteractiveAckAndGapTest extends TestCase
     public function test_subscribe_before_snapshot_discards_through_48_and_never_revives_command(): void
     {
         $state = new VoiceEventGapRecovery('session_1', 41, [['command_id' => 'absent']]);
-        $stale = ['seq' => 43, 'type' => 'interactive.command', 'command_id' => 'cmd_1'];
+        $stale = ['seq' => 43, 'type' => 'interactive.command', 'payload' => ['command_id' => 'cmd_1']];
+        $new = ['generation_epoch' => 2, 'host_generation_ref' => 'gen_2',
+            'command_id' => 'new', 'command_revision' => 1, 'payload' => []];
         $state->receive($stale);
         self::assertTrue($state->hasGap());
         self::assertSame(41, $state->cursor());
         $voice = $this->createMock(VoicePluginPort::class);
         $voice->expects(self::once())->method('pullEvents')->with('session_1', 41)
-            ->willReturnCallback(function () use ($state, $stale): array {
+            ->willReturnCallback(function () use ($state, $stale, $new): array {
                 $listener = $this->listener;
                 self::assertNotNull($listener, 'pullEvents was called before subscribe');
-                $listener(['seq' => 42, 'type' => 'interactive.revoke', 'command_id' => 'cmd_1']);
+                $listener(['seq' => 42, 'type' => 'interactive.revoke', 'payload' => ['command_id' => 'cmd_1']]);
                 $listener($stale);
                 $listener(['seq' => 48, 'type' => 'interactive.command', 'command_id' => 'obsolete']);
-                $listener(['seq' => 49, 'type' => 'interactive.command', 'command' => ['command_id' => 'new']]);
+                $listener(['event_id' => 'evt_49', 'session_id' => 'session_1', 'seq' => 49,
+                    'type' => 'interactive.command', 'source' => 'server', 'payload' => $new,
+                    'ts_wall' => '2026-12-15T00:00:00+00:00']);
                 self::assertSame(41, $state->cursor());
                 self::assertSame([['command_id' => 'absent']], $state->activeCommands());
 
                 return ['snapshot_seq' => 48, 'active_commands' => [['command_id' => 'kept']],
-                    'tombstones' => [['command_id' => 'cmd_1', 'seq' => 42]]];
+                    'tombstones' => [['command_id' => 'cmd_1', 'revoked_seq' => 42]]];
             });
         $state->recover($voice, function (string $sessionId, callable $receive): void {
             self::assertSame('session_1', $sessionId);
@@ -114,7 +118,7 @@ final class VoiceInteractiveAckAndGapTest extends TestCase
         });
         self::assertSame(49, $state->cursor());
         self::assertFalse($state->hasGap());
-        self::assertSame([['command_id' => 'kept'], ['command_id' => 'new']], $state->activeCommands());
+        self::assertSame([['command_id' => 'kept'], $new], $state->activeCommands());
         $state->receive(['seq' => 50] + $stale);
         self::assertSame(50, $state->cursor());
         self::assertSame(['kept', 'new'], array_column($state->activeCommands(), 'command_id'));
@@ -123,11 +127,11 @@ final class VoiceInteractiveAckAndGapTest extends TestCase
     public function test_ordered_replay_fills_only_contiguous_gaps(): void
     {
         $state = new VoiceEventGapRecovery('s', 41, [['command_id' => 'cmd_1']]);
-        $state->receive(['seq' => 43, 'type' => 'interactive.command', 'command_id' => 'cmd_1']);
-        $state->receive(['seq' => 45, 'type' => 'interactive.command', 'command_id' => 'later']);
+        $state->receive(['seq' => 43, 'type' => 'interactive.command', 'payload' => ['command_id' => 'cmd_1']]);
+        $state->receive(['seq' => 45, 'type' => 'interactive.command', 'command' => ['command_id' => 'later']]);
         $voice = $this->createMock(VoicePluginPort::class);
         $voice->expects(self::once())->method('pullEvents')->with('s', 41)->willReturn([
-            'events' => [['seq' => 42, 'type' => 'interactive.revoke', 'command_id' => 'cmd_1']],
+            'events' => [['seq' => 42, 'type' => 'interactive.revoke', 'payload' => ['command_id' => 'cmd_1']]],
         ]);
         $state->recover($voice, static function (): void {});
         self::assertSame(43, $state->cursor());
