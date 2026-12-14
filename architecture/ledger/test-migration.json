@@ -22762,6 +22762,27 @@
         "note": "P04 (I09/I11/I12/I15/I23) bounded domain verification test. Registered before discovery."
       },
       {
+        "file": "modules/ai/AiCore/tests/Unit/AiCorePortBindingsF4Test.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/DualHashCompatReadTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/UnmeteredPaymentGuardTest.php",
+        "status": "moved",
+        "runner_results": [],
+        "dependency_scan_exempt": false,
+        "original_sha256": null
+      },
+      {
         "file": "modules/ai/AiCore/tests/Unit/ContentPassageAccessTest.php",
         "status": "moved",
         "runner_results": [

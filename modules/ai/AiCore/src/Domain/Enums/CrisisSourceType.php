@@ -6,7 +6,7 @@ namespace AiCore\Domain\Enums;
 
 enum CrisisSourceType: string
 {
-    case Synthetic = 'synthetic';
+    case Simulated = 'synthetic';
     case ChatomMessage = 'chatom_message';
     case MsgHeldMessage = 'msg_held_message';
     case SockitPost = 'sockit_post';

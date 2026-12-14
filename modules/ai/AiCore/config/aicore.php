@@ -3,6 +3,25 @@
 declare(strict_types=1);
 
 return [
+    'real_adapters' => [
+        'managed_runtime' => env('AICORE_REAL_MANAGED_RUNTIME', false),
+        'text_learning_journey' => env('AICORE_REAL_TEXT_LEARNING_JOURNEY', false),
+        'text_journey_recovery' => env('AICORE_REAL_TEXT_JOURNEY_RECOVERY', false),
+        'text_pilot_admission' => env('AICORE_REAL_TEXT_PILOT_ADMISSION', false),
+        'assistant_transcript_bridge' => env('AICORE_REAL_ASSISTANT_TRANSCRIPT_BRIDGE', false),
+        'async_source_custody' => env('AICORE_REAL_ASYNC_SOURCE_CUSTODY', false),
+        'observation_decision_authority' => env('AICORE_REAL_OBSERVATION_DECISION_AUTHORITY', false),
+        'observation_source_custody' => env('AICORE_REAL_OBSERVATION_SOURCE_CUSTODY', false),
+        'human_handoff_receiver' => env('AICORE_REAL_HUMAN_HANDOFF_RECEIVER', false),
+        'pedagogical_release_authority' => env('AICORE_REAL_PEDAGOGICAL_RELEASE_AUTHORITY', false),
+        'pedagogical_evaluation_gate' => env('AICORE_REAL_PEDAGOGICAL_EVALUATION_GATE', false),
+        'pedagogical_runtime_pin' => env('AICORE_REAL_PEDAGOGICAL_RUNTIME_PIN', false),
+    ],
+    // Trusted deployment configuration only. Session profiles are indexed by school and session.
+    'text_sessions' => [],
+    'text_grants' => [],
+    'text_evaluations' => [],
+    'text_package_pins' => [],
     'usage_windows' => env('AI_USAGE_WINDOWS', '{}'),
     'usage_window_key_id' => env('AI_USAGE_WINDOW_KEY_ID'),
     'usage_window_signing_credential' => env('AI_USAGE_WINDOW_SIGNING_CREDENTIAL', '{}'),

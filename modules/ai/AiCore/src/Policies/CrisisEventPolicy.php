@@ -40,7 +40,7 @@ final readonly class CrisisEventPolicy
         }
 
         return in_array($sourceType, [
-            CrisisSourceType::Synthetic->value,
+            CrisisSourceType::Simulated->value,
             ...CrisisSourceType::factualPrescreenValues(),
             CrisisSourceType::ModReport->value,
             CrisisSourceType::AiSession->value,

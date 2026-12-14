@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AiCore;
 
+use AgenTools\Schema\CanonicalizationException;
+use AgenTools\Schema\HashProfileVerifier;
 use AgenToolsPlatform\Core\Common\CanonicalHasher;
 use AgenToolsPlatform\Core\Common\CanonicalJson;
 use AgenToolsPlatform\Core\Context\ContextAccess;
@@ -224,9 +226,9 @@ final class AiCoreServiceProvider extends ServiceProvider
 
                 public function definition(string $name, int $version): array
                 {
-                    if ($name === 'ai.usage.window_closed' && $version === 1) {
+                    if ($name === UsageWindowClosed::name() && $version === UsageWindowClosed::version()) {
                         return ['name' => $name, 'schema_version' => 1, 'owner_module' => 'AiCore', 'scope' => 'platform',
-                            'class' => \Edufy\Kernel\Events\EventEnvelopeData::class, 'payload_fields' => [], 'emitters' => ['AiCore'],
+                            'class' => UsageWindowClosed::class, 'payload_fields' => [], 'emitters' => ['AiCore'],
                             'subscribers' => ['commerce.source_window_close'], 'status' => 'active', 'cancellable' => false,
                             'deprecated_since' => null, 'replaced_by' => null];
                     }
@@ -235,7 +237,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 
                 public function all(): array
                 {
-                    return [...$this->owner->all(), $this->definition('ai.usage.window_closed', 1)];
+                    return [...$this->owner->all(), $this->definition(UsageWindowClosed::name(), UsageWindowClosed::version())];
                 }
 
                 public function validate(\Edufy\Kernel\Events\DomainEvent $event): array
@@ -627,28 +629,44 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\Lessons\LessonAssignmentSourcePort::class, Infrastructure\Unavailable\Domain\UnavailableLessonAssignmentSource::class);
         $this->app->bindIf(Contracts\Lessons\CompleteSolutionPolicyPort::class, Infrastructure\Unavailable\Domain\UnavailableCompleteSolutionPolicy::class);
         $this->app->bindIf(Contracts\Lessons\LessonProcessingAdmissionPort::class, Infrastructure\Unavailable\Domain\UnavailableLessonProcessingAdmission::class);
-        $this->app->bindIf(Contracts\Profiles\PedagogicalReleaseAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailablePedagogicalReleaseAuthority::class);
-        $this->app->bindIf(Contracts\Profiles\PedagogicalEvaluationGatePort::class, Infrastructure\Unavailable\Domain\UnavailablePedagogicalEvaluationGate::class);
-        $this->app->bindIf(Contracts\Profiles\PedagogicalRuntimePinPort::class, Infrastructure\Unavailable\Domain\UnavailablePedagogicalRuntimePin::class);
-        $this->app->bindIf(Contracts\Observations\ObservationDecisionAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailableObservationDecisionAuthority::class);
-        $this->app->bindIf(Contracts\Observations\ObservationSourceCustodyPort::class, Infrastructure\Unavailable\Domain\UnavailableObservationSourceCustody::class);
-        $this->app->bindIf(Contracts\Observations\HumanHandoffReceiverPort::class, Infrastructure\Unavailable\Domain\UnavailableHumanHandoffReceiver::class);
+        $this->bindTextAdapter('pedagogical_release_authority', Contracts\Profiles\PedagogicalReleaseAuthorityPort::class,
+            Infrastructure\Journey\DatabaseTextPilotAdmission::class, Infrastructure\Unavailable\Domain\UnavailablePedagogicalReleaseAuthority::class);
+        $this->bindTextAdapter('pedagogical_evaluation_gate', Contracts\Profiles\PedagogicalEvaluationGatePort::class,
+            Infrastructure\Journey\DatabaseTextPilotAdmission::class, Infrastructure\Unavailable\Domain\UnavailablePedagogicalEvaluationGate::class);
+        $this->bindTextAdapter('pedagogical_runtime_pin', Contracts\Profiles\PedagogicalRuntimePinPort::class,
+            Infrastructure\AgenTools\AgenToolsManagedRuntimeAdapter::class, Infrastructure\Unavailable\Domain\UnavailablePedagogicalRuntimePin::class);
+        $this->bindTextAdapter('observation_decision_authority', Contracts\Observations\ObservationDecisionAuthorityPort::class,
+            Infrastructure\Journey\DatabaseTextPilotAdmission::class, Infrastructure\Unavailable\Domain\UnavailableObservationDecisionAuthority::class);
+        $this->bindTextAdapter('observation_source_custody', Contracts\Observations\ObservationSourceCustodyPort::class,
+            Infrastructure\ChatTranscript\ContentSourceCustodyClient::class, Infrastructure\Unavailable\Domain\UnavailableObservationSourceCustody::class);
+        $this->bindTextAdapter('human_handoff_receiver', Contracts\Observations\HumanHandoffReceiverPort::class,
+            Infrastructure\ChatTranscript\MessengerHttpTranscriptBridge::class, Infrastructure\Unavailable\Domain\UnavailableHumanHandoffReceiver::class);
         $this->app->bindIf(Contracts\ParentProgress\GuardianProgressAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailableGuardianProgressAuthority::class);
         $this->app->bindIf(Contracts\Lifecycle\ConsentCascadeAuthorityPort::class, Infrastructure\Unavailable\Domain\UnavailableConsentCascadeAuthority::class);
         $this->app->bindIf(Contracts\Lifecycle\ContentTopicTombstonePort::class, Infrastructure\Unavailable\Domain\UnavailableContentTopicTombstone::class);
         $this->app->bindIf(Contracts\Lifecycle\LearningExpiryProducerPort::class, Infrastructure\Unavailable\Domain\UnavailableLearningExpiryProducer::class);
-        $this->app->bindIf(Contracts\Runtime\ManagedRuntimePort::class, Infrastructure\Unavailable\Domain\UnavailableManagedRuntime::class);
-        $this->app->bindIf(Contracts\ChatTranscript\AsyncSourceCustodyPort::class, Infrastructure\Unavailable\Domain\UnavailableAsyncSourceCustody::class);
-        $this->app->bindIf(Contracts\ChatTranscript\AssistantTranscriptBridgePort::class, Infrastructure\Unavailable\Domain\UnavailableAssistantTranscriptBridge::class);
-        $this->app->bindIf(Contracts\Journey\TextLearningJourneyPort::class, Infrastructure\Unavailable\Domain\UnavailableTextLearningJourney::class);
-        $this->app->bindIf(Contracts\Journey\TextJourneyRecoveryPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneyRecovery::class);
-        $this->app->bindIf(Contracts\Journey\TextPilotAdmissionPort::class, Infrastructure\Unavailable\Domain\UnavailableTextPilotAdmission::class);
+        $this->bindTextAdapter('managed_runtime', Contracts\Runtime\ManagedRuntimePort::class,
+            Infrastructure\AgenTools\AgenToolsManagedRuntimeAdapter::class, Infrastructure\Unavailable\Domain\UnavailableManagedRuntime::class);
+        $this->bindTextAdapter('async_source_custody', Contracts\ChatTranscript\AsyncSourceCustodyPort::class,
+            Infrastructure\ChatTranscript\ContentSourceCustodyClient::class, Infrastructure\Unavailable\Domain\UnavailableAsyncSourceCustody::class);
+        $this->bindTextAdapter('assistant_transcript_bridge', Contracts\ChatTranscript\AssistantTranscriptBridgePort::class,
+            Infrastructure\ChatTranscript\MessengerHttpTranscriptBridge::class, Infrastructure\Unavailable\Domain\UnavailableAssistantTranscriptBridge::class);
+        $this->bindTextAdapter('text_learning_journey', Contracts\Journey\TextLearningJourneyPort::class,
+            Infrastructure\Journey\DatabaseTextLearningJourney::class, Infrastructure\Unavailable\Domain\UnavailableTextLearningJourney::class);
+        $this->bindTextAdapter('text_journey_recovery', Contracts\Journey\TextJourneyRecoveryPort::class,
+            Infrastructure\Journey\DatabaseTextJourneyRecovery::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneyRecovery::class);
+        $this->bindTextAdapter('text_pilot_admission', Contracts\Journey\TextPilotAdmissionPort::class,
+            Infrastructure\Journey\DatabaseTextPilotAdmission::class, Infrastructure\Unavailable\Domain\UnavailableTextPilotAdmission::class);
         $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\ControLLM\ControLlmMultiDeploymentRouter::class);
         $this->app->bindIf(Contracts\Corpus\CorpusRetrievalInvalidationPort::class, Infrastructure\Unavailable\Domain\UnavailableCorpusRetrievalInvalidation::class);
         $this->app->scoped(AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class, AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class);
         $this->app->bindIf(Contracts\Actions\ConfirmedActionEffectPort::class, Infrastructure\Unavailable\Domain\UnavailableConfirmedActionEffect::class);
         $this->app->bindIf(Contracts\AssistedProcess\AssistedProcessProposalPort::class, Infrastructure\Unavailable\Domain\UnavailableAssistedProcessProposal::class);
-        $this->app->bind(CanonicalJson::class, Infrastructure\AgenTools\SdkCanonicalJson::class);
+        $this->app->bindIf(Contracts\Run\PaymentGuardPort::class, Infrastructure\Run\UnmeteredPaymentGuard::class);
+        $this->app->scoped(HashProfileVerifier::class, static fn () => new HashProfileVerifier);
+        $this->app->bind(CanonicalJson::class, fn (Application $app) => $this->canonicalJson($app, false));
+        // Only the platform hasher owns the envelope. Ordinary JCS never rewrites user objects.
+        $this->app->bind(CanonicalHasher::class, fn (Application $app) => new CanonicalHasher($this->canonicalJson($app, true), $app->make(HashProfileVerifier::class)));
         $this->app->bind(ReadContextCompiler::class, function (Application $app): ReadContextCompiler {
             foreach ([ContextAccess::class, DeploymentAccess::class] as $port) {
                 if (! $app->bound($port)) {
@@ -662,6 +680,47 @@ final class AiCoreServiceProvider extends ServiceProvider
                 $app->make(DeploymentAccess::class),
             );
         });
+    }
+
+    /**
+     * @param class-string $port
+     * @param class-string $enabled
+     * @param class-string $disabled
+     */
+    private function bindTextAdapter(string $flag, string $port, string $enabled, string $disabled): void
+    {
+        $this->app->bindIf($port, static fn (Application $app) => $app->make(
+            config('aicore.real_adapters.'.$flag) === true ? $enabled : $disabled
+        ));
+    }
+
+    private function canonicalJson(Application $app, bool $hashEnvelope): CanonicalJson
+    {
+        return new class($app->make(Infrastructure\AgenTools\SdkCanonicalJson::class),
+            $app->make(HashProfileVerifier::class), $hashEnvelope) implements CanonicalJson
+        {
+            public function __construct(private Infrastructure\AgenTools\SdkCanonicalJson $sdk,
+                private HashProfileVerifier $profiles, private bool $hashEnvelope) {}
+
+            public function canonicalize(mixed $value): string
+            {
+                if ($this->hashEnvelope && is_array($value) && ($value['revision'] ?? null) === 'platform/v1') {
+                    unset($value['revision']);
+                    $value['hash_domain'] = HashProfileVerifier::HASH_DOMAIN_V1;
+                }
+
+                return $this->sdk->canonicalize($value);
+            }
+
+            public function canonicalizeJson(string $json): string
+            {
+                try {
+                    return $this->profiles->canonicalizeJson($json);
+                } catch (\InvalidArgumentException $error) {
+                    throw new CanonicalizationException($error->getMessage(), previous: $error);
+                }
+            }
+        };
     }
 
     /** Dedicated ACK read credential; no inventory or deletion authority. */
@@ -690,7 +749,7 @@ final class AiCoreServiceProvider extends ServiceProvider
             throw new CapabilityUnavailable($capability, 'ai', 'ack_directory_approval_owner_mismatch');
         }
 
-        return new HttpAcknowledgedLifecycleSchoolDirectory($app->makeWith(WireClient::class, [
+        return new HttpAcknowledgedLifecycleSchoolDirectory($app->make(WireClient::class, [
             'catalog' => new ContractCatalog($this->wireContractsDir()),
             'endpoint' => new OwnerEndpoint('ai', 'platform', $url, $secret, testing: $app->environment('local', 'testing')),
         ]), static fn (string $purpose): CallContext => new CallContext(CallContext::uuid(), CallContext::uuid(), [
@@ -785,5 +844,14 @@ final class AiCoreServiceProvider extends ServiceProvider
         $candidate = dirname(base_path(), 2).'/contracts';
 
         return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
+    }
+}
+
+/** @internal Event descriptor for the provider's platform registry entry. */
+final class UsageWindowClosed extends \Edufy\Kernel\Events\DomainEvent
+{
+    public static function name(): string
+    {
+        return 'ai.usage.window_closed';
     }
 }
