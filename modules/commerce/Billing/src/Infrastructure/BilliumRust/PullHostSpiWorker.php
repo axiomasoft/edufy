@@ -145,7 +145,7 @@ final readonly class PullHostSpiWorker
      * @param ?Closure(array<string, mixed>, string, array<string, string>): array<string, mixed> $paymentDispatcher
      * @param ?Closure(array<string, mixed>): array<string, mixed> $documentRenderer
      * @param ?Closure(array<string, mixed>): array<string, mixed> $fiscalizer
-     * @param ?Closure(string, string, string, array<string, mixed>): array{shopId: string, secretKey: string, returnUrl?: string, method?: string} $merchantAuthResolver
+     * @param ?Closure(string, string, string, array<string, mixed>): array{shopId: string, secretKey: string, merchantAccountRef?: string, returnUrl?: string, method?: string} $merchantAuthResolver
      * @param ?Closure(string, array<string, mixed>, string): void $dispatchAuthorizer
      * @param ?Closure(string, array<string, mixed>): void $refundFreezeVerifier
      * @param ?Closure(string, string): ?string $originalPaymentLookup
@@ -258,8 +258,8 @@ final readonly class PullHostSpiWorker
                 if ($db === null || $this->documents === null) {
                     return $summary;
                 }
-                $table = $this->isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
-                if (!$db->getSchemaBuilder()->hasTable($table) && !$db->getSchemaBuilder()->hasTable('bil_document_projections')) {
+                $table = self::isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
+                if (!self::hasProjectionTable($db, $table, 'bil_document_projections')) {
                     return $summary;
                 }
 
@@ -349,9 +349,9 @@ final readonly class PullHostSpiWorker
             return $this->config->defaultSellerRef;
         }
         if ($state->kind === 'active') {
-            $identity = $state->context?->identity ?? null;
-            $ns = is_string($identity?->namespace ?? null) ? $identity->namespace : '';
-            $id = is_string($identity?->id ?? null) ? $identity->id : '';
+            $identity = $state->context->identity ?? null;
+            $ns = is_string($identity->namespace ?? null) ? $identity->namespace : '';
+            $id = is_string($identity->id ?? null) ? $identity->id : '';
 
             return 'seller:'.$ns.':'.$id;
         }
@@ -698,7 +698,7 @@ final readonly class PullHostSpiWorker
             $this->advanceAcquisitionMinSeq($sellerRef, $payload, $completionSeq);
         }
         $documentIssued = null;
-        if ($kind === 'render_document' && $completionSeq >= 1 && is_array($result['legalDocument'] ?? null)) {
+        if ($kind === 'render_document' && is_array($result['legalDocument'] ?? null)) {
             $verification = $this->verifyAndPromoteIssuedDocument($sellerRef, $currentEpoch, $result['legalDocument'], $completionSeq);
             $documentIssued = $verification['promoted'];
         }
@@ -1123,15 +1123,30 @@ final readonly class PullHostSpiWorker
         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
 
         return [
+            ...self::paymentFact($normalizedStatus, $operationKind, $expectedAmountMinor, $expectedCurrency),
             'provider' => $provider,
-            'operation_kind' => $operationKind,
             'execution_id' => $executionId,
             'external_payment_ref' => $providerId,
-            'provider_status' => $normalizedStatus,
-            'verified_amount_minor' => $expectedAmountMinor,
-            'verified_currency' => $expectedCurrency,
             'provider_evidence_digest' => $evidenceDigest,
             'confirmation_url' => $confirmationUrl,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private static function paymentFact(string $status, string $operationKind, int $amountMinor, string $currency): array
+    {
+        return [
+            'operation_kind' => $operationKind,
+            'provider_status' => $status,
+            'verified_amount_minor' => $amountMinor,
+            'verified_currency' => $currency,
+            'outcome' => match ($status) {
+                'succeeded' => 'confirmed',
+                'canceled' => 'declined',
+                default => 'pending',
+            },
+            'action' => $operationKind === 'refund' ? 'refund' : 'execute',
+            'money' => ['minor' => (string) $amountMinor, 'currency' => $currency],
         ];
     }
 
@@ -1424,13 +1439,10 @@ final readonly class PullHostSpiWorker
 
         $payload = is_array($task['payload'] ?? null) ? $task['payload'] : [];
 
-        // M4b.1: Before fiscal registration, reconcile any stranded `rendered` document projection
-        // (e.g., committed upstream after a lost render completion acknowledgement) via Rust's
-        // authoritative `DocumentsClient::listLegalDocuments()` stream.
-        $this->reconcileRenderedDocumentForFiscal($sellerRef, $currentEpoch, $payload, $guardLease);
-
         $ctx = $this->resolveFiscalContext($sellerRef, $task, $payload);
         $intent = $ctx['intent'];
+        // Reconcile only after binding the task to the local payment (the original sale for refunds).
+        $this->reconcileRenderedDocumentForFiscal($sellerRef, $currentEpoch, $payload, $intent, $guardLease);
         $merchantRevision = $ctx['merchantRevision'];
         $credentials = $ctx['credentials'];
         $route = $ctx['route'];
@@ -1687,6 +1699,63 @@ final readonly class PullHostSpiWorker
     }
 
     /**
+     * An observation can have a different causation_ref from the original dispatch.
+     * In that case the PSP reference must identify exactly one local acquisition.
+     *
+     * @param array<string, mixed> $payload
+     * @return array{string, string}
+     */
+    private function fiscalPaymentRefs(
+        string $sellerRef,
+        ?string $cause,
+        array $payload,
+        FiscalReceiptKind $kind,
+        int $amountMinor,
+        string $currency,
+    ): array {
+        $externalRef = $payload['external_payment_ref'] ?? null;
+        $provider = $payload['provider'] ?? null;
+        if (!is_string($externalRef) || trim($externalRef) === '' || !is_string($provider) || trim($provider) === '') {
+            throw new DomainException('Fiscal task requires a provider and external payment reference.');
+        }
+
+        $db = $this->dbOrNull() ?? throw new DomainException('Missing fiscal acquisition store.');
+        $matches = $db->table($this->acquisitionsTable($db))
+            ->where('seller_ref', $sellerRef)
+            ->where('shadow_only', false)
+            ->where('external_payment_ref', $externalRef)
+            ->orderByRaw('CASE WHEN CAST(acquisition_id AS TEXT) = ? THEN 0 ELSE 1 END', [$cause])
+            ->limit(2)
+            ->get();
+        $row = $matches->first();
+        if ($row === null || ($matches->count() > 1 && $row->acquisition_id !== $cause)) {
+            throw new DomainException('Unknown or ambiguous fiscal payment reference.');
+        }
+
+        $replay = BilliumRustPaymentFacade::decodeReplayPayload($row->replay_payload);
+        $expectedKind = match ($kind) {
+            FiscalReceiptKind::Sale => BilliumRustPaymentFacade::KIND_ACQUIRING,
+            FiscalReceiptKind::Refund => BilliumRustPaymentFacade::KIND_REFUND,
+            default => throw new DomainException('Unsupported Rust fiscal receipt kind.'),
+        };
+        if ($row->acquisition_kind !== $expectedKind
+            || ($replay['provider'] ?? null) !== $provider
+            || ($replay['amount_minor'] ?? null) !== $amountMinor
+            || ($replay['currency'] ?? null) !== $currency
+            || ($replay['shadow_only'] ?? false)
+        ) {
+            throw new DomainException('Fiscal task does not match local acquisition.');
+        }
+
+        $root = $kind === FiscalReceiptKind::Refund ? ($replay['original_payment_ref'] ?? null) : $row->payment_ref;
+        if (!is_string($root) || trim($root) === '') {
+            throw new DomainException('Missing original fiscal payment reference.');
+        }
+
+        return [$row->payment_ref, $root];
+    }
+
+    /**
      * M5: Build authenticated fiscal request context.
      * Selects `'lookup'` credentials FIRST whenever `provider_receipt_id` is present (regardless of sale/refund kind!).
      *
@@ -1706,9 +1775,43 @@ final readonly class PullHostSpiWorker
 
         $externalId = (string) ($payload['external_id'] ?? $task['task_id'] ?? '');
         $operationRef = (string) ($payload['operation_ref'] ?? $payload['payment_ref'] ?? '');
-        $rootOperationRef = (string) ($payload['root_operation_ref'] ?? $operationRef);
-        $amountMinor = isset($payload['amount_minor']) && is_numeric($payload['amount_minor']) ? (int) $payload['amount_minor'] : 0;
-        $currency = (string) ($payload['currency'] ?? 'RUB');
+        $rawKind = $payload['receiptKind'] ?? $payload['receipt_kind'] ?? 'sale';
+        $receiptKind = is_string($rawKind) ? FiscalReceiptKind::tryFrom($rawKind) : null;
+        $expectedReceiptKind = array_key_exists('operation', $payload) ? match ($payload['operation']) {
+            'charge', 'capture' => FiscalReceiptKind::Sale,
+            'refund' => FiscalReceiptKind::Refund,
+            default => null,
+        } : $receiptKind;
+        if ($receiptKind === null || $receiptKind !== $expectedReceiptKind) {
+            throw new DomainException('Unknown or inconsistent fiscal receipt kind and operation.');
+        }
+
+        if (array_key_exists('money', $payload)) {
+            $minor = $payload['money']['minor'] ?? null;
+            $currency = $payload['money']['currency'] ?? null;
+            if (!is_string($minor) || (int) $minor <= 0 || (string) (int) $minor !== $minor
+                || !is_string($currency) || preg_match('/\A[A-Z]{3}\z/', $currency) !== 1
+            ) {
+                throw new DomainException('Invalid canonical fiscal money.');
+            }
+            $amountMinor = (int) $minor;
+        } else {
+            $amountMinor = isset($payload['amount_minor']) && is_numeric($payload['amount_minor']) ? (int) $payload['amount_minor'] : 0;
+            $currency = (string) ($payload['currency'] ?? 'RUB');
+        }
+
+        if ($operationRef === '' && array_key_exists('external_payment_ref', $payload)) {
+            [$operationRef, $rootOperationRef] = $this->fiscalPaymentRefs(
+                $sellerRef,
+                is_string($task['causation_ref'] ?? null) ? $task['causation_ref'] : null,
+                $payload,
+                $receiptKind,
+                $amountMinor,
+                $currency,
+            );
+        } else {
+            $rootOperationRef = (string) ($payload['root_operation_ref'] ?? $payload['original_payment_ref'] ?? $operationRef);
+        }
         if ($externalId === '' || $operationRef === '' || $amountMinor <= 0) {
             throw new DomainException('fiscalize task payload requires external_id, operation_ref, and positive amount_minor.');
         }
@@ -1720,15 +1823,15 @@ final readonly class PullHostSpiWorker
             $this->vaultEnvironment(),
             (string) $namespace,
         );
+        // Rust fiscal tasks carry no merchant revision. ATOL needs its own host binding.
         $revisionRef = (string) ($payload['merchant_revision_ref']
-            ?? $this->hostConfigValue('edufy-billing-host.execution.fiscal_merchant_revision', '')
-            ?? $this->hostConfigValue('edufy-billing-host.execution.checkout_merchant_revision', ''));
+            ?? $this->hostConfigValue('edufy-billing-host.execution.fiscal_merchant_revision', null)
+            ?? getenv('EDUFY_FISCAL_MERCHANT_REVISION'));
         if ($revisionRef === '') {
             throw new DomainException('Merchant revision reference is required for fiscalization.');
         }
 
         $merchantRevision = $this->merchants->forAdmission($scope, $revisionRef);
-        $receiptKind = FiscalReceiptKind::tryFrom((string) ($payload['receipt_kind'] ?? 'sale')) ?? FiscalReceiptKind::Sale;
         $hasProviderReceiptId = is_string($payload['provider_receipt_id'] ?? null) && trim($payload['provider_receipt_id']) !== '';
 
         // M5: Recovery (`findReceipt`) ALWAYS requires `lookup` credentials regardless of sale vs refund!
@@ -2026,13 +2129,10 @@ final readonly class PullHostSpiWorker
         }
 
         return [
+            ...self::paymentFact((string) ($persisted['provider_status'] ?? 'pending'), $operationKind, $amountMinor, $currency),
             'provider' => $provider,
-            'operation_kind' => $operationKind,
             'execution_id' => $executionId,
             'external_payment_ref' => $extRef,
-            'provider_status' => (string) ($persisted['provider_status'] ?? 'pending'),
-            'verified_amount_minor' => $amountMinor,
-            'verified_currency' => $currency,
             'provider_evidence_digest' => (string) ($persisted['provider_evidence_digest'] ?? ''),
             'confirmation_url' => is_string($localRow['confirmation_url'] ?? null) && $localRow['confirmation_url'] !== ''
                 ? $localRow['confirmation_url']
@@ -2424,8 +2524,8 @@ final readonly class PullHostSpiWorker
             'canceled', 'cancelled', 'failed', 'failed-terminal' => 'failed',
             default => 'dispatched',
         };
-        $allowedFrom = BilliumRustPaymentFacade::ALLOWED_TRANSITIONS[$targetState] ?? ['admitted', 'dispatched', 'unknown'];
-        $maxFn = $this->isSqlite($db) ? 'MAX' : 'GREATEST';
+        $allowedFrom = BilliumRustPaymentFacade::ALLOWED_TRANSITIONS[$targetState];
+        $maxFn = self::isSqlite($db) ? 'MAX' : 'GREATEST';
 
         // Retry once on benign concurrent version advance (e.g., reconciler moved unknown -> admitted).
         for ($attempt = 0; $attempt < 2; $attempt++) {
@@ -2539,7 +2639,7 @@ final readonly class PullHostSpiWorker
             return;
         }
         $table = $this->acquisitionsTable($db);
-        $maxFn = $this->isSqlite($db) ? 'MAX' : 'GREATEST';
+        $maxFn = self::isSqlite($db) ? 'MAX' : 'GREATEST';
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
         if ($acqId !== '') {
             $db->affectingStatement(
@@ -2567,9 +2667,9 @@ final readonly class PullHostSpiWorker
     public static function recordProviderDiscrepancy(ConnectionInterface $db, string $sellerRef, string $operationRef, array $payload, string $reason): void
     {
         try {
-            $table = $db->getDriverName() === 'sqlite' ? 'bil_payment_reconcile_projections' : 'commerce.bil_payment_reconcile_projections';
+            $table = self::isSqlite($db) ? 'bil_payment_reconcile_projections' : 'commerce.bil_payment_reconcile_projections';
             $plain = 'bil_payment_reconcile_projections';
-            if (!$db->getSchemaBuilder()->hasTable($table) && !$db->getSchemaBuilder()->hasTable($plain)) {
+            if (!self::hasProjectionTable($db, $table, $plain)) {
                 return;
             }
             $invoiceRef = (string) ($payload['invoice_ref'] ?? ('invoice:'.$operationRef));
@@ -2653,8 +2753,8 @@ final readonly class PullHostSpiWorker
             return;
         }
         try {
-            $table = $this->isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
-            if (!$db->getSchemaBuilder()->hasTable($table) && !$db->getSchemaBuilder()->hasTable('bil_document_projections')) {
+            $table = self::isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
+            if (!self::hasProjectionTable($db, $table, 'bil_document_projections')) {
                 return;
             }
             $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
@@ -2793,7 +2893,7 @@ final readonly class PullHostSpiWorker
                 }
                 $afterSeq = $maxPageSeq;
             }
-        } catch (ProblemException|ConnectionException|RequestException|Throwable) {
+        } catch (Throwable) {
             return ['promoted' => false, 'issued_seq' => null, 'error' => true];
         }
 
@@ -2831,27 +2931,25 @@ final readonly class PullHostSpiWorker
         string $sellerRef,
         int $authorityEpoch,
         array $payload,
+        FiscalIntentRecord $intent,
         Closure $guardLease,
     ): void {
         $db = $this->dbOrNull();
         if ($db === null || $this->documents === null) {
             return;
         }
-        $docTable = $this->isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
-        if (!$db->getSchemaBuilder()->hasTable($docTable) && !$db->getSchemaBuilder()->hasTable('bil_document_projections')) {
+        $docTable = self::isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
+        if (!self::hasProjectionTable($db, $docTable, 'bil_document_projections')) {
             return;
         }
 
-        $opRef = is_string($payload['operation_ref'] ?? null) ? trim($payload['operation_ref']) : '';
-        $origRef = is_string($payload['original_payment_ref'] ?? null) ? trim($payload['original_payment_ref']) : '';
         $economicRef = is_string($payload['invoice_ref'] ?? null) ? trim($payload['invoice_ref']) : '';
 
-        if ($economicRef === '' && ($opRef !== '' || $origRef !== '')) {
+        if ($economicRef === '') {
             $acqTable = $this->acquisitionsTable($db);
-            $lookupRef = $origRef !== '' ? $origRef : $opRef;
             $acq = $db->table($acqTable)
                 ->where('seller_ref', $sellerRef)
-                ->where('payment_ref', $lookupRef)
+                ->where('payment_ref', $intent->rootOperationRef)
                 ->where('shadow_only', false)
                 ->first();
             if ($acq !== null) {
@@ -2930,8 +3028,8 @@ final readonly class PullHostSpiWorker
             return false;
         }
 
-        $table = $this->isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
-        if (!$db->getSchemaBuilder()->hasTable($table) && !$db->getSchemaBuilder()->hasTable('bil_document_projections')) {
+        $table = self::isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
+        if (!self::hasProjectionTable($db, $table, 'bil_document_projections')) {
             return false;
         }
 
@@ -3239,10 +3337,20 @@ final readonly class PullHostSpiWorker
 
     private function acquisitionsTable(ConnectionInterface $db): string
     {
-        return $this->isSqlite($db) ? 'bil_acquisitions' : 'commerce.bil_acquisitions';
+        return self::isSqlite($db) ? 'bil_acquisitions' : 'commerce.bil_acquisitions';
     }
 
-    private function isSqlite(ConnectionInterface $db): bool
+    private static function hasProjectionTable(ConnectionInterface $db, string $table, string $plain): bool
+    {
+        if (!method_exists($db, 'getSchemaBuilder')) {
+            return false;
+        }
+        $schema = $db->getSchemaBuilder();
+
+        return $schema->hasTable($table) || ($plain !== $table && $schema->hasTable($plain));
+    }
+
+    private static function isSqlite(ConnectionInterface $db): bool
     {
         return method_exists($db, 'getDriverName') && $db->getDriverName() === 'sqlite';
     }
@@ -3319,7 +3427,7 @@ final readonly class PullHostSpiWorker
                 // M4b: Require durable affirmative issuance evidence (`status = 'issued'`, `source_seq >= 1`)
                 // in `bil_document_projections`. Missing, draft, rendered, voided, or unreadable states fail closed!
                 try {
-                    if (!$db->getSchemaBuilder()->hasTable($docProjTable)) {
+                    if (!method_exists($db, 'getSchemaBuilder') || !$db->getSchemaBuilder()->hasTable($docProjTable)) {
                         return null;
                     }
                     $docProj = $db->table($docProjTable)
@@ -3467,7 +3575,7 @@ final readonly class PullHostSpiWorker
                 $docProjTable = $isSqlite ? 'bil_document_projections' : 'commerce.bil_document_projections';
 
                 try {
-                    if (!$db->getSchemaBuilder()->hasTable($docProjTable)) {
+                    if (!method_exists($db, 'getSchemaBuilder') || !$db->getSchemaBuilder()->hasTable($docProjTable)) {
                         return null;
                     }
                     $docProj = $db->table($docProjTable)

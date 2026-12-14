@@ -93,6 +93,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Http;
 use PDO;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Tariffler\Core\Data\Ref as TarifflerRef;
 use Tenant\Contracts\Runtime\TenantRuntime;
@@ -108,11 +109,13 @@ use Tenant\Data\Verification\BindingExpectation;
 final class PullHostSpiWorkerTest extends TestCase
 {
     private ?Container $previousContainer = null;
+    private ?\Illuminate\Contracts\Foundation\Application $previousFacadeApp = null;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->previousContainer = Container::getInstance();
+        $this->previousFacadeApp = Facade::getFacadeApplication();
     }
 
     protected function tearDown(): void
@@ -120,7 +123,7 @@ final class PullHostSpiWorkerTest extends TestCase
         Facade::clearResolvedInstances();
         if ($this->previousContainer !== null) {
             Container::setInstance($this->previousContainer);
-            Facade::setFacadeApplication($this->previousContainer);
+            Facade::setFacadeApplication($this->previousFacadeApp);
         }
         parent::tearDown();
     }
@@ -353,6 +356,11 @@ final class PullHostSpiWorkerTest extends TestCase
         self::assertSame(2, $ticketCount);
         self::assertGreaterThanOrEqual(4, $verifyCount);
         self::assertCount(2, $pspRequests);
+        $refundResult = $rustCompleted['tsk_refund_01'];
+        self::assertSame('confirmed', $refundResult['outcome']);
+        self::assertSame('refund', $refundResult['action']);
+        self::assertSame('50000', $refundResult['money']['minor']);
+        self::assertSame('RUB', $refundResult['money']['currency']);
 
         // B3: Charge went to /v3/payments with HTTP Basic auth, Idempotence-Key == execution_id, and exact YooKassa body.
         $chargeReq = $pspRequests[0];
@@ -557,13 +565,10 @@ final class PullHostSpiWorkerTest extends TestCase
         $blobUuid = '55555555-5555-4555-8555-555555555555';
 
         // Real DocumentRenderer producing a valid DeterministicPdf!
-        $renderedInputs = [];
-        $renderer = new class($renderedInputs) implements DocumentRenderer
+        $renderer = new class implements DocumentRenderer
         {
             /** @var list<RenderDocumentInput> */
             public array $inputs = [];
-
-            public function __construct(private array &$sink) {}
 
             public function rendererName(): string
             {
@@ -578,7 +583,6 @@ final class PullHostSpiWorkerTest extends TestCase
             public function render(RenderDocumentInput $input): RenderedArtifact
             {
                 $this->inputs[] = $input;
-                $this->sink[] = $input;
                 $pdf = new DeterministicPdf;
                 $pdf->paragraph('Invoice '.$input->legalNumber, 14);
                 $bytes = $pdf->bytes('Invoice '.$input->legalNumber, new DateTimeImmutable('2026-12-14T10:00:00Z'), substr(hash('sha256', $input->legalDocumentRef), 0, 32));
@@ -734,7 +738,7 @@ final class PullHostSpiWorkerTest extends TestCase
         self::assertSame(2, $stats['leased']);
         self::assertSame(1, $stats['completed']);
         self::assertSame(1, $stats['failed']);
-        self::assertCount(2, $renderedInputs);
+        self::assertCount(2, $renderer->inputs);
         self::assertArrayHasKey('tsk_render_ok', $completed);
         self::assertArrayNotHasKey('tsk_render_fail_store', $completed);
 
@@ -769,10 +773,9 @@ final class PullHostSpiWorkerTest extends TestCase
     public function test_production_fiscalize_invokes_fiscal_driver_and_only_completes_verified_outcomes(): void
     {
         $seller = 'seller:school:11111111-1111-4111-8111-111111111111';
-        $calls = [];
-        $driver = new class($calls) implements FiscalDriver
+        $driver = new class implements FiscalDriver
         {
-            public function __construct(private array &$calls) {}
+            public array $calls = [];
 
             public function driverId(): string
             {
@@ -871,7 +874,7 @@ final class PullHostSpiWorkerTest extends TestCase
         $stats = $worker->pollOnce($seller);
 
         // M5: Real registerReceipt/findReceipt invoked; Unknown outcome NOT acknowledged as complete!
-        self::assertSame(['register:ext_ok', 'register:ext_unknown', 'find:atol-prev-9'], $calls);
+        self::assertSame(['register:ext_ok', 'register:ext_unknown', 'find:atol-prev-9'], $driver->calls);
         self::assertSame(3, $stats['leased']);
         self::assertSame(2, $stats['completed']);
         self::assertSame(1, $stats['failed']);
@@ -1081,7 +1084,7 @@ final class PullHostSpiWorkerTest extends TestCase
         $rustHttp->fake(function ($request) use ($serverPair, $runtime, &$observedStates) {
             $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
             $state = $runtime->current();
-            $observedStates[] = $state->kind.':'.($state->context?->identity?->id ?? 'none');
+            $observedStates[] = $state->kind.':'.($state->context?->identity->id ?? 'none');
 
             return $this->signedJson($serverPair, [
                 'seller_ref' => $envelope['seller_ref'],
@@ -1495,11 +1498,17 @@ final class PullHostSpiWorkerTest extends TestCase
         );
         $lookup = $facade->findPaymentByReference('pay-mismatch');
         self::assertSame('pending', $lookup?->status);
-        self::assertNull($lookup?->capturedMinor);
+        self::assertNull($lookup->capturedMinor);
     }
 
-    public function test_m2_persists_before_complete_recovers_unknown_acquisition_and_resumes_without_double_charge(): void
-    {
+    #[TestWith(['pending', 'dispatched', 'pending'])]
+    #[TestWith(['succeeded', 'succeeded', 'confirmed'])]
+    #[TestWith(['canceled', 'failed', 'declined'])]
+    public function test_m2_persists_before_complete_recovers_unknown_acquisition_and_resumes_without_double_charge(
+        string $providerStatus,
+        string $localState,
+        string $outcome,
+    ): void {
         $db = $this->createSqliteDb();
         $seller = 'seller:school:11111111-1111-4111-8111-111111111111';
         $acqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-race');
@@ -1536,12 +1545,12 @@ final class PullHostSpiWorkerTest extends TestCase
 
         $pspCalls = 0;
         $httpFacadeFactory = new Factory;
-        $httpFacadeFactory->fake(function () use (&$pspCalls, $seller, $execId) {
+        $httpFacadeFactory->fake(function () use (&$pspCalls, $seller, $execId, $providerStatus) {
             $pspCalls++;
 
             return Factory::response([
                 'id' => 'yk_race_1',
-                'status' => 'pending',
+                'status' => $providerStatus,
                 'test' => true,
                 'amount' => ['value' => '1500.00', 'currency' => 'RUB'],
                 'recipient' => ['account_id' => 'shop_42'],
@@ -1560,9 +1569,9 @@ final class PullHostSpiWorkerTest extends TestCase
         $this->bootMinimalFacades($httpFacadeFactory, $db);
 
         $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x47", 32));
-        $completeAttempt = 0;
+        $completions = [];
         $rustHttp = new Factory;
-        $rustHttp->fake(function ($request) use ($serverPair, &$completeAttempt, $acqId, $execId) {
+        $rustHttp->fake(function ($request) use ($serverPair, &$completions, $acqId, $execId) {
             $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
             $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
             $op = $body['command']['operation'];
@@ -1574,7 +1583,7 @@ final class PullHostSpiWorkerTest extends TestCase
                     'tasks' => [[
                         'task_id' => 'tsk_race_1',
                         'kind' => 'dispatch_payment',
-                        'lease_token' => 'tok_race_'.$completeAttempt,
+                        'lease_token' => 'tok_race_'.count($completions),
                         'authority_epoch' => 2,
                         'payload' => [
                             'provider' => 'yookassa',
@@ -1591,8 +1600,8 @@ final class PullHostSpiWorkerTest extends TestCase
             }
 
             if ($op === 'completeHostTask') {
-                $completeAttempt++;
-                if ($completeAttempt === 1) {
+                $completions[] = $body['command']['input']['result'];
+                if (count($completions) === 1) {
                     // Simulate lease_lost on first completeHostTask AFTER local persist succeeded!
                     return $this->signedJson(
                         $serverPair,
@@ -1631,12 +1640,12 @@ final class PullHostSpiWorkerTest extends TestCase
             writer: $writer,
         );
 
-        // Attempt 1: unknown -> dispatched persisted BEFORE completeHostTask failed!
+        // The verified provider state must survive a lost completion.
         $s1 = $worker->pollOnce($seller);
         self::assertSame(1, $s1['lease_lost']);
         self::assertSame(1, $pspCalls);
         $rowAfter1 = $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
-        self::assertSame('dispatched', $rowAfter1->state);
+        self::assertSame($localState, $rowAfter1->state);
         self::assertSame($execId, $rowAfter1->execution_id);
         self::assertSame('yk_race_1', $rowAfter1->external_payment_ref);
         self::assertSame('https://yookassa.ru/checkout/payments/yk_race_1', $rowAfter1->confirmation_url);
@@ -1645,6 +1654,13 @@ final class PullHostSpiWorkerTest extends TestCase
         $s2 = $worker->pollOnce($seller);
         self::assertSame(1, $s2['completed']);
         self::assertSame(1, $pspCalls);
+        self::assertCount(2, $completions);
+        foreach ($completions as $result) {
+            self::assertSame($outcome, $result['outcome']);
+            self::assertSame('execute', $result['action']);
+            self::assertSame('150000', $result['money']['minor']);
+            self::assertSame('RUB', $result['money']['currency']);
+        }
         $rowAfter2 = $db->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
         self::assertSame(35, (int) $rowAfter2->min_required_seq);
     }
@@ -1793,6 +1809,7 @@ final class PullHostSpiWorkerTest extends TestCase
         $prevDeclared = getenv('EDUFY_WIRE_CREDENTIAL_NAMES');
         $prevAtolSecret = getenv('ATOL_TEST_CREDENTIAL');
         $prevYkSecret = getenv('YK_TEST_CREDENTIAL');
+        $prevFiscalRevision = getenv('EDUFY_FISCAL_MERCHANT_REVISION');
         $atolSecret = json_encode([
             'atolLogin' => 'atol_user',
             'atolPassword' => 'atol_pass',
@@ -1887,7 +1904,11 @@ final class PullHostSpiWorkerTest extends TestCase
 
                 public function forAdmission(ExecutionScope $scope, string $revisionRef): MerchantRevision
                 {
-                    return $revisionRef === 'rev:yk:1' ? $this->ykRev : $this->atolRev;
+                    return match ($revisionRef) {
+                        'rev:yk:1' => $this->ykRev,
+                        'rev:atol:1' => $this->atolRev,
+                        default => throw new \DomainException('Unexpected merchant revision.'),
+                    };
                 }
 
                 public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->ykRev; }
@@ -2147,7 +2168,8 @@ final class PullHostSpiWorkerTest extends TestCase
             $this->bootMinimalFacades($httpFacadeFactory, $db, ['edufy-billing-host.execution.directory' => $dir]);
 
             $atolDriver = PullHostSpiWorker::createRustFiscalDriver($egress, $credentials, $config, $db);
-            $makeFiscalPoll = function (array $tasks) use ($serverPair, $config, $egress, $atolDriver, $credentials, $merchants, $db, $seller, &$completed): array {
+            $makeFiscalPoll = function (array $tasks, ?DocumentsClient $documents = null) use ($serverPair, $config, $egress, $atolDriver, $credentials, $merchants, $db, $seller): array {
+                $completed = [];
                 $rustHttp = new Factory;
                 $rustHttp->fake(function ($request) use ($serverPair, $tasks, &$completed) {
                     $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
@@ -2177,12 +2199,12 @@ final class PullHostSpiWorkerTest extends TestCase
                     credentials: $credentials,
                     merchants: $merchants,
                     db: $db,
+                    documents: $documents,
                 );
 
-                return $worker->pollOnce($seller);
+                return $worker->pollOnce($seller) + ['results' => $completed];
             };
 
-            $completed = [];
             $saleTask = [
                 'task_id' => 'tsk_atol_sale',
                 'kind' => 'fiscalize',
@@ -2485,26 +2507,110 @@ final class PullHostSpiWorkerTest extends TestCase
                 'updated_at' => '2026-12-14 10:00:00+00',
             ]);
 
-            // Step 6: Execute ATOL sale registration, ATOL refund registration (`sell_refund`), refund lookup (`report`),
-            // and unexecuted `invoiced` rejection!
-            $this->bootMinimalFacades($httpFacadeFactory, $db, ['edufy-billing-host.execution.directory' => $dir]);
-            $stats = $makeFiscalPoll([
-                $saleTask,
-                [
-                    'task_id' => 'tsk_atol_refund_register',
-                    'kind' => 'fiscalize',
-                    'lease_token' => 'tok_a_ref_reg',
-                    'authority_epoch' => 1,
-                    'payload' => [
-                        'external_id' => 'ext-ref-reg-1',
-                        'operation_ref' => $refundRef,
-                        'root_operation_ref' => 'pay-atol-1',
-                        'receipt_kind' => 'refund',
-                        'amount_minor' => 122000,
-                        'currency' => 'RUB',
-                        'merchant_revision_ref' => 'rev:atol:1',
-                    ],
+            // Rust host_tasks::fiscal_effect supplies PSP references and no local invoice or operation.
+            putenv('EDUFY_FISCAL_MERCHANT_REVISION');
+            $this->bootMinimalFacades($httpFacadeFactory, $db, [
+                'edufy-billing-host.execution.directory' => $dir,
+                'edufy-billing-host.execution.checkout_merchant_revision' => 'rev:yk:1',
+            ]);
+            $documents = new DocumentsClient($renderTransport);
+            $projection = $db->table('bil_document_projections')->where('legal_document_ref', 'legal:pay-atol-1');
+            $rustSale = [
+                'task_id' => 'tsk_atol_sale',
+                'kind' => 'fiscalize',
+                'lease_token' => 'tok_a1',
+                'authority_epoch' => 1,
+                'causation_ref' => $acqId,
+                'payload' => [
+                    'provider' => 'yookassa',
+                    'external_payment_ref' => 'yk_atol_e2e_1',
+                    'payment_journal_seq' => '61',
+                    'operation' => 'charge',
+                    'receiptKind' => 'sale',
+                    'money' => ['minor' => '122000', 'currency' => 'RUB'],
                 ],
+            ];
+            $rustRefund = [
+                'task_id' => 'tsk_atol_refund_register',
+                'kind' => 'fiscalize',
+                'lease_token' => 'tok_a_ref_reg',
+                'authority_epoch' => 1,
+                'causation_ref' => 'observation:refund',
+                'payload' => [
+                    'provider' => 'yookassa',
+                    'external_payment_ref' => 'yk_ref_e2e_1',
+                    'payment_journal_seq' => '83',
+                    'operation' => 'refund',
+                    'receiptKind' => 'refund',
+                    'money' => ['minor' => '122000', 'currency' => 'RUB'],
+                ],
+            ];
+
+            // Invalid or ambiguous payment facts must leave the document and ATOL untouched.
+            $projection->update(['status' => 'rendered', 'source_seq' => 78]);
+            $unconfigured = $makeFiscalPoll([$rustSale], $documents);
+            self::assertSame(1, $unconfigured['failed']);
+            self::assertStringContainsString('Merchant revision reference', $unconfigured['tasks'][0]['error']);
+            putenv('EDUFY_FISCAL_MERCHANT_REVISION=rev:atol:1');
+            $invalid = [
+                ['external_payment_ref' => 'unknown'],
+                ['provider' => 'another-provider'],
+                ['receiptKind' => 'unknown'],
+                ['receiptKind' => 'refund'],
+                ['operation' => 'refund', 'receiptKind' => 'refund'],
+                ['operation' => 'authorize'],
+                ['money' => ['minor' => 122000, 'currency' => 'RUB']],
+                ['money' => ['minor' => '0122000', 'currency' => 'RUB']],
+                ['money' => ['minor' => '0', 'currency' => 'RUB']],
+                ['money' => ['minor' => '122001', 'currency' => 'RUB']],
+                ['money' => ['minor' => '122000', 'currency' => 'USD']],
+            ];
+            foreach ($invalid as $changes) {
+                $task = $rustSale;
+                $task['payload'] = $changes + $task['payload'];
+                $failure = $makeFiscalPoll([$task], $documents);
+                self::assertSame(1, $failure['failed'], json_encode($changes));
+                self::assertSame([], $failure['results']);
+            }
+
+            $duplicate = (array) $dispatchedRow;
+            $duplicate['acquisition_id'] = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'duplicate');
+            $duplicate['payment_ref'] = 'duplicate';
+            $db->table('bil_acquisitions')->insert($duplicate);
+            $ambiguous = $rustSale;
+            $ambiguous['causation_ref'] = 'observation:sale';
+            $failure = $makeFiscalPoll([$ambiguous], $documents);
+            self::assertSame(1, $failure['failed']);
+            self::assertStringContainsString('ambiguous', $failure['tasks'][0]['error']);
+            self::assertSame('rendered', (clone $projection)->value('status'));
+            self::assertSame([], $atolCalls);
+            self::assertSame([], $failure['results']);
+
+            // Exact causation disambiguates the sale. The refund must use the original invoice.
+            // Neither shadow payments nor other sellers can make the observation ambiguous.
+            foreach ([[$seller, 1], ['seller:edufy_platform', 0]] as [$owner, $shadow]) {
+                $other = (array) $dispatchedRefundRow;
+                $other['acquisition_id'] = BilliumRustPaymentFacade::acquisitionIdFor($owner, 'other-refund');
+                $other['payment_ref'] = 'other-refund';
+                $other['seller_ref'] = $owner;
+                $other['shadow_only'] = $shadow;
+                $db->table('bil_acquisitions')->insert($other);
+            }
+
+            // Recover a lost render acknowledgement independently for each registration.
+            $db->table('bil_acquisitions')->where('acquisition_id', $refundAcqId)->update(['invoice_ref' => null]);
+            foreach ([[$rustSale, '987654'], [$rustRefund, '654321']] as [$task, $documentNumber]) {
+                $projection->update(['status' => 'rendered', 'source_seq' => 78]);
+                $registration = $makeFiscalPoll([$task], $documents);
+                self::assertSame(1, $registration['completed'], json_encode($registration['tasks']));
+                self::assertSame('issued', (clone $projection)->value('status'));
+                $receipt = $registration['results'][$task['task_id']];
+                self::assertSame($task['task_id'], $receipt['external_id']);
+                self::assertSame($documentNumber, $receipt['fiscal_document_number']);
+            }
+
+            // Legacy refund lookup and rejection of an unexecuted acquisition.
+            $stats = $makeFiscalPoll([
                 [
                     'task_id' => 'tsk_atol_refund_lookup',
                     'kind' => 'fiscalize',
@@ -2537,13 +2643,11 @@ final class PullHostSpiWorkerTest extends TestCase
                 ],
             ]);
 
-            self::assertSame(3, $stats['completed'], json_encode($stats['tasks']));
+            self::assertSame(1, $stats['completed'], json_encode($stats['tasks']));
             self::assertSame(1, $stats['failed'], 'Invoiced acquisition with null execution_id must be rejected');
-            self::assertSame('failed', $stats['tasks'][3]['status']);
-            self::assertStringContainsString('Missing fiscal operation', (string) ($stats['tasks'][3]['error'] ?? ''));
-            self::assertSame('987654', $completed['tsk_atol_sale']['fiscal_document_number']);
-            self::assertSame('654321', $completed['tsk_atol_refund_register']['fiscal_document_number']);
-            self::assertSame('555777', $completed['tsk_atol_refund_lookup']['fiscal_document_number']);
+            self::assertSame('failed', $stats['tasks'][1]['status']);
+            self::assertStringContainsString('Missing fiscal operation', (string) ($stats['tasks'][1]['error'] ?? ''));
+            self::assertSame('555777', $stats['results']['tsk_atol_refund_lookup']['fiscal_document_number']);
             self::assertContains('POST https://testonline.atol.ru/possystem/v5/group_1/sell', $atolCalls);
             self::assertContains('POST https://testonline.atol.ru/possystem/v5/group_1/sell_refund', $atolCalls);
             self::assertContains('GET https://testonline.atol.ru/possystem/v5/group_1/report/atol-uuid-ref-1', $atolCalls);
@@ -2559,6 +2663,7 @@ final class PullHostSpiWorkerTest extends TestCase
             $prevDeclared === false ? putenv('EDUFY_WIRE_CREDENTIAL_NAMES') : putenv('EDUFY_WIRE_CREDENTIAL_NAMES='.$prevDeclared);
             $prevAtolSecret === false ? putenv('ATOL_TEST_CREDENTIAL') : putenv('ATOL_TEST_CREDENTIAL='.$prevAtolSecret);
             $prevYkSecret === false ? putenv('YK_TEST_CREDENTIAL') : putenv('YK_TEST_CREDENTIAL='.$prevYkSecret);
+            $prevFiscalRevision === false ? putenv('EDUFY_FISCAL_MERCHANT_REVISION') : putenv('EDUFY_FISCAL_MERCHANT_REVISION='.$prevFiscalRevision);
             array_map('unlink', glob($dir.'/*') ?: []);
             @rmdir($dir);
         }
@@ -2849,13 +2954,10 @@ final class PullHostSpiWorkerTest extends TestCase
         $runtime = $this->makeTenantRuntime(ContextState::missing());
         $txLevelsObserved = [];
         $authenticatedSellers = [];
-        $callerContext = null;
 
         $financialCaller = new CheckoutFinancialCaller(
             $runtime,
-            callerResolver: static function () use (&$callerContext): \Billium\Core\Data\Runtime\Caller {
-                return $callerContext->current();
-            },
+            callerResolver: self::deferredCaller($callerContext),
         );
 
         // Production-faithful CallerContext that reuses CheckoutFinancialCaller::prepared($frame)
@@ -2870,8 +2972,8 @@ final class PullHostSpiWorkerTest extends TestCase
                 private TenantRuntime $tenant,
                 private CheckoutFinancialCaller $checkout,
                 private SQLiteConnection $db,
-                private array &$txLevels,
-                private array &$sellers,
+                public array &$txLevels,
+                public array &$sellers,
             ) {}
 
             public function current(): \Billium\Core\Data\Runtime\Caller
@@ -3782,13 +3884,10 @@ final class PullHostSpiWorkerTest extends TestCase
         $runtime = $this->makeTenantRuntime(ContextState::missing());
         $txLevelsObserved = [];
         $authenticatedSellers = [];
-        $callerContext = null;
 
         $financialCaller = new CheckoutFinancialCaller(
             $runtime,
-            callerResolver: static function () use (&$callerContext): \Billium\Core\Data\Runtime\Caller {
-                return $callerContext->current();
-            },
+            callerResolver: self::deferredCaller($callerContext),
         );
         $callerContext = new class($runtime, $financialCaller, $db, $txLevelsObserved, $authenticatedSellers) implements CallerContext
         {
@@ -3800,8 +3899,8 @@ final class PullHostSpiWorkerTest extends TestCase
                 private TenantRuntime $tenant,
                 private CheckoutFinancialCaller $checkout,
                 private SQLiteConnection $db,
-                private array &$txLevels,
-                private array &$sellers,
+                public array &$txLevels,
+                public array &$sellers,
             ) {}
 
             public function current(): \Billium\Core\Data\Runtime\Caller
@@ -3878,9 +3977,6 @@ final class PullHostSpiWorkerTest extends TestCase
 
             public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->inner->historical($scope, $operationRef); }
             public function capabilities(string $snapshotRef): CapabilitySnapshot { return $this->inner->capabilities($snapshotRef); }
-            public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->inner->byRevision($scope, $revisionRef); }
-            public function active(ExecutionScope $scope, string $driverId): MerchantRevision { return $this->inner->active($scope, $driverId); }
-            public function recordRevision(TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void { $this->inner->recordRevision($ctx, $revision, $capabilities); }
         };
 
         $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x53", 32));
@@ -4523,9 +4619,9 @@ final class PullHostSpiWorkerTest extends TestCase
                     /** @var array<string, mixed> */
                     private array $staleRowV3,
                     /** @var ?array<string, mixed> */
-                    private ?array &$freshOutcome,
+                    public ?array &$freshOutcome,
                     /** @var ?array<string, mixed> */
-                    private ?array &$staleOutcome,
+                    public ?array &$staleOutcome,
                 ) {}
 
                 public function ticket(DispatchRequest $request): DispatchTicket
@@ -5610,6 +5706,13 @@ final class PullHostSpiWorkerTest extends TestCase
         };
     }
 
+    private static function deferredCaller(?CallerContext &$context): Closure
+    {
+        return static function () use (&$context): \Billium\Core\Data\Runtime\Caller {
+            return ($context ?? throw new \LogicException('Caller context is not ready.'))->current();
+        };
+    }
+
     private function makeTenantRuntime(ContextState $initial): TenantRuntime
     {
         return new class($initial) implements TenantRuntime
@@ -5639,7 +5742,7 @@ final class PullHostSpiWorkerTest extends TestCase
                     ));
                 $this->stack[] = $state;
 
-                return new FrameToken(count($this->stack));
+                return new FrameToken();
             }
 
             public function run(Selection $selection, Purpose $purpose, Closure $callback): mixed
@@ -5664,13 +5767,8 @@ final class PullHostSpiWorkerTest extends TestCase
     /** @param array<string, mixed> $extraConfig */
     private function bootMinimalFacades(Factory $httpFactory, SQLiteConnection $db, array $extraConfig = []): void
     {
-        $app = new class extends Container
-        {
-            public function environment(string ...$environments): bool
-            {
-                return in_array('testing', $environments, true);
-            }
-        };
+        $app = new \Illuminate\Foundation\Application();
+        $app->instance('env', 'testing');
         $app->instance('http', $httpFactory);
         $app->instance('config', new class($extraConfig)
         {
