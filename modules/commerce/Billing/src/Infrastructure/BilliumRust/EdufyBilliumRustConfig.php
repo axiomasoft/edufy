@@ -12,7 +12,8 @@ use SensitiveParameter;
  * Isolated configuration for the Billium-Rust bridge (`config('billium_rust')`).
  *
  * Kept strictly separate from legacy PHP Billium (`config('billium')`) so both engines
- * can coexist during shadow comparison and cutover rehearsals.
+ * can coexist during shadow comparison and cutover rehearsals without ever leaking
+ * legacy outgoing-payment permissions into Rust shadow execution.
  */
 final readonly class EdufyBilliumRustConfig
 {
@@ -50,14 +51,19 @@ final readonly class EdufyBilliumRustConfig
         public array $sellerEpochs = [],
         public ?Closure $epochResolver = null,
         public bool $outgoingEnabled = false,
+        public bool $shadowOnly = false,
         public string $defaultProvider = 'yookassa',
+        public string $defaultPaymentMethod = 'bank_card',
+        public string $returnUrl = '',
         public string $connection = 'commerce',
         public array $spiKinds = ['dispatch_payment', 'render_document', 'fiscalize'],
         public int $spiMaxTasks = 16,
         public int $spiLeaseTtlSeconds = 30,
+        public int $spiLeaseRenewMarginSeconds = 10,
         public int $spiSleepMs = 250,
         public int $reconcileStaleAfterSeconds = 30,
         public int $reconcileBatchLimit = 50,
+        #[SensitiveParameter] public ?string $filesActorCredential = null,
     ) {
         if (!in_array($this->engine, self::ALLOWED_ENGINES, true)) {
             throw new InvalidArgumentException("Unsupported BILLING_ENGINE '{$this->engine}'.");
@@ -68,6 +74,59 @@ final readonly class EdufyBilliumRustConfig
         if ($this->spiMaxTasks < 1 || $this->spiLeaseTtlSeconds < 1) {
             throw new InvalidArgumentException('Billium-Rust SPI lease parameters must be positive.');
         }
+        if ($this->spiLeaseRenewMarginSeconds < 0) {
+            throw new InvalidArgumentException('Billium-Rust SPI lease renew margin must be non-negative.');
+        }
+    }
+
+    /**
+     * Real PSP outgoing payment dispatch requires ALL of:
+     *   1. `engine === 'rust'` (never `php`, never `rust_shadow`),
+     *   2. `outgoingEnabled === true` (explicitly enabled via BILLIUM_RUST_OUTGOING_ENABLED),
+     *   3. `shadowOnly === false`.
+     */
+    public function canDispatchOutgoingPayments(): bool
+    {
+        return $this->engine === self::ENGINE_RUST
+            && $this->outgoingEnabled
+            && !$this->shadowOnly;
+    }
+
+    /** Return a shadow-locked copy that can never authorize real outgoing dispatch. */
+    public function asShadowOnly(): self
+    {
+        return new self(
+            engine: $this->engine,
+            origin: $this->origin,
+            tenant: $this->tenant,
+            installationRef: $this->installationRef,
+            environment: $this->environment,
+            clientKid: $this->clientKid,
+            clientSeed: $this->clientSeed,
+            serverKid: $this->serverKid,
+            serverPublicKey: $this->serverPublicKey,
+            caPem: $this->caPem,
+            clientCertPem: $this->clientCertPem,
+            clientKeyPem: $this->clientKeyPem,
+            defaultSellerRef: $this->defaultSellerRef,
+            defaultAuthorityEpoch: $this->defaultAuthorityEpoch,
+            sellerEpochs: $this->sellerEpochs,
+            epochResolver: $this->epochResolver,
+            outgoingEnabled: false,
+            shadowOnly: true,
+            defaultProvider: $this->defaultProvider,
+            defaultPaymentMethod: $this->defaultPaymentMethod,
+            returnUrl: $this->returnUrl,
+            connection: $this->connection,
+            spiKinds: $this->spiKinds,
+            spiMaxTasks: $this->spiMaxTasks,
+            spiLeaseTtlSeconds: $this->spiLeaseTtlSeconds,
+            spiLeaseRenewMarginSeconds: $this->spiLeaseRenewMarginSeconds,
+            spiSleepMs: $this->spiSleepMs,
+            reconcileStaleAfterSeconds: $this->reconcileStaleAfterSeconds,
+            reconcileBatchLimit: $this->reconcileBatchLimit,
+            filesActorCredential: $this->filesActorCredential,
+        );
     }
 
     /** @return array<string, mixed> */
@@ -76,10 +135,11 @@ final readonly class EdufyBilliumRustConfig
         $rawEngine = getenv('BILLING_ENGINE');
         $engine = is_string($rawEngine) && $rawEngine !== '' ? $rawEngine : self::ENGINE_PHP;
 
+        // Strictly isolated from legacy BILLIUM_EXECUTION_OUTGOING_ENABLED (M3):
+        // real Rust outgoing payments require explicit BILLIUM_RUST_OUTGOING_ENABLED=true AND engine=rust.
         $outgoing = getenv('BILLIUM_RUST_OUTGOING_ENABLED');
-        if ($outgoing === false || $outgoing === '') {
-            $outgoing = getenv('BILLIUM_EXECUTION_OUTGOING_ENABLED');
-        }
+        $outgoingEnabled = $engine === self::ENGINE_RUST
+            && filter_var($outgoing, FILTER_VALIDATE_BOOLEAN);
 
         return [
             'engine' => $engine,
@@ -97,13 +157,18 @@ final readonly class EdufyBilliumRustConfig
             'default_seller_ref' => (string) (getenv('BILLIUM_RUST_DEFAULT_SELLER_REF') ?: 'seller:platform:central'),
             'default_authority_epoch' => max(1, (int) (getenv('BILLIUM_RUST_DEFAULT_AUTHORITY_EPOCH') ?: 1)),
             'seller_epochs' => [],
-            'outgoing_enabled' => filter_var($outgoing, FILTER_VALIDATE_BOOLEAN),
+            'outgoing_enabled' => $outgoingEnabled,
+            'shadow_only' => $engine === self::ENGINE_RUST_SHADOW,
             'default_provider' => (string) (getenv('BILLIUM_RUST_DEFAULT_PROVIDER') ?: 'yookassa'),
+            'default_payment_method' => (string) (getenv('BILLIUM_RUST_DEFAULT_PAYMENT_METHOD') ?: 'bank_card'),
+            'return_url' => (string) (getenv('BILLIUM_RUST_RETURN_URL') ?: ''),
             'connection' => (string) (getenv('BILLIUM_DB_CONNECTION') ?: 'commerce'),
+            'files_actor_credential' => self::nullableEnv('COMMERCE_FILES_ACTOR_CREDENTIAL'),
             'spi' => [
                 'kinds' => ['dispatch_payment', 'render_document', 'fiscalize'],
                 'max_tasks' => 16,
                 'lease_ttl_seconds' => 30,
+                'lease_renew_margin_seconds' => 10,
                 'sleep_ms' => 250,
             ],
             'reconciler' => [
@@ -126,9 +191,14 @@ final readonly class EdufyBilliumRustConfig
             }
         }
         $resolver = $raw['resolve_epoch'] ?? null;
+        $engine = (string) ($raw['engine'] ?? self::ENGINE_PHP);
+        $shadowOnly = (bool) ($raw['shadow_only'] ?? ($engine === self::ENGINE_RUST_SHADOW));
+        $outgoingEnabled = $engine === self::ENGINE_RUST
+            && !$shadowOnly
+            && (bool) ($raw['outgoing_enabled'] ?? false);
 
         return new self(
-            engine: (string) ($raw['engine'] ?? self::ENGINE_PHP),
+            engine: $engine,
             origin: (string) ($raw['origin'] ?? 'http://127.0.0.1:8080'),
             tenant: (string) ($raw['tenant'] ?? 'edufy'),
             installationRef: (string) ($raw['installation_ref'] ?? self::configValue('billium.installation_ref', 'edufy-prod')),
@@ -144,15 +214,20 @@ final readonly class EdufyBilliumRustConfig
             defaultAuthorityEpoch: (int) ($raw['default_authority_epoch'] ?? 1),
             sellerEpochs: $sellerEpochs,
             epochResolver: $resolver instanceof Closure ? $resolver : null,
-            outgoingEnabled: (bool) ($raw['outgoing_enabled'] ?? false),
+            outgoingEnabled: $outgoingEnabled,
+            shadowOnly: $shadowOnly,
             defaultProvider: (string) ($raw['default_provider'] ?? 'yookassa'),
+            defaultPaymentMethod: (string) ($raw['default_payment_method'] ?? 'bank_card'),
+            returnUrl: (string) ($raw['return_url'] ?? ''),
             connection: (string) ($raw['connection'] ?? self::configValue('billium.connection', 'commerce')),
             spiKinds: array_values(array_map('strval', (array) ($spi['kinds'] ?? ['dispatch_payment', 'render_document', 'fiscalize']))),
             spiMaxTasks: (int) ($spi['max_tasks'] ?? 16),
             spiLeaseTtlSeconds: (int) ($spi['lease_ttl_seconds'] ?? 30),
+            spiLeaseRenewMarginSeconds: (int) ($spi['lease_renew_margin_seconds'] ?? 10),
             spiSleepMs: (int) ($spi['sleep_ms'] ?? 250),
             reconcileStaleAfterSeconds: (int) ($reconciler['stale_after_seconds'] ?? 30),
             reconcileBatchLimit: (int) ($reconciler['batch_limit'] ?? 50),
+            filesActorCredential: self::nullableString($raw['files_actor_credential'] ?? null),
         );
     }
 

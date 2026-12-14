@@ -21,22 +21,29 @@ return new class extends Migration
             );
 
             CREATE TABLE IF NOT EXISTS commerce.bil_acquisitions (
-                acquisition_id    UUID PRIMARY KEY,
-                seller_ref        TEXT NOT NULL,
-                authority_epoch   BIGINT NOT NULL CHECK (authority_epoch >= 1),
-                order_ref         TEXT NOT NULL,
-                payment_ref       TEXT NOT NULL UNIQUE,
-                state             TEXT NOT NULL CHECK (state IN (
-                                      'requested', 'invoiced', 'intent_declared', 'admitted',
-                                      'dispatched', 'unknown', 'succeeded', 'failed', 'compensated'
-                                  )),
-                version           BIGINT NOT NULL DEFAULT 1,
-                min_required_seq  BIGINT NOT NULL DEFAULT 0 CHECK (min_required_seq >= 0),
-                invoice_ref       TEXT,
-                execution_id      TEXT,
-                confirmation_url  TEXT,
-                created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-                updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+                acquisition_id       UUID PRIMARY KEY,
+                seller_ref           TEXT NOT NULL,
+                authority_epoch      BIGINT NOT NULL CHECK (authority_epoch >= 1),
+                acquisition_kind     TEXT NOT NULL DEFAULT 'acquiring' CHECK (acquisition_kind IN (
+                                         'acquiring', 'b2b_invoice', 'refund'
+                                     )),
+                shadow_only          BOOLEAN NOT NULL DEFAULT false,
+                order_ref            TEXT NOT NULL,
+                payment_ref          TEXT NOT NULL,
+                state                TEXT NOT NULL CHECK (state IN (
+                                         'requested', 'invoiced', 'intent_declared', 'admitted',
+                                         'dispatched', 'unknown', 'succeeded', 'failed', 'compensated'
+                                     )),
+                version              BIGINT NOT NULL DEFAULT 1,
+                min_required_seq     BIGINT NOT NULL DEFAULT 0 CHECK (min_required_seq >= 0),
+                invoice_ref          TEXT,
+                execution_id         TEXT,
+                external_payment_ref TEXT,
+                confirmation_url     TEXT,
+                replay_payload       JSONB NOT NULL DEFAULT '{}'::jsonb,
+                created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+                UNIQUE (seller_ref, payment_ref)
             );
 
             CREATE TABLE IF NOT EXISTS commerce.bil_document_projections (

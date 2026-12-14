@@ -208,7 +208,14 @@ final class BillingServiceProvider extends ServiceProvider
                 EdufyBilliumRustConfig::ENGINE_RUST => $app->make(BilliumRustPaymentFacade::class),
                 EdufyBilliumRustConfig::ENGINE_RUST_SHADOW => new readonly class(
                     $app->make(Infrastructure\Contracts\BilliumPaymentAdapter::class),
-                    $app->make(BilliumRustPaymentFacade::class),
+                    new BilliumRustPaymentFacade(
+                        $app->make(\Billium\Laravel\ReceivablesClient::class),
+                        $app->make(\Billium\Laravel\ExecutionTaskClient::class),
+                        $app->make(\Billium\Laravel\ReceiptRecoveryClient::class),
+                        $app->make(EdufyBilliumRustConfig::class)->asShadowOnly(),
+                        $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
+                        $app->make(\Billium\Laravel\EventFeedClient::class),
+                    ),
                 ) implements Contracts\Payments\BillingPaymentPort {
                     public function __construct(
                         private Infrastructure\Contracts\BilliumPaymentAdapter $primary,
@@ -569,6 +576,7 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->alias(EdufyDispatchEgress::class, DispatchEgress::class);
         $this->app->scoped(EdufyMerchantCredentials::class, static fn () => new EdufyMerchantCredentials(self::mountedExecutionKey('evidence')));
         $this->app->alias(EdufyMerchantCredentials::class, MerchantCredentials::class);
+        $this->app->scoped(AtolFiscalDriver::class);
         $this->app->when(AtolFiscalDriver::class)->needs('$callbackKey')->give(static fn () => self::mountedExecutionKey('atol-callback'));
         $this->app->scoped(ProviderAbsenceVerifier::class, $bindings['absence_verifiers']['yookassa']);
         $this->app->scoped(PaymentDrivers::class, static fn () => new readonly class($bindings['payment_drivers']) implements PaymentDrivers
@@ -667,8 +675,10 @@ final class BillingServiceProvider extends ServiceProvider
         $this->app->scoped(BilliumRustPaymentFacade::class, static fn ($app): BilliumRustPaymentFacade => new BilliumRustPaymentFacade(
             $app->make(\Billium\Laravel\ReceivablesClient::class),
             $app->make(\Billium\Laravel\ExecutionTaskClient::class),
+            $app->make(\Billium\Laravel\ReceiptRecoveryClient::class),
             $app->make(EdufyBilliumRustConfig::class),
             $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
+            $app->make(\Billium\Laravel\EventFeedClient::class),
         ));
 
         $this->app->scoped(AcquisitionSagaReconciler::class, static fn ($app): AcquisitionSagaReconciler => new AcquisitionSagaReconciler(
@@ -679,14 +689,20 @@ final class BillingServiceProvider extends ServiceProvider
         ));
 
         $this->app->scoped(PullHostSpiWorker::class, static fn ($app): PullHostSpiWorker => new PullHostSpiWorker(
-            $app->make(\Billium\Laravel\ExecutionTaskClient::class),
-            $app->make(EdufyBilliumRustConfig::class),
-            $app->bound(EdufyDispatchEgress::class) ? $app->make(EdufyDispatchEgress::class) : null,
-            $app->bound(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
-                ? $app->make(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
-                : null,
-            $app->bound(HttpDocumentVaultClient::class) ? $app->make(HttpDocumentVaultClient::class) : null,
-            $app->bound(AtolFiscalDriver::class) ? $app->make(AtolFiscalDriver::class) : null,
+            execution: $app->make(\Billium\Laravel\ExecutionTaskClient::class),
+            config: $app->make(EdufyBilliumRustConfig::class),
+            egress: $app->bound(EdufyDispatchEgress::class) ? $app->make(EdufyDispatchEgress::class) : null,
+            renderer: $app->bound(DocumentRenderer::class)
+                ? $app->make(DocumentRenderer::class)
+                : ($app->bound(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
+                    ? $app->make(Infrastructure\Billium\Documents\EdufyDocumentRenderer::class)
+                    : null),
+            vault: $app->bound(HttpDocumentVaultClient::class) ? $app->make(HttpDocumentVaultClient::class) : null,
+            fiscalDriver: $app->bound(AtolFiscalDriver::class)
+                ? $app->make(AtolFiscalDriver::class)
+                : ($app->bound(FiscalDrivers::class) ? $app->make(FiscalDrivers::class)->resolve('atol', 'atol.v5') : null),
+            credentials: $app->bound(EdufyMerchantCredentials::class) ? $app->make(EdufyMerchantCredentials::class) : null,
+            merchants: $app->bound(MerchantRegistry::class) ? $app->make(MerchantRegistry::class) : null,
         ));
     }
 

@@ -61,12 +61,13 @@ final class BilliumSpiWorkerCommand extends Command
                 $stats = $worker->pollOnce($sellerRef, maxTasks: $maxTasks, leaseTtlSeconds: $leaseTtl);
                 $totalLeased += $stats['leased'];
                 $this->line(sprintf(
-                    '[%s] spi: leased=%d completed=%d blocked_outgoing=%d parked_stale_epoch=%d failed=%d',
+                    '[%s] spi: leased=%d completed=%d blocked_outgoing=%d parked_stale_epoch=%d lease_lost=%d failed=%d',
                     $sellerRef,
                     $stats['leased'],
                     $stats['completed'],
                     $stats['blocked_outgoing'],
                     $stats['parked_stale_epoch'],
+                    $stats['lease_lost'],
                     $stats['failed'],
                 ));
             }
