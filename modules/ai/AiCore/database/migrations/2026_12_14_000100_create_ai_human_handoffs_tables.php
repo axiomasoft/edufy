@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -9,6 +10,8 @@ return new class extends Migration
 {
     public function up(): void
     {
+        OwnerAdmission::require('ai.migrations.execute');
+
         DB::unprepared(<<<'SQL'
 CREATE TABLE IF NOT EXISTS ai.ai_human_handoffs (
     tenant_scope            TEXT NOT NULL,  -- 'school:<uuid>' or 'private:<owner_uuid>' (NEVER nullable!)
@@ -60,7 +63,8 @@ CREATE TABLE IF NOT EXISTS ai.ai_human_handoff_events (
         REFERENCES ai.ai_human_handoffs (tenant_scope, handoff_key) ON DELETE RESTRICT
 );
 
-CREATE FUNCTION ai.reject_handoff_event_mutation() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION ai.reject_handoff_event_mutation() RETURNS trigger LANGUAGE plpgsql
+    SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
     RAISE EXCEPTION 'ai_human_handoff_events is append-only';
 END;
@@ -84,7 +88,8 @@ SET escalation_deadline_at = detected_at + (sla_seconds * interval '1 second')
 WHERE escalation_deadline_at IS NULL;
 ALTER TABLE ai.ai_crisis_events ALTER COLUMN escalation_deadline_at SET NOT NULL;
 
-CREATE FUNCTION ai.snapshot_crisis_deadline() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE FUNCTION ai.snapshot_crisis_deadline() RETURNS trigger LANGUAGE plpgsql
+    SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
     NEW.detected_at := now();
     NEW.escalation_deadline_at := NEW.detected_at + (NEW.sla_seconds * interval '1 second');
@@ -96,12 +101,14 @@ CREATE TRIGGER crisis_detection_clock BEFORE INSERT ON ai.ai_crisis_events
     FOR EACH ROW EXECUTE FUNCTION ai.snapshot_crisis_deadline();
 
 CREATE INDEX ai_crisis_pending_deadline ON ai.ai_crisis_events (escalation_deadline_at)
-    WHERE receipt_received_at IS NULL AND notification_receipt_event_id IS NULL AND fallback_escalated_at IS NULL;
+    WHERE receipt_received_at IS NULL AND fallback_escalated_at IS NULL;
 SQL);
     }
 
     public function down(): void
     {
+        OwnerAdmission::require('ai.migrations.execute');
+
         DB::unprepared(<<<'SQL'
 DROP TRIGGER crisis_detection_clock ON ai.ai_crisis_events;
 DROP FUNCTION ai.snapshot_crisis_deadline();

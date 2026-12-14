@@ -216,6 +216,7 @@ use Illuminate\Queue\QueueManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use LogicException;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -358,12 +359,7 @@ final class AiCoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerCrisisTransport();
-        AiCrisisEvent::creating(function (AiCrisisEvent $signal): void {
-            $context = $this->app->make(TenantContext::class);
-            $tenant = $context->isPlatform() ? null : $context->key();
-            $schoolId = $signal->notification_school_id ?? ($tenant?->type === 'school' ? $tenant->id : null);
-            $this->app->make(CrisisSlaMetrics::class)->snapshot($signal, $schoolId);
-        });
+        $this->registerCrisisSlaSnapshot();
 
         // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
         $exemptions = $this->app->make(TenantSqlOwnerExemptions::class);
@@ -487,6 +483,29 @@ final class AiCoreServiceProvider extends ServiceProvider
                 AiPrimaryCollection::class,
             ],
         );
+    }
+
+    private function registerCrisisSlaSnapshot(): void
+    {
+        AiCrisisEvent::creating(function (AiCrisisEvent $signal): void {
+            $seconds = $signal->getAttribute('sla_seconds');
+            if (is_int($seconds) && $seconds > 0) {
+                return;
+            }
+
+            $schoolId = $signal->notification_school_id;
+            if ($schoolId === null) {
+                $context = $this->app->make(TenantContext::class);
+                try {
+                    $tenant = $context->isPlatform() ? null : $context->key();
+                } catch (LogicException) {
+                    // Private signals may be created without an active tenant.
+                    $tenant = null;
+                }
+                $schoolId = $tenant?->type === 'school' ? $tenant->id : null;
+            }
+            $this->app->make(CrisisSlaMetrics::class)->snapshot($signal, $schoolId);
+        });
     }
 
     private function registerCrisisTransport(): void

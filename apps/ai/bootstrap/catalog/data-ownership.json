@@ -939,7 +939,7 @@
         },
         {
           "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
-          "sha256": "31b45dab5637cd94ea78cbad3a61915a6a7a46cb68b2120990bdfff115601cb6"
+          "sha256": "bb7914e746ac125700a2c17a33387f4ef9527f04c90e235bbf4fae0087cefff6"
         }
       ],
       "models": [
@@ -1066,8 +1066,8 @@
       },
       "source": {
         "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
-        "line": 48,
-        "sha256": "31b45dab5637cd94ea78cbad3a61915a6a7a46cb68b2120990bdfff115601cb6"
+        "line": 51,
+        "sha256": "bb7914e746ac125700a2c17a33387f4ef9527f04c90e235bbf4fae0087cefff6"
       },
       "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
       "status": "source_declared",
@@ -1088,8 +1088,8 @@
       },
       "source": {
         "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
-        "line": 13,
-        "sha256": "31b45dab5637cd94ea78cbad3a61915a6a7a46cb68b2120990bdfff115601cb6"
+        "line": 16,
+        "sha256": "bb7914e746ac125700a2c17a33387f4ef9527f04c90e235bbf4fae0087cefff6"
       },
       "ownership_basis": "owning module migration and canonical module/service declarations; not inferred from a prefix",
       "status": "source_declared",

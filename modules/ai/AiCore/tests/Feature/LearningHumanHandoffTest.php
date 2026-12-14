@@ -26,7 +26,7 @@ it('binds fail-closed Unavailable human handoff adapters by default in AiCoreSer
         'student_id' => 'u1',
         'session_id' => 's1',
         'context_kind' => 'school',
-        'school_id' => 'sch-1',
+        'school_id' => (string) Str::uuid7(),
         'recipient_id' => 't1',
         'goal' => 'Цель',
         'progress' => 'Прогресс',
@@ -97,20 +97,21 @@ it('dispatches confirmed educational handoff while keeping PG16 AiSession active
             actorId: $studentId,
             handoffKey: 'hk-pg16-1',
             expectedConfirmationDigest: $prepared['confirmation_digest'],
+            tenantScope: $prepared['tenant_scope'],
         );
 
         expect($unknown['state'])->toBe('delivery_unknown')
             ->and($session->refresh()->status)->toBe(AiSessionStatus::Active)
             ->and($witness->handoffSubmits)->toBe(1);
 
-        $reconciled = $service->reconcileHandoffStatus('hk-pg16-1');
+        $reconciled = $service->reconcileHandoffStatus('hk-pg16-1', $prepared['tenant_scope']);
         expect($reconciled['state'])->toBe('receiver_persisted')
             ->and($reconciled['receipt_id'])->toBe('rcpt-hk-pg16-1')
             ->and($witness->handoffSubmits)->toBe(1)
             ->and($session->refresh()->status)->toBe(AiSessionStatus::Active);
 
         // Withdraw dispatched handoff on consent/source revoke while session stays open.
-        $withdrawn = $service->withdrawDispatchedHandoff('hk-pg16-1', 'source_withdrawn');
+        $withdrawn = $service->withdrawDispatchedHandoff('hk-pg16-1', 'source_withdrawn', $prepared['tenant_scope'], $studentId);
         expect($withdrawn['state'])->toBe('withdrawn')
             ->and($session->refresh()->status)->toBe(AiSessionStatus::Active);
     });

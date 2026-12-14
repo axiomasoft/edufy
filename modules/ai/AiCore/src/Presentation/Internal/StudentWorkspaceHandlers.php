@@ -342,7 +342,7 @@ final readonly class StudentWorkspaceHandlers
             'handoff_key' => $request->operationId, 'session_id' => $session->id, 'student_id' => $actor, 'actor_id' => $actor,
             'school_id' => $session->school_id, 'recipient_id' => $recipient, 'problem' => $request->payload['reason'] ?? '',
         ]);
-        $outcome = $handoff->confirmAndDispatchHandoff($actor, $request->operationId, $draft['confirmation_digest']);
+        $outcome = $handoff->confirmAndDispatchHandoff($actor, $request->operationId, $draft['confirmation_digest'], $draft['tenant_scope']);
 
         return $this->handoffProjection($session->id, $request->operationId, $outcome['state']);
     }

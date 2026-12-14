@@ -17,11 +17,13 @@ use DateTimeImmutable;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantContextResolver;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Database\ConnectionResolver;
 use Illuminate\Database\SQLiteConnection;
+use Illuminate\Events\Dispatcher;
 use Illuminate\Foundation\Application;
 use Illuminate\Queue\QueueServiceProvider;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +59,42 @@ final class CrisisSingleClockAndTransportF4Test extends TestCase
     protected function tearDown(): void
     {
         Container::setInstance($this->previous);
+    }
+
+    public function test_creating_snapshots_unscoped_and_school_signals_and_preserves_explicit_sla(): void
+    {
+        $app = Container::getInstance();
+        self::assertInstanceOf(Application::class, $app);
+        $school = (string) Str::uuid7();
+        $settings = $this->createMock(SettingsPort::class);
+        $settings->expects(self::exactly(2))->method('resolve')
+            ->with('ai.crisis_escalation_sla_minutes', ['school' => $school])->willReturn(7);
+        $app->instance(CrisisSlaMetrics::class, new CrisisSlaMetrics($settings));
+        $context = new TenantContextResolver;
+        $app->instance(TenantContext::class, $context);
+        $provider = new AiCoreServiceProvider($app);
+        $previous = AiCrisisEvent::getEventDispatcher();
+        $events = new Dispatcher($app);
+        AiCrisisEvent::setEventDispatcher($events);
+        try {
+            (new ReflectionMethod($provider, 'registerCrisisSlaSnapshot'))->invoke($provider);
+            $snapshot = static function (array $attributes) use ($events): int {
+                $signal = new AiCrisisEvent($attributes);
+                $events->until('eloquent.creating: '.AiCrisisEvent::class, $signal);
+
+                return $signal->getAttribute('sla_seconds');
+            };
+            self::assertSame(300, $snapshot([]));
+            self::assertSame(420, $snapshot(['notification_school_id' => $school]));
+            self::assertSame(90, $snapshot(['notification_school_id' => $school, 'sla_seconds' => 90]));
+            self::assertSame(420, $context->runFor(new TenantKey('school', $school), fn () => $snapshot([])));
+            self::assertSame(300, $context->runFor(TenantKey::platform(), fn () => $snapshot([])));
+        } finally {
+            AiCrisisEvent::unsetEventDispatcher();
+            if ($previous !== null) {
+                AiCrisisEvent::setEventDispatcher($previous);
+            }
+        }
     }
 
     public function test_snapshot_uses_the_creation_setting_and_exact_seconds(): void

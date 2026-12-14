@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AiCore\Application\Observations\LearningHumanHandoff;
+use AiCore\Contracts\Observations\HumanHandoffRepositoryPort;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailableHumanHandoffReceiver;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -14,7 +15,9 @@ it('fails closed on default UnavailableHumanHandoffReceiver adapter', function (
 
 it('prepares deterministic 5-field handoff without LLM or full transcript, binds confirmation digest, and reconciles unknown delivery without duplicate send', function (): void {
     $witness = new SyntheticP04DomainWitnesses;
-    $handoff = new LearningHumanHandoff($witness, $witness, $witness);
+    /** @var HumanHandoffRepositoryPort&Mockery\MockInterface $repository */
+    $repository = Mockery::mock(HumanHandoffRepositoryPort::class);
+    $handoff = new LearningHumanHandoff($witness, $witness, $witness, $repository);
 
     $studentId = '0195f000-0000-7000-8000-000000000001';
     $schoolId = '0195f000-0000-7000-8000-000000000010';
@@ -32,6 +35,7 @@ it('prepares deterministic 5-field handoff without LLM or full transcript, binds
         'raw_transcript' => 'full chat history',
     ]))->toThrow(DomainException::class, 'HANDOFF_FORBIDS_FULL_TRANSCRIPT_OR_CREDENTIALS');
 
+    $repository->shouldReceive('prepare')->once()->with(Mockery::capture($stored), $studentId);
     $prepared = $handoff->prepareHandoff([
         'handoff_key' => 'hk-1',
         'actor_id' => $studentId,
@@ -49,18 +53,25 @@ it('prepares deterministic 5-field handoff without LLM or full transcript, binds
         'sources' => [['source_kind' => 'message', 'source_id' => 'msg-1']],
     ]);
 
-    expect($prepared['state'])->toBe('prepared')
+    expect($stored)->toBe($prepared)
+        ->and($prepared['state'])->toBe('prepared')
+        ->and($prepared['tenant_scope'])->toBe('school:'.$schoolId)
         ->and($prepared['llm_invoked'])->toBeFalse()
         ->and($prepared['billing_captured'])->toBeFalse()
         ->and(array_keys($prepared['summary']))->toBe(['goal', 'progress', 'problem', 'materials', 'next_step']);
 
+    $scope = $prepared['tenant_scope'];
+    $repository->shouldReceive('find')->twice()->with($scope, 'hk-1')->andReturn($stored);
+
     // Changing recipient or purpose at confirmation time fails closed.
-    expect(fn () => $handoff->confirmAndDispatchHandoff($studentId, 'hk-1', $prepared['confirmation_digest'], [
+    expect(fn () => $handoff->confirmAndDispatchHandoff($studentId, 'hk-1', $prepared['confirmation_digest'], $scope, [
         'recipient_id' => 'other-teacher',
     ]))->toThrow(DomainException::class, 'HANDOFF_RECIPIENT_CHANGED_AFTER_PREPARE');
 
     // Cancellation before dispatch guarantees zero receiver submissions.
-    $cancelled = $handoff->cancelPreparedHandoff($studentId, 'hk-1');
+    $repository->shouldReceive('transition')->once()->with($scope, 'hk-1', 'prepared', 'cancelled', $studentId)
+        ->andReturn(['state' => 'cancelled']);
+    $cancelled = $handoff->cancelPreparedHandoff($studentId, 'hk-1', $scope);
     expect($cancelled['state'])->toBe('cancelled')
         ->and($witness->handoffSubmits)->toBe(0);
 });
