@@ -690,6 +690,8 @@ final class BillingServiceProvider extends ServiceProvider
             $app->make(\Billium\Laravel\ExecutionTaskClient::class),
             $app->make(\Billium\Laravel\ReceiptRecoveryClient::class),
             $app->make(EdufyBilliumRustConfig::class),
+            credentials: $app->bound(EdufyMerchantCredentials::class) ? $app->make(EdufyMerchantCredentials::class) : null,
+            absenceVerifier: $app->bound(ProviderAbsenceVerifier::class) ? $app->make(ProviderAbsenceVerifier::class) : null,
         ));
 
         $this->app->scoped(PullHostSpiWorker::class, static function ($app): PullHostSpiWorker {

@@ -80,6 +80,7 @@ use Billium\Execution\Enums\QualificationMode;
 use Billium\Execution\Enums\ReservationState;
 use Billium\Execution\Enums\WorkState;
 use Billium\Execution\Internal\Authority\AuthorityClaims;
+use Billium\Execution\Internal\Storage\ExecutionCodec;
 use Billium\Laravel\DocumentsClient;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\ProblemException;
@@ -666,8 +667,20 @@ final readonly class PullHostSpiWorker
         }
         $completionTaskId = $completion['task_id']
             ?? (is_array($completion['receipt'] ?? null) ? ($completion['receipt']['task_id'] ?? null) : null);
-        if ($completionState !== 'completed'
-            || (is_string($completionTaskId) && $completionTaskId !== '' && $completionTaskId !== $taskId)
+        $completionSeq = BilliumRustPaymentFacade::extractJournalSeq($completion);
+        $confirmed = $completionState === 'completed' && $completionTaskId === $taskId;
+        if ($kind === 'dispatch_payment') {
+            // Rust returns payment_fact(), whose original fact can predate a corroborating completion.
+            $fact = $completion['payment_journal_seq'] ?? null;
+            $corroborated = $completion['corroborated'] ?? null;
+            $confirmed = is_bool($corroborated)
+                && is_string($fact) && (string) (int) $fact === $fact && (int) $fact > 0
+                && ($corroborated ? (int) $fact < $completionSeq : (int) $fact === $completionSeq)
+                && (!array_key_exists('state', $completion) || $completionState === 'completed')
+                && (!array_key_exists('task_id', $completion) || $completionTaskId === $taskId);
+        }
+        if (!$confirmed || ($completion['seller_ref'] ?? null) !== $sellerRef
+            || $completionSeq < 1 || ($completion['journal_seq'] ?? null) !== (string) $completionSeq
         ) {
             return [
                 'task_id' => $taskId,
@@ -681,8 +694,7 @@ final readonly class PullHostSpiWorker
         // M2 & M4b.1: Advance monotonic `min_required_seq` after dispatch completion, and promote rendered
         // legal documents to `issued` ONLY AFTER affirmative Rust completion AND authoritative
         // `DocumentsClient::listLegalDocuments()` verification confirms Rust recorded the document!
-        $completionSeq = BilliumRustPaymentFacade::extractJournalSeq($completion);
-        if ($kind === 'dispatch_payment' && $completionSeq > 0) {
+        if ($kind === 'dispatch_payment') {
             $this->advanceAcquisitionMinSeq($sellerRef, $payload, $completionSeq);
         }
         $documentIssued = null;
@@ -897,7 +909,11 @@ final readonly class PullHostSpiWorker
         $guardLease(self::MIN_OPERATION_LEASE_SECONDS);
 
         $rawResponse = null;
-        $this->egress->invoke($ticket, $driverRequest, function () use ($url, $auth, $body, $headers, &$rawResponse): ProviderLookupResult {
+        $this->egress->invoke($ticket, $driverRequest, function () use ($url, $auth, $body, $headers, &$rawResponse, $claimedRow, $driverRequest): ProviderLookupResult {
+            // invoke() has verified the ticket. Commit its attempt before the first possible PSP effect.
+            $this->persistAdmittedAttempt($claimedRow, $driverRequest);
+            $body['metadata']['binding'] = AuthorityClaims::bindingDigest($driverRequest->binding);
+            $body['metadata']['reference'] = $driverRequest->providerReference;
             $rawResponse = $this->egress->request(
                 'POST',
                 $url,
@@ -927,17 +943,28 @@ final readonly class PullHostSpiWorker
             originalProviderPaymentId: $originalProviderPaymentId,
             payload: $payload,
         );
-        $verified['_merchant_binding'] = [
-            'merchant_revision_ref' => $merchantContext['revisionRef'],
-            'merchant_account_ref' => $merchantContext['accountRef'],
-            'capability_digest' => $merchantContext['capabilities']->digest,
-            'driver_id' => $merchantContext['capabilities']->driverId,
-            'driver_contract_version' => $merchantContext['capabilities']->driverContractVersion,
+        $verified['_frozen_binding'] = self::frozenBindingFields($driverRequest->binding);
+        $verified['_merchant_binding'] = self::merchantBindingFields($driverRequest->binding);
+
+        return $verified;
+    }
+
+    /** @return array<string, string> */
+    public static function merchantBindingFields(FrozenBinding $binding): array
+    {
+        return [
+            'merchant_revision_ref' => $binding->merchantRevisionRef,
+            'merchant_account_ref' => $binding->merchantAccountRef,
+            'capability_digest' => $binding->capabilityDigest,
+            'driver_id' => $binding->driverId,
+            'driver_contract_version' => $binding->driverContractVersion,
         ];
-        // M4a: Persist the EXACT FrozenBinding used for WriterAdmission so fiscal registration reproduces
-        // the authenticated payment/refund operation identity without mixing fiscal credentials.
-        $frozenBinding = $driverRequest->binding;
-        $verified['_frozen_binding'] = [
+    }
+
+    /** @return array<string, string|null> */
+    public static function frozenBindingFields(FrozenBinding $frozenBinding): array
+    {
+        return [
             'execution_profile' => $frozenBinding->executionProfile,
             'business_intent_ref' => $frozenBinding->businessIntentRef,
             'root_operation_ref' => $frozenBinding->rootOperationRef,
@@ -951,8 +978,38 @@ final readonly class PullHostSpiWorker
             'collection_authorization_ref' => $frozenBinding->collectionAuthorizationRef,
             'source_context' => $frozenBinding->sourceContext,
         ];
+    }
 
-        return $verified;
+    /** @param array<string, mixed> $row */
+    private function persistAdmittedAttempt(array $row, DriverRequest $request): void
+    {
+        $db = $this->dbOrNull() ?? throw new LogicException('Missing dispatch storage.');
+        $replay = BilliumRustPaymentFacade::decodeReplayPayload($row['replay_payload']);
+        $permit = $request->permit;
+        $replay['dispatch_claim']['attempt'] = [
+            'binding' => ExecutionCodec::value($request->binding),
+            'capabilities' => ExecutionCodec::value($request->capabilities),
+            'attempt_ref' => $permit->attemptRef,
+            'operation_ref' => $permit->operationRef,
+            'ticket_ref' => $permit->ticketRef,
+            'lease_fence' => $permit->leaseFence,
+            'egress_fence_ref' => $permit->egressFenceRef,
+            'request_deadline' => $permit->requestDeadlineAt?->format('Y-m-d H:i:s.uP'),
+        ];
+        $updated = $db->table($this->acquisitionsTable($db))
+            ->where('acquisition_id', $row['acquisition_id'])
+            ->where('seller_ref', $row['seller_ref'])
+            ->where('state', 'dispatched')
+            ->where('version', $permit->leaseFence)
+            ->where('execution_id', $request->providerReference)
+            ->update([
+                'version' => $permit->leaseFence + 1,
+                'replay_payload' => json_encode($replay, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+                'updated_at' => (new DateTimeImmutable)->format('Y-m-d H:i:s.uP'),
+            ]);
+        if ($updated !== 1 || $permit->requestDeadlineAt <= new DateTimeImmutable) {
+            throw new DomainException('Dispatch claim superseded or expired before PSP egress.');
+        }
     }
 
     /**
@@ -1874,6 +1931,9 @@ final readonly class PullHostSpiWorker
         ) {
             throw new DomainException('Compensation intent is recorded on local acquisition; forward PSP dispatch is prohibited.');
         }
+        if (isset($localReplay['dispatch_claim']['attempt'])) {
+            throw new DomainException('A writer-admitted attempt is still awaiting provider resolution.');
+        }
         if (is_array($localReplay['verified_dispatch'] ?? null)) {
             throw new DomainException('Local acquisition already holds verified dispatch evidence; aborting duplicate PSP claim.');
         }
@@ -2498,11 +2558,16 @@ final readonly class PullHostSpiWorker
     private function recordDiscrepancy(string $sellerRef, string $operationRef, array $payload, string $reason): void
     {
         $db = $this->dbOrNull();
-        if ($db === null) {
-            return;
+        if ($db !== null) {
+            self::recordProviderDiscrepancy($db, $sellerRef, $operationRef, $payload, $reason);
         }
+    }
+
+    /** @param array<string, mixed> $payload */
+    public static function recordProviderDiscrepancy(ConnectionInterface $db, string $sellerRef, string $operationRef, array $payload, string $reason): void
+    {
         try {
-            $table = $this->isSqlite($db) ? 'bil_payment_reconcile_projections' : 'commerce.bil_payment_reconcile_projections';
+            $table = $db->getDriverName() === 'sqlite' ? 'bil_payment_reconcile_projections' : 'commerce.bil_payment_reconcile_projections';
             $plain = 'bil_payment_reconcile_projections';
             if (!$db->getSchemaBuilder()->hasTable($table) && !$db->getSchemaBuilder()->hasTable($plain)) {
                 return;

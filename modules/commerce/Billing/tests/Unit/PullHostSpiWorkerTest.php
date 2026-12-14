@@ -10,6 +10,7 @@ use Billing\Contracts\Payments\CheckoutRefundRequest;
 use Billing\Infrastructure\Billium\Documents\DeterministicPdf;
 use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
 use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
+use Billing\Infrastructure\Billium\Payments\YooKassaAbsenceVerifier;
 use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
 use Billing\Infrastructure\Billium\Runtime\EdufyCallerContext;
 use Billing\Infrastructure\Billium\Runtime\EdufyFinancialAuthorityEvidence;
@@ -50,7 +51,6 @@ use Billium\Execution\Data\Fiscal\FiscalRegisterRequest;
 use Billium\Execution\Data\MaterialSnapshot;
 use Billium\Execution\Data\MerchantRevision;
 use Billium\Execution\Data\MerchantRevisionPolicy;
-use Billium\Execution\Data\ProviderEvidence;
 use Billium\Execution\Data\ProviderLookupResult;
 use Billium\Execution\Data\ResolvedCredentials;
 use Billium\Execution\Data\SecretRef;
@@ -64,6 +64,7 @@ use Billium\Execution\Enums\Fiscal\FiscalRoute;
 use Billium\Execution\Enums\ProviderEvidenceMode;
 use Billium\Execution\Enums\ProviderLookupState;
 use Billium\Execution\Enums\QualificationMode;
+use Billium\Execution\Internal\Authority\AuthorityClaims;
 use Billium\Execution\Internal\Merchants\DatabaseMerchantRegistry;
 use Billium\Execution\Internal\Storage\DatabaseExecutionStore;
 use Billium\Execution\Internal\Storage\ExecutionCodec;
@@ -311,8 +312,8 @@ final class PullHostSpiWorkerTest extends TestCase
                 return $this->signedJson($serverPair, [
                     'seller_ref' => $envelope['seller_ref'],
                     'journal_seq' => '45',
-                    'task_id' => $body['command']['input']['task_id'],
-                    'state' => 'completed',
+                    'corroborated' => false,
+                    'payment_journal_seq' => '45',
                 ]);
             }
 
@@ -382,6 +383,82 @@ final class PullHostSpiWorkerTest extends TestCase
         $refundRow = $db->table('bil_acquisitions')->where('acquisition_id', $refundAcqId)->first();
         self::assertSame('succeeded', $refundRow->state);
         self::assertSame('yk_ref_555', $refundRow->external_payment_ref);
+        self::assertSame(45, (int) $refundRow->min_required_seq);
+
+        // Recreate a lost refund response from the actual admitted attempt. Recovery must use
+        // this refund's signed amount even when the payment already has earlier refunds.
+        $replay = BilliumRustPaymentFacade::decodeReplayPayload($refundRow->replay_payload);
+        $attempt = $replay['dispatch_claim']['attempt'];
+        $binding = ExecutionCodec::decode(FrozenBinding::class, ExecutionCodec::encode($attempt['binding']));
+        $metadata = $refundReq['body']['metadata'];
+        self::assertSame(AuthorityClaims::bindingDigest($binding), $metadata['binding']);
+        self::assertSame($refundExecId, $metadata['reference']);
+        unset($replay['verified_dispatch']);
+        $replay['dispatch_claim']['status'] = 'active';
+        $query = $db->table('bil_acquisitions')->where('acquisition_id', $refundAcqId);
+        $query->update(['state' => 'dispatched', 'external_payment_ref' => null, 'replay_payload' => json_encode($replay, JSON_THROW_ON_ERROR)]);
+        $transport = $this->makeTransport($rustHttp, $serverPair);
+        $credentials = new EdufyMerchantCredentials(str_repeat('r', 32));
+        $reconciler = new AcquisitionSagaReconciler(new ReceivablesClient($transport), new ExecutionTaskClient($transport),
+            new ReceiptRecoveryClient($transport), $config, db: $db, credentials: $credentials);
+        $rub = Currency::of('RUB');
+        foreach ([1 => 'dispatched', 60000 => 'succeeded'] as $refunded => $expected) {
+            $material = [
+                'id' => 'yk_ref_555', 'operation' => 'ref-01', 'kind' => 'refund', 'status' => 'succeeded',
+                'binding' => $metadata['binding'], 'reference' => $refundExecId, 'amount' => $refundReq['body']['amount'],
+                'paymentStatus' => 'succeeded', 'paymentAmount' => $chargeReq['body']['amount'],
+                'refunded' => ['value' => (new Money($refunded, $rub))->amount(), 'currency' => 'RUB'],
+            ];
+            $evidence = $credentials->evidence($binding->scope, 'yookassa', $binding->merchantAccountRef, 'event:refund', $material, 'archive:refund');
+            $snapshot = new MaterialSnapshot('ref-01', EffectKind::Refund, $binding->merchantAccountRef, 'RUB',
+                new Money(150000, $rub), new Money(150000, $rub), new Money($refunded, $rub), new Money(0, $rub),
+                'succeeded', null, 'yk_ref_555', $evidence->payloadDigest, [$evidence->evidenceRef], $evidence->receivedAt,
+                'yk_ref_555', $metadata['binding'], $refundExecId, new Money(50000, $rub));
+            $result = $reconciler->resolveAmbiguousDispatchOwnership((array) $query->first(),
+                new ProviderLookupResult(ProviderLookupState::Found, $evidence, $snapshot, null, null, null));
+            self::assertSame($expected, $result['outcome']);
+        }
+        $recovered = BilliumRustPaymentFacade::decodeReplayPayload($query->first()->replay_payload);
+        self::assertSame(50000, $recovered['verified_dispatch']['verified_amount_minor']);
+        self::assertSame('pay-01', $recovered['verified_dispatch']['frozen_binding']['root_operation_ref']);
+    }
+
+    public function test_completion_requires_signed_payment_fact_or_matching_render_identity_and_positive_sequence(): void
+    {
+        $seller = 'seller:school:11111111-1111-4111-8111-111111111111';
+        $pair = sodium_crypto_sign_seed_keypair(str_repeat("\x57", 32));
+        $config = new EdufyBilliumRustConfig(engine: 'rust', outgoingEnabled: true, sellerEpochs: [$seller => 1]);
+        $responses = [
+            'missing' => ['corroborated' => false],
+            'invalid' => ['corroborated' => 'false', 'payment_journal_seq' => '45'],
+            'future' => ['corroborated' => true, 'payment_journal_seq' => '46'],
+            'zero' => ['corroborated' => true, 'payment_journal_seq' => '0'],
+            'stale' => ['corroborated' => false, 'payment_journal_seq' => '44'],
+            'earlier_fact' => ['corroborated' => true, 'payment_journal_seq' => '44'],
+            'render_missing' => ['state' => 'completed'],
+            'render_wrong' => ['state' => 'completed', 'task_id' => 'other'],
+            'render_zero' => ['state' => 'completed', 'task_id' => 'render_zero', 'journal_seq' => '0'],
+        ];
+        $http = new Factory;
+        $http->fake(function ($request) use ($pair, $seller, $responses) {
+            $command = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR)['command'];
+            if ($command['operation'] === 'leaseHostTasks') {
+                $tasks = [];
+                foreach (array_keys($responses) as $id) {
+                    $tasks[] = ['task_id' => $id, 'kind' => str_starts_with($id, 'render_') ? 'render_document' : 'dispatch_payment',
+                        'lease_token' => 'tok_'.$id, 'authority_epoch' => 1, 'payload' => ['execution_id' => 'exec_'.$id]];
+                }
+                return $this->signedJson($pair, ['seller_ref' => $seller, 'journal_seq' => '43', 'tasks' => $tasks]);
+            }
+
+            return $this->signedJson($pair, $responses[$command['input']['task_id']] + ['seller_ref' => $seller, 'journal_seq' => '45']);
+        })->preventStrayRequests();
+        $worker = new PullHostSpiWorker(new ExecutionTaskClient($this->makeTransport($http, $pair)), $config,
+            paymentDispatcher: static fn () => ['provider' => 'yookassa'], documentRenderer: static fn () => []);
+        $stats = $worker->pollOnce($seller);
+        self::assertSame(1, $stats['completed'], json_encode($stats['tasks']));
+        self::assertSame(8, $stats['failed']);
+        self::assertSame('completed', array_column($stats['tasks'], 'status', 'task_id')['earlier_fact']);
     }
 
     public function test_blocks_real_payment_dispatch_when_outgoing_disabled_shadow_engine_or_shadow_task(): void
@@ -852,8 +929,8 @@ final class PullHostSpiWorkerTest extends TestCase
                 return $this->signedJson($serverPair, [
                     'seller_ref' => $envelope['seller_ref'],
                     'journal_seq' => '102',
-                    'task_id' => $body['command']['input']['task_id'],
-                    'state' => 'completed',
+                    'corroborated' => false,
+                    'payment_journal_seq' => '102',
                 ]);
             }
             self::fail("Unexpected op {$op}");
@@ -1528,8 +1605,8 @@ final class PullHostSpiWorkerTest extends TestCase
                 return $this->signedJson($serverPair, [
                     'seller_ref' => $envelope['seller_ref'],
                     'journal_seq' => '35',
-                    'task_id' => 'tsk_race_1',
-                    'state' => 'completed',
+                    'corroborated' => false,
+                    'payment_journal_seq' => '35',
                 ]);
             }
 
@@ -1988,8 +2065,8 @@ final class PullHostSpiWorkerTest extends TestCase
                 return $this->signedJson($serverPair, [
                     'seller_ref' => $envelope['seller_ref'],
                     'journal_seq' => '61',
-                    'task_id' => $body['command']['input']['task_id'],
-                    'state' => 'completed',
+                    'corroborated' => false,
+                    'payment_journal_seq' => '61',
                 ]);
             })->preventStrayRequests();
 
@@ -2343,8 +2420,8 @@ final class PullHostSpiWorkerTest extends TestCase
                 return $this->signedJson($serverPair, [
                     'seller_ref' => $envelope['seller_ref'],
                     'journal_seq' => '83',
-                    'task_id' => $body['command']['input']['task_id'],
-                    'state' => 'completed',
+                    'corroborated' => false,
+                    'payment_journal_seq' => '83',
                 ]);
             })->preventStrayRequests();
 
@@ -2534,8 +2611,8 @@ final class PullHostSpiWorkerTest extends TestCase
             return $this->signedJson($serverPair, [
                 'seller_ref' => $envelope['seller_ref'],
                 'journal_seq' => '92',
-                'task_id' => 'tsk_11s',
-                'state' => 'completed',
+                'corroborated' => false,
+                'payment_journal_seq' => '92',
             ]);
         })->preventStrayRequests();
 
@@ -2910,8 +2987,8 @@ final class PullHostSpiWorkerTest extends TestCase
             return $this->signedJson($serverPair, [
                 'seller_ref' => $sellerRef,
                 'journal_seq' => '101',
-                'task_id' => $body['command']['input']['task_id'],
-                'state' => 'completed',
+                'corroborated' => false,
+                'payment_journal_seq' => '101',
             ]);
         })->preventStrayRequests();
 
@@ -4246,8 +4323,8 @@ final class PullHostSpiWorkerTest extends TestCase
             return $this->signedJson($serverPair, [
                 'seller_ref' => $envelope['seller_ref'],
                 'journal_seq' => '47',
-                'task_id' => 'tsk_b3_pres',
-                'state' => 'completed',
+                'corroborated' => false,
+                'payment_journal_seq' => '47',
             ]);
         })->preventStrayRequests();
 
@@ -4271,6 +4348,13 @@ final class PullHostSpiWorkerTest extends TestCase
         $dbFile = tempnam(sys_get_temp_dir(), 'edufy_p31_b3_');
         self::assertIsString($dbFile);
 
+        $dir = $dbFile.'.proofs';
+        mkdir($dir, 0700);
+        $credentials = new EdufyMerchantCredentials(str_repeat('e', 32));
+        $authorityKey = str_repeat('k', 32);
+        $absenceKey = str_repeat('a', 32);
+        file_put_contents($dir.'/billing.authority.key', $authorityKey);
+        file_put_contents($dir.'/billing.absence.key', $absenceKey);
         try {
             $workerDb = $this->createSqliteDb($dbFile);
             $reconcilerDb = $this->openSqliteConnection($dbFile);
@@ -4359,6 +4443,8 @@ final class PullHostSpiWorkerTest extends TestCase
                 execution: new ExecutionTaskClient($recTransport),
                 recovery: new ReceiptRecoveryClient($recTransport),
                 config: $config,
+                credentials: $credentials,
+                absenceVerifier: new YooKassaAbsenceVerifier($credentials),
                 db: $reconcilerDb,
             );
 
@@ -4381,7 +4467,10 @@ final class PullHostSpiWorkerTest extends TestCase
                     ],
                 ], 200);
             })->preventStrayRequests();
-            $this->bootMinimalFacades($ykHttp, $workerDb);
+            $this->bootMinimalFacades($ykHttp, $workerDb, [
+                'edufy-billing-host.execution.directory' => $dir,
+                'edufy-billing-host.execution.absence_issuer' => 'edufy-absence-verifier',
+            ]);
 
             $workerRustHttp = new Factory;
             $workerRustHttp->fake(function ($request) use ($serverPair, $acqId, $execId) {
@@ -4412,8 +4501,8 @@ final class PullHostSpiWorkerTest extends TestCase
                 return $this->signedJson($serverPair, [
                     'seller_ref' => $envelope['seller_ref'],
                     'journal_seq' => '35',
-                    'task_id' => 'tsk_b3_r6_1',
-                    'state' => 'completed',
+                    'corroborated' => false,
+                    'payment_journal_seq' => '35',
                 ]);
             })->preventStrayRequests();
 
@@ -4450,6 +4539,17 @@ final class PullHostSpiWorkerTest extends TestCase
                     $claimedReplay = BilliumRustPaymentFacade::decodeReplayPayload($claimedOnConn2['replay_payload']);
                     TestCase::assertSame('active', $claimedReplay['dispatch_claim']['status'] ?? null);
 
+                    $foreign = new AbsenceCertificate(
+                        'unverified', new FrozenBinding($request->scope, 'remote-billium', 'intent:'.$request->operationRef,
+                            $request->operationRef, 'rev:yk:1', 'macc:yk:1', 'yookassa', 'yookassa.v1',
+                            $request->capabilityDigest, 'digest', 'jcs.v1', null, 'checkout'),
+                        'other-execution', 'yookassa', 'wm:1', new DateTimeImmutable('-2 hours'), new DateTimeImmutable('-1 hour'),
+                        'manifest', 'retirement', 'fence', 'qual', 'issuer', 'unsigned', new DateTimeImmutable('-1 minute'),
+                    );
+                    $release = $this->reconciler->resolveAmbiguousDispatchOwnership($claimedOnConn2,
+                        new ProviderLookupResult(ProviderLookupState::CertifiedAbsent, null, null, $foreign, null, null), true);
+                    TestCase::assertFalse($release['dispatch_claim_released']);
+                    TestCase::assertSame('dispatched', $release['outcome']);
                     $this->freshOutcome = $this->reconciler->reconcileOne($claimedOnConn2, compensate: true);
                     // Also attempt compensation with stale pre-claim snapshot (v3, `unknown`) -> CAS MUST reject!
                     $this->staleOutcome = $this->reconciler->reconcileOne($this->staleRowV3, compensate: true);
@@ -4484,7 +4584,11 @@ final class PullHostSpiWorkerTest extends TestCase
             $finalRow = $reconcilerDb->table('bil_acquisitions')->where('acquisition_id', $acqId)->first();
             $finalReplay = BilliumRustPaymentFacade::decodeReplayPayload($finalRow->replay_payload);
             self::assertSame('succeeded', $finalRow->state);
-            self::assertSame(5, (int) $finalRow->version);
+            self::assertSame(6, (int) $finalRow->version);
+            $attempt = $finalReplay['dispatch_claim']['attempt'];
+            self::assertSame('tsk_b3_r6_1', $attempt['attempt_ref']);
+            self::assertSame('fence:1', $attempt['egress_fence_ref']);
+            self::assertSame('pay-b3-r6-claimed', $attempt['binding']['rootOperationRef']);
             self::assertSame('yk_claimed_r6_1', $finalRow->external_payment_ref);
             self::assertArrayNotHasKey('compensation_intent', $finalReplay);
 
@@ -4497,10 +4601,36 @@ final class PullHostSpiWorkerTest extends TestCase
             $ambigReplay['payment_ref'] = 'pay-b3-r6-ambig';
             $ambigReplay['invoice_ref'] = 'invoice:pay-b3-r6-ambig';
             $ambigReplay['execution_id'] = $ambigExecId;
+            $r6Scope = new ExecutionScope('edufy-test', $seller, 'test', 'checkout');
+            $ambigBinding = new FrozenBinding(
+                scope: $r6Scope,
+                executionProfile: 'remote-billium',
+                businessIntentRef: 'intent:pay-b3-r6-ambig',
+                rootOperationRef: 'pay-b3-r6-ambig',
+                merchantRevisionRef: 'rev:yk:1',
+                merchantAccountRef: 'macc:yk:1',
+                driverId: 'yookassa',
+                driverContractVersion: 'yookassa.v1',
+                capabilityDigest: hash('sha256', 'cap:yk:1'),
+                semanticDigest: hash('sha256', 'sem:pay-b3-r6-ambig'),
+                canonicalizationVersion: 'edufy.v1',
+                collectionAuthorizationRef: null,
+                sourceContext: 'checkout',
+            );
+            $attempt['binding'] = ExecutionCodec::value($ambigBinding);
+            $attempt['attempt_ref'] = 'tsk_crashed';
+            $attempt['operation_ref'] = 'pay-b3-r6-ambig';
+            $attempt['request_deadline'] = (new DateTimeImmutable('-10 minutes'))->format(DATE_ATOM);
+            $attempt['capabilities'] = array_replace($attempt['capabilities'], [
+                'absenceCertification' => true, 'inventoryComplete' => true, 'lookupByReference' => true,
+                'merchantAccountRef' => $ambigBinding->merchantAccountRef, 'digest' => $ambigBinding->capabilityDigest,
+                'qualificationEvidenceRef' => 'qual:1',
+            ]);
             $ambigReplay['dispatch_claim'] = [
                 'execution_id' => $ambigExecId,
                 'task_id' => 'tsk_crashed',
-                'claimed_at' => '2026-12-14T10:01:00Z',
+                'claimed_at' => (new DateTimeImmutable('-15 minutes'))->format(DATE_ATOM),
+                'attempt' => $attempt,
                 'status' => 'active',
             ];
             $workerDb->table('bil_acquisitions')->insert([
@@ -4531,38 +4661,49 @@ final class PullHostSpiWorkerTest extends TestCase
             self::assertSame('ambiguous_provider_execution', $unavailOut['deferral_reason'] ?? null);
             self::assertSame(0, $creditNotesSent);
 
-            $r6Scope = new ExecutionScope('edufy-test', $seller, 'test', 'checkout');
-            $ambigBinding = new FrozenBinding(
-                scope: $r6Scope,
-                executionProfile: 'remote-billium',
-                businessIntentRef: 'intent:pay-b3-r6-ambig',
-                rootOperationRef: 'pay-b3-r6-ambig',
-                merchantRevisionRef: 'rev:yk:1',
-                merchantAccountRef: 'macc:yk:1',
-                driverId: 'yookassa',
-                driverContractVersion: 'yookassa.v1',
-                capabilityDigest: hash('sha256', 'cap:yk:1'),
-                semanticDigest: hash('sha256', 'sem:pay-b3-r6-ambig'),
-                canonicalizationVersion: 'edufy.v1',
-                collectionAuthorizationRef: null,
-                sourceContext: 'checkout',
+            $from = new DateTimeImmutable('-20 minutes');
+            $through = new DateTimeImmutable('-5 minutes');
+            $closed = [
+                'certificateRef' => 'abs:pay-b3-r6-ambig', 'retired' => true, 'egressClosed' => true,
+                'effectKind' => 'charge', 'egressFenceRef' => 'fence:1',
+                'coverageFrom' => $from->format('Y-m-d H:i:s.uP'), 'coverageThrough' => $through->format('Y-m-d H:i:s.uP'),
+                'closedDispatchManifestDigest' => 'sha256:'.hash('sha256', 'manifest:1'),
+                'retirementProofDigest' => 'sha256:'.hash('sha256', 'retire:1'),
+                'expiresAt' => time() + 300,
+            ];
+            $identity = [$ambigBinding, 'pay-b3-r6-ambig', $ambigExecId, 'yookassa', 'qual:1'];
+            $certificate = new AbsenceCertificate(
+                $closed['certificateRef'], $ambigBinding, $ambigExecId, 'yookassa', 'wm:1', $from, $through,
+                $closed['closedDispatchManifestDigest'], $closed['retirementProofDigest'], 'fence:1', 'qual:1',
+                'edufy-absence-verifier', 'unsigned', new DateTimeImmutable('+5 minutes'),
             );
-            $absenceCert = new AbsenceCertificate(
-                certificateRef: 'abs:pay-b3-r6-ambig',
-                binding: $ambigBinding,
-                providerReference: $ambigExecId,
-                providerNamespace: 'yookassa:macc:yk:1',
-                providerCompletenessWatermark: 'wm:1',
-                coverageFrom: new DateTimeImmutable('2026-12-14T09:59:00Z'),
-                coverageThrough: new DateTimeImmutable('2026-12-14T10:10:00Z'),
-                closedDispatchManifestDigest: hash('sha256', 'manifest:1'),
-                retirementProofDigest: hash('sha256', 'retire:1'),
-                egressFenceRef: 'fence:1',
-                qualificationEvidenceRef: 'qual:1',
-                issuerRef: 'edufy-absence-verifier',
-                signatureDigest: hash('sha256', 'sig:abs:1'),
-                expiresAt: new DateTimeImmutable('2026-12-14T11:00:00Z'),
-            );
+            $sign = static function (array $changes = []) use ($certificate, $absenceKey): AbsenceCertificate {
+                $unsigned = new AbsenceCertificate(...($changes + get_object_vars($certificate)));
+                $mac = hash_hmac('sha256', YooKassaAbsenceVerifier::canonicalSigningPayload($unsigned, $unsigned->binding), $absenceKey);
+                return new AbsenceCertificate(...(['signatureDigest' => 'hmac-sha256:'.$mac] + get_object_vars($unsigned)));
+            };
+            $absenceCert = $sign();
+            $deny = static function (AbsenceCertificate $invalid) use ($reconciler, $ambigRow): void {
+                $result = $reconciler->resolveAmbiguousDispatchOwnership($ambigRow,
+                    new ProviderLookupResult(ProviderLookupState::CertifiedAbsent, null, null, $invalid, null, null), true);
+                self::assertFalse($result['dispatch_claim_released']);
+                self::assertSame('dispatched', $result['outcome']);
+            };
+            $deny($absenceCert); // No independent retirement dossier.
+            $this->writeSignedDossier($dir, $authorityKey, 'closed-dispatch', $identity, ['attemptRef' => 'different'] + $closed);
+            $deny($absenceCert);
+            foreach (['retired', 'egressClosed'] as $required) {
+                $this->writeSignedDossier($dir, $authorityKey, 'closed-dispatch', $identity, [$required => false] + $closed);
+                $deny($absenceCert);
+            }
+            $this->writeSignedDossier($dir, $authorityKey, 'closed-dispatch', $identity, $closed);
+            $deny($certificate);
+            $deny($sign(['expiresAt' => new DateTimeImmutable('-1 minute')]));
+            $deny($sign(['providerReference' => 'unrelated']));
+            $deny($sign(['providerNamespace' => 'other']));
+            $deny($sign(['egressFenceRef' => 'other']));
+            $deny($sign(['coverageFrom' => new DateTimeImmutable('-12 minutes')]));
+            self::assertSame(0, $creditNotesSent);
             $releasedOut = $reconciler->resolveAmbiguousDispatchOwnership(
                 $ambigRow,
                 new ProviderLookupResult(ProviderLookupState::CertifiedAbsent, null, null, $absenceCert, null, null),
@@ -4634,6 +4775,12 @@ final class PullHostSpiWorkerTest extends TestCase
             $foundReplay['acquisition_id'] = $foundAcqId;
             $foundReplay['payment_ref'] = 'pay-b3-r6-found';
             $foundReplay['execution_id'] = $foundExecId;
+            $foundBinding = new FrozenBinding(...(['rootOperationRef' => 'pay-b3-r6-found',
+                'businessIntentRef' => 'intent:pay-b3-r6-found'] + get_object_vars($ambigBinding)));
+            $foundReplay['dispatch_claim']['execution_id'] = $foundExecId;
+            $foundReplay['dispatch_claim']['attempt']['operation_ref'] = 'pay-b3-r6-found';
+            $foundReplay['dispatch_claim']['attempt']['binding'] = ExecutionCodec::value($foundBinding);
+            $foundReplay['invoice_ref'] = 'invoice:pay-b3-r6-found';
             $workerDb->table('bil_acquisitions')->insert([
                 'acquisition_id' => $foundAcqId,
                 'seller_ref' => $seller,
@@ -4652,41 +4799,33 @@ final class PullHostSpiWorkerTest extends TestCase
                 'updated_at' => '2026-12-14 10:01:00+00',
             ]);
             $foundRow = (array) $reconcilerDb->table('bil_acquisitions')->where('acquisition_id', $foundAcqId)->first();
-            $foundEvidence = new ProviderEvidence(
-                evidenceRef: 'ev:yk_found_r6',
-                scope: $r6Scope,
-                providerId: 'yookassa',
-                merchantAccountRef: 'macc:yk:1',
-                providerEventId: 'evt:yk_found_r6',
-                payloadDigest: 'sha256:'.hash('sha256', 'yk_found_r6'),
-                signatureVerdict: 'verified',
-                handlerContractVersion: 'yookassa.v1',
-                receivedAt: new DateTimeImmutable('2026-12-14T10:02:00Z'),
-                sanitizedPayload: ['id' => 'yk_found_r6', 'status' => 'succeeded'],
-                securePayloadRef: null,
-            );
-            $foundSnapshot = new MaterialSnapshot(
-                operationRef: 'pay-b3-r6-found',
-                kind: EffectKind::Charge,
-                merchantAccountRef: 'macc:yk:1',
-                currency: 'RUB',
-                authorizedTotal: new Money(122000, Currency::of('RUB')),
-                capturedTotal: new Money(122000, Currency::of('RUB')),
-                refundedTotal: new Money(0, Currency::of('RUB')),
-                voidedTotal: new Money(0, Currency::of('RUB')),
-                normalizedStatus: 'succeeded',
-                providerRevision: '1',
-                stableEffectId: 'yk_found_r6',
-                materialDigest: 'sha256:'.hash('sha256', 'mat:yk_found_r6'),
-                evidenceRefs: ['ev:yk_found_r6'],
-                observedAt: new DateTimeImmutable('2026-12-14T10:02:00Z'),
-                providerOperationId: 'yk_found_r6',
-                bindingDigest: null,
-                providerReference: 'yk_found_r6',
-            );
+            $found = $this->authenticatedCharge($credentials, $foundBinding, $foundExecId, 'yk_found_r6');
+            $partial = $this->authenticatedCharge($credentials, $foundBinding, $foundExecId, 'yk_found_r6', 1);
+            $wrongKey = $this->authenticatedCharge(new EdufyMerchantCredentials(str_repeat('x', 32)), $foundBinding, $foundExecId, 'yk_found_r6');
+            $pendingSuccess = new ProviderLookupResult(ProviderLookupState::Pending, $found->evidence, $found->snapshot, null, null, null);
+            $oneUnit = new MaterialSnapshot(...(['capturedTotal' => new Money(1, Currency::of('RUB'))] + get_object_vars($found->snapshot)));
+            $altered = new ProviderLookupResult(ProviderLookupState::Found, $found->evidence, $oneUnit, null, null, null);
+            $foreign = $this->authenticatedCharge($credentials, $foundBinding, 'unrelated', 'yk_found_r6');
+            $declined = new MaterialSnapshot(...(['normalizedStatus' => 'declined', 'capturedTotal' => new Money(0, Currency::of('RUB')),
+                'operationAmount' => new Money(0, Currency::of('RUB'))] + get_object_vars($found->snapshot)));
+            $falseFailure = new ProviderLookupResult(ProviderLookupState::Found, $found->evidence, $declined, null, null, null);
+            foreach ([$partial, $altered, $wrongKey, $pendingSuccess, $foreign, $falseFailure] as $mismatch) {
+                $rejected = $reconciler->resolveAmbiguousDispatchOwnership($foundRow, $mismatch, true);
+                self::assertSame('dispatched', $rejected['outcome']);
+                self::assertFalse($rejected['dispatch_claim_released']);
+            }
+            self::assertSame(1, (int) $workerDb->table('bil_payment_reconcile_projections')
+                ->where('operation_ref', 'pay-b3-r6-found')->value('has_open_discrepancy'));
+            $checkout = new BilliumRustPaymentFacade(new ReceivablesClient($recTransport), new ExecutionTaskClient($recTransport),
+                new ReceiptRecoveryClient($recTransport), $config,
+                sellerResolver: static fn () => ['seller_ref' => $seller, 'authority_epoch' => 1], db: $workerDb);
+            $status = $checkout->findPaymentByReference('pay-b3-r6-found');
+            self::assertNotSame('captured', $status->status);
+            self::assertNotSame(122000, $status->capturedMinor);
+
             $foundOut = $reconciler->resolveAmbiguousDispatchOwnership(
                 $foundRow,
-                new ProviderLookupResult(ProviderLookupState::Found, $foundEvidence, $foundSnapshot, null, null, null),
+                $found,
                 compensateAfterRelease: true,
             );
             self::assertFalse((bool) ($foundOut['dispatch_claim_released'] ?? true));
@@ -4697,8 +4836,38 @@ final class PullHostSpiWorkerTest extends TestCase
             self::assertSame('succeeded', $foundAfter->state);
             self::assertSame('yk_found_r6', $foundAfter->external_payment_ref);
         } finally {
+            foreach (glob($dir.'/*') as $file) {
+                unlink($file);
+            }
+            rmdir($dir);
             @unlink($dbFile);
         }
+    }
+
+    private function authenticatedCharge(
+        EdufyMerchantCredentials $credentials,
+        FrozenBinding $binding,
+        string $execution,
+        string $id,
+        int $captured = 122000,
+    ): ProviderLookupResult {
+        $digest = AuthorityClaims::bindingDigest($binding);
+        $material = [
+            'id' => $id, 'operation' => $binding->rootOperationRef, 'kind' => 'charge',
+            'reference' => $execution, 'binding' => $digest, 'status' => 'succeeded',
+            'amount' => ['currency' => 'RUB', 'value' => '1220.00'], 'paymentStatus' => 'succeeded',
+            'paymentAmount' => ['currency' => 'RUB', 'value' => number_format($captured / 100, 2, '.', '')],
+        ];
+        $evidence = $credentials->evidence($binding->scope, 'yookassa', $binding->merchantAccountRef, 'event:'.$id, $material, 'archive:'.$id);
+        $requested = new Money(122000, Currency::of('RUB'));
+        $zero = new Money(0, Currency::of('RUB'));
+        $snapshot = new MaterialSnapshot(
+            $binding->rootOperationRef, EffectKind::Charge, $binding->merchantAccountRef, 'RUB', $requested,
+            new Money($captured, Currency::of('RUB')), $zero, $zero, 'succeeded', null, $id, $evidence->payloadDigest,
+            [$evidence->evidenceRef], $evidence->receivedAt, $id, $digest, $execution, $requested,
+        );
+
+        return new ProviderLookupResult(ProviderLookupState::Found, $evidence, $snapshot, null, null, null);
     }
 
     public function test_m4b_r6_affirmative_issuance_lost_ack_recovery_and_stale_completion_void_protection(): void
@@ -4755,7 +4924,7 @@ final class PullHostSpiWorkerTest extends TestCase
                 sellerEpochs: [$seller => 1],
                 filesActorCredential: 'actor-cred-r6',
             );
-            $credentials = new EdufyMerchantCredentials;
+            $credentials = new EdufyMerchantCredentials(str_repeat('e', 32));
             $egress = new EdufyDispatchEgress($this->noopWriterAdmission());
             $atolDriver = PullHostSpiWorker::createRustFiscalDriver($egress, $credentials, $config, $db);
 
@@ -4799,7 +4968,9 @@ final class PullHostSpiWorkerTest extends TestCase
                 ], ['expiresAt' => time() + 3600, 'credentialName' => 'ATOL_R6_CREDENTIAL', 'credentialDigest' => hash('sha256', $atolSecret)]);
             }
 
-            $seedExecutedAcquisition = function (string $payRef) use ($db, $seller, $accountRef, $dir, $authorityKey, $scope): array {
+            $seedExecutedAcquisition = function (string $payRef, bool $pending = false) use (
+                $db, $seller, $accountRef, $dir, $authorityKey, $scope, $config, $credentials, $serverPair,
+            ): array {
                 $acqId = BilliumRustPaymentFacade::acquisitionIdFor($seller, $payRef);
                 $execId = BilliumRustPaymentFacade::executionIdFor($acqId, $payRef);
                 $frozenBinding = [
@@ -4886,6 +5057,12 @@ final class PullHostSpiWorkerTest extends TestCase
                         'frozen_binding' => $frozenBinding,
                     ],
                 ];
+                if ($pending) {
+                    $replay['dispatch_claim'] = ['status' => 'active', 'execution_id' => $execId, 'task_id' => 'tsk_pending'];
+                    $replay['verified_dispatch']['provider_status'] = 'pending';
+                    $replay['verified_dispatch']['merchant_binding'] = PullHostSpiWorker::merchantBindingFields($bindingObj);
+                    $replay['verified_dispatch']['confirmation_url'] = 'https://edufy.test/confirm';
+                }
                 $db->table('bil_acquisitions')->insert([
                     'acquisition_id' => $acqId,
                     'seller_ref' => $seller,
@@ -4894,7 +5071,7 @@ final class PullHostSpiWorkerTest extends TestCase
                     'shadow_only' => 0,
                     'order_ref' => 'ord-'.$payRef,
                     'payment_ref' => $payRef,
-                    'state' => 'succeeded',
+                    'state' => $pending ? 'dispatched' : 'succeeded',
                     'version' => 5,
                     'min_required_seq' => 75,
                     'invoice_ref' => 'invoice:'.$payRef,
@@ -4904,6 +5081,21 @@ final class PullHostSpiWorkerTest extends TestCase
                     'created_at' => '2026-12-14 10:00:00+00',
                     'updated_at' => '2026-12-14 10:00:00+00',
                 ]);
+
+                if ($pending) {
+                    $transport = $this->makeTransport((new Factory)->preventStrayRequests(), $serverPair);
+                    $reconciler = new AcquisitionSagaReconciler(new ReceivablesClient($transport),
+                        new ExecutionTaskClient($transport), new ReceiptRecoveryClient($transport), $config,
+                        db: $db, credentials: $credentials);
+                    $query = $db->table('bil_acquisitions')->where('acquisition_id', $acqId);
+                    $outcome = $reconciler->resolveAmbiguousDispatchOwnership((array) $query->first(),
+                        $this->authenticatedCharge($credentials, $bindingObj, $execId, 'yk_'.$payRef));
+                    self::assertSame('succeeded', $outcome['outcome']);
+                    $after = BilliumRustPaymentFacade::decodeReplayPayload($query->first()->replay_payload);
+                    foreach (['frozen_binding', 'merchant_binding', 'confirmation_url'] as $field) {
+                        self::assertSame($replay['verified_dispatch'][$field], $after['verified_dispatch'][$field]);
+                    }
+                }
 
                 return [
                     'receipt' => ['invoiceRef' => 'invoice:'.$payRef, 'invoiceNo' => 'ORD-'.strtoupper($payRef), 'legalDocumentRef' => 'legal:'.$payRef],
@@ -5113,7 +5305,7 @@ final class PullHostSpiWorkerTest extends TestCase
             // Scenario 3 (M4b.1-C): Remote completion committed at seq 79 with acknowledgement LOST (transport failure).
             // During outage projection stays `rendered` (0 ATOL calls); once Rust documents stream is reachable,
             // fiscal reconciliation recovers `issued` at seq 79 and ATOL sale executes cleanly!
-            $pLostAck = $seedExecutedAcquisition('pay-r6-lostack');
+            $pLostAck = $seedExecutedAcquisition('pay-r6-lostack', pending: true);
             $lostAckHttp = new Factory;
             $lostAckHttp->fake(function ($request) use ($serverPair, $pLostAck) {
                 $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
