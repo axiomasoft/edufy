@@ -101,9 +101,13 @@ final readonly class DatabaseTextPilotAdmission implements TextPilotAdmissionPor
     /** @return array<string,mixed> */
     private function grant(?string $school, string $actor, string $action, string $subject): array
     {
+        if ($school === null || $school === '' || $school !== $this->journal->school()) {
+            return [];
+        }
+
         $grant = config('aicore.text_grants', [])[$school][$actor][$action][$subject] ?? [];
-        if ($school !== $this->journal->school() || ! is_int($grant['revision'] ?? null)
-            || $grant['revision'] < 1 || ($grant['expires_at'] ?? 0) <= time() || ! is_int($grant['expires_at'] ?? null)) {
+        if (! is_int($grant['revision'] ?? null) || $grant['revision'] < 1
+            || ! is_int($grant['expires_at'] ?? null) || $grant['expires_at'] <= time()) {
             return [];
         }
 

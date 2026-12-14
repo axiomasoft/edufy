@@ -36,7 +36,7 @@ final readonly class ContentSourceCustodyClient implements AsyncSourceCustodyPor
             || $context->identity->actorRef->value !== $learner || $context->identity->consentRef?->value !== $p['consent_ref']) {
             throw new DomainException('TEXT_ACTOR_MISMATCH');
         }
-        $reader = app()->makeWith(MaterialPassageReader::class, ['context' => app(CallContext::class)]);
+        $reader = app()->make(MaterialPassageReader::class, ['context' => app(CallContext::class)]);
         $read = $reader->read($learner, $p['class_id'], $p['topic_id'], $p['entry_id'], $p['section_index'], $p['material_revision']);
         $expires = now('UTC')->addMinutes(5);
         $block = $this->mapper->from($read, $context, $p['class_id'], new UtcInstant($expires->format('Y-m-d\TH:i:s.u\Z')));
@@ -52,6 +52,37 @@ final readonly class ContentSourceCustodyClient implements AsyncSourceCustodyPor
         };
 
         return [$read->passage['text'], $check];
+    }
+
+    /** @return array<string,mixed>|null */
+    private function admittedProfile(string $school, string $session, string $viewer): ?array
+    {
+        try {
+            return app(DatabaseTextPilotAdmission::class)->current($school, $session, $viewer);
+        } catch (DomainException $error) {
+            if (! in_array($error->getMessage(), ['TEXT_PILOT_GENERATION_FENCED', 'TEXT_DEPLOYMENT_NOT_ADMITTED'], true)) {
+                throw $error;
+            }
+
+            return null;
+        }
+    }
+
+    /** @param array<string,mixed> $profile */
+    private function materialAvailable(string $school, string $session, string $viewer, array $profile): bool
+    {
+        try {
+            [, $check] = $this->passage($school, $session, $viewer, $profile);
+            $check();
+
+            return true;
+        } catch (DomainException $error) {
+            if (! in_array($error->getMessage(), ['TEXT_MATERIAL_UNAVAILABLE', 'TEXT_MATERIAL_REVOKED'], true)) {
+                throw $error;
+            }
+
+            return false;
+        }
     }
 
     private function watermark(string $school, string $session, string $source): int
@@ -86,12 +117,9 @@ final readonly class ContentSourceCustodyClient implements AsyncSourceCustodyPor
         $mark = $this->watermark($schoolId, $sessionId, $source);
         $allowed = $revision > $mark && $row['purpose'] === $purpose;
         if ($allowed) {
-            $p = app(DatabaseTextPilotAdmission::class)->current($schoolId, $sessionId, $viewerAccountId);
-            $allowed = $source === $p['entry_id'] && $revision === $p['material_revision'];
-            if ($allowed) {
-                [, $check] = $this->passage($schoolId, $sessionId, $viewerAccountId, $p);
-                $check();
-            }
+            $p = $this->admittedProfile($schoolId, $sessionId, $viewerAccountId);
+            $allowed = $p !== null && $source === $p['entry_id'] && $revision === $p['material_revision']
+                && $this->materialAvailable($schoolId, $sessionId, $viewerAccountId, $p);
         }
 
         return new SourceCustodyDecision($allowed, $source, $revision, $mark, ! $allowed, $payloadId, ! $allowed,
@@ -118,8 +146,10 @@ final readonly class ContentSourceCustodyClient implements AsyncSourceCustodyPor
         $status = 'not_found';
         $revision = '';
         if ($viewerId !== null) {
-            $p = app(DatabaseTextPilotAdmission::class)->current($school, $session, $viewerId);
-            if ($sourceKind === 'message') {
+            $p = $this->admittedProfile($school, $session, $viewerId);
+            if ($p === null) {
+                $status = $sourceKind === 'material' ? 'material_withdrawn' : 'not_found';
+            } elseif ($sourceKind === 'message') {
                 $facts = app(TranscriptAuthority::class)->current($p['channel_ref'], $viewerId, 'chatom.display', null);
                 $row = $this->journal->latest($school, ['inbox', $p['channel_ref'], $sourceId]);
                 if ($row !== null && $row['actorId'] === $viewerId && $row['session'] === $session
@@ -130,12 +160,9 @@ final readonly class ContentSourceCustodyClient implements AsyncSourceCustodyPor
                 }
             } elseif ($sourceKind === 'material' && $p['entry_id'] === $sourceId) {
                 $revision = (string) $p['material_revision'];
-                $status = 'material_withdrawn';
-                if ($this->watermark($school, $session, $sourceId) < $p['material_revision']) {
-                    [, $check] = $this->passage($school, $session, $viewerId, $p);
-                    $check();
-                    $status = 'available';
-                }
+                $available = $this->watermark($school, $session, $sourceId) < $p['material_revision']
+                    && $this->materialAvailable($school, $session, $viewerId, $p);
+                $status = $available ? 'available' : 'material_withdrawn';
             }
         }
 

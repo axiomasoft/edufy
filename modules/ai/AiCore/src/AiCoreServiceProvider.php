@@ -226,9 +226,9 @@ final class AiCoreServiceProvider extends ServiceProvider
 
                 public function definition(string $name, int $version): array
                 {
-                    if ($name === UsageWindowClosed::name() && $version === UsageWindowClosed::version()) {
+                    if ($name === 'ai.usage.window_closed' && $version === 1) {
                         return ['name' => $name, 'schema_version' => 1, 'owner_module' => 'AiCore', 'scope' => 'platform',
-                            'class' => UsageWindowClosed::class, 'payload_fields' => [], 'emitters' => ['AiCore'],
+                            'class' => \Edufy\Kernel\Events\EventEnvelopeData::class, 'payload_fields' => [], 'emitters' => ['AiCore'],
                             'subscribers' => ['commerce.source_window_close'], 'status' => 'active', 'cancellable' => false,
                             'deprecated_since' => null, 'replaced_by' => null];
                     }
@@ -237,7 +237,7 @@ final class AiCoreServiceProvider extends ServiceProvider
 
                 public function all(): array
                 {
-                    return [...$this->owner->all(), $this->definition(UsageWindowClosed::name(), UsageWindowClosed::version())];
+                    return [...$this->owner->all(), $this->definition('ai.usage.window_closed', 1)];
                 }
 
                 public function validate(\Edufy\Kernel\Events\DomainEvent $event): array
@@ -844,14 +844,5 @@ final class AiCoreServiceProvider extends ServiceProvider
         $candidate = dirname(base_path(), 2).'/contracts';
 
         return is_dir($candidate.'/_shared') ? $candidate : dirname(__DIR__, 4).'/contracts';
-    }
-}
-
-/** @internal Event descriptor for the provider's platform registry entry. */
-final class UsageWindowClosed extends \Edufy\Kernel\Events\DomainEvent
-{
-    public static function name(): string
-    {
-        return 'ai.usage.window_closed';
     }
 }
