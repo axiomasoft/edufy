@@ -14,7 +14,7 @@ Edit the owning module’s Composer metadata or its service manifest, then run `
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "8c8119d796582b359445f98cfffd785bb608b4d74bf553bbeeee1a77bc8ce9bc",
+    "sha256": "f8ff205ccb1b7c0b981023aba27ce38d99f445518fb2f9ff284144011b3a0127",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,

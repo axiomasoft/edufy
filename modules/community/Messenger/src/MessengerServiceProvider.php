@@ -100,7 +100,7 @@ final class MessengerServiceProvider extends ServiceProvider
 
         if (config('messenger.chatom.enabled') === true) {
             $this->app->register(Infrastructure\Chatom\MessengerChatomServiceProvider::class);
-            if (env('MESSENGER_CHATOM_BRIDGE_ENABLED', false) === true) {
+            if (config('messenger.chatom.bridge_enabled') === true) {
                 $this->app->register(Infrastructure\Chatom\EdufyChatomBridgeServiceProvider::class);
             }
         }

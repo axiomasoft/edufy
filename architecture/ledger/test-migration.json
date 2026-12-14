@@ -44701,6 +44701,20 @@
         ]
       },
       {
+        "file": "modules/community/Messenger/tests/Unit/CanonicalTenantAndSingleRouteTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": [
+          {
+            "suite": "unit",
+            "status": "passed",
+            "run_id": "p21r4verify",
+            "environment": "PHP 8.6.0 with apps/community/vendor and the Community lock including agentools/chatom"
+          }
+        ]
+      },
+      {
         "file": "modules/community/Messenger/tests/Unit/Chatom/AssistantTranscriptBridgeTest.php",
         "status": "moved",
         "original_sha256": null,

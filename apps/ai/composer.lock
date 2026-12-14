@@ -12,10 +12,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/agentools-platform/packages/agentools-core",
-                "reference": "2286caec913aaf3dca8e45bda0a52f469beb804c"
+                "reference": "e7f38fcefaedd73c853c88a436dada33d9bd0ddc"
             },
             "require": {
-                "php": ">=8.3"
+                "php": ">=8.4"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.2"
@@ -66,14 +66,17 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/agentools-platform/php",
-                "reference": "5141730091f38b3af799c7f76233f6680a5067ad"
+                "reference": "987ee0993124f324ab145c7997af1563101aa3b5"
             },
             "require": {
                 "ext-mbstring": "*",
                 "mmccook/php-json-canonicalization-scheme": "^1.0",
                 "opis/json-schema": "^2.6",
-                "php": ">=8.3",
+                "php": ">=8.4",
                 "symfony/uid": "^7.4"
+            },
+            "conflict": {
+                "paragonie/random_compat": "<9.99.99"
             },
             "require-dev": {
                 "infection/infection": "^0.35.4",
@@ -86,7 +89,7 @@
             "type": "library",
             "extra": {
                 "agentools": {
-                    "spec_rev": "2026-09",
+                    "spec_rev": "v1",
                     "declared_level": "L3"
                 }
             },
@@ -110,7 +113,6 @@
                     "/tests",
                     "/vendor",
                     "/tmp",
-                    "/.cursor",
                     "/.phpunit.result.cache"
                 ]
             },

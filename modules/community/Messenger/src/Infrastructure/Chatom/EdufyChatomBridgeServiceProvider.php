@@ -210,10 +210,19 @@ final readonly class SchoolTranscriptVisibility implements VisibilityPolicy
 
     private function canView(SpaceId $space, ChannelId $channel, ActorRef $viewer): bool
     {
-        $tenant = $this->scope->tenant() ?? '';
+        if ($space->value !== 'default' || $viewer->type !== 'account' || ! Str::isUuid($viewer->id)) {
+            return false;
+        }
 
-        return $space->value === 'default' && $viewer->type === 'account' && Str::isUuid($viewer->id)
-            && $this->mapping->parseCanonical($tenant) === $tenant
-            && $this->channels->view($space, $channel, $viewer);
+        $tenant = $this->scope->tenant();
+        try {
+            if ($tenant === null || $this->mapping->parseCanonical($tenant) !== $tenant) {
+                return false;
+            }
+        } catch (InvalidTenantScopeException) {
+            return false;
+        }
+
+        return $this->channels->view($space, $channel, $viewer);
     }
 }

@@ -38,9 +38,13 @@ final readonly class SchoolTranscriptTenantMapping implements TenantMapping
 
     public function matches(?string $nativeTenant, ExecutionContext $context): bool
     {
-        // Native envelopes are already keyed. Only the platform TenantId needs boundary decoding.
-        return $nativeTenant !== null && $nativeTenant === $this->parseCanonical($nativeTenant)
-            && $nativeTenant === $this->parseCanonical($context->session->tenant->value)
-            && $nativeTenant === $this->parseCanonical($context->identity->tenant->value);
+        try {
+            // Native envelopes are already keyed. Only the platform TenantId needs boundary decoding.
+            return $nativeTenant !== null && $nativeTenant === $this->parseCanonical($nativeTenant)
+                && $nativeTenant === $this->parseCanonical($context->session->tenant->value)
+                && $nativeTenant === $this->parseCanonical($context->identity->tenant->value);
+        } catch (InvalidTenantScopeException) {
+            return false;
+        }
     }
 }

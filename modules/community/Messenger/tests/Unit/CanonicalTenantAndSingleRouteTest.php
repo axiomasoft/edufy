@@ -17,7 +17,16 @@ use AgenTools\Chatom\Data\IncomingInput;
 use AgenTools\Chatom\Data\IncomingTarget;
 use AgenTools\Chatom\Data\SourceReference;
 use AgenTools\Chatom\Schema\AgentRoutesSchema;
+use AgenTools\Chatom\SourceAccess;
+use AgenTools\Chatom\TranscriptProjector;
 use AgenTools\Ports\HistorySource;
+use AgenToolsPlatform\Core\Common\Ref;
+use AgenToolsPlatform\Core\Common\SessionId;
+use AgenToolsPlatform\Core\Common\TenantId;
+use AgenToolsPlatform\Core\Security\Correlation;
+use AgenToolsPlatform\Core\Security\ExecutionContext;
+use AgenToolsPlatform\Core\Security\HostAuthorization;
+use AgenToolsPlatform\Core\Security\HostIdentity;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\ChannelAccess;
 use Chatom\Channels\Data\ChannelId;
@@ -43,14 +52,18 @@ use Illuminate\Container\Container;
 use Illuminate\Database\SQLiteConnection;
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Facade;
 use Messenger\Application\Ports\Files\FileReferenceVisibility;
 use Messenger\Infrastructure\Chatom\EdufyChatomBridgeServiceProvider;
 use Messenger\Infrastructure\Chatom\InvalidTenantScopeException;
 use Messenger\Infrastructure\Chatom\SchoolOutboxSelection;
 use Messenger\Infrastructure\Chatom\SchoolTranscriptTenantMapping;
+use Messenger\Infrastructure\Chatom\SchoolTranscriptVisibility;
 use Messenger\Infrastructure\Chatom\TranscriptOwnerVisibility;
+use Messenger\MessengerServiceProvider;
 use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use PHPUnit\Framework\TestCase;
 
 final class CanonicalTenantAndSingleRouteTest extends TestCase
@@ -96,6 +109,88 @@ final class CanonicalTenantAndSingleRouteTest extends TestCase
     {
         $this->expectException(InvalidTenantScopeException::class);
         (new SchoolTranscriptTenantMapping($this->school()))->parseCanonical($raw);
+    }
+
+    public function test_matches_accepts_only_canonical_keys_in_the_current_school(): void
+    {
+        $mapping = new SchoolTranscriptTenantMapping($this->school());
+        $canonical = 'school:'.self::SCHOOL;
+        $context = $this->executionContext('school-'.self::SCHOOL);
+
+        self::assertTrue($mapping->matches($canonical, $context));
+        self::assertFalse($mapping->matches(null, $context));
+        self::assertFalse($mapping->matches('school-'.self::SCHOOL, $context));
+        self::assertFalse($mapping->matches('school:bad', $context));
+        self::assertFalse($mapping->matches('school:'.self::MESSAGE, $context));
+        self::assertFalse($mapping->matches($canonical, $this->executionContext('school-'.self::MESSAGE)));
+        self::assertFalse($mapping->matches($canonical, $this->executionContext('platform')));
+
+        $platform = $this->createStub(TenantContext::class);
+        $platform->method('key')->willReturn(TenantKey::platform());
+        self::assertFalse((new SchoolTranscriptTenantMapping($platform))->matches($canonical, $context));
+    }
+
+    /** @return iterable<string, array{?string}> */
+    public static function deniedNativeTenants(): iterable
+    {
+        yield 'missing' => [null];
+        yield 'malformed' => ['school:bad'];
+        yield 'foreign' => ['school:'.self::MESSAGE];
+        yield 'platform' => ['platform:installation'];
+        yield 'legacy' => ['school-'.self::SCHOOL];
+    }
+
+    #[DataProvider('deniedNativeTenants')]
+    public function test_history_and_events_deny_invalid_scope_before_channel_access(?string $tenant): void
+    {
+        $native = $this->createStub(NativeContext::class);
+        $native->method('current')->willReturn($tenant === null ? null : NativeKey::from($tenant));
+        $channels = $this->createMock(ChannelAccess::class);
+        $channels->expects(self::never())->method('view');
+        $reader = $this->createStub(ViewerMessageReader::class);
+        $snapshots = $this->createStub(MessageSnapshotReader::class);
+        $sources = new SourceAccess($channels, $reader, $this->createStub(OwnerVisibility::class));
+        $policy = new SchoolTranscriptVisibility($channels, $reader, $snapshots,
+            new TranscriptProjector($snapshots, $sources), new SchoolTranscriptTenantMapping($this->school()),
+            new BridgeScope($this->createStub(SpaceDefinitions::class), $native));
+        $space = SpaceId::from('default');
+        $channel = ChannelId::from('channel');
+        $viewer = ActorRef::of('account', self::SCHOOL);
+
+        self::assertFalse($policy->isMessageVisible($space, $channel, $viewer, MessageId::from(self::MESSAGE)));
+        self::assertFalse($policy->isEventVisible($space, $channel, $viewer, 'turn.status', self::MESSAGE.':thinking'));
+        self::assertFalse($policy->isEventVisible($space, $channel, $viewer, 'message.hidden', self::MESSAGE));
+    }
+
+    #[WithEnvironmentVariable('MESSENGER_CHATOM_BRIDGE_ENABLED', '1')]
+    public function test_bridge_config_accepts_numeric_opt_in(): void
+    {
+        $config = require dirname(__DIR__, 2).'/config/messenger.php';
+        self::assertTrue($config['chatom']['bridge_enabled']);
+    }
+
+    public function test_bridge_registration_uses_the_cached_flag(): void
+    {
+        $previous = Container::getInstance();
+        $facades = Facade::getFacadeApplication();
+        try {
+            foreach ([false, true] as $enabled) {
+                $app = new Application;
+                $app->instance('config_loaded_from_cache', true);
+                Facade::setFacadeApplication($app);
+                Facade::clearResolvedInstance('config');
+                $app->instance('request', Request::create('/'));
+                $app->instance('config', new Repository(['messenger' => [
+                    'chatom' => ['enabled' => true, 'bridge_enabled' => $enabled],
+                ]]));
+                $app->register(MessengerServiceProvider::class);
+                self::assertSame($enabled, $app->providerIsLoaded(EdufyChatomBridgeServiceProvider::class));
+            }
+        } finally {
+            Facade::clearResolvedInstance('config');
+            Facade::setFacadeApplication($facades);
+            Container::setInstance($previous);
+        }
     }
 
     public function test_foreign_native_scope_is_rejected_before_selecting_or_writing_routes(): void
@@ -204,6 +299,18 @@ final class CanonicalTenantAndSingleRouteTest extends TestCase
         } finally {
             Container::setInstance($previous);
         }
+    }
+
+    private function executionContext(string $id): ExecutionContext
+    {
+        $tenant = new TenantId($id);
+        $host = $this->createStub(HostAuthorization::class);
+        $host->method('authorize')->willReturn(new HostIdentity(
+            $tenant, new Ref($tenant, 'actor'), null, new Ref($tenant, 'grant'), 'policy-1',
+        ));
+
+        return ExecutionContext::fromHost($host, new SessionId($tenant, 'session'), 'chatom.intake',
+            new Correlation('trace', 'request'));
     }
 
     private function message(): MessageSnapshot
