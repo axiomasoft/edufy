@@ -491,7 +491,7 @@ final readonly class PullHostSpiWorker
             if ($kind === 'dispatch_payment' && empty($result['_already_persisted'])) {
                 $this->persistVerifiedDispatchResult($sellerRef, $payload, $result, 0);
             }
-            unset($result['_already_persisted'], $result['_merchant_binding']);
+            unset($result['_already_persisted'], $result['_merchant_binding'], $result['_frozen_binding']);
 
             // Re-verify lease before committing completion in Rust.
             $guardLease(min((float) $this->config->spiLeaseRenewMarginSeconds, max(1.0, $leaseTtlSeconds * 0.5)));
@@ -559,10 +559,14 @@ final readonly class PullHostSpiWorker
             ];
         }
 
-        // M2: Advance monotonic `min_required_seq` after Rust acknowledges completion.
+        // M2 & M4b: Advance monotonic `min_required_seq` after dispatch completion, and mark rendered
+        // legal documents affirmatively `issued` ONLY AFTER Rust acknowledges `completeHostTask()`!
         $completionSeq = BilliumRustPaymentFacade::extractJournalSeq($completion);
         if ($kind === 'dispatch_payment' && $completionSeq > 0) {
             $this->advanceAcquisitionMinSeq($sellerRef, $payload, $completionSeq);
+        }
+        if ($kind === 'render_document' && $completionState === 'completed' && $completionSeq >= 1 && is_array($result['legalDocument'] ?? null)) {
+            $this->markDocumentProjectionIssued($sellerRef, $result, $completionSeq);
         }
 
         return [
@@ -737,13 +741,23 @@ final readonly class PullHostSpiWorker
             ];
         }
 
+        // B3: Claim local acquisition via seller-scoped CAS BEFORE WriterAdmission & PSP egress so
+        // any competing compensation transition immediately blocks forward payment execution!
+        $claimedRow = $this->claimAcquisitionForDispatch(
+            $sellerRef,
+            $localRow,
+            $localReplay,
+            $executionId,
+            (string) ($task['task_id'] ?? $executionId),
+        );
+
         // B3: Acquire & enforce a signed WriterAdmission DispatchTicket through EdufyDispatchEgress::invoke().
         [$ticket, $driverRequest] = $this->issueDispatchTicket(
             sellerRef: $sellerRef,
             currentEpoch: $currentEpoch,
             task: $task,
             payload: $payload,
-            localRow: $localRow,
+            localRow: $claimedRow,
             operationKind: $operationKind,
             operationRef: $expectedOpRef,
             executionId: $executionId,
@@ -792,6 +806,23 @@ final readonly class PullHostSpiWorker
             'capability_digest' => $merchantContext['capabilities']->digest,
             'driver_id' => $merchantContext['capabilities']->driverId,
             'driver_contract_version' => $merchantContext['capabilities']->driverContractVersion,
+        ];
+        // M4a: Persist the EXACT FrozenBinding used for WriterAdmission so fiscal registration reproduces
+        // the authenticated payment/refund operation identity without mixing fiscal credentials.
+        $frozenBinding = $driverRequest->binding;
+        $verified['_frozen_binding'] = [
+            'execution_profile' => $frozenBinding->executionProfile,
+            'business_intent_ref' => $frozenBinding->businessIntentRef,
+            'root_operation_ref' => $frozenBinding->rootOperationRef,
+            'merchant_revision_ref' => $frozenBinding->merchantRevisionRef,
+            'merchant_account_ref' => $frozenBinding->merchantAccountRef,
+            'driver_id' => $frozenBinding->driverId,
+            'driver_contract_version' => $frozenBinding->driverContractVersion,
+            'capability_digest' => $frozenBinding->capabilityDigest,
+            'semantic_digest' => $frozenBinding->semanticDigest,
+            'canonicalization_version' => $frozenBinding->canonicalizationVersion,
+            'collection_authorization_ref' => $frozenBinding->collectionAuthorizationRef,
+            'source_context' => $frozenBinding->sourceContext,
         ];
 
         return $verified;
@@ -1625,8 +1656,16 @@ final readonly class PullHostSpiWorker
         $hasPersistedVerified = is_array($replay['verified_dispatch'] ?? null)
             && is_string($rowArr['external_payment_ref'] ?? null)
             && $rowArr['external_payment_ref'] !== '';
+        // B3: Compensation intent is an explicit prohibition on forward PSP dispatch; preserve already-recorded
+        // provider evidence for reconciliation without ever initiating a new payment.
+        $hasCompensation = is_array($replay['compensation_intent'] ?? null)
+            || is_array($replay['compensation_evidence'] ?? null)
+            || $state === 'compensated';
+        if ($hasCompensation && !$hasPersistedVerified) {
+            throw new DomainException('Compensation intent is recorded on local acquisition; forward PSP dispatch is prohibited.');
+        }
         $allowedStates = $hasPersistedVerified
-            ? ['admitted', 'dispatched', 'unknown', 'succeeded', 'failed']
+            ? ['admitted', 'dispatched', 'unknown', 'succeeded', 'failed', 'compensated']
             : ['admitted', 'dispatched', 'unknown'];
         if (!in_array($state, $allowedStates, true)) {
             throw new DomainException("Local acquisition state '{$state}' is not authorized for PSP dispatch.");
@@ -1666,6 +1705,96 @@ final readonly class PullHostSpiWorker
         }
 
         return [$rowArr, $replay];
+    }
+
+    /**
+     * B3: Coordinate forward PSP dispatch with competing compensation transitions via seller-scoped CAS
+     * BEFORE acquiring a DispatchTicket or sending any provider request.
+     *
+     * @param array<string, mixed> $localRow
+     * @param array<string, mixed> $localReplay
+     * @return array<string, mixed>
+     */
+    private function claimAcquisitionForDispatch(
+        string $sellerRef,
+        array $localRow,
+        array $localReplay,
+        string $executionId,
+        string $taskId,
+    ): array {
+        $db = $this->dbOrNull();
+        if ($db === null) {
+            throw new DomainException('Database connection is required to claim local acquisition before PSP dispatch.');
+        }
+
+        $table = $this->acquisitionsTable($db);
+        $acquisitionId = (string) ($localRow['acquisition_id'] ?? '');
+        $expectedVersion = (int) ($localRow['version'] ?? 0);
+        $currentState = (string) ($localRow['state'] ?? '');
+        if ($acquisitionId === '' || $expectedVersion < 1) {
+            throw new DomainException('Invalid local acquisition metadata for dispatch CAS claim.');
+        }
+        if (is_array($localReplay['compensation_intent'] ?? null)
+            || is_array($localReplay['compensation_evidence'] ?? null)
+            || $currentState === 'compensated'
+        ) {
+            throw new DomainException('Compensation intent is recorded on local acquisition; forward PSP dispatch is prohibited.');
+        }
+        if (is_array($localReplay['verified_dispatch'] ?? null)) {
+            throw new DomainException('Local acquisition already holds verified dispatch evidence; aborting duplicate PSP claim.');
+        }
+
+        $allowedFrom = ['admitted', 'dispatched', 'unknown'];
+        if (!in_array($currentState, $allowedFrom, true)) {
+            throw new DomainException("Local acquisition state '{$currentState}' cannot be claimed for PSP dispatch.");
+        }
+
+        $targetState = $currentState === 'unknown' ? 'admitted' : $currentState;
+        $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
+        $claimedReplay = $localReplay;
+        $claimedReplay['dispatch_claim'] = [
+            'execution_id' => $executionId,
+            'task_id' => $taskId,
+            'claimed_at' => $now,
+        ];
+        $encodedReplay = json_encode($claimedReplay, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
+        $sql = sprintf(
+            'UPDATE %s SET state = ?, execution_id = ?, replay_payload = ?, version = version + 1, updated_at = ? WHERE acquisition_id = ? AND seller_ref = ? AND version = ? AND state IN (?, ?, ?)',
+            $table,
+        );
+        $affected = $db->affectingStatement($sql, [
+            $targetState,
+            $executionId,
+            $encodedReplay,
+            $now,
+            $acquisitionId,
+            $sellerRef,
+            $expectedVersion,
+            'admitted',
+            'dispatched',
+            'unknown',
+        ]);
+
+        $reloaded = $db->table($table)
+            ->where('acquisition_id', $acquisitionId)
+            ->where('seller_ref', $sellerRef)
+            ->first();
+        if ($affected !== 1 || $reloaded === null) {
+            throw new DomainException('Local acquisition dispatch claim lost CAS to a competing transition or compensation.');
+        }
+        $reloadedArr = (array) $reloaded;
+        $reloadedReplay = BilliumRustPaymentFacade::decodeReplayPayload($reloadedArr['replay_payload'] ?? []);
+        if ((int) ($reloadedArr['version'] ?? 0) !== ($expectedVersion + 1)
+            || (string) ($reloadedArr['state'] ?? '') !== $targetState
+            || is_array($reloadedReplay['compensation_intent'] ?? null)
+            || is_array($reloadedReplay['compensation_evidence'] ?? null)
+            || ($reloadedReplay['dispatch_claim']['execution_id'] ?? null) !== $executionId
+        ) {
+            throw new DomainException('Local acquisition dispatch claim was superseded by a competing transition or compensation.');
+        }
+
+        return $reloadedArr;
     }
 
     /**
@@ -2128,8 +2257,20 @@ final readonly class PullHostSpiWorker
             if (is_array($result['_merchant_binding'] ?? null)) {
                 $verifiedDispatch['merchant_binding'] = $result['_merchant_binding'];
             }
+            if (is_array($result['_frozen_binding'] ?? null)) {
+                $verifiedDispatch['frozen_binding'] = $result['_frozen_binding'];
+            }
             $existingReplay['verified_dispatch'] = $verifiedDispatch;
             $encodedReplay = json_encode($existingReplay, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+
+            // B3: If compensation was started/completed concurrently, preserve the verified provider evidence
+            // for reconciliation WITHOUT advancing a compensation-marked row into `dispatched` or `succeeded`.
+            $rowState = (string) ($row->state ?? '');
+            $hasCompensation = is_array($existingReplay['compensation_intent'] ?? null)
+                || is_array($existingReplay['compensation_evidence'] ?? null)
+                || $rowState === 'compensated';
+            $effectiveState = $hasCompensation ? $rowState : $targetState;
+            $effectiveAllowedFrom = $hasCompensation ? [$rowState] : $allowedFrom;
 
             $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
             $setClauses = [
@@ -2139,7 +2280,7 @@ final readonly class PullHostSpiWorker
                 'replay_payload = ?',
                 'updated_at = ?',
             ];
-            $bindings = [$targetState, max(0, $completionSeq), $encodedReplay, $now];
+            $bindings = [$effectiveState, max(0, $completionSeq), $encodedReplay, $now];
 
             $execId = is_string($result['execution_id'] ?? null) && $result['execution_id'] !== ''
                 ? $result['execution_id']
@@ -2157,14 +2298,14 @@ final readonly class PullHostSpiWorker
                 $bindings[] = $result['confirmation_url'];
             }
 
-            $placeholders = implode(', ', array_fill(0, count($allowedFrom), '?'));
+            $placeholders = implode(', ', array_fill(0, count($effectiveAllowedFrom), '?'));
             $sql = sprintf(
                 'UPDATE %s SET %s WHERE acquisition_id = ? AND seller_ref = ? AND version = ? AND state IN (%s)',
                 $table,
                 implode(', ', $setClauses),
                 $placeholders,
             );
-            $bindings = array_merge($bindings, [(string) $row->acquisition_id, $sellerRef, (int) $row->version], $allowedFrom);
+            $bindings = array_merge($bindings, [(string) $row->acquisition_id, $sellerRef, (int) $row->version], $effectiveAllowedFrom);
             $affected = $db->affectingStatement($sql, $bindings);
             if ($affected === 1) {
                 return;
@@ -2328,11 +2469,12 @@ final readonly class PullHostSpiWorker
                     'updated_at' => $now,
                 ]);
             } elseif ((int) $existing->source_seq <= $sourceSeq) {
+                $nextStatus = (string) ($existing->status ?? '') === 'issued' ? 'issued' : 'rendered';
                 $db->table($table)
                     ->where('seller_ref', $sellerRef)
                     ->where('legal_document_ref', $legalDocumentRef)
                     ->update([
-                        'status' => 'rendered',
+                        'status' => $nextStatus,
                         'vaulter_file_ref' => $vaulterFileRef,
                         'pdf_sha256' => $pdfSha256,
                         'source_seq' => $sourceSeq,
@@ -2342,6 +2484,51 @@ final readonly class PullHostSpiWorker
         } catch (Throwable) {
             // Document projection update is best-effort when running without projection tables.
         }
+    }
+
+    /**
+     * M4b: Record affirmative legal-document issuance evidence ONLY AFTER Rust commits `completeHostTask()`
+     * for `render_document` with `state='completed'` and a positive `journal_seq`.
+     *
+     * @param array<string, mixed> $result
+     */
+    private function markDocumentProjectionIssued(string $sellerRef, array $result, int $completionSeq): void
+    {
+        $db = $this->dbOrNull();
+        if ($db === null) {
+            return;
+        }
+        $legalDoc = is_array($result['legalDocument'] ?? null) ? $result['legalDocument'] : [];
+        $legalDocumentRef = is_string($legalDoc['legalDocumentRef'] ?? null) ? trim($legalDoc['legalDocumentRef']) : '';
+        $economicRef = is_string($legalDoc['economicRef'] ?? null) ? trim($legalDoc['economicRef']) : '';
+        if ($legalDocumentRef === '' || $economicRef === '' || $completionSeq < 1) {
+            return;
+        }
+
+        $table = $this->isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
+        if (!$db->getSchemaBuilder()->hasTable($table) && !$db->getSchemaBuilder()->hasTable('bil_document_projections')) {
+            return;
+        }
+
+        $existing = $db->table($table)
+            ->where('seller_ref', $sellerRef)
+            ->where('legal_document_ref', $legalDocumentRef)
+            ->where('economic_ref', $economicRef)
+            ->first();
+        if ($existing === null) {
+            return;
+        }
+
+        $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
+        $db->table($table)
+            ->where('seller_ref', $sellerRef)
+            ->where('legal_document_ref', $legalDocumentRef)
+            ->where('economic_ref', $economicRef)
+            ->update([
+                'status' => 'issued',
+                'source_seq' => max((int) $existing->source_seq, $completionSeq),
+                'updated_at' => $now,
+            ]);
     }
 
     /**
@@ -2688,32 +2875,73 @@ final readonly class PullHostSpiWorker
 
                 $db = ($this->resolveDb)();
                 $isSqlite = method_exists($db, 'getDriverName') && $db->getDriverName() === 'sqlite';
+                $docProjTable = $isSqlite ? 'bil_document_projections' : 'commerce.bil_document_projections';
+
+                // M4b: Require durable affirmative issuance evidence (`status = 'issued'`, `source_seq >= 1`)
+                // in `bil_document_projections`. Missing, draft, rendered, voided, or unreadable states fail closed!
+                try {
+                    if (!$db->getSchemaBuilder()->hasTable($docProjTable)) {
+                        return null;
+                    }
+                    $docProj = $db->table($docProjTable)
+                        ->where('seller_ref', $scope->sellerRef)
+                        ->where('legal_document_ref', $legalDocumentRef)
+                        ->first();
+                } catch (Throwable) {
+                    return null;
+                }
+
+                if ($docProj === null || (string) ($docProj->status ?? '') !== 'issued') {
+                    return null;
+                }
+                $docSeq = (int) ($docProj->source_seq ?? 0);
+                $docEconomicRef = is_string($docProj->economic_ref ?? null) ? trim($docProj->economic_ref) : '';
+                $docBillingAccountRef = is_string($docProj->billing_account_ref ?? null) ? trim($docProj->billing_account_ref) : '';
+                $docCurrency = is_string($docProj->currency ?? null) ? trim($docProj->currency) : '';
+                $docTotalMinor = (int) ($docProj->total_minor ?? 0);
+                $docType = DocumentType::tryFrom((string) ($docProj->document_type ?? ''));
+                if ($docSeq < 1
+                    || $docEconomicRef === ''
+                    || $docBillingAccountRef === ''
+                    || $docCurrency === ''
+                    || $docTotalMinor <= 0
+                    || $docType === null
+                ) {
+                    return null;
+                }
+
                 $acqTable = $isSqlite ? 'bil_acquisitions' : 'commerce.bil_acquisitions';
+                $expectedEpoch = $this->config->authorityEpochFor($scope->sellerRef);
                 $rows = $db->table($acqTable)
                     ->where('seller_ref', $scope->sellerRef)
                     ->where('shadow_only', false)
+                    ->where('invoice_ref', $docEconomicRef)
+                    ->where('authority_epoch', $expectedEpoch)
                     ->get();
 
-                $expectedEpoch = $this->config->authorityEpochFor($scope->sellerRef);
-
                 foreach ($rows as $row) {
-                    // M4: Require durable issuance evidence (issued invoice_ref, non-terminal/issued state,
-                    // committed Rust journal sequence >= 1, matching authority_epoch, and complete frozen snapshots).
                     $rowState = (string) ($row->state ?? '');
                     if (in_array($rowState, ['requested', 'failed', 'compensated'], true)) {
                         continue;
                     }
-                    if ((int) ($row->authority_epoch ?? 0) !== $expectedEpoch) {
-                        continue;
-                    }
-                    if (!is_string($row->invoice_ref ?? null) || trim($row->invoice_ref) === '' || (int) ($row->min_required_seq ?? 0) < 1) {
+                    if ((int) ($row->min_required_seq ?? 0) < 1) {
                         continue;
                     }
 
                     $replay = BilliumRustPaymentFacade::decodeReplayPayload($row->replay_payload ?? []);
                     $candidateLegal = (string) ($replay['legal_document_ref'] ?? ('legal:'.($row->payment_ref ?? '')));
-                    $candidateInvoice = (string) $row->invoice_ref;
-                    if ($candidateLegal !== $legalDocumentRef && $candidateInvoice !== $legalDocumentRef) {
+                    if ($docType === DocumentType::Invoice && $candidateLegal !== $legalDocumentRef) {
+                        continue;
+                    }
+
+                    $replayBillingAccount = is_string($replay['billing_account_ref'] ?? null) ? trim($replay['billing_account_ref']) : '';
+                    $totalMinor = (int) ($replay['amount_minor'] ?? 0);
+                    $taxMinor = (int) ($replay['tax_minor'] ?? 0);
+                    $currency = (string) ($replay['currency'] ?? '');
+                    if ($replayBillingAccount !== $docBillingAccountRef
+                        || $currency !== $docCurrency
+                        || $totalMinor !== $docTotalMinor
+                    ) {
                         continue;
                     }
 
@@ -2733,25 +2961,6 @@ final readonly class PullHostSpiWorker
                         continue;
                     }
 
-                    // If a document projection exists for this document, ensure it is not voided or failed.
-                    $docProjTable = $isSqlite ? 'bil_document_projections' : 'commerce.bil_document_projections';
-                    try {
-                        if ($db->getSchemaBuilder()->hasTable($docProjTable)) {
-                            $docProj = $db->table($docProjTable)
-                                ->where('seller_ref', $scope->sellerRef)
-                                ->where('legal_document_ref', $candidateLegal)
-                                ->first();
-                            if ($docProj !== null && in_array((string) ($docProj->status ?? ''), ['voided', 'failed', 'cancelled'], true)) {
-                                continue;
-                            }
-                        }
-                    } catch (Throwable) {
-                        // Optional projection table check.
-                    }
-
-                    $totalMinor = (int) ($replay['amount_minor'] ?? 0);
-                    $taxMinor = (int) ($replay['tax_minor'] ?? 0);
-                    $currency = (string) ($replay['currency'] ?? 'RUB');
                     $linesSnapshot = [];
                     foreach ($rawLines as $idx => $line) {
                         if (!is_array($line)) {
@@ -2771,12 +2980,12 @@ final readonly class PullHostSpiWorker
                         legalDocumentRef: $legalDocumentRef,
                         sellerRef: $scope->sellerRef,
                         environment: $scope->environment,
-                        documentType: DocumentType::Invoice,
-                        economicRef: $candidateInvoice,
+                        documentType: $docType,
+                        economicRef: $docEconomicRef,
                         documentRevision: 1,
                         seriesRef: 'ru_standard_invoice',
                         periodKey: substr($issuedAt, 0, 4),
-                        sequenceNumber: 1,
+                        sequenceNumber: $docSeq,
                         legalNumber: (string) ($replay['order_number'] ?? $row->payment_ref),
                         status: LegalDocumentStatus::Issued,
                         profileVersion: 1,
@@ -2814,7 +3023,28 @@ final readonly class PullHostSpiWorker
                     }
                 }
 
-                return $this->find($scope, $economicRef);
+                $db = ($this->resolveDb)();
+                $isSqlite = method_exists($db, 'getDriverName') && $db->getDriverName() === 'sqlite';
+                $docProjTable = $isSqlite ? 'bil_document_projections' : 'commerce.bil_document_projections';
+
+                try {
+                    if (!$db->getSchemaBuilder()->hasTable($docProjTable)) {
+                        return null;
+                    }
+                    $docProj = $db->table($docProjTable)
+                        ->where('seller_ref', $scope->sellerRef)
+                        ->where('economic_ref', $economicRef)
+                        ->where('document_type', $documentType->value)
+                        ->where('status', 'issued')
+                        ->first();
+                } catch (Throwable) {
+                    return null;
+                }
+                if ($docProj === null || !is_string($docProj->legal_document_ref ?? null) || trim($docProj->legal_document_ref) === '') {
+                    return null;
+                }
+
+                return $this->find($scope, trim($docProj->legal_document_ref));
             }
 
             public function numberJournal(DocumentScope $scope, string $seriesRef, string $periodKey): array
@@ -2885,73 +3115,75 @@ final readonly class PullHostSpiWorker
                     return null;
                 }
 
-                // M4: Require authentic merchant, capability, and fiscal-plan binding persisted by checkout/dispatch —
-                // NEVER substitute fabricated fallback identifiers!
-                $dispatchBinding = is_array($verifiedDispatch['merchant_binding'] ?? null) ? $verifiedDispatch['merchant_binding'] : [];
-                $merchantRev = is_string($replay['merchant_revision_ref'] ?? null) && trim($replay['merchant_revision_ref']) !== ''
-                    ? trim($replay['merchant_revision_ref'])
-                    : (is_string($dispatchBinding['merchant_revision_ref'] ?? null) ? trim($dispatchBinding['merchant_revision_ref']) : '');
-                $merchantAcc = is_string($replay['merchant_account_ref'] ?? null) && trim($replay['merchant_account_ref']) !== ''
-                    ? trim($replay['merchant_account_ref'])
-                    : (is_string($dispatchBinding['merchant_account_ref'] ?? null) ? trim($dispatchBinding['merchant_account_ref']) : '');
-                $capDigest = is_string($replay['capability_digest'] ?? null) && trim($replay['capability_digest']) !== ''
-                    ? trim($replay['capability_digest'])
-                    : (is_string($dispatchBinding['capability_digest'] ?? null) ? trim($dispatchBinding['capability_digest']) : '');
-                $semanticDigest = is_string($replay['terms_digest'] ?? null) ? trim($replay['terms_digest']) : '';
-
-                if ($merchantRev === '' || $merchantAcc === '' || $capDigest === '' || $semanticDigest === '') {
+                // M4a: Reconstruct the EXACT FrozenBinding persisted by writer-admitted payment/refund dispatch.
+                // Never mix fiscal credentials into the original payment operation identity or fabricate fallbacks!
+                $frozen = is_array($verifiedDispatch['frozen_binding'] ?? null) ? $verifiedDispatch['frozen_binding'] : null;
+                if ($frozen === null) {
                     return null;
                 }
 
-                $driverId = is_string($replay['driver_id'] ?? null) && trim($replay['driver_id']) !== ''
-                    ? trim($replay['driver_id'])
-                    : (is_string($dispatchBinding['driver_id'] ?? null) && trim($dispatchBinding['driver_id']) !== ''
-                        ? trim($dispatchBinding['driver_id'])
-                        : 'atol');
-                $driverContractVersion = is_string($replay['driver_contract_version'] ?? null) && trim($replay['driver_contract_version']) !== ''
-                    ? trim($replay['driver_contract_version'])
-                    : (is_string($dispatchBinding['driver_contract_version'] ?? null) && trim($dispatchBinding['driver_contract_version']) !== ''
-                        ? trim($dispatchBinding['driver_contract_version'])
-                        : 'atol.v5');
-                $executionProfile = is_string($replay['execution_profile'] ?? null) && trim($replay['execution_profile']) !== ''
-                    ? trim($replay['execution_profile'])
-                    : 'remote-billium';
+                $requiredFields = [
+                    'execution_profile',
+                    'business_intent_ref',
+                    'root_operation_ref',
+                    'merchant_revision_ref',
+                    'merchant_account_ref',
+                    'driver_id',
+                    'driver_contract_version',
+                    'capability_digest',
+                    'semantic_digest',
+                    'canonicalization_version',
+                    'source_context',
+                ];
+                foreach ($requiredFields as $field) {
+                    if (!is_string($frozen[$field] ?? null) || trim($frozen[$field]) === '') {
+                        return null;
+                    }
+                }
 
                 $kind = (string) ($row->acquisition_kind ?? '') === BilliumRustPaymentFacade::KIND_REFUND
                     ? EffectKind::Refund
                     : EffectKind::Charge;
-                $rootOp = $kind === EffectKind::Refund
+                $expectedRootOp = $kind === EffectKind::Refund
                     ? (string) ($replay['original_payment_ref'] ?? $string)
                     : $string;
+                if (trim($frozen['root_operation_ref']) !== $expectedRootOp) {
+                    return null;
+                }
+
+                $collectionAuthRef = is_string($frozen['collection_authorization_ref'] ?? null)
+                    && trim($frozen['collection_authorization_ref']) !== ''
+                    ? trim($frozen['collection_authorization_ref'])
+                    : null;
 
                 $binding = new FrozenBinding(
                     scope: $executionScope,
-                    executionProfile: $executionProfile,
-                    businessIntentRef: (string) ($replay['intent_ref'] ?? ('intent:'.$string)),
-                    rootOperationRef: $rootOp,
-                    merchantRevisionRef: $merchantRev,
-                    merchantAccountRef: $merchantAcc,
-                    driverId: $driverId,
-                    driverContractVersion: $driverContractVersion,
-                    capabilityDigest: $capDigest,
-                    semanticDigest: $semanticDigest,
-                    canonicalizationVersion: 'jcs.v1',
-                    collectionAuthorizationRef: null,
-                    sourceContext: 'checkout',
+                    executionProfile: trim($frozen['execution_profile']),
+                    businessIntentRef: trim($frozen['business_intent_ref']),
+                    rootOperationRef: trim($frozen['root_operation_ref']),
+                    merchantRevisionRef: trim($frozen['merchant_revision_ref']),
+                    merchantAccountRef: trim($frozen['merchant_account_ref']),
+                    driverId: trim($frozen['driver_id']),
+                    driverContractVersion: trim($frozen['driver_contract_version']),
+                    capabilityDigest: trim($frozen['capability_digest']),
+                    semanticDigest: trim($frozen['semantic_digest']),
+                    canonicalizationVersion: trim($frozen['canonicalization_version']),
+                    collectionAuthorizationRef: $collectionAuthRef,
+                    sourceContext: trim($frozen['source_context']),
                 );
 
                 return new OperationRecord(
                     id: 1,
                     operationRef: $string,
-                    rootOperationRef: $rootOp,
+                    rootOperationRef: $expectedRootOp,
                     kind: $kind,
                     binding: $binding,
                     requested: new Money($amountMinor, Currency::of($currency)),
                     revision: (int) ($row->version ?? 1),
                     state: $rowState,
-                    economicDigest: $semanticDigest,
+                    economicDigest: trim($frozen['semantic_digest']),
                     authorizationRef: null,
-                    createdAt: new DateTimeImmutable((string) ($replay['placed_at'] ?? $row->created_at ?? 'now'), new DateTimeZone('UTC')),
+                    createdAt: new DateTimeImmutable((string) ($replay['placed_at'] ?? $replay['requested_at'] ?? $row->created_at ?? 'now'), new DateTimeZone('UTC')),
                 );
             }
 

@@ -261,15 +261,16 @@ final readonly class AcquisitionSagaReconciler
 
             // M1: Claim intermediate `invoiced` transition via CAS before submitting Step 2 (`declareSettlementIntent`).
             if ($intentReceipt === null) {
+                $expectedNextVersion = $version + 1;
                 $invoicedCas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
                     'state' => 'invoiced',
                     'invoice_ref' => $invoiceRef,
                     'min_required_seq' => $minSeq,
                 ]);
-                if ($this->shouldAbortForwardAfterCas($invoicedCas)) {
+                if ($this->shouldAbortForwardAfterCas($invoicedCas, 'invoiced', $expectedNextVersion)) {
                     return $this->outcomeFromRow($acquisitionId, $invoicedCas['row'], $minSeq, $invoiceRef, $executionId);
                 }
-                $version = (int) ($invoicedCas['row']['version'] ?? ($version + 1));
+                $version = $expectedNextVersion;
                 $minSeq = max($minSeq, (int) ($invoicedCas['row']['min_required_seq'] ?? 0));
 
                 $intentInput = $stepInputs['intent'] ?? $this->buildIntentInputFromReplay($replay);
@@ -285,15 +286,16 @@ final readonly class AcquisitionSagaReconciler
 
             // M1: Claim intermediate `intent_declared` transition via CAS before submitting Step 3 (`dispatchPayment`).
             if ($admitReceipt === null) {
+                $expectedNextVersion = $version + 1;
                 $intentCas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
                     'state' => 'intent_declared',
                     'invoice_ref' => $invoiceRef,
                     'min_required_seq' => $minSeq,
                 ]);
-                if ($this->shouldAbortForwardAfterCas($intentCas)) {
+                if ($this->shouldAbortForwardAfterCas($intentCas, 'intent_declared', $expectedNextVersion)) {
                     return $this->outcomeFromRow($acquisitionId, $intentCas['row'], $minSeq, $invoiceRef, $executionId);
                 }
-                $version = (int) ($intentCas['row']['version'] ?? ($version + 1));
+                $version = $expectedNextVersion;
                 $minSeq = max($minSeq, (int) ($intentCas['row']['min_required_seq'] ?? 0));
 
                 $candidateExecId = $executionId
@@ -503,17 +505,23 @@ final readonly class AcquisitionSagaReconciler
                 ],
             ];
             if ($needsRemoteWork) {
-                // B3 & M1: Persist compensation intent via CAS BEFORE issuing any remote compensation command.
+                // B3 & M1: Persist compensation intent via strict CAS BEFORE issuing any remote compensation command.
+                $expectedIntentVersion = $version + 1;
                 $intentCas = $this->persistCasUpdate($acquisitionId, $sellerRef, $version, [
                     'state' => 'unknown',
                     'invoice_ref' => $invoiceRef,
                     'min_required_seq' => $minSeq,
                     'replay_payload' => $replay,
                 ]);
-                if (!$intentCas['applied']) {
+                $intentRowReplay = BilliumRustPaymentFacade::decodeReplayPayload($intentCas['row']['replay_payload'] ?? []);
+                if (!$intentCas['applied']
+                    || (string) ($intentCas['row']['state'] ?? '') !== 'unknown'
+                    || (int) ($intentCas['row']['version'] ?? 0) !== $expectedIntentVersion
+                    || !is_array($intentRowReplay['compensation_intent'] ?? null)
+                ) {
                     return $this->outcomeFromRow($acquisitionId, $intentCas['row'], $minSeq, $invoiceRef, null);
                 }
-                $version = (int) ($intentCas['row']['version'] ?? ($version + 1));
+                $version = $expectedIntentVersion;
                 $minSeq = max($minSeq, (int) ($intentCas['row']['min_required_seq'] ?? 0));
             }
         }
@@ -653,22 +661,28 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * M1: Determine whether an intermediate CAS update lost to a competing writer or saw a terminal / compensation state.
+     * M1: Determine whether an intermediate CAS update lost to a competing writer or was superseded
+     * between UPDATE and reload by a terminal or compensation transition.
      *
      * @param array{applied: bool, row: array<string, mixed>} $cas
      */
-    private function shouldAbortForwardAfterCas(array $cas): bool
+    private function shouldAbortForwardAfterCas(array $cas, string $expectedState, int $expectedNextVersion): bool
     {
         if (!$cas['applied']) {
             return true;
         }
         $rowState = (string) ($cas['row']['state'] ?? '');
+        $rowVersion = (int) ($cas['row']['version'] ?? 0);
+        if ($rowState !== $expectedState || $rowVersion !== $expectedNextVersion) {
+            return true;
+        }
         if (in_array($rowState, BilliumRustPaymentFacade::TERMINAL_STATES, true)) {
             return true;
         }
         $rowReplay = BilliumRustPaymentFacade::decodeReplayPayload($cas['row']['replay_payload'] ?? []);
 
-        return is_array($rowReplay['compensation_intent'] ?? null);
+        return is_array($rowReplay['compensation_intent'] ?? null)
+            || is_array($rowReplay['compensation_evidence'] ?? null);
     }
 
     /**
@@ -920,11 +934,21 @@ final readonly class AcquisitionSagaReconciler
             ->where('seller_ref', $sellerRef)
             ->first();
 
+        if ($reloaded !== null) {
+            $reloadedArr = (array) $reloaded;
+            $strictlyApplied = $affected === 1
+                && (string) ($reloadedArr['state'] ?? '') === $targetState
+                && (int) ($reloadedArr['version'] ?? 0) === ($expectedVersion + 1);
+
+            return [
+                'applied' => $strictlyApplied,
+                'row' => $reloadedArr,
+            ];
+        }
+
         return [
-            'applied' => $affected === 1,
-            'row' => $reloaded !== null
-                ? (array) $reloaded
-                : ($fields + ['acquisition_id' => $acquisitionId, 'seller_ref' => $sellerRef, 'version' => $expectedVersion]),
+            'applied' => false,
+            'row' => $fields + ['acquisition_id' => $acquisitionId, 'seller_ref' => $sellerRef, 'version' => $expectedVersion],
         ];
     }
 

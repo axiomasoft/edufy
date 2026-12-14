@@ -2021,6 +2021,345 @@ final class BilliumRustFacadeSagaTest extends TestCase
         self::assertSame('pending', $retryRefund->status);
     }
 
+    public function test_m1_facade_and_reconciler_abort_when_competing_compensation_commits_between_cas_update_and_reload(): void
+    {
+        // Part 1: BilliumRustPaymentFacade — competing writer transitions `intent_declared` v3 -> `unknown` v4
+        // (with compensation_intent) -> `compensated` v5 SPECIFICALLY between the facade's Step 2 UPDATE and reload.
+        $pdo1 = new PDO('sqlite::memory:');
+        $pdo1->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->initSqliteSchema($pdo1);
+
+        $schoolUuid = '11111111-1111-4111-8111-111111111111';
+        $seller = 'seller:school:'.$schoolUuid;
+        $acqId1 = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-m1-race-facade');
+        $injectedFacadeRace = false;
+
+        $db1 = new class($pdo1, $acqId1, $seller, $injectedFacadeRace) extends SQLiteConnection
+        {
+            private bool $fired = false;
+
+            public function __construct(
+                PDO $pdo,
+                private string $targetAcqId,
+                private string $targetSeller,
+                private bool &$firedOut,
+            ) {
+                parent::__construct($pdo, ':memory:', '', ['driver' => 'sqlite']);
+            }
+
+            public function affectingStatement($query, $bindings = []): int
+            {
+                $affected = parent::affectingStatement($query, $bindings);
+                // Intercept RIGHT AFTER Step 2 `intent_declared` UPDATE commits (affected=1, version->3),
+                // BEFORE the facade's subsequent SELECT reload!
+                if (!$this->fired
+                    && $affected === 1
+                    && str_contains($query, 'UPDATE bil_acquisitions SET state = ?')
+                    && ($bindings[0] ?? null) === 'intent_declared'
+                ) {
+                    $this->fired = true;
+                    $this->firedOut = true;
+                    $row = $this->table('bil_acquisitions')
+                        ->where('acquisition_id', $this->targetAcqId)
+                        ->where('seller_ref', $this->targetSeller)
+                        ->first();
+                    $replay = BilliumRustPaymentFacade::decodeReplayPayload($row->replay_payload ?? []);
+                    $replay['compensation_intent'] = ['started_at' => '2026-12-14T10:01:00Z', 'reason' => 'competing_writer'];
+                    parent::affectingStatement(
+                        'UPDATE bil_acquisitions SET state = ?, version = version + 1, replay_payload = ? WHERE acquisition_id = ? AND seller_ref = ?',
+                        ['unknown', json_encode($replay, JSON_THROW_ON_ERROR), $this->targetAcqId, $this->targetSeller],
+                    );
+                    parent::affectingStatement(
+                        'UPDATE bil_acquisitions SET state = ?, version = version + 1 WHERE acquisition_id = ? AND seller_ref = ?',
+                        ['compensated', $this->targetAcqId, $this->targetSeller],
+                    );
+                }
+
+                return $affected;
+            }
+        };
+        $this->seedBillingProfile($db1, $schoolUuid, 'school', 'billing_account:'.$schoolUuid, 'osno');
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x51", 32));
+        $facadeOps = [];
+        $http1 = new Factory;
+        $http1->fake(function ($request) use ($serverPair, &$facadeOps) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $op = (string) ($body['command']['operation'] ?? '');
+            $facadeOps[] = $op;
+            if ($op === 'dispatchPayment') {
+                self::fail('Facade MUST NOT submit dispatchPayment after observing competing compensated v5 on reload');
+            }
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => $op === 'issueInvoiceForObligation' ? '21' : '22',
+                'receipt' => ['invoiceRef' => 'invoice:pay-m1-race-facade'],
+            ]);
+        })->preventStrayRequests();
+
+        $transport1 = $this->makeTransport($http1, $serverPair);
+        $config = new EdufyBilliumRustConfig(engine: EdufyBilliumRustConfig::ENGINE_RUST, sellerEpochs: [$seller => 1]);
+        $facade = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport1),
+            execution: new ExecutionTaskClient($transport1),
+            recovery: new ReceiptRecoveryClient($transport1),
+            config: $config,
+            sellerResolver: static fn (): array => ['seller_ref' => $seller, 'authority_epoch' => 1],
+            db: $db1,
+        );
+
+        $status = $facade->initiateAcquiringPayment($this->sampleRequest('pay-m1-race-facade', 'ord-m1-race-facade'));
+        self::assertTrue($injectedFacadeRace, 'Competing transition between UPDATE and reload must have fired');
+        self::assertSame(['issueInvoiceForObligation', 'declareSettlementIntent'], $facadeOps);
+        self::assertSame('cancelled', $status->status);
+        $finalRow1 = $db1->table('bil_acquisitions')->where('acquisition_id', $acqId1)->first();
+        self::assertSame('compensated', $finalRow1->state);
+        self::assertSame(5, (int) $finalRow1->version);
+
+        // Part 2: AcquisitionSagaReconciler — identical race between intermediate `intent_declared` UPDATE and reload.
+        $pdo2 = new PDO('sqlite::memory:');
+        $pdo2->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->initSqliteSchema($pdo2);
+        $acqId2 = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-m1-race-reconciler');
+        $injectedReconcilerRace = false;
+
+        $db2 = new class($pdo2, $acqId2, $seller, $injectedReconcilerRace) extends SQLiteConnection
+        {
+            private bool $fired = false;
+
+            public function __construct(
+                PDO $pdo,
+                private string $targetAcqId,
+                private string $targetSeller,
+                private bool &$firedOut,
+            ) {
+                parent::__construct($pdo, ':memory:', '', ['driver' => 'sqlite']);
+            }
+
+            public function affectingStatement($query, $bindings = []): int
+            {
+                $affected = parent::affectingStatement($query, $bindings);
+                if (!$this->fired
+                    && $affected === 1
+                    && str_contains($query, 'UPDATE bil_acquisitions SET state = ?')
+                    && ($bindings[0] ?? null) === 'intent_declared'
+                ) {
+                    $this->fired = true;
+                    $this->firedOut = true;
+                    parent::affectingStatement(
+                        'UPDATE bil_acquisitions SET state = ?, version = version + 1 WHERE acquisition_id = ? AND seller_ref = ?',
+                        ['compensated', $this->targetAcqId, $this->targetSeller],
+                    );
+                }
+
+                return $affected;
+            }
+        };
+
+        $replay2 = [
+            'acquisition_id' => $acqId2,
+            'acquisition_kind' => 'acquiring',
+            'seller_ref' => $seller,
+            'authority_epoch' => 1,
+            'billing_account_ref' => 'billing_account:'.$schoolUuid,
+            'payment_ref' => 'pay-m1-race-reconciler',
+            'order_ref' => 'ord-m1-race-reconciler',
+            'obligation_ref' => 'debt:pay-m1-race-reconciler',
+            'invoice_ref' => 'invoice:pay-m1-race-reconciler',
+            'legal_document_ref' => 'legal:pay-m1-race-reconciler',
+            'intent_ref' => 'intent:pay-m1-race-reconciler',
+            'execution_id' => BilliumRustPaymentFacade::executionIdFor($acqId2, 'pay-m1-race-reconciler'),
+            'provider' => 'yookassa',
+            'component_ref' => 'subscription.base',
+            'currency' => 'RUB',
+            'amount_minor' => 122000,
+            'tax_minor' => 22000,
+            'terms_digest' => 'sha256:'.hash('sha256', 'm1-rec'),
+            'placed_at' => '2026-12-14T10:00:00.000000Z',
+            'document_profile' => 'ru_b2c_individual',
+            'document_type' => 'invoice',
+            'closing_act' => false,
+            'shadow_only' => false,
+            'seller_snapshot' => ['legalName' => 'School', 'taxId' => '7701234567'],
+            'buyer_snapshot' => ['email' => 'parent@school.test'],
+            'tax_snapshot' => ['lines' => []],
+            'terms_snapshot' => [],
+            'lines' => [],
+        ];
+        $db2->table('bil_acquisitions')->insert([
+            'acquisition_id' => $acqId2,
+            'seller_ref' => $seller,
+            'authority_epoch' => 1,
+            'acquisition_kind' => 'acquiring',
+            'shadow_only' => 0,
+            'order_ref' => 'ord-m1-race-reconciler',
+            'payment_ref' => 'pay-m1-race-reconciler',
+            'state' => 'unknown',
+            'version' => 2,
+            'min_required_seq' => 21,
+            'invoice_ref' => 'invoice:pay-m1-race-reconciler',
+            'execution_id' => null,
+            'replay_payload' => json_encode($replay2, JSON_THROW_ON_ERROR),
+            'created_at' => '2026-12-14 10:00:00+00',
+            'updated_at' => '2026-12-14 10:00:00+00',
+        ]);
+
+        $reconcilerOps = [];
+        $http2 = new Factory;
+        $http2->fake(function ($request) use ($serverPair, &$reconcilerOps, $acqId2) {
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            if (($body['query'] ?? null) === 'findCommandReceipt') {
+                if (($body['commandKey'] ?? null) === BilliumRustPaymentFacade::commandKey($acqId2, BilliumRustPaymentFacade::STEP_INVOICE)) {
+                    return $this->signedJson($serverPair, [
+                        'seller_ref' => $envelope['seller_ref'],
+                        'journal_seq' => '21',
+                        'receipt' => ['invoiceRef' => 'invoice:pay-m1-race-reconciler', 'journal_seq' => '21'],
+                    ]);
+                }
+
+                return $this->signedJson($serverPair, ['seller_ref' => $envelope['seller_ref'], 'journal_seq' => '21', 'receipt' => null]);
+            }
+            if (($body['query'] ?? null) === 'listByCausation') {
+                return $this->signedJson($serverPair, ['seller_ref' => $envelope['seller_ref'], 'journal_seq' => '21', 'receipts' => []]);
+            }
+            $op = (string) ($body['command']['operation'] ?? '');
+            $reconcilerOps[] = $op;
+            if ($op === 'dispatchPayment') {
+                self::fail('Reconciler MUST NOT submit dispatchPayment after competing compensation between UPDATE and reload');
+            }
+
+            return $this->signedJson($serverPair, ['seller_ref' => $envelope['seller_ref'], 'journal_seq' => '22', 'receipt' => ['status' => 'ok']]);
+        })->preventStrayRequests();
+
+        $transport2 = $this->makeTransport($http2, $serverPair);
+        $reconciler = new AcquisitionSagaReconciler(
+            receivables: new ReceivablesClient($transport2),
+            execution: new ExecutionTaskClient($transport2),
+            recovery: new ReceiptRecoveryClient($transport2),
+            config: $config,
+            db: $db2,
+        );
+
+        $row2 = (array) $db2->table('bil_acquisitions')->where('acquisition_id', $acqId2)->first();
+        $res2 = $reconciler->reconcileOne($row2);
+        self::assertTrue($injectedReconcilerRace, 'Reconciler UPDATE->reload competing transition must have fired');
+        self::assertSame(['declareSettlementIntent'], $reconcilerOps);
+        self::assertSame('compensated', $res2['outcome']);
+    }
+
+    public function test_m2_central_seller_rejects_ambiguous_verified_platform_entities_and_duplicate_default_profiles_before_step0(): void
+    {
+        $db = $this->createSqliteDb();
+        $otherPlatformUuid = '88888888-8888-4888-8888-888888888888';
+        $expectedPlatformUuid = '99999999-9999-4999-8999-999999999999';
+        $schoolUuid = '11111111-1111-4111-8111-111111111111';
+
+        // Insert TWO verified platform_seller entities (Other Platform first, then OOO Edufy Platform).
+        $this->seedBillingProfile($db, $otherPlatformUuid, 'platform_seller', 'acct:platform_seller:'.$otherPlatformUuid, 'osno', 'Other Platform', '7701112223');
+        $this->seedBillingProfile($db, $expectedPlatformUuid, 'platform_seller', 'acct:platform_seller:'.$expectedPlatformUuid, 'osno', 'OOO Edufy Platform', '7709998887');
+        $this->seedBillingProfile($db, $schoolUuid, 'school', 'billing_account:'.$schoolUuid, 'osno', 'MBOU School #42', '7701234567');
+
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x52", 32));
+        $rustCalls = 0;
+        $capturedSeller = null;
+        $http = new Factory;
+        $http->fake(function ($request) use ($serverPair, &$rustCalls, &$capturedSeller) {
+            $rustCalls++;
+            $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $capturedSeller = $body['command']['input']['createInvoice']['snapshot']['sellerSnapshot']['legalName'] ?? null;
+
+            return $this->signedJson($serverPair, [
+                'seller_ref' => $envelope['seller_ref'],
+                'journal_seq' => '76',
+                'receipt' => ['invoiceRef' => 'invoice:b2b-central-ambig'],
+            ]);
+        })->preventStrayRequests();
+
+        $runtime = $this->makeTenantRuntime(ContextState::missing());
+        $transport = $this->makeTransport($http, $serverPair);
+        $facade = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: new EdufyBilliumRustConfig(
+                engine: EdufyBilliumRustConfig::ENGINE_RUST,
+                sellerEpochs: ['seller:edufy_platform' => 1],
+            ),
+            tenant: $runtime,
+            db: $db,
+        );
+
+        // Part 1: Ambiguous platform_seller ownership MUST fail closed BEFORE Step 0 (0 rows, 0 Rust calls)!
+        $thrown = null;
+        try {
+            $runtime->run(
+                Selection::central(new ProfileRef('laravel-scoped', 1)),
+                new Purpose('billing:test'),
+                fn () => $facade->issueB2bInvoice($this->sampleRequest('b2b-ambig-1', 'ord-ambig-1')),
+            );
+        } catch (DomainException $e) {
+            $thrown = $e;
+        }
+        self::assertInstanceOf(DomainException::class, $thrown);
+        self::assertStringContainsString('Ambiguous seller legal entity ownership', $thrown->getMessage());
+        self::assertSame(0, $rustCalls, 'Ambiguous platform seller must make zero Rust calls');
+        self::assertSame(0, $db->table('bil_acquisitions')->count(), 'Ambiguous platform seller must abort BEFORE Step 0');
+
+        // Part 2: Explicit seller_owner_id disambiguates deterministically to OOO Edufy Platform.
+        $explicitFacade = new BilliumRustPaymentFacade(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: new EdufyBilliumRustConfig(
+                engine: EdufyBilliumRustConfig::ENGINE_RUST,
+                sellerEpochs: ['seller:edufy_platform' => 1],
+            ),
+            sellerResolver: static fn (): array => [
+                'seller_ref' => 'seller:edufy_platform',
+                'authority_epoch' => 1,
+                'seller_owner_id' => $expectedPlatformUuid,
+            ],
+            db: $db,
+        );
+        $explicitFacade->issueB2bInvoice($this->sampleRequest('b2b-explicit-1', 'ord-explicit-1'));
+        self::assertSame('OOO Edufy Platform', $capturedSeller);
+        self::assertSame(1, $rustCalls);
+
+        // Part 3: Single platform_seller with TWO active default billing profiles MUST also fail BEFORE Step 0!
+        $db->table('bil_legal_entities')->where('owner_id', $otherPlatformUuid)->delete();
+        $db->table('bil_billing_profiles')->insert([
+            'id' => 'bp-dup-platform',
+            'legal_entity_id' => 'le-platform_seller-'.$expectedPlatformUuid,
+            'billium_account_ref' => 'acct:platform_seller:dup',
+            'bank_name' => 'Duplicate Bank',
+            'bik' => '044525999',
+            'account_number' => '40702810900000000009',
+            'corr_account_number' => '30101810900000000999',
+            'contact_email' => 'dup@edufy.test',
+            'is_default' => 1,
+            'archived_at' => null,
+        ]);
+
+        $dupThrown = null;
+        try {
+            $runtime->run(
+                Selection::central(new ProfileRef('laravel-scoped', 1)),
+                new Purpose('billing:test'),
+                fn () => $facade->issueB2bInvoice($this->sampleRequest('b2b-ambig-prof-1', 'ord-ambig-prof-1')),
+            );
+        } catch (DomainException $e) {
+            $dupThrown = $e;
+        }
+        self::assertInstanceOf(DomainException::class, $dupThrown);
+        self::assertStringContainsString('Ambiguous default billing profile', $dupThrown->getMessage());
+        self::assertSame(1, $rustCalls, 'Duplicate default profile must make zero Rust calls');
+        self::assertNull($db->table('bil_acquisitions')->where('payment_ref', 'b2b-ambig-prof-1')->first());
+    }
+
     private function makeTenantRuntime(ContextState $initial): TenantRuntime
     {
         return new class($initial) implements TenantRuntime
@@ -2115,6 +2454,13 @@ final class BilliumRustFacadeSagaTest extends TestCase
     {
         $pdo = new PDO('sqlite::memory:');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->initSqliteSchema($pdo, $withOutbox);
+
+        return new SQLiteConnection($pdo, ':memory:', '', ['driver' => 'sqlite']);
+    }
+
+    private function initSqliteSchema(PDO $pdo, bool $withOutbox = true): void
+    {
         $pdo->exec(<<<'SQL'
             CREATE TABLE bil_projection_cursors (
                 seller_ref TEXT PRIMARY KEY,
@@ -2216,8 +2562,6 @@ final class BilliumRustFacadeSagaTest extends TestCase
                 );
                 SQL);
         }
-
-        return new SQLiteConnection($pdo, ':memory:', '', ['driver' => 'sqlite']);
     }
 
     private function sampleRequest(string $paymentRef, string $orderRef): CheckoutPaymentRequest
