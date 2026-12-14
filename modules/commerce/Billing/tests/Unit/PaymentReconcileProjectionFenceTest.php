@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Billing\Tests\Unit;
 
 use Billing\Infrastructure\BilliumRust\BilliumProjectionConsumer;
+use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\RustDocumentListQuery;
 use Billing\Infrastructure\BilliumRust\RustPaymentReconcileAdapter;
+use Billium\Contracts\Contracts\Codec;
+use Billium\Contracts\Data\Envelopes\EventEnvelope;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\Wire\SignatureKeys;
 use Billium\Laravel\Wire\SignedTransport;
@@ -15,7 +18,9 @@ use DateTimeImmutable;
 use DomainException;
 use Illuminate\Database\SQLiteConnection;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Opis\JsonSchema\Validator;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -53,7 +58,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
                 total_minor INTEGER, vaulter_file_ref TEXT, pdf_sha256 TEXT, source_seq INTEGER, updated_at TEXT,
                 PRIMARY KEY(seller_ref, legal_document_ref));
             CREATE TABLE commerce.bil_document_render_bindings (seller_ref TEXT, legal_document_ref TEXT,
-                billing_account_ref TEXT, environment TEXT);
+                billing_account_ref TEXT, environment TEXT, document_number TEXT);
             CREATE TABLE carrier_outbox (id TEXT PRIMARY KEY, origin_scope_type TEXT, origin_scope_id TEXT, name TEXT,
                 schema_version INTEGER, owner_module TEXT, actor_type TEXT, payload TEXT, occurred_at TEXT,
                 created_at TEXT, updated_at TEXT, next_attempt_at TEXT);
@@ -70,7 +75,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         return [
             'tenant_id' => 'edufy', 'installation_ref' => 'edufy-prod', 'environment' => 'test',
             'seller_ref' => self::SELLER, 'journal_seq' => (string) $seq, 'type' => $type,
-            'payload' => $fields + [
+            'payload' => isset($fields['receipt']) ? $fields : $fields + [
                 'operation_ref' => 'pay', 'billing_account_ref' => 'account', 'invoice_ref' => 'inv',
                 'currency' => 'RUB', 'evidence_ref' => 'statement', 'value_date_utc' => '2026-12-01',
                 'observed_state' => 'succeeded', 'allocated_minor' => 100, 'captured_minor' => 100,
@@ -81,6 +86,21 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
     private function apply(array ...$events): int
     {
         return (new BilliumProjectionConsumer($this->db, $this->config, static fn () => ['events' => $events]))->consume(self::SELLER);
+    }
+
+    private function creditNote(): array
+    {
+        return BilliumRustPaymentFacade::buildIssueCreditNoteInput([
+            'acquisition_id' => 'saga', 'obligation_ref' => 'obligation', 'amount_minor' => 1000,
+            'billing_account_ref' => 'account', 'currency' => 'RUB',
+        ], 'inv');
+    }
+
+    private function documents(?string $cursor = null): Collection
+    {
+        return (new RustDocumentListQuery)->rows($this->db, self::SELLER, 'account', 'test',
+            ['document_types' => ['invoice', 'credit_note'], 'cursor' => $cursor, 'limit' => 1],
+            new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-02'));
     }
 
     private function reconcile(?\Closure $live = null, ?\Closure $between = null): string
@@ -205,19 +225,111 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         self::assertSame(0, $this->db->table('carrier_outbox')->count());
     }
 
+    public function test_credit_note_receipt_uses_its_own_reference_and_sums_line_money_exactly(): void
+    {
+        $note = $this->creditNote();
+        $note['lines'][] = ['obligationRef' => 'second', 'money' => ['currency' => 'RUB', 'minor' => '9007199254740993']];
+        self::assertSame(5, $this->apply($this->event(4, 'credit_note.issued', ['receipt' => $note]), $this->event(5)));
+        $row = $this->db->table('commerce.bil_document_projections')->sole();
+        self::assertSame(['cn:saga', 'inv', 'account', 'RUB', 9007199254741993, 'issued'],
+            [$row->legal_document_ref, $row->economic_ref, $row->billing_account_ref, $row->currency, $row->total_minor, $row->status]);
+    }
+
+    public function test_malformed_credit_notes_leave_the_cursor_and_outbox_untouched(): void
+    {
+        $note = $this->creditNote();
+        $mixed = [...$note['lines'], ['money' => ['currency' => 'USD', 'minor' => '1']]];
+        foreach ([['lines' => $mixed], ['lines' => []], ['billingAccountRef' => null], ['creditNoteRef' => null],
+            ['lines' => [['money' => ['currency' => 'RUB', 'minor' => '1.2']]]]] as $invalid) {
+            try {
+                $this->apply($this->event(4, 'credit_note.issued', ['receipt' => $invalid + $note]));
+                self::fail('Invalid credit note was accepted');
+            } catch (DomainException) {
+                self::assertSame(3, $this->db->table('commerce.bil_projection_cursors')->soleValue('applied_seq'));
+            }
+        }
+        self::assertSame(0, $this->db->table('commerce.bil_document_projections')->count());
+        self::assertSame(0, $this->db->table('carrier_outbox')->count());
+    }
+
+    public function test_compact_invoice_receipt_publishes_the_v1_notification_envelope(): void
+    {
+        $this->db->table('commerce.bil_acquisitions')->update(['replay_payload' => json_encode([
+            'legal_document_ref' => 'doc', 'billing_account_ref' => 'account', 'currency' => 'RUB',
+            'amount_minor' => '10000', 'tax_minor' => 2000, 'placed_at' => '2026-12-01T10:00:00Z',
+        ], JSON_THROW_ON_ERROR)]);
+        $receipt = ['invoiceRef' => 'inv', 'invoiceNo' => 'N1', 'status' => 'issued'];
+        $event = $this->event(4, 'invoice.issued', ['receipt' => $receipt]);
+        $this->apply($event);
+        $outbox = $this->db->table('carrier_outbox')->sole();
+        self::assertSame(['billing.invoice.issued', 1], [$outbox->name, $outbox->schema_version]);
+        $schema = json_decode(file_get_contents(dirname(__DIR__, 5).'/contracts/commerce/events/billing.invoice.issued/v1.schema.json'),
+            flags: JSON_THROW_ON_ERROR);
+        $message = json_decode($outbox->payload, flags: JSON_THROW_ON_ERROR);
+        self::assertTrue((new Validator)->validate($message, $schema->properties->payload)->isValid());
+        $codec = Codec::forRevision('2027-01');
+        self::assertSame($codec->digest($message), $message->digest);
+        $decoded = $codec->decode($outbox->payload);
+        self::assertInstanceOf(EventEnvelope::class, $decoded);
+        self::assertSame('2026-12-01T10:00:00.000000Z', $decoded->occurredAt);
+        self::assertSame([self::SELLER, 'inv', 4, 'account', 'inv', 'doc', 'RUB', 10000],
+            [$message->sellerRef, $message->aggregateRef, $message->revision, $message->payload->billing_account_ref,
+                $message->payload->invoice_ref, $message->payload->legal_document_ref, $message->payload->currency, $message->payload->total_minor]);
+        $this->db->table('commerce.bil_projection_cursors')->update(['applied_seq' => 3]);
+        $this->apply($event);
+        self::assertSame($outbox->payload, $this->db->table('carrier_outbox')->soleValue('payload'));
+        $this->db->table('commerce.bil_document_render_bindings')->insert(['seller_ref' => self::SELLER,
+            'billing_account_ref' => 'account', 'environment' => 'test', 'legal_document_ref' => 'doc', 'document_number' => 'N1']);
+        $row = $this->documents()->sole();
+        self::assertSame(['N1', 2000, 8000], [$row->legal_number, $row->tax_minor, $row->subtotal_minor]);
+    }
+
+    public function test_pre_issuance_rows_are_excluded_before_pagination(): void
+    {
+        $this->db->table('commerce.bil_document_projections')->insert([
+            'seller_ref' => self::SELLER, 'legal_document_ref' => 'draft', 'billing_account_ref' => 'account',
+            'economic_ref' => 'inv', 'document_type' => 'invoice', 'status' => 'rendered', 'currency' => 'RUB',
+            'total_minor' => 10000, 'source_seq' => 6, 'updated_at' => '2026-12-01 10:00:00',
+        ]);
+        self::assertCount(0, $this->documents());
+    }
+
+    public function test_partial_credit_note_does_not_inherit_invoice_tax(): void
+    {
+        $this->db->table('commerce.bil_acquisitions')->update(['replay_payload' => '{"tax_minor":2000}']);
+        $event = $this->event(4, 'credit_note.issued', ['receipt' => $this->creditNote()]);
+        $invoice = $this->event(5, 'invoice.issued', ['legal_document_ref' => 'doc', 'total_minor' => 10000,
+            'issued_at' => '2026-12-01T09:00:00Z']);
+        $this->apply($event + ['occurred_at' => '2026-12-01T10:00:00Z'], $invoice);
+        $rows = $this->documents()->keyBy('document_type');
+        self::assertSame(2000, $rows['invoice']->tax_minor);
+        $note = $rows['credit_note'];
+        self::assertSame([1000, 0, 1000], [$note->total_minor, $note->tax_minor, $note->subtotal_minor]);
+    }
+
+    public function test_tax_outside_document_total_cannot_make_subtotal_negative(): void
+    {
+        $fields = ['issued_at' => '2026-12-01T10:00:00Z', 'total_minor' => 100];
+        $this->apply(
+            $this->event(4, 'credit_note.issued', ['legal_document_ref' => 'a', 'tax_minor' => -1] + $fields),
+            $this->event(5, 'credit_note.issued', ['legal_document_ref' => 'b', 'tax_minor' => 101] + $fields),
+        );
+        $rows = $this->documents();
+        self::assertSame([0, 0], $rows->pluck('tax_minor')->all());
+        self::assertSame([100, 100], $rows->pluck('subtotal_minor')->all());
+    }
+
     public function test_document_cursor_and_visibility_use_only_local_projection_and_render_bindings(): void
     {
+        $this->db->table('commerce.bil_acquisitions')->update(['replay_payload' => '{"tax_minor":10}']);
         $fields = ['issued_at' => '2026-12-01T10:00:00Z', 'economic_ref' => 'inv', 'legal_number' => 'N1',
             'total_minor' => 100, 'tax_minor' => 10];
         $this->apply($this->event(4, 'invoice.issued', ['legal_document_ref' => 'a'] + $fields),
             $this->event(5, 'credit_note.issued', ['legal_document_ref' => 'b', 'billing_account_ref' => 'other'] + $fields));
-        $page = fn (?string $cursor) => (new RustDocumentListQuery)->rows($this->db, self::SELLER, 'account', 'test',
-            ['document_types' => ['invoice', 'credit_note'], 'cursor' => $cursor, 'limit' => 1],
-            new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-02'));
-        self::assertSame(90, $page(null)->sole()->subtotal_minor);
+        self::assertSame(90, $this->documents()->sole()->subtotal_minor);
         $this->db->table('commerce.bil_document_render_bindings')->insert(['seller_ref' => self::SELLER,
             'billing_account_ref' => 'account', 'environment' => 'test', 'legal_document_ref' => 'b']);
-        self::assertSame([5, 4], $page(null)->pluck('id')->all());
-        self::assertSame('a', $page('5')->sole()->legal_document_ref);
+        self::assertSame([5, 4], $this->documents()->pluck('id')->all());
+        self::assertSame('a', $this->documents('5')->sole()->legal_document_ref);
     }
 }

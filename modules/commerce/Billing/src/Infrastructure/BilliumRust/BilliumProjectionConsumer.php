@@ -7,6 +7,7 @@ namespace Billing\Infrastructure\BilliumRust;
 use Billium\Contracts\Contracts\Codec;
 use Closure;
 use DateTimeImmutable;
+use DateTimeZone;
 use DomainException;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\CarrierScope;
@@ -14,6 +15,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Support\Str;
 use LogicException;
 use Ramsey\Uuid\Uuid;
+use Symfony\Component\Uid\Ulid;
 
 final readonly class BilliumProjectionConsumer
 {
@@ -105,14 +107,25 @@ final readonly class BilliumProjectionConsumer
             $data[Str::snake($key)] = $value;
         }
         $now = new DateTimeImmutable;
+        $eventId = self::eventId($seller, $seq);
+        $occurredAt = $event['occurred_at'] ?? null;
         if ($type === 'invoice.issued' || $type === 'credit_note.issued') {
             $data = $this->document($seller, $type, $data);
-            $issued = $data['issued_at'] ?? $event['occurred_at'] ?? $data['placed_at'] ?? 'now';
+            $issued = $data['issued_at'] ?? $occurredAt ?? $data['placed_at'] ?? null;
+            if ($type === 'invoice.issued' && $issued === null) {
+                // A receipt without a timestamp must reuse its first publication time on replay.
+                $issued = $this->db->table('carrier_outbox')->where('id', $eventId)->value('occurred_at') ?? $now->format(DATE_ATOM);
+            }
+            $issuedAt = $issued === null ? $now : new DateTimeImmutable($issued);
+            if ($type === 'invoice.issued') {
+                $occurredAt = $issuedAt;
+                $event = self::invoiceEvent($seller, $eventId, $seq, $occurredAt, $data);
+            }
             $id = ['seller_ref' => $seller, 'legal_document_ref' => $data['legal_document_ref']];
             $fields = array_intersect_key($data, array_flip(['billing_account_ref', 'economic_ref', 'document_type',
                 'status', 'currency', 'total_minor', 'vaulter_file_ref', 'pdf_sha256']));
             self::upsert($this->db, 'bil_document_projections', $id, $fields + [
-                'source_seq' => $seq, 'updated_at' => new DateTimeImmutable($issued),
+                'source_seq' => $seq, 'updated_at' => $issuedAt,
             ]);
         } else {
             $operation = $data['operation_ref'] ?? $data['payment_ref'] ?? throw new DomainException('missing_payment_ref');
@@ -133,16 +146,15 @@ final readonly class BilliumProjectionConsumer
             ]);
         }
 
-        $id = self::eventId($seller, $seq);
         $scope = CarrierScope::columns($tenant);
         $outbox = $this->db->table('carrier_outbox');
         $json = json_encode($event, JSON_THROW_ON_ERROR);
         if (!$outbox->insertOrIgnore($scope + [
-            'id' => $id, 'name' => $name, 'schema_version' => 1, 'owner_module' => 'billing',
-            'actor_type' => 'system', 'payload' => $json, 'occurred_at' => $event['occurred_at'] ?? $now,
+            'id' => $eventId, 'name' => $name, 'schema_version' => 1, 'owner_module' => 'billing',
+            'actor_type' => 'system', 'payload' => $json, 'occurred_at' => $occurredAt ?? $now,
             'created_at' => $now, 'updated_at' => $now, 'next_attempt_at' => $now,
         ])) {
-            $existing = $outbox->where($scope)->where(['id' => $id, 'name' => $name, 'owner_module' => 'billing'])->soleValue('payload');
+            $existing = $outbox->where($scope)->where(['id' => $eventId, 'name' => $name, 'owner_module' => 'billing'])->soleValue('payload');
             $codec = Codec::forRevision('2027-01');
             if ($codec->canonicalize($existing) !== $codec->canonicalize($json)) {
                 throw new DomainException('billium_event_conflict');
@@ -150,18 +162,79 @@ final readonly class BilliumProjectionConsumer
         }
     }
 
+    private static function invoiceEvent(string $seller, string $id, int $seq, DateTimeImmutable $issued, array $data): array
+    {
+        $message = [
+            'schema' => 'billium.event.v1', 'eventId' => Ulid::fromRfc4122($id)->toBase32(),
+            'eventType' => 'invoice.issued.v1', 'sellerRef' => $seller, 'aggregateRef' => $data['invoice_ref'],
+            'revision' => $seq, 'occurredAt' => $issued->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.u\Z'),
+            'payload' => [
+                'invoice_ref' => $data['invoice_ref'], 'billing_account_ref' => $data['billing_account_ref'],
+                'total_minor' => $data['total_minor'], 'currency' => $data['currency'],
+                'legal_document_ref' => $data['legal_document_ref'],
+            ],
+        ];
+        $message['digest'] = Codec::forRevision('2027-01')->digest($message);
+
+        return $message;
+    }
+
     private function document(string $seller, string $type, array $data): array
     {
-        // A compact issuance receipt only supplies invoiceRef, invoiceNo and status.
-        if ($type === 'invoice.issued' && !isset($data['legal_document_ref'], $data['billing_account_ref'], $data['currency'], $data['total_minor'])) {
-            $data += $this->replay($seller, 'invoice_ref', $data['invoice_ref']);
+        if ($type === 'invoice.issued') {
+            if (!is_string($data['invoice_ref'] ?? null) || trim($data['invoice_ref']) === '') {
+                throw new DomainException('missing_invoice_ref');
+            }
+            // A compact issuance receipt only supplies invoiceRef, invoiceNo and status.
+            if (!isset($data['legal_document_ref'], $data['billing_account_ref'], $data['currency'], $data['total_minor'])) {
+                $data = array_filter($data, static fn ($value) => $value !== null) + $this->replay($seller, 'invoice_ref', $data['invoice_ref']);
+            }
+        } else {
+            $data['legal_document_ref'] ??= $data['credit_note_ref'] ?? null;
+            if (isset($data['lines']) && !isset($data['total_minor'], $data['currency'])) {
+                $data['currency'] ??= $data['lines'][0]['money']['currency'] ?? null;
+                $total = self::creditNoteTotal($data['lines'], $data['currency']);
+                $data['total_minor'] ??= $total;
+            }
         }
         $data['document_type'] ??= $type === 'invoice.issued' ? 'invoice' : 'credit_note';
-        $data['economic_ref'] ??= $data['invoice_ref'] ?? $data['credit_note_ref'];
-        $data['total_minor'] ??= $data['amount_minor'];
+        $data['economic_ref'] ??= $data['invoice_ref'] ?? $data['credit_note_ref'] ?? null;
+        $data['total_minor'] = self::minor($data['total_minor'] ?? $data['amount_minor'] ?? null);
         $data['status'] ??= 'issued';
+        foreach (['legal_document_ref', 'billing_account_ref', 'economic_ref', 'document_type', 'status', 'currency'] as $field) {
+            if (!is_string($data[$field] ?? null) || trim($data[$field]) === '') {
+                throw new DomainException('invalid_document_'.$field);
+            }
+        }
 
         return $data;
+    }
+
+    private static function creditNoteTotal(mixed $lines, mixed $currency): string
+    {
+        if (!is_array($lines) || !array_is_list($lines) || $lines === []) {
+            throw new DomainException('invalid_credit_note_lines');
+        }
+        $total = '0';
+        foreach ($lines as $line) {
+            $money = $line['money'] ?? null;
+            if (!isset($money['currency']) || $money['currency'] !== $currency) {
+                throw new DomainException('invalid_credit_note_currency');
+            }
+            $total = bcadd($total, (string) self::minor($money['minor'] ?? null), 0);
+        }
+
+        return $total;
+    }
+
+    private static function minor(mixed $value): int
+    {
+        $minor = is_int($value) || is_string($value) ? filter_var($value, FILTER_VALIDATE_INT) : false;
+        if ($minor === false || $minor < 0) {
+            throw new DomainException('invalid_document_minor');
+        }
+
+        return $minor;
     }
 
     private function replay(string $seller, string $column, string $ref): array
