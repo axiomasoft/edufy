@@ -45317,6 +45317,20 @@
         ]
       },
       {
+        "file": "modules/community/Messenger/tests/Unit/VoiceInteractiveAckAndGapTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
+        "file": "modules/community/Messenger/tests/Unit/VoicePlayoutIntervalMathTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
         "file": "modules/community/Social/tests/Feature/Qualification/SocialFoundationConformanceTest.php",
         "status": "moved",
         "original_sha256": null,

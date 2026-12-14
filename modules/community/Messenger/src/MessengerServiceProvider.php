@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Messenger;
 
+use AgenTools\Bot\LoqumVoiceClient;
+use AgenTools\Ports\VoicePluginPort;
 use Closure;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionReaderRegistrar;
@@ -21,7 +23,9 @@ use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\HandlerRegistry;
 use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
 use Illuminate\Broadcasting\BroadcastManager;
+use Illuminate\Cache\Repository;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\CachesRoutes;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\ServiceProvider;
@@ -45,6 +49,9 @@ use Messenger\Application\Ports\School\SchoolClassReader;
 use Messenger\Application\Ports\School\SchoolMembershipReader;
 use Messenger\Application\Realtime\RealtimeAlertPublisher;
 use Messenger\Application\Realtime\SweepRealtimePublishIntents;
+use Messenger\Application\Voice\ProjectVoiceTranscriptPlayout;
+use Messenger\Contracts\Voice\VoiceTranscriptPlayoutPort;
+use Messenger\Contracts\Voice\VoiceTranscriptPlayoutReceipt;
 use Messenger\Domain\Models\BridgeEvent;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Domain\Models\HeldMessage;
@@ -71,9 +78,11 @@ use Messenger\Infrastructure\Settings\PolicySnapshotSettings;
 use Messenger\Infrastructure\Tenancy\MessengerTenantSqlExemption;
 use Messenger\Infrastructure\Unavailable\PlatformTombstoneRetention;
 use Messenger\Presentation\Http\Middleware\BlockPackageRoutes;
+use Messenger\Presentation\Http\VoiceInteractiveAckController;
 use Messenger\Presentation\Internal\MessengerVisibilityHandler;
 use Messenger\Presentation\Internal\RealtimeAlertHandlers;
 use Messenger\Presentation\Internal\RealtimeChannelAuthHandlers;
+use RuntimeException;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -105,6 +114,7 @@ final class MessengerServiceProvider extends ServiceProvider
             }
         }
         $this->registerRealtime();
+        $this->registerVoice();
         $this->app->afterResolving('community.wire.handlers', function (HandlerRegistry $handlers): void {
             $handlers->bind('community.visibility.check', fn ($request) => $this->app->make(MessengerVisibilityHandler::class)->check($request));
         });
@@ -142,6 +152,12 @@ final class MessengerServiceProvider extends ServiceProvider
             $this->loadRoutesFrom($modulePath.'/routes.php');
         }
 
+        if ($this->voiceEnabled() && ! ($this->app instanceof CachesRoutes && $this->app->routesAreCached())) {
+            $this->app->make(Router::class)
+                ->post('/api/v1/messenger/voice/{sessionId}/interactive/ack', VoiceInteractiveAckController::class)
+                ->middleware('auth:principal');
+        }
+
         if (is_dir($modulePath.'/database/migrations')) {
             $this->loadMigrationsFrom($modulePath.'/database/migrations');
         }
@@ -160,6 +176,132 @@ final class MessengerServiceProvider extends ServiceProvider
             handler: MessengerErasureHandler::class,
             models: [ChannelMeta::class, HeldMessage::class, ModerationRecord::class, BridgeEvent::class],
         );
+    }
+
+    private function voiceEnabled(): bool
+    {
+        return config('messenger.voice_playout_enabled', env('MESSENGER_VOICE_PLAYOUT_ENABLED', false)) === true;
+    }
+
+    private function registerVoice(): void
+    {
+        $this->app->scoped(ProjectVoiceTranscriptPlayout::class);
+        if (! $this->voiceEnabled()) {
+            $this->app->bindIf(VoiceTranscriptPlayoutPort::class, Infrastructure\Unavailable\Domain\UnavailableVoiceTranscriptPlayout::class);
+
+            return;
+        }
+
+        if (config('auth.guards.principal') === null) {
+            config(['auth.guards.principal' => ['driver' => 'principal'], 'auth.principal_audience' => 'community']);
+        }
+        $this->app->scopedIf(VoicePluginPort::class, static function (): VoicePluginPort {
+            if (! class_exists(LoqumVoiceClient::class)) {
+                $client = base_path('../../.private/agentools-platform/packages/agentools-bot/src/LoqumVoiceClient.php');
+                if (! is_file($client)) {
+                    throw new CapabilityUnavailable('community.messenger.voice_transcript_playout', 'community', 'voice_client_unavailable');
+                }
+                require_once $client;
+            }
+
+            $url = config('messenger.loqum.url', env('AICORE_LOQUM_URL'));
+            $credential = config('messenger.loqum.credential', env('AICORE_LOQUM_CREDENTIAL'));
+            if (! is_string($url) || ! is_string($credential)) {
+                throw new CapabilityUnavailable('community.messenger.voice_transcript_playout', 'community', 'voice_configuration_incomplete');
+            }
+
+            return new LoqumVoiceClient($url, $credential);
+        });
+        $this->app->scopedIf(VoiceTranscriptPlayoutPort::class, fn () => self::voicePlayout($this->app->make(Repository::class)));
+    }
+
+    /** Serialize updates to the same projection across HTTP requests and workers. */
+    private static function voicePlayout(Repository $cache): VoiceTranscriptPlayoutPort
+    {
+        return new class($cache) implements VoiceTranscriptPlayoutPort
+        {
+            public function __construct(private readonly Repository $cache) {}
+
+            public function projectVoiceTurnTranscript(
+                string $schoolId, string $channelRef, string $sessionId, string $utteranceId, string $turnId,
+                string $plannedText, array $displayedCodepointRanges, array $playedMsRanges, ?int $interruptedAtMs,
+                int $generationEpoch, int $closureRevision,
+            ): VoiceTranscriptPlayoutReceipt {
+                $key = $this->key($schoolId, $channelRef, $sessionId, $utteranceId);
+
+                return $this->update($key, static function (?VoiceTranscriptPlayoutReceipt $prior) use (
+                    $channelRef, $sessionId, $utteranceId, $turnId, $plannedText, $displayedCodepointRanges,
+                    $playedMsRanges, $interruptedAtMs, $generationEpoch, $closureRevision,
+                ): VoiceTranscriptPlayoutReceipt {
+                    if ($prior?->revoked) {
+                        throw new RuntimeException('cannot_project_revoked_voice_utterance');
+                    }
+                    if ($prior !== null && ($prior->turnId !== $turnId || $prior->generationEpoch !== $generationEpoch
+                        || $prior->plannedText !== $plannedText || $prior->closureRevision !== $closureRevision
+                        || $prior->status === 'barge_in_cut')) {
+                        throw new RuntimeException('voice_projection_conflict');
+                    }
+
+                    return new VoiceTranscriptPlayoutReceipt(
+                        'projected', $channelRef, $sessionId, $utteranceId, $turnId, $plannedText, null, 'unknown',
+                        $displayedCodepointRanges, $playedMsRanges, $interruptedAtMs, $generationEpoch,
+                        $closureRevision, replayed: $prior !== null,
+                    );
+                });
+            }
+
+            public function applyBargeInOrRevokeCut(
+                string $schoolId, string $channelRef, string $sessionId, string $utteranceId, string $reason,
+                ?int $interruptedAtMs, int $expectedClosureRevision,
+            ): VoiceTranscriptPlayoutReceipt {
+                $key = $this->key($schoolId, $channelRef, $sessionId, $utteranceId);
+
+                return $this->update($key, static function (?VoiceTranscriptPlayoutReceipt $prior) use (
+                    $expectedClosureRevision, $interruptedAtMs, $reason,
+                ): VoiceTranscriptPlayoutReceipt {
+                    if ($prior === null || $prior->revoked || $prior->closureRevision !== $expectedClosureRevision) {
+                        throw new RuntimeException('closure_revision_fence_mismatch');
+                    }
+                    $revoke = $reason !== 'barge_in_interrupted';
+                    $cut = $interruptedAtMs ?? $prior->interruptedAtMs;
+                    $played = [];
+                    foreach ($prior->playedMsRanges as $range) {
+                        if ($cut === null || $range['start'] < $cut) {
+                            $played[] = ['start' => $range['start'], 'end' => min($cut ?? $range['end'], $range['end'])];
+                        }
+                    }
+
+                    return new VoiceTranscriptPlayoutReceipt(
+                        $revoke ? 'revoked' : 'barge_in_cut', $prior->channelRef, $prior->sessionId, $prior->utteranceId,
+                        $prior->turnId, $revoke ? '' : $prior->plannedText, null, 'unknown',
+                        $revoke ? [] : $prior->displayedCodepointRanges, $revoke ? [] : $played, $cut,
+                        $prior->generationEpoch, $expectedClosureRevision + 1, $revoke, $revoke ? $reason : null,
+                    );
+                });
+            }
+
+            private function key(string ...$parts): string
+            {
+                return 'messenger:voice:'.hash('sha256', json_encode($parts, JSON_THROW_ON_ERROR));
+            }
+
+            /** @param Closure(?VoiceTranscriptPlayoutReceipt): VoiceTranscriptPlayoutReceipt $change */
+            private function update(string $key, Closure $change): VoiceTranscriptPlayoutReceipt
+            {
+                return $this->cache->withoutOverlapping($key.':lock', function () use ($key, $change): VoiceTranscriptPlayoutReceipt {
+                    $prior = $this->cache->get($key);
+                    if ($prior !== null && ! $prior instanceof VoiceTranscriptPlayoutReceipt) {
+                        throw new RuntimeException('invalid_voice_projection');
+                    }
+                    $receipt = $change($prior);
+                    if (! $this->cache->put($key, $receipt, 86400)) {
+                        throw new RuntimeException('voice_projection_write_failed');
+                    }
+
+                    return $receipt;
+                }, 10);
+            }
+        };
     }
 
     private function registerRealtime(): void
@@ -278,12 +420,10 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bindIf(Contracts\AssistantTranscriptBridgePort::class, Infrastructure\Unavailable\Domain\UnavailableAssistantTranscriptBridge::class);
         $this->app->bindIf(Contracts\TextJourneyTranscriptPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneyTranscript::class);
         $this->app->bindIf(Contracts\TextJourneySafetyMatrixPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneySafetyMatrix::class);
-        $this->app->bindIf(Contracts\Voice\VoiceTranscriptPlayoutPort::class, Infrastructure\Unavailable\Domain\UnavailableVoiceTranscriptPlayout::class);
         $this->app->scoped(Application\ChatTranscript\QualifyChatomDriver::class, Application\ChatTranscript\QualifyChatomDriver::class);
         $this->app->scoped(Application\ChatTranscript\DeliverAssistantTranscriptReply::class, Application\ChatTranscript\DeliverAssistantTranscriptReply::class);
         $this->app->scoped(Application\ChatTranscript\CoordinateTextJourneyTranscript::class, Application\ChatTranscript\CoordinateTextJourneyTranscript::class);
         $this->app->scoped(Application\ChatTranscript\QualifyTextJourneySafety::class, Application\ChatTranscript\QualifyTextJourneySafety::class);
-        $this->app->scoped(Application\Voice\ProjectVoiceTranscriptPlayout::class, Application\Voice\ProjectVoiceTranscriptPlayout::class);
     }
 
     private function commerceClient(): ?WireClient
