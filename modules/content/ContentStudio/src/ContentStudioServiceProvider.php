@@ -407,6 +407,23 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->app->bind(MaterialOriginalCustodyPort::class, VaulterMaterialOriginalCustody::class);
         $this->app->bind(MaterialRightsAuthorityPort::class, AzguardMaterialRightsAuthority::class);
         $this->app->bindIf(Contracts\FilesBinding\ContentOriginalFilesBindingPort::class, Infrastructure\Unavailable\Domain\UnavailableContentOriginalFilesBinding::class);
+        if (config('contentstudio.knowkit_retrieval_enabled', env('KNOWKIT_RETRIEVAL_ENABLED', false)) === true) {
+            $this->app->scoped(Infrastructure\KnowKit\DirectKnowKitRetrievalAdapter::class, static function (Application $app) {
+                if (! enum_exists(\KnowKit\Domain\Layers\DisclosureMode::class)) {
+                    $root = env('KNOWKIT_ROOT', base_path('../../.private/knowkit'));
+                    if (! is_string($root) || ! is_file($root.'/packages/core/src/Domain/Layers/DisclosureMode.php')) {
+                        throw new \LogicException('Summary retrieval requires KnowKit core.');
+                    }
+                    require_once $root.'/packages/core/src/Domain/Layers/ResolutionTier.php';
+                    require_once $root.'/packages/core/src/Domain/Layers/DisclosureMode.php';
+                }
+
+                return new Infrastructure\KnowKit\DirectKnowKitRetrievalAdapter(
+                    enabled: true,
+                    guard: $app->make(Infrastructure\KnowKit\AtomicFormulaGraphemeGuard::class),
+                );
+            });
+        }
         $this->app->bindIf(Contracts\KnowKit\KnowKitBookExtractionPort::class, Infrastructure\Unavailable\Domain\UnavailableKnowKitBookExtraction::class);
         $this->app->scoped(ContentStudioApplication\FilesBinding\BindContentOriginalToFiles::class, ContentStudioApplication\FilesBinding\BindContentOriginalToFiles::class);
         $this->app->scoped(ContentStudioApplication\KnowKit\ExtractAndReviewBookFragments::class, ContentStudioApplication\KnowKit\ExtractAndReviewBookFragments::class);

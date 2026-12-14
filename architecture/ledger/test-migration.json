@@ -45128,6 +45128,27 @@
         "runner_results": []
       },
       {
+        "file": "modules/ai/AiCore/tests/Feature/Voice/Phase04ExitVoiceAndKnowKitSmokeTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/KnowKitSummaryOnlyFiveInvariantsTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
+        "file": "modules/ai/AiCore/tests/Unit/PromptCacheHmacAndRevocationTest.php",
+        "status": "moved",
+        "original_sha256": null,
+        "dependency_scan_exempt": false,
+        "runner_results": []
+      },
+      {
         "file": "modules/ai/AiCore/tests/Unit/LoqumVoiceV1DriverTest.php",
         "status": "moved",
         "original_sha256": null,

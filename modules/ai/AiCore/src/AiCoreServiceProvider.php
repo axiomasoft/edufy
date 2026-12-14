@@ -740,6 +740,23 @@ final class AiCoreServiceProvider extends ServiceProvider
         $this->bindTextAdapter('text_pilot_admission', Contracts\Journey\TextPilotAdmissionPort::class,
             Infrastructure\Journey\DatabaseTextPilotAdmission::class, Infrastructure\Unavailable\Domain\UnavailableTextPilotAdmission::class);
         $this->app->bindIf(Contracts\Routing\MultiDeploymentRoutingPort::class, Infrastructure\ControLLM\ControLlmMultiDeploymentRouter::class);
+        if (config('aicore.prompt_cache_enabled', env('AICORE_PROMPT_CACHE_ENABLED', false)) === true) {
+            $this->app->scoped(Infrastructure\Context\HmacPromptPrefixCache::class, static function (Application $app) {
+                if (! enum_exists(\KnowKit\ContextCompilers\Domain\CacheSemantics::class)) {
+                    $root = env('KNOWKIT_ROOT', base_path('../../.private/knowkit'));
+                    if (! is_string($root) || ! is_file($root.'/packages/context-compilers/src/Domain/CacheSemantics.php')) {
+                        throw new \LogicException('Prompt caching requires KnowKit context-compilers.');
+                    }
+                    require_once $root.'/packages/context-compilers/src/Domain/CacheSemantics.php';
+                }
+
+                return new Infrastructure\Context\HmacPromptPrefixCache(
+                    \KnowKit\ContextCompilers\Domain\CacheSemantics::LocalRadixPrefix,
+                    $app->make(\Illuminate\Contracts\Cache\Repository::class),
+                    $app->make(\AgenTools\Schema\Canonicalizer::class),
+                );
+            });
+        }
         $this->app->bindIf(Contracts\Corpus\CorpusRetrievalInvalidationPort::class, Infrastructure\Unavailable\Domain\UnavailableCorpusRetrievalInvalidation::class);
         $this->app->scoped(AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class, AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class);
         $this->app->bindIf(Contracts\Actions\ConfirmedActionEffectPort::class, Infrastructure\Unavailable\Domain\UnavailableConfirmedActionEffect::class);
