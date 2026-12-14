@@ -787,7 +787,10 @@ final class AiCoreServiceProvider extends ServiceProvider
         $enabled = config('aicore.voice.loqum_enabled', env('VOICE_LOQUM_ENABLED', false)) === true;
         $this->app->singleton(FakeVoiceSessionDriver::class);
         if ($enabled) {
-            config(['aicore.voice.profile' => config('aicore.voice.profile', env('VOICE_LOQUM_PROFILE'))]);
+            config([
+                'aicore.voice.profile' => config('aicore.voice.profile', env('VOICE_LOQUM_PROFILE')),
+                'aicore.voice.pricing_decision' => config('aicore.voice.pricing_decision', env('VOICE_LOQUM_PRICING_DECISION')),
+            ]);
             $this->app->scopedIf(VoicePluginPort::class, static function (): VoicePluginPort {
                 // The pinned platform checkout ships the bot client separately from agentools/sdk.
                 if (! class_exists(LoqumVoiceClient::class)) {

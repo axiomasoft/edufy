@@ -6,6 +6,7 @@ namespace AiCore\Tests\Feature;
 
 use AiCore\Application\Lessons\SessionLearningContext;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
+use AiCore\Application\Voice\CoordinateLiveVoiceContinuity;
 use AiCore\Contracts\Voice\LiveVoiceContinuityPort;
 use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
@@ -163,16 +164,24 @@ final class StudentWorkspaceOwnerHandlersTest extends ServiceTestCase
         $result = $this->callOwner('ai.voice.utterance', $payload, $operation)->assertOk()
             ->assertJsonPath('data.result.state', 'finalized')->assertJsonPath('data.result.heard_text', null)->json('data.result');
         self::assertNotNull($result['turn_id']);
+        self::assertArrayNotHasKey('generation_epoch', $result);
+        $binding = $this->scope(fn () => app(CoordinateLiveVoiceContinuity::class)->bindPlayoutBeforeTts(
+            schoolId: $this->school, sessionId: $session, utteranceId: $result['utterance_id'], bindingKey: $result['binding_key'],
+            responseRef: $result['turn_id'], responseVersion: 1, responseHash: 'sha-256:'.hash('sha256', 'Answer'),
+            mediaItemId: 'media-1', durationMs: 800, textLengthCodepoints: 6, plannedText: 'Answer',
+            authRevision: 1, contextRevision: 1,
+        ));
+        self::assertSame(1, $binding->generationEpoch);
         $playout = ['session_id' => $session, 'body_digest' => hash('sha256', 'playout'), 'playout_event' => [
             'utterance_id' => $result['utterance_id'], 'binding_key' => $result['binding_key'], 'receipt_key' => 'receipt-1',
-            'kind' => 'played', 'portions' => [['start' => 0, 'end' => 400]], 'generation_epoch' => $result['generation_epoch'],
-            'closure_revision' => $result['closure_revision'], 'revision' => 1,
+            'kind' => 'played', 'portions' => [['start' => 0, 'end' => 400]], 'generation_epoch' => $binding->generationEpoch,
+            'closure_revision' => $binding->closureRevision, 'revision' => 1,
         ]];
         $this->callOwner('ai.voice.playout', $playout)->assertOk()->assertJsonPath('data.result.acknowledged', true);
         $this->callOwner('ai.voice.utterance', $payload, $operation)->assertOk()
             ->assertHeader('Edufy-Idempotent-Replay', 'true')->assertJson(['data' => ['result' => $result]]);
         $this->callOwner('ai.voice.utterance', $payload)->assertOk()
-            ->assertJson(['data' => ['result' => $result]]);
+            ->assertJson(['data' => ['result' => $result]])->assertJsonPath('data.result.generation_epoch', 1);
         $this->callOwner('ai.voice.transcript', ['session_id' => $session])->assertOk()
             ->assertJsonPath('data.result.segments', [['kind' => 'playout', 'playout_kind' => 'played', 'offset_ms' => null, 'text' => null]])
             ->assertJsonPath('data.result.heard_certainty', 'unknown');

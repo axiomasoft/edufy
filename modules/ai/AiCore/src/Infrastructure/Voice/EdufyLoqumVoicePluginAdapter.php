@@ -7,12 +7,14 @@ namespace AiCore\Infrastructure\Voice;
 use AiCore\Application\Interactive\Consent\InteractiveConsentGate;
 use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionRequest;
+use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use Closure;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /** School-side authorization and durable media state. No school fields cross the plugin port. */
@@ -30,11 +32,37 @@ class EdufyLoqumVoicePluginAdapter
             throw new WireException(ErrorCode::Forbidden);
         }
         $this->consent->assertVoiceProcessing($request->studentId);
-        $price = AiTask::query()->whereKey($session->ai_task_id)->where('school_id', $session->school_id)
-            ->where('student_id', $request->studentId)->whereNull('reservation_id')->whereNull('credit_account_id')
-            ->value('pricing_decision');
+        $profile = config('aicore.voice.profile');
+        $free = in_array($profile, ['synthetic', 'lab'], true)
+            && config('aicore.paid_profile_enabled', false) === false
+            && config('aicore.voice.pricing_decision') === 'free'
+            && (! array_key_exists('pricing_decision', $session->learning_context ?? [])
+                || $session->learning_context['pricing_decision'] === 'free')
+            && ! $this->hasPaidRun($session);
 
-        return ['pricing_decision' => $price, 'profile' => config('aicore.voice.profile'), 'state' => $state];
+        return ['pricing_decision' => $free ? 'free' : 'paid', 'profile' => $profile, 'state' => $state];
+    }
+
+    private function hasPaidRun(AiSession $session): bool
+    {
+        $paidIntent = AiRunIntent::query()->whereColumn('ai_run_intents.school_id', 'ai_tasks.school_id')
+            ->where(static fn (Builder $link) => $link->whereColumn('ai_run_intents.task_id', 'ai_tasks.id')
+                ->orWhereColumn('ai_run_intents.operation_id', 'ai_tasks.operation_id'))
+            ->where(static fn (Builder $intent) => $intent->whereNull('pricing_decision')
+                ->orWhere('pricing_decision', '!=', 'free')->orWhereNotNull('reservation_id'));
+
+        // Live turns use external_session_id. The session's own task is normally assigned only at closure.
+        return AiTask::query()->where('ai_tasks.school_id', $session->school_id)
+            ->where(static function (Builder $link) use ($session): void {
+                $link->where('external_session_id', $session->id);
+                if ($session->ai_task_id !== null) {
+                    $link->orWhere('id', $session->ai_task_id);
+                }
+            })
+            ->where(static fn (Builder $task) => $task->whereNull('pricing_decision')
+                ->orWhere('pricing_decision', '!=', 'free')->orWhereNotNull('reservation_id')
+                ->orWhereNotNull('credit_account_id')->orWhereExists($paidIntent))
+            ->exists();
     }
 
     public function pin(VoiceSessionHandle $handle, string $serviceContext, array $view): void
