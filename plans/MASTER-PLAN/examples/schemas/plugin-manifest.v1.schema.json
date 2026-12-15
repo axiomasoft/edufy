@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axiomasoft.dev/schemas/agentools/plugin-manifest.v1.schema.json",
+  "title": "AgenTools Plugin Manifest v1",
+  "description": "Strict static capability & contract manifest for AgenTools extensions (history/1, voice/1, retrieval/1, budget/1). Declares needs and capabilities; host always owns authorization at call time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "contract",
+    "execution_boundary",
+    "provides",
+    "requires",
+    "optional",
+    "scope",
+    "on_missing"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "agentools.plugin_manifest.v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}\\.[a-z][a-z0-9_-]{1,47}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[a-zA-Z0-9.-]+)?$"
+    },
+    "contract": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}/[1-9][0-9]*$"
+    },
+    "execution_boundary": {
+      "type": "string",
+      "enum": ["in_process", "oci_http_sidecar"]
+    },
+    "oci_image_digest": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "default": null
+    },
+    "provides": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$" }
+    },
+    "requires": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,63}$" }
+    },
+    "optional": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,63}$" }
+    },
+    "scope": {
+      "type": "string",
+      "enum": ["installation", "tenant", "conversation", "session"]
+    },
+    "on_missing": {
+      "type": "string",
+      "enum": ["fail_closed", "history_unavailable", "voice_unavailable", "retrieval_fallback_exact"]
+    }
+  }
+}

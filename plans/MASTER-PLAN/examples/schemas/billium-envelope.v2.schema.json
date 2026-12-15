@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axiomasoft.dev/schemas/billium/billium-envelope.v2.schema.json",
+  "title": "Billium Multi-Seller Signed Request Envelope v2",
+  "description": "Every HTTP request to billium-server is Ed25519-signed over the JCS-canonicalized signing_input containing seller_ref, authority_epoch, method, path, nonce, ts, and body_sha256. Prevents header splicing and replay across 500+ sellers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "kid",
+    "ts",
+    "nonce",
+    "method",
+    "path",
+    "tenant",
+    "installation",
+    "environment",
+    "seller_ref",
+    "authority_epoch",
+    "body_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "billium.request.envelope.v2"
+    },
+    "kid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9._:-]{1,128}$"
+    },
+    "ts": {
+      "type": "integer",
+      "minimum": 1700000000,
+      "maximum": 4102444800,
+      "description": "Unix epoch seconds; server rejects |now - ts| > 60."
+    },
+    "nonce": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9_-]{16,64}$",
+      "description": "Unique per (kid, nonce), recorded in billium_request_nonces."
+    },
+    "method": {
+      "type": "string",
+      "enum": ["GET", "POST"]
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^/billium/v1/(sellers/[a-zA-Z0-9:%._-]+/[a-z0-9/_-]+|admin/[a-z0-9/_-]+|capabilities(\\.v2)?)$"
+    },
+    "tenant": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "installation": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "environment": {
+      "type": "string",
+      "enum": ["dev", "test", "staging", "production"]
+    },
+    "seller_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "MUST equal the URL-decoded {sellerRef} path segment on all /sellers/{sellerRef}/* routes."
+    },
+    "authority_epoch": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "command_key": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "causation_ref": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Commerce acquisition_id or relay window id for reverse-sweep crash recovery."
+    },
+    "body_sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

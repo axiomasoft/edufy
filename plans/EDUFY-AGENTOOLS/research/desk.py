@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 
 def has_report(directory, code):
     """Only existence is public. Do not copy report names, text or metadata."""
-    prefix = re.compile(re.escape(code) + r"(?!\d)", re.IGNORECASE)
+    prefix = re.compile(rf"Q0?{int(code[1:])}(?!\d)", re.IGNORECASE)
     for path in directory.glob("*"):
         if path.suffix.lower() not in {".docx", ".md"} or not prefix.match(path.stem):
             continue

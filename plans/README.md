@@ -1,6 +1,13 @@
-# Edufy · Планы исследований
+# Edufy · Проектные решения и планы проверки
 
-**14 декабря 2026 года.** Подготовлены четыре связанных проекта. Для старта выберите [стартовое задание](EDUFY-AGENTOOLS/research/FIRST.md) или откройте [локальный навигатор](EDUFY-AGENTOOLS/research/desk.html). По новым заданиям отчётов и решений консилиума пока нет. [Указатель активной разработки](ACTIVE.md) остаётся свободным.
+> **Единый готовый к выполнению Мастер-План (Консилиум `Astra × Neon XHigh × Opus 5.5`):**
+> - [**`MASTER-PLAN/README.md`**](MASTER-PLAN/README.md) — сводный Мастер-План из 28 карточек по 9 репозиториям, переключатель подпланов (`full` / `lane-a-free-tutor` / `lane-b-f01` / `lane-c-billium` / `lane-d-voice` / `phase-05-qual`), замороженные спецификации `specs/S01–S04`, схемы/векторы/DDL в `examples/` и отложенная Фаза 05 для всех тяжёлых прогонов.
+> - [**`MASTER-PLAN/00-ARCHITECTURE-CONSENSUS.md`**](MASTER-PLAN/00-ARCHITECTURE-CONSENSUS.md) — 10 живых дефектов `L1–L10` и финальные решения `D01–D23`.
+> - [**`MASTER-PLAN/EXECUTION-ROSTER-AND-ORCHESTRATOR-PROMPT.md`**](MASTER-PLAN/EXECUTION-ROSTER-AND-ORCHESTRATOR-PROMPT.md) — ростер моделей (`Neon` / `Hydrogen` / `Astra`), мультирепозиторный `supervisor.py` + `supervisor-kit/` и готовый промпт Оркестратора.
+
+**14 декабря 2026 года.** Получены и разобраны 18 исследований. Зафиксированы [23 проектных решения](EDUFY-AGENTOOLS/DECISIONS.md), [варианты и разногласия](EDUFY-AGENTOOLS/research/synthesized/conflicts.md) и [порядок проверки](EDUFY-AGENTOOLS/DELIVERY.md). Внедрение, приёмка владельцами и независимый консилиум ещё не проводились. [Активный план](ACTIVE.md) свободен.
+
+**Для новой сессии** — [первое задание и условия перехода](EDUFY-AGENTOOLS/NEXT_SESSION_PROMPT.md). **Для согласования** — [синтез по темам](EDUFY-AGENTOOLS/research/synthesized/README.md) и [пакеты независимой оценки](EDUFY-AGENTOOLS/council/README.md).
 
 | План | Что хотим получить | Ключевая проверка |
 |---|---|---|
@@ -9,21 +16,10 @@
 | [Loqum](EDUFY-LOQUM/README.md) | Поставлять голос и интерактив через универсальный контейнерный плагин AgenTools с LiveKit | Один образ работает в независимом боте и Edufy. При отключении остаются текст и история |
 | [Учебная песочница](EDUFY-TUTOR-LAB/README.md) | Собрать после консилиума воспроизводимый эксперимент с синтетическим учеником | Пройти от первого вопроса до подсказки, увидеть работу каждого слоя и воспроизвести сбой |
 
-## Что запускать
+## Последовательность
 
-Для проектирования AgenTools начните с [обзора аналогов Q17](EDUFY-AGENTOOLS/research/prompts/Q17-analogues.md) и [разбора архитектур исполнения Q18](EDUFY-AGENTOOLS/research/prompts/Q18-runtimes.md).
+1. Сверить четыре исходных профиля и старые квитанции. Сравнить локальные правила PHP и Rust на одном наборе входов. [Ядро и первый контракт](EDUFY-AGENTOOLS/KERNEL.md).
+2. После A2 собрать [бота](EDUFY-AGENTOOLS/BOT.md). После проверки Edufy из A3 подключить один маршрут Messenger и провести [бесплатный текстовый урок](EDUFY-TUTOR-LAB/ACCEPTANCE.md). Сначала точное чтение, затем сравнение поиска и кэша.
+3. [Расход и смену владельца Billium](EDUFY-BILLIUM-RUST/ACCEPTANCE.md) проверять независимо на изолированных фактах. [Loqum](EDUFY-LOQUM/ACCEPTANCE.md) проходит один и тот же опыт в нейтральном боте и в Edufy. Допуск в реальную установку рассматривается отдельно.
 
-**Состав пакетов — [Q13](EDUFY-AGENTOOLS/research/prompts/Q13-stack.md), ядро — [Q01](EDUFY-AGENTOOLS/research/prompts/Q01-kernel.md), первый урок — [Q02](EDUFY-AGENTOOLS/research/prompts/Q02-lesson.md), миграция Billium — [Q03](EDUFY-AGENTOOLS/research/prompts/Q03-billium.md).** Эти решения можно готовить параллельно. Для Loqum разделены [поставка плагина и API сессии Q15](EDUFY-AGENTOOLS/research/prompts/Q15-plugin.md) и [медиаворкер и LiveKit Q12](EDUFY-AGENTOOLS/research/prompts/Q12-voice.md).
-
-Все 64 темы распределены между **18 автономными промптами**. Для каждого есть схема Mermaid, пример JSON и формат технического ответа для агента. Запускайте только задания, влияющие на ближайшее решение. Все 256 исходных вопросов сохранены в [карте проверок](EDUFY-AGENTOOLS/research/synthesized/COVERAGE.md). Сверку версий, работу приложения и фактические показатели подтверждают локально.
-
-Для первого урока есть [опыт с материалом и KnowKit](EDUFY-TUTOR-LAB/KNOWKIT.md) и [методика подсказок и повторения](EDUFY-TUTOR-LAB/TEACHING.md). Начните с чтения готового раздела через Content. На этом же уроке можно исследовать [поиск и отзыв](EDUFY-AGENTOOLS/research/prompts/Q07-context.md), [сборку контекста и кэш](EDUFY-AGENTOOLS/research/prompts/Q14-assembly.md) и [передачу человеку](EDUFY-AGENTOOLS/research/prompts/Q16-handoff.md).
-
-## Как пройти путь от вопроса до решения
-
-1. Выбрать задание из [реестра](EDUFY-AGENTOOLS/research/INDEX.md). Каждый файл самодостаточен. Для Gemini Deep Research нужен текст одного файла целиком в отдельном запуске. В нём есть сведения о внутренних проектах. Выбирать среду, в которой допустима их обработка.
-2. Сохранять ответы в папке [outputs](EDUFY-AGENTOOLS/research/outputs/README.md) в исходном формате, например `Q01 · Ядро.docx`. Внутри документа запрашиваем разметку Markdown. Приходящие ответы могут быть неполными. [Задание следующей сессии](EDUFY-AGENTOOLS/NEXT_SESSION_PROMPT.md) описывает сопоставление результатов, версий и противоречий.
-3. Провести [консилиум разных моделей](EDUFY-AGENTOOLS/council/README.md) по [открытым решениям](EDUFY-AGENTOOLS/DECISIONS.md). Отдельно записать доводы меньшинства и необходимый эксперимент для вопросов без ответа.
-4. По принятым границам уточнить контракты и задачи. Первыми проверять рискованные стыки, затем собирать текстовый урок. Для него достаточно управляемого учёта. Переезд рабочих финансовых данных и живой голос имеют собственные критерии допуска.
-
-Планы хранятся в Git вместе с Edufy. Для чтения, копирования промптов и работы с навигатором достаточно копии репозитория. Соседние проекты нужны только для повторной сверки их исходников. Публикация планов не запускает разработку, модели или платежи.
+[Оригиналы, Markdown и хеши](EDUFY-AGENTOOLS/research/synthesized/reports.md) · [256 вопросов](EDUFY-AGENTOOLS/research/synthesized/COVERAGE.md) · [Архив заданий](EDUFY-AGENTOOLS/research/INDEX.md) · [Локальный навигатор](EDUFY-AGENTOOLS/research/desk.html)

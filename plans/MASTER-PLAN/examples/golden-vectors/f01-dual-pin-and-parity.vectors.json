@@ -1,0 +1,68 @@
+{
+  "schema_version": "federation.golden_vectors.f01.v1",
+  "baseline_aifina_pin_before_output_schema": {
+    "tool_name": "aifina_federation_get_deal_settlement_status",
+    "full_descriptor_minus_schema_pin_sha256": "sha256:4973303eced3c93d8a0c9fe8fd586b7702e0810055d7249b5b67f370e162d9ef",
+    "legacy_3field_sha256_prefix": "d80c0127a5db2547",
+    "keep_meta_object": true
+  },
+  "valid_response": {
+    "structuredContent": {
+      "schema_version": "aifina.federation.f01_settlement_status.v1",
+      "dealUuid": "01945000-0000-7000-8000-000000000007",
+      "orgId": "org_01JFX000000000000000000001",
+      "currency": "RUB",
+      "settlementState": "partially_paid",
+      "invoicedMinor": "15000000",
+      "paidMinor": "9000000",
+      "outstandingMinor": "6000000",
+      "advanceLockApplied": true,
+      "advanceLockRate": "91.80",
+      "invoices": [
+        {
+          "docId": "doc_01JFX000000000000000000099",
+          "status": "partially_paid",
+          "totalMinor": "15000000",
+          "paidMinor": "9000000"
+        }
+      ],
+      "asOfUtc": "2026-12-14T10:00:00Z"
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"advanceLockApplied\":true,\"advanceLockRate\":\"91.80\",\"asOfUtc\":\"2026-12-14T10:00:00Z\",\"currency\":\"RUB\",\"dealUuid\":\"01945000-0000-7000-8000-000000000007\",\"invoicedMinor\":\"15000000\",\"invoices\":[{\"docId\":\"doc_01JFX000000000000000000099\",\"paidMinor\":\"9000000\",\"status\":\"partially_paid\",\"totalMinor\":\"15000000\"}],\"orgId\":\"org_01JFX000000000000000000001\",\"outstandingMinor\":\"6000000\",\"paidMinor\":\"9000000\",\"schema_version\":\"aifina.federation.f01_settlement_status.v1\",\"settlementState\":\"partially_paid\"}"
+      }
+    ],
+    "isError": false,
+    "expected_jcs_sha256": "sha-256:08026ba35cf4ac435a82c58bb56b762dd971dd446420d778f23a262f3ccb9d65",
+    "expected_verdict": "accept"
+  },
+  "negative_cases": [
+    {
+      "id": "F01-NEG-1",
+      "mutation": "structuredContent.outstandingMinor='0' while content[0].text='6000000'",
+      "expected_verdict": "fail_closed_jcs_mismatch"
+    },
+    {
+      "id": "F01-NEG-2",
+      "mutation": "content[0].text has non-canonical extra whitespace",
+      "expected_verdict": "fail_closed_text_not_rfc8785"
+    },
+    {
+      "id": "F01-NEG-3",
+      "mutation": "isError=true with payload present",
+      "expected_verdict": "fail_closed_error_flag"
+    },
+    {
+      "id": "F01-NEG-4",
+      "mutation": "orgId belongs to company B",
+      "expected_verdict": "fail_closed_tenant_mismatch"
+    },
+    {
+      "id": "F01-NEG-5",
+      "mutation": "HTTP 403 or missing deal",
+      "expected_verdict": "fail_closed_never_zero_debt"
+    }
+  ]
+}
