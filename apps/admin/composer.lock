@@ -12,10 +12,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/packman/packages/core",
-                "reference": "fe035d545fdd138cc087aa4568934b66ea49b113"
+                "reference": "5877e52a1b75db20cfeaf3cd13e1223226ee34b0"
             },
             "require": {
-                "php": "^8.4",
+                "php": ">=8.5 <8.7",
                 "psr/clock": "^1.0"
             },
             "suggest": {
@@ -99,7 +99,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/packman/packages/panels",
-                "reference": "d74522f3d058a73984aff78b15220fee9c240113"
+                "reference": "7d91d7c91d7a35a09dc3726871fb41de7cc61609"
             },
             "require": {
                 "axiomasoft/packman": "^0.1",
@@ -107,7 +107,7 @@
                 "illuminate/contracts": "^12.0|^13.0",
                 "illuminate/database": "^12.0|^13.0",
                 "illuminate/support": "^12.0|^13.0",
-                "php": "^8.4",
+                "php": ">=8.5 <8.7",
                 "psr/clock": "^1.0"
             },
             "suggest": {
@@ -164,7 +164,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/packman/packages/schema",
-                "reference": "2e7af752d057c7e797edd3825d5b2533429e39a4"
+                "reference": "6c6010f1518806dac844103601f7c1e6d47b1ada"
             },
             "require": {
                 "axiomasoft/packman": "^0.1",
@@ -172,7 +172,7 @@
                 "illuminate/contracts": "^12.0|^13.0",
                 "illuminate/database": "^12.0|^13.0",
                 "illuminate/support": "^12.0|^13.0",
-                "php": "^8.4",
+                "php": ">=8.5 <8.7",
                 "psr/clock": "^1.0"
             },
             "type": "library",

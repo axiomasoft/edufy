@@ -12,10 +12,9 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/chatom/integrations/agentools-chatom",
-                "reference": "7d739ad9374ed829326eca43af602406c6d83dc8"
+                "reference": "5a6f749af915c14b632b0f5da81ea22412d9bbe0"
             },
             "require": {
-                "agentools/sdk": "^0.1 || ^1.0 || @dev",
                 "axiomasoft/chatom": "^1.0@RC",
                 "axiomasoft/packman-plugins": "^0.1",
                 "php": "^8.4"
@@ -36,15 +35,10 @@
                     "AgenTools\\Chatom\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "AgenTools\\Chatom\\Tests\\": "tests/"
-                }
-            },
             "license": [
                 "MIT"
             ],
-            "description": "Candidate AgenTools–Chatom typed transcript, history, routing, delivery and lifecycle adapters; no generation runtime.",
+            "description": "Candidate AgenTools–Chatom typed transcript, delivery and lifecycle adapters; no generation runtime.",
             "transport-options": {
                 "relative": true
             }
@@ -55,10 +49,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/agentools-platform/packages/agentools-core",
-                "reference": "e7f38fcefaedd73c853c88a436dada33d9bd0ddc"
+                "reference": "2286caec913aaf3dca8e45bda0a52f469beb804c"
             },
             "require": {
-                "php": ">=8.4"
+                "php": ">=8.3"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.2"
@@ -109,17 +103,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/agentools-platform/php",
-                "reference": "987ee0993124f324ab145c7997af1563101aa3b5"
+                "reference": "5141730091f38b3af799c7f76233f6680a5067ad"
             },
             "require": {
                 "ext-mbstring": "*",
                 "mmccook/php-json-canonicalization-scheme": "^1.0",
                 "opis/json-schema": "^2.6",
-                "php": ">=8.4",
+                "php": ">=8.3",
                 "symfony/uid": "^7.4"
-            },
-            "conflict": {
-                "paragonie/random_compat": "<9.99.99"
             },
             "require-dev": {
                 "infection/infection": "^0.35.4",
@@ -132,7 +123,7 @@
             "type": "library",
             "extra": {
                 "agentools": {
-                    "spec_rev": "v1",
+                    "spec_rev": "2026-09",
                     "declared_level": "L3"
                 }
             },
@@ -156,6 +147,7 @@
                     "/tests",
                     "/vendor",
                     "/tmp",
+                    "/.cursor",
                     "/.phpunit.result.cache"
                 ]
             },
@@ -836,10 +828,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/packman/packages/core",
-                "reference": "fe035d545fdd138cc087aa4568934b66ea49b113"
+                "reference": "5877e52a1b75db20cfeaf3cd13e1223226ee34b0"
             },
             "require": {
-                "php": "^8.4",
+                "php": ">=8.5 <8.7",
                 "psr/clock": "^1.0"
             },
             "suggest": {
@@ -923,7 +915,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/packman/packages/panels",
-                "reference": "d74522f3d058a73984aff78b15220fee9c240113"
+                "reference": "7d91d7c91d7a35a09dc3726871fb41de7cc61609"
             },
             "require": {
                 "axiomasoft/packman": "^0.1",
@@ -931,7 +923,7 @@
                 "illuminate/contracts": "^12.0|^13.0",
                 "illuminate/database": "^12.0|^13.0",
                 "illuminate/support": "^12.0|^13.0",
-                "php": "^8.4",
+                "php": ">=8.5 <8.7",
                 "psr/clock": "^1.0"
             },
             "suggest": {
@@ -988,7 +980,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/packman/packages/plugins",
-                "reference": "82ac1ce6c83925e0e46977f5079f0d7b9e00f406"
+                "reference": "184900fc661be7edb91eb5c88b1aacd4cefe3fc8"
             },
             "require": {
                 "axiomasoft/packman": "^0.1.1",
@@ -996,7 +988,7 @@
                 "illuminate/container": "^12.0|^13.0",
                 "illuminate/contracts": "^12.0|^13.0",
                 "illuminate/support": "^12.0|^13.0",
-                "php": "^8.4"
+                "php": ">=8.5 <8.7"
             },
             "conflict": {
                 "axiomasoft/packman-schema": "<0.1.1"
@@ -1054,7 +1046,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/packman/packages/schema",
-                "reference": "2e7af752d057c7e797edd3825d5b2533429e39a4"
+                "reference": "6c6010f1518806dac844103601f7c1e6d47b1ada"
             },
             "require": {
                 "axiomasoft/packman": "^0.1",
@@ -1062,7 +1054,7 @@
                 "illuminate/contracts": "^12.0|^13.0",
                 "illuminate/database": "^12.0|^13.0",
                 "illuminate/support": "^12.0|^13.0",
-                "php": "^8.4",
+                "php": ">=8.5 <8.7",
                 "psr/clock": "^1.0"
             },
             "type": "library",
@@ -4887,7 +4879,8 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00"
+            "time": "2022-11-25T14:36:26+00:00",
+            "published-time": "2022-11-25T14:59:22+00:00"
         },
         {
             "name": "psr/container",

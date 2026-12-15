@@ -80,10 +80,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/packman/packages/core",
-                "reference": "fe035d545fdd138cc087aa4568934b66ea49b113"
+                "reference": "5877e52a1b75db20cfeaf3cd13e1223226ee34b0"
             },
             "require": {
-                "php": "^8.4",
+                "php": ">=8.5 <8.7",
                 "psr/clock": "^1.0"
             },
             "suggest": {

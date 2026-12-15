@@ -80,10 +80,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/packman/packages/core",
-                "reference": "fe035d545fdd138cc087aa4568934b66ea49b113"
+                "reference": "5877e52a1b75db20cfeaf3cd13e1223226ee34b0"
             },
             "require": {
-                "php": "^8.4",
+                "php": ">=8.5 <8.7",
                 "psr/clock": "^1.0"
             },
             "suggest": {
@@ -235,6 +235,9 @@
                 "laravel/framework": "^12.0 || ^13.0",
                 "league/flysystem-local": "^3.0",
                 "php": ">=8.4 <8.7"
+            },
+            "suggest": {
+                "axiomasoft/tenant-postgres": "Provides SchemaSearchPath and PostgreSQL physical isolation ownership (^1.0)."
             },
             "type": "library",
             "extra": {

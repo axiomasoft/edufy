@@ -250,8 +250,8 @@
     {
       "id": "packman",
       "url": "https://github.com/axiomasoft/packman.git",
-      "commit": "a0bd0ff40dc7db4b2e9c293361b661132248797a",
-      "commit_date": "2026-11-30T07:45:52+04:00",
+      "commit": "909b7472e57af20eb65e85bbc7434a2c912655bb",
+      "commit_date": "2026-12-15T22:50:55+04:00",
       "token_env": "PACKMAN_TOKEN",
       "consumers": [
         "admin",
