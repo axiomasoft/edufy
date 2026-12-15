@@ -4,64 +4,68 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Vaulter;
 
-use DateTimeImmutable;
 use Illuminate\Database\Query\Builder;
 use LogicException;
 use Vaulter\Database\VaulterDatabase;
-use Vaulter\Drive\Contracts\Security\NodeDeletionGuard;
-use Vaulter\Drive\Data\Security\NodeDeletionCheck;
-use Vaulter\Drive\Exceptions\Security\NodeDeletionBlockedException;
+use Vaulter\Drive\Contracts\Deletion\DriveContext;
+use Vaulter\Drive\Contracts\Deletion\NodeDeletionGuard;
+use Vaulter\Drive\Exceptions\Nodes\NodeDeletionBlockedException;
 
 final readonly class EdufyLegalHoldDeletionGuard implements NodeDeletionGuard
 {
     public function __construct(private VaulterDatabase $database) {}
 
-    public function assertDeletable(NodeDeletionCheck $check): void
+    public function assertCanDelete(DriveContext $context): void
     {
         $db = $this->database->connection();
-        if ($db->transactionLevel() === 0 || $check->tenantId === null) {
+        if ($db->transactionLevel() === 0 || $context->tenantId === null) {
             throw new LogicException('Files deletion requires a locked tenant transaction.');
         }
 
-        $scope = ['tenant_id' => $check->tenantId, 'drive_id' => $check->driveId];
+        $tenantId = (string) $context->tenantId;
+        $driveId = (string) $context->driveId;
+        $nodeIds = array_values(array_map(static fn (int|string $id): string => (string) $id, $context->nodeIds));
+        $scope = ['tenant_id' => $tenantId, 'drive_id' => $driveId];
+
         $hold = $db->table('att_legal_holds')->where($scope)
             ->where('status', 'active')->whereNull('released_at')
             ->where(static fn (Builder $until) => $until->whereNull('hold_until')->orWhereRaw('clock_timestamp() < hold_until'))
-            ->where(function (Builder $targets) use ($check): void {
-                $targets->where(static fn (Builder $drive) => $drive->where('target_kind', 'drive')->where('target_id', $check->driveId));
-                match ($check->operation) {
-                    'delete_drive', 'purge_drive_finish' => $this->driveTargets($targets),
-                    'trash_node', 'purge_node' => $this->targets($targets, [
-                        'subtree' => array_values(array_unique([...$check->ancestorNodeIds, ...$check->affectedNodeIds])),
-                        'node' => $check->affectedNodeIds,
-                        'file' => $check->affectedFileIds,
-                        'revision' => $check->affectedRevisionIds,
-                    ]),
-                    'delete_file_revision' => $this->targets($targets, [
-                        'subtree' => [...$check->ancestorNodeIds, $check->nodeId],
-                        'node' => [$check->nodeId],
-                        'file' => [$check->fileId],
-                        'revision' => [$check->revisionId],
-                    ]),
-                    default => throw new NodeDeletionBlockedException('unknown_deletion_operation'),
-                };
+            ->where(function (Builder $targets) use ($driveId, $nodeIds, $context): void {
+                $targets->where(static fn (Builder $drive) => $drive->where('target_kind', 'drive')->where('target_id', $driveId));
+                if ($nodeIds === []) {
+                    $this->driveTargets($targets);
+                } else {
+                    $this->targets($targets, [
+                        'subtree' => $nodeIds,
+                        'node' => $nodeIds,
+                    ]);
+                    $targets->orWhere(static fn (Builder $target) => $target->where('target_kind', 'file')
+                        ->whereExists(static fn (Builder $file) => $file->from('v_files')
+                            ->whereColumn('v_files.id', 'att_legal_holds.target_id')
+                            ->whereIn('v_files.node_id', $nodeIds)));
+                    $targets->orWhere(static fn (Builder $target) => $target->where('target_kind', 'revision')
+                        ->whereExists(static fn (Builder $rev) => $rev->from('v_file_revisions')
+                            ->join('v_files', 'v_files.id', '=', 'v_file_revisions.file_id')
+                            ->whereColumn('v_file_revisions.id', 'att_legal_holds.target_id')
+                            ->whereIn('v_files.node_id', $nodeIds)));
+                }
             })->orderBy('id')->sharedLock()->first(['reason', 'hold_until']);
 
         if ($hold !== null) {
-            throw new NodeDeletionBlockedException($hold->reason, $hold->hold_until === null ? null : new DateTimeImmutable($hold->hold_until));
+            throw NodeDeletionBlockedException::forOperation($context->operation, (string) $hold->reason);
         }
 
         // Actions call the guard before removing revision rows and roll back grant cleanup with the deletion.
         $grants = $db->table('att_document_stream_grants')->where($scope);
-        match ($check->operation) {
-            'delete_drive', 'purge_drive_finish' => $grants->delete(),
-            'purge_node' => $grants->whereIn('node_id', $check->affectedNodeIds)->delete(),
-            'delete_file_revision' => $grants->where('revision_id', $check->revisionId)->delete(),
-            'trash_node' => null,
+        match ($context->operation) {
+            'delete_drive', 'purge_drive_finish', 'purge_drive' => $grants->delete(),
+            'purge_node' => $nodeIds !== [] ? $grants->whereIn('node_id', $nodeIds)->delete() : null,
+            'delete_file_revision' => $nodeIds !== [] ? $grants->whereIn('node_id', $nodeIds)->delete() : null,
+            default => null,
         };
     }
 
-    /** @param array<string, list<?string>> $idsByKind */
+    /** @param array<string, list<string>> $idsByKind */
     private function targets(Builder $query, array $idsByKind): void
     {
         foreach ($idsByKind as $kind => $ids) {

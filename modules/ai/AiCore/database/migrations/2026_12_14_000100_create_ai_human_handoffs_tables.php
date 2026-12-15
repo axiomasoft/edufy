@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS ai.ai_human_handoff_events (
         REFERENCES ai.ai_human_handoffs (tenant_scope, handoff_key) ON DELETE RESTRICT
 );
 
-CREATE FUNCTION ai.reject_handoff_event_mutation() RETURNS trigger LANGUAGE plpgsql
+CREATE OR REPLACE FUNCTION ai.reject_handoff_event_mutation() RETURNS trigger LANGUAGE plpgsql
     SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
     RAISE EXCEPTION 'ai_human_handoff_events is append-only';
@@ -88,7 +88,7 @@ SET escalation_deadline_at = detected_at + (sla_seconds * interval '1 second')
 WHERE escalation_deadline_at IS NULL;
 ALTER TABLE ai.ai_crisis_events ALTER COLUMN escalation_deadline_at SET NOT NULL;
 
-CREATE FUNCTION ai.snapshot_crisis_deadline() RETURNS trigger LANGUAGE plpgsql
+CREATE OR REPLACE FUNCTION ai.snapshot_crisis_deadline() RETURNS trigger LANGUAGE plpgsql
     SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
     NEW.detected_at := now();

@@ -132,7 +132,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     private const STUDENT = '01920000-0000-7000-8000-0000000000b1';
     private const PARENTS = ['01920000-0000-7000-8000-0000000000b2', '01920000-0000-7000-8000-0000000000b3'];
     private const OUTPUT = '/storage/hybrid/master-plan/phase-05/P5.2';
-    private int $seed;
+    private int $scenarioSeed;
     private string $school;
     private string $session;
     private OwnerApplications $owners;
@@ -183,10 +183,10 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $loader->addPsr4('AgenTools\\Bot\\', $root.'/.private/agentools-platform/packages/agentools-bot/src');
         $loader->register();
         $this->owners = new OwnerApplications;
-        $this->seed = crc32(getenv('TEST_RUN_ID').'/'.$id);
+        $this->scenarioSeed = crc32(getenv('TEST_RUN_ID').'/'.$id);
         $this->school = in_array($id, ['S12', 'S14'], true)
-            ? '01920000-0000-7000-8000-000000000011' : Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/school/'.$this->seed)->toString();
-        $this->session = Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/session/'.$this->seed)->toString();
+            ? '01920000-0000-7000-8000-000000000011' : Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/school/'.$this->scenarioSeed)->toString();
+        $this->session = Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/session/'.$this->scenarioSeed)->toString();
         $completed = [];
         $failure = null;
         $version = null;
@@ -223,7 +223,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 $this->evidence['active_step'] = $step;
                 if ($step === 'crisis') {
                     // The inbox fixture creates its own school and director.
-                    $this->school = Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/crisis/'.$this->seed)->toString();
+                    $this->school = Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/crisis/'.$this->scenarioSeed)->toString();
                     $this->evidence['crisis_school'] = $this->school;
                 }
                 app(TenantContext::class)->runFor(new TenantKey('school', $this->school),
@@ -284,7 +284,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 'S15', 'S16', 'S18' => 'L6',
                 default => 'L2',
             };
-            $row = (new TutorLabRunManifest($id, $this->seed, 'P2', $layer, $bindings,
+            $row = (new TutorLabRunManifest($id, $this->scenarioSeed, 'P2', $layer, $bindings,
                 $this->counters, $this->revocations, $checks))->jsonSerialize();
             $rows[$id] = $row + ['status' => $failure === null && $stubs === [] && $bindings !== [] ? 'PASS' : 'FAIL',
                 'qualification_layer' => $layer, 'server_version_num' => $version, 'adapter_classes' => $this->bindings, 'stubbed_ports' => $stubs,

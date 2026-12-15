@@ -29,7 +29,9 @@ return [
             'edufy_crm' => CrmSchoolVaultPermissionDriver::class,
             'edufy_materials' => SchoolMaterialsPermissionDriver::class,
         ],
-        'deletion_guard' => EdufyLegalHoldDeletionGuard::class,
+    ],
+    'deletion' => [
+        'guard' => EdufyLegalHoldDeletionGuard::class,
     ],
     'downloads' => [
         'delivery_mode' => 'strict',

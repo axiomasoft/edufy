@@ -141,7 +141,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/controllm/packages/core",
-                "reference": "204a5529de11b2a85ba8af3cd27ff5820dd48cef"
+                "reference": "d9faf5837b1cc4c695ee3812a1d30a228cfb6b26"
             },
             "require": {
                 "axiomasoft/controllm-contracts": "^0.1.0",
@@ -197,7 +197,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/controllm/packages/contracts",
-                "reference": "f2426d520488d113a7c09b2b3e93d1d6f153ca03"
+                "reference": "67925d00c8b7fbd53edae74a0db0b35b86556359"
             },
             "require": {
                 "axiomasoft/packman": "^0.1.2",
@@ -210,12 +210,7 @@
             "autoload": {
                 "psr-4": {
                     "ControLLM\\Contracts\\": "src/"
-                },
-                "classmap": [
-                    "src/Contracts/QuotaDebitPort.php",
-                    "src/Contracts/RateCardRepository.php",
-                    "src/Contracts/UsageNormalizer.php"
-                ]
+                }
             },
             "autoload-dev": {
                 "psr-4": {

@@ -465,8 +465,8 @@
     {
       "id": "controllm",
       "url": "https://github.com/axiomasoft/controllm.git",
-      "commit": "10adc045d5d137e17c8d96a1a4b22ea2c79beaed",
-      "commit_date": "2026-12-04T16:37:02+03:00",
+      "commit": "b52c7a3abd196ab63c1a834be96b71aa289cd906",
+      "commit_date": "2026-12-15T09:12:53+04:00",
       "token_env": "CONTROLLM_TOKEN",
       "consumers": [
         "ai",

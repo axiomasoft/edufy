@@ -117,8 +117,11 @@ return new class extends Migration
                 $directories[] = $set->path;
             }
         }
-        $directories[] = OfficeServiceProvider::migrationPath();
-        $directories[] = DocumentsAiServiceProvider::migrationPath();
+        foreach ([OfficeServiceProvider::class, DocumentsAiServiceProvider::class] as $providerClass) {
+            $directories[] = method_exists($providerClass, 'migrationPath')
+                ? $providerClass::migrationPath()
+                : dirname((string) (new \ReflectionClass($providerClass))->getFileName(), 2).'/database/migrations';
+        }
         $paths = [];
         foreach ($directories as $directory) {
             $migrations = glob($directory.'/*.php');

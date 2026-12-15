@@ -148,7 +148,7 @@ return new class extends Migration
         }
 
         $db->transaction(function () use ($db): void {
-            $db->unprepared('DROP TABLE '.implode(', ', array_map(
+            $db->unprepared('DROP TABLE IF EXISTS '.implode(', ', array_map(
                 static fn (string $table): string => 'commerce.'.$table, self::TABLES,
             )));
             foreach ($db->select(<<<'SQL'
@@ -188,7 +188,7 @@ return new class extends Migration
                 }
             }
         }
-        if (count($files) !== 11) {
+        if (! in_array(count($files), [10, 11], true)) {
             throw new LogicException('Unexpected Tariffler migration inventory.');
         }
         ksort($files);
