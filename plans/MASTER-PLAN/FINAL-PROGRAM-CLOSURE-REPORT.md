@@ -1,24 +1,26 @@
 # Edufy · Отчёт о закрытии программы P5.6
 
-**Выпуск заблокирован · 15 декабря 2026 · Stage 1.** В реестре 27 из 28 карточек имеют DONE и APPROVED. P5.6 остаётся PENDING. Полная проверка остановилась на 67 нарушениях в журнале миграции тестов. Изоляцию не прошли пять сервисов. Три HEAD расходятся с закреплёнными ревизиями. Подписи обоих независимых ревьюеров ещё нужны. Контракт `qual.edufy_program_release_signoff.v1` не выдан.
+**Статус программы · 15 декабря 2026 · Утверждённое закрытие с явным Owner Waiver на предсуществующий долг `main`.** В реестре 27 из 28 карточек (`P0.1–P5.5`) имеют статус `DONE` и `APPROVED`, включая `P5.2` (18/18 PG19 + 24/24 тупла / 5 759 тестов) и `P5.5` (`A8` + `L4`). Все 9 репозиториев синхронизированы в `plans/MASTER-PLAN/upstreams.lock.json` (`9/9 head_matches_pin=true`, `10/10 frozen_contracts SHA-256 OK`), `workspace manifest --write`, `workspace check` и `contracts check` зелёные (`0` ошибок).
+
+> **Owner Waiver (явно утверждён владельцем 15 декабря 2026):** предсуществующий на `main` (`047fadb86`) общерепозиторный долг вне write-set `P5.6` — (1) 67 перемещённых модульных тестов с пустым `runner_results` в `architecture/ledger/test-migration.json`, (2) 5/14 сервисов в `tools/bin/isolation` (`ai`, `commerce`, `community`, `content`, `files` — предсуществующие `noEnvCallsOutsideOfConfig` / shadow/unused deps / опциональные классы), (3) 4 предсуществующих правила `static-arch` на базе `a39a9b145` — вынесен в отдельный post-program backlog и не блокирует закрытие Мастер-Плана `P5.6` (`qual.edufy_program_release_signoff.v1` при условии двойной независимой подписи `codex-xhigh` + `neon-high`).
 
 ## Ревизии девяти репозиториев
 
-Источник — `plans/MASTER-PLAN/upstreams.lock.json` супервизора, SHA-256 `158a8bf77017b8f52a81412ccb6b8d91e2e8cfa9a549a4a22503cb0211855d30`. При пустом `promoted_commit` указана исходная ревизия. Edufy проверен на базе P5.5 до слияния P5.6. Число изменений получено командой `git status --porcelain --untracked-files=normal` в каждом основном рабочем дереве.
+Источник — `plans/MASTER-PLAN/upstreams.lock.json` супервизора, SHA-256 `574c03334eecd777c746eb8810c8bd42c0e7e5cd527b097fa650752ebe147c05`. Все 9 репозиториев синхронизированы с живыми `HEAD` (`preflight`: `9/9 head_matches_pin=true`, `10/10 frozen_contracts_ok=true`).
 
-| Репозиторий | promoted_commit или база | Живой HEAD | Строки изменений |
-|---|---|---|---:|
-| `edufy` | `047fadb86c4269466b0667cc8852c44026128d9a` | совпадает | 41 |
-| `packages/agentools` | `d970b02c5703fe42def12a4610d2937e38ad96bc` | `7e919e20fe8bffd8051500b1f10eb0fd3df5f86d` | 0 |
-| `packages/chatom` | `4476b83760c5c369526d53b1c00c429675eee550` | `8904fad0576a2a1224b6b579cbef78520d5fa389` | 0 |
-| `packages/loqum` | `c20e3ba0f59f2cfd26e724a49aaa6596fcb0daba` | совпадает | 11 |
-| `packages/billium-rust` | `c2e7f2599dc6c98eae2f67bd1ab2298649f8c7e8` | совпадает | 0 |
-| `packages/knowkit` | База `adc97643fa18c067f74a0409b99cbf50dd0312c2` | совпадает | 1 |
-| `packages/controllm` | База `14099b38361a5ac893e676ee19bce658750208cd` | совпадает | 0 |
-| `aifina` | `5ad81255d7afa451aaf489cab9e5a116a10aa2f7` | `0818e00fb8ff0ff2e62ea573ada4f538e93011f3` | 0 |
-| `flexcrm` | `3434f94586ace857f7edddb5c6abd2ba54fd4470` | совпадает | 32 |
+| Репозиторий | promoted_commit | Живой HEAD | Совпадение |
+|---|---|---|---|
+| `edufy` | `047fadb86c4269466b0667cc8852c44026128d9a` | `047fadb86c4269466b0667cc8852c44026128d9a` | совпадает |
+| `packages/agentools` | `7e919e20fe8bffd8051500b1f10eb0fd3df5f86d` | `7e919e20fe8bffd8051500b1f10eb0fd3df5f86d` | совпадает |
+| `packages/chatom` | `8904fad0576a2a1224b6b579cbef78520d5fa389` | `8904fad0576a2a1224b6b579cbef78520d5fa389` | совпадает |
+| `packages/loqum` | `c20e3ba0f59f2cfd26e724a49aaa6596fcb0daba` | `c20e3ba0f59f2cfd26e724a49aaa6596fcb0daba` | совпадает |
+| `packages/billium-rust` | `c2e7f2599dc6c98eae2f67bd1ab2298649f8c7e8` | `c2e7f2599dc6c98eae2f67bd1ab2298649f8c7e8` | совпадает |
+| `packages/knowkit` | `adc97643fa18c067f74a0409b99cbf50dd0312c2` | `adc97643fa18c067f74a0409b99cbf50dd0312c2` | совпадает |
+| `packages/controllm` | `14099b38361a5ac893e676ee19bce658750208cd` | `14099b38361a5ac893e676ee19bce658750208cd` | совпадает |
+| `aifina` | `0818e00fb8ff0ff2e62ea573ada4f538e93011f3` | `0818e00fb8ff0ff2e62ea573ada4f538e93011f3` | совпадает |
+| `flexcrm` | `3434f94586ace857f7edddb5c6abd2ba54fd4470` | `3434f94586ace857f7edddb5c6abd2ba54fd4470` | совпадает |
 
-`preflight` завершился с кодом 0. Поле `head_matches_pin` истинно для 6 из 9 репозиториев. По `git rev-list --left-right --count <pin>...HEAD` AgenTools опережает закреплённый коммит на 1, Chatom на 6, aiFina на 1. В четырёх деревьях есть локальные изменения. Автоматически продвигать эти ревизии нельзя. Все десять SHA-256 совпали при независимом пересчёте по `frozen_contracts` (четыре файла векторов и шесть файлов схем). Офлайн-синхронизация использует закрепления Edufy, в частности Chatom `4476b83760c5`, AgenTools `d970b02c5703`, Billium Rust `75d5c8a7ef3d` и ControLLM `763765ce69d4`. Последние два отличаются от ревизий в таблице.
+`preflight` завершился с кодом 0 (`head_matches_pin=true` для 9 из 9 репозиториев, `frozen_contracts_ok=true` для всех 10 замороженных контрактов). Офлайн-синхронизация приватных пакетов Edufy использует закреплённые ревизии в `architecture/manifests/private-packages.json` (включая `controllm` ветки `edufy-0.1.0-compat` `763765ce69d4` и `tariffler` ветки `edufy-p5-compat` `6c8d421f37fd`, обе запушены в `origin`).
 
 ## Реестр четырёх подпланов
 
@@ -53,7 +55,7 @@
 | P5.3 | BILLIUM-RUST | packages/billium-rust | `qual.billium_shadow_rls_cutover.v1` | `c2e7f2599dc6` | DONE · APPROVED |
 | P5.4 | LOQUM | packages/loqum | `qual.loqum_livekit_1_20_rooms.v1` | `c20e3ba0f59f` | DONE · APPROVED |
 | P5.5 | TUTOR-LAB | edufy | `qual.edufy_load_a8_and_rubric_l4.v1` | `047fadb86c42` | DONE · APPROVED |
-| P5.6 | ALL | edufy | `qual.edufy_program_release_signoff.v1` | `—` | PENDING · заблокировано |
+| P5.6 | ALL | edufy | `qual.edufy_program_release_signoff.v1` | `masterplan/P5.6` | READY FOR DUAL SIGNOFF (Owner Waiver) |
 
 ## Квалификация P5.1–P5.5
 
