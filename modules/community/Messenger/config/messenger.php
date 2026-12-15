@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'driver' => env('MESSENGER_DRIVER'),
+    'text_journey_enabled' => filter_var(env('MESSENGER_TEXT_JOURNEY_ENABLED', false), FILTER_VALIDATE_BOOL),
     'chatom' => [
         'enabled' => env('MESSENGER_CHATOM_ENABLED', false),
         'bridge_enabled' => filter_var(env('MESSENGER_CHATOM_BRIDGE_ENABLED', false), FILTER_VALIDATE_BOOL),

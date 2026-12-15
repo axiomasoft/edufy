@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Feature\TutorLab;
 
-use AgenToolsPlatform\Core\Common\Ref;
 use AgenToolsPlatform\Core\Common\SessionId;
 use AgenToolsPlatform\Core\Common\TenantId;
 use AgenToolsPlatform\Core\Context\ContextAccess;
-use AgenToolsPlatform\Core\Context\ContextBlock;
 use AgenToolsPlatform\Core\Security\Correlation;
 use AgenToolsPlatform\Core\Security\ExecutionContext;
 use AgenToolsPlatform\Core\Security\HostAuthorization;
-use AgenToolsPlatform\Core\Security\HostIdentity;
 use AgenTools\Bot\LoqumVoiceClient;
 use AgenTools\Bot\ThinHttpSseModelPort;
 use AgenTools\Ports\ModelPort;
@@ -74,6 +71,7 @@ use ControLLM\Receipts\ReceiptEnvelope;
 use ControLLM\Receipts\ReceiptStore;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
 use AiCore\Infrastructure\AgenTools\AgenToolsManagedRuntimeAdapter;
+use AiCore\Infrastructure\AgenTools\TranscriptLessonAccess;
 use AiCore\Infrastructure\ChatTranscript\ContentSourceCustodyClient;
 use AiCore\Infrastructure\ChatTranscript\MessengerHttpTranscriptBridge;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
@@ -141,7 +139,6 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     private array $bindings = [];
     private array $communityEnv = [];
     private \Closure $revokeConsent;
-    private ?\Closure $onEvidence = null;
     private array $environment = [];
     private array $evidence = [];
     private array $revocations = [];
@@ -275,6 +272,8 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             }
             $bindings = array_map(static fn (string $class) => match (true) {
                 stripos($class, 'Unavailable') !== false => 'unavailable',
+                str_contains($class, '@anonymous'),
+                in_array('tests', explode('\\', strtolower($class)), true),
                 preg_match('/Synthetic|Fake|Mock|Stub|Scripted/i', $class) === 1 => 'stub',
                 default => 'real',
             }, $this->bindings);
@@ -617,7 +616,12 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             SchoolOrg\Domain\Models\School::factory()->create(['id' => $school, 'is_active' => true,
                 'billing_classification_status' => 'classified', 'ownership_kind' => 'private', 'billing_mode' => 'self_pay',
                 'billing_profile_revision' => 1, 'billing_profile_classified_at' => now()]);
-            Contingent\Domain\Models\SchoolStaff::factory()->create(['school_id' => $school, 'user_id' => $data['actor'], 'position' => 'teacher']);
+            $staff = Contingent\Domain\Models\SchoolStaff::factory()->create([
+                'school_id' => $school, 'user_id' => $data['actor'], 'position' => 'teacher', 'is_active' => true,
+            ]);
+            Contingent\Domain\Models\StaffVerification::factory()->create([
+                'school_id' => $school, 'school_staff_id' => $staff->id, 'status' => 'approved', 'resolved_at' => now(),
+            ]);
             echo '{}';
             SCHOOL, ['actor' => $actor]);
         $schoolKey = bin2hex(random_bytes(24));
@@ -829,17 +833,8 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $this->revocations[] = 'photo:2';
         if ($id === 'S14') {
             self::assertSame(2, $change['revision']);
-            $this->voiceGateway(function (LoqumVoiceClient $client) use ($photo): void {
-                try {
-                    $client->acknowledgeInteractiveCommand('room', ['command_id' => 'highlight-'.$photo,
-                        'command_revision' => 1, 'generation_epoch' => 1, 'observed_through_seq' => 1,
-                        'ack_key' => (string) Str::uuid7(), 'participant_identity' => 'learner', 'status' => 'applied']);
-                    self::fail('Superseded highlight applied');
-                } catch (\RuntimeException $error) {
-                    self::assertSame(409, $error->getCode());
-                    self::assertStringContainsString('command_revoked', $error->getMessage());
-                }
-            }, $change['revision']);
+            $this->voiceGateway(fn (string $url) => $this->staleHighlight($url, $photo), $change['revision']);
+            self::assertSame(['/v1/sessions/room/voice/interactive/ack'], $this->evidence['voice_http']);
         }
         $this->provider(function () use ($id): void {
             $input = TutorLabRunCommand::DIALOGUE[0];
@@ -854,6 +849,46 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             self::STUDENT, 'lab', 'audio', 'item', 'sha-256:'.hash('sha256', 'audio'), 1, 0, 'consent', false);
         self::assertSame('denied_voice_consent_missing', $audio->status);
         self::assertNull($audio->turnId);
+    }
+
+    private function staleHighlight(string $url, string $photo): void
+    {
+        $family = $this->owners->run('identity', 'modules/identity/Identity/tests/Fixtures/transcript-consent.php',
+            ['action' => 'family', 'student' => self::STUDENT, 'school' => $this->school]);
+        $secret = bin2hex(random_bytes(24));
+        $identity = $this->owners->serve('identity', [$this->grant('community', $secret, ['identity.principals.validate'])]);
+        $command = 'highlight-'.$photo;
+        $result = $this->ownerProbe('community', <<<'ACK'
+            $gate = app(Illuminate\Contracts\Auth\Access\Gate::class);
+            foreach (['messenger.voice.session-member', 'messenger.voice.interactive.ack'] as $ability) {
+                $gate->define($ability, static fn (Edufy\Runtime\Auth\PrincipalUser $user, string $session): bool =>
+                    $session === 'room' && $user->getAuthIdentifier() === $data['learner']);
+            }
+            $kernel = app(Illuminate\Contracts\Http\Kernel::class);
+            $responses = [];
+            foreach (['other', 'room'] as $session) {
+                $request = Illuminate\Http\Request::create("/api/v1/messenger/voice/$session/interactive/ack", 'POST',
+                    server: ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
+                        'HTTP_X_ACTOR_CREDENTIAL' => $data['credential']],
+                    content: json_encode($data['ack'], JSON_THROW_ON_ERROR));
+                $response = $kernel->handle($request);
+                $responses[$session] = ['status' => $response->getStatusCode(),
+                    'body' => json_decode($response->getContent(), true, flags: JSON_THROW_ON_ERROR)];
+                $kernel->terminate($request, $response);
+            }
+            echo json_encode(['class' => app(AgenTools\Ports\VoicePluginPort::class)::class, ...$responses], JSON_THROW_ON_ERROR);
+            ACK, ['learner' => self::STUDENT, 'credential' => $family['student']['credential'],
+                'ack' => ['command_id' => $command, 'command_revision' => 1, 'generation_epoch' => 1,
+                    'observed_through_seq' => 1, 'ack_key' => (string) Str::uuid7(), 'status' => 'applied']],
+            ['MESSENGER_VOICE_PLAYOUT_ENABLED' => 'true', 'AICORE_LOQUM_URL' => $url, 'AICORE_LOQUM_CREDENTIAL' => 'loopback',
+                'COMMUNITY_IDENTITY_URL' => $identity, 'COMMUNITY_IDENTITY_CREDENTIAL' => $secret]);
+        $this->bindings['community:'.VoicePluginPort::class] = $result['class'];
+        self::assertSame(LoqumVoiceClient::class, $result['class']);
+        self::assertSame(['status' => 403, 'body' => ['error' => 'forbidden']], $result['other']);
+        self::assertSame(409, $result['room']['status']);
+        self::assertSame(['error' => 'command_revoked', 'action' => 'remove_highlight', 'command_id' => $command],
+            $result['room']['body']);
+        $this->evidence['stale_highlight'] = $result['room'];
     }
 
     /** Isolated voice/1 provider. All host adapters, consent and persistence remain live. */
@@ -908,8 +943,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             self::assertTrue($server->waitUntil(static fn ($type, $out) => $type === Process::OUT && str_contains($out, "\n")));
             config(['aicore.voice.loqum_enabled' => true, 'aicore.voice.driver' => 'loqum',
                 'aicore.voice.profile' => 'lab', 'aicore.voice.pricing_decision' => 'free']);
-            app()->instance(VoicePluginPort::class, new LoqumVoiceClient('http://'.trim($server->getOutput()), 'loopback'));
-            $work($this->port(VoicePluginPort::class, LoqumVoiceClient::class));
+            $work('http://'.trim($server->getOutput()));
         } finally {
             $server->stop();
             $this->evidence['voice_http'] = array_slice(explode("\n", trim($server->getOutput())), 1);
@@ -925,7 +959,9 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             $this->authorizeStudent(true);
             $channel = $this->privateChannel();
         }
-        $this->voiceGateway(function (LoqumVoiceClient $client) use ($channel): void {
+        $this->voiceGateway(function (string $url) use ($channel): void {
+            app()->instance(VoicePluginPort::class, new LoqumVoiceClient($url, 'loopback'));
+            $client = $this->port(VoicePluginPort::class, LoqumVoiceClient::class);
             $driver = new LoqumVoiceSessionDriver($client, app(EdufyLoqumVoicePluginAdapter::class));
             app()->instance(VoiceSessionPort::class, $driver);
             $this->port(VoiceSessionPort::class, LoqumVoiceSessionDriver::class);
@@ -1573,14 +1609,20 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         };
         $journal = app(DatabaseTextJourneyRecovery::class);
         $this->provider(function () use ($transition, $school, $session, $profile, $journal): void {
+            // Arm only once custody has read the passage. The journey refreshes its profile
+            // immediately before each of the two disclosure checks.
+            $armed = false;
+            $checks = $boundary = 0;
+            app()->beforeResolving(ContextAccess::class, static function () use (&$armed): void {
+                $armed = true;
+            });
+            app()->resolving(TranscriptAuthority::class, static function () use (&$armed, &$checks, &$boundary, $transition): void {
+                if ($armed && ++$checks === $boundary) {
+                    $transition('reopen');
+                }
+            });
             foreach ([1 => 'before_send', 2 => 'before_publish'] as $boundary => $stage) {
                 $checks = 0;
-                // Reopen at the selected owner recheck. The real custody client must refuse the read.
-                $this->onEvidence = static function () use (&$checks, $boundary, $transition): void {
-                    if (++$checks === $boundary) {
-                        $transition('reopen');
-                    }
-                };
                 $operation = (string) Str::uuid7();
                 try {
                     app(OrchestrateTextLearningJourney::class)->executeTurn($school, $session, self::STUDENT,
@@ -1592,7 +1634,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                     self::assertSame($boundary, $checks);
                     $this->revocations[] = $stage;
                 } finally {
-                    $this->onEvidence = null;
+                    $armed = false;
                 }
                 self::assertNull($journal->latest($school, ['turn', $session, $operation]));
                 $slot = $journal->latest($school, ['slot', $session, 1]);
@@ -1709,37 +1751,14 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
 
     private function bindLessonContext(array $facts): void
     {
-        $host = new class($facts, fn () => ($this->onEvidence ?? static fn () => null)()) implements HostAuthorization, ContextAccess
-        {
-            public function __construct(private array $facts, private \Closure $onEvidence) {}
-
-            public function authorize(SessionId $session, string $purpose): HostIdentity
-            {
-                $facts = app(TranscriptAuthority::class)->current($this->facts['channel_ref'], $this->facts['subject_ref'], 'chatom.display', null);
-                $tenant = $session->tenant;
-                if ($purpose !== 'lesson.read' || $facts['tenant'] !== 'school:'.$tenant->value
-                    || $facts['session_ref'] !== $session->value || $facts['consent_ref'] !== $this->facts['consent_ref']) {
-                    throw new DomainException('TEXT_ACTOR_MISMATCH');
-                }
-
-                return new HostIdentity($tenant, new Ref($tenant, $facts['subject_ref']), null,
-                    new Ref($tenant, $facts['authorization_ref']), $facts['policy_revision'],
-                    consentRef: new Ref($tenant, $facts['consent_ref']));
-            }
-
-            public function permits(ExecutionContext $context, ContextBlock $block): bool
-            {
-                $context->assertCurrent($this);
-                ($this->onEvidence)();
-
-                return $block->owner->value === 'content' && $block->kind === 'evidence'
-                    && $block->purpose === $context->purpose && $block->source->tenant->value === $context->identity->tenant->value;
-            }
-        };
+        $host = new TranscriptLessonAccess(app(TranscriptAuthority::class), $facts['channel_ref'],
+            $facts['subject_ref'], $facts['consent_ref']);
         $context = ExecutionContext::fromHost($host, new SessionId(new TenantId($this->school), $facts['session_ref']),
             'lesson.read', new Correlation(CallContext::uuid(), CallContext::uuid()));
         app()->instance(ExecutionContext::class, $context);
+        app()->instance(HostAuthorization::class, $host);
         app()->instance(ContextAccess::class, $host);
+        $this->bindings[HostAuthorization::class] = app(HostAuthorization::class)::class;
         $this->bindings[ContextAccess::class] = app(ContextAccess::class)::class;
     }
 

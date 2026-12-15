@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Messenger\Infrastructure\Chatom;
 
+use AgenTools\Chatom\AssistantProvider;
+use AgenTools\Chatom\Contracts\AssistantDirectory;
 use Chatom\Channels\Enums\ChannelAction;
 use Chatom\ChatomServiceProvider;
 use Chatom\Plugins\Plugins;
@@ -74,6 +76,16 @@ final class MessengerChatomServiceProvider extends ServiceProvider
             Plugins::add($app, MessengerChatomPlugin::class);
         }
 
+        $providers = $app->bound(TranscriptMemberAccess::class)
+            ? [PrincipalActorProvider::class, ...config('chatom.actors.providers', [])]
+            : [PrincipalActorProvider::class];
+        if (config('messenger.chatom.enabled') === true && config('messenger.text_journey_enabled') === true) {
+            require_once dirname(__DIR__, 3).'/integrations/transcript/src/TranscriptAssistantDirectory.php';
+            Config::set('messenger.chatom.text.enabled', true);
+            $app->bindIf(AssistantDirectory::class, TranscriptAssistantDirectory::class);
+            $providers[] = AssistantProvider::class;
+        }
+
         $member = ['send_message', 'edit_own_message', 'delete_own_message', 'add_reaction'];
         $all = array_column(ChannelAction::cases(), 'value');
         $grants = ['owner' => $all, 'moderator' => $all, 'member' => $member, 'guest' => []];
@@ -84,9 +96,7 @@ final class MessengerChatomServiceProvider extends ServiceProvider
             'chatom.route.enabled' => false,
             'chatom.audit' => ['enabled' => true, 'destination' => 'core.database'],
             'chatom.search_projection' => ['destination' => null, 'generation' => 1],
-            'chatom.actors.providers' => $app->bound(TranscriptMemberAccess::class)
-                ? array_values(array_unique([PrincipalActorProvider::class, ...config('chatom.actors.providers', [])]))
-                : [PrincipalActorProvider::class],
+            'chatom.actors.providers' => array_values(array_unique($providers)),
             // Schema compilation only; no Identity model or table is resolved at runtime.
             'chatom.actors.user_model' => Model::class,
             'chatom.tenancy.context' => ChatomTenantContext::class,
