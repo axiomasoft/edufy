@@ -85,7 +85,7 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         self::assertSame(200, $reply->status, $reply->json());
         $data = json_decode($reply->json(), true, flags: JSON_THROW_ON_ERROR)['data']['result'];
         self::assertSame(1, $snapshots);
-        self::assertSame('allow', $data['features']['ai.credits']['outcome']);
+        self::assertSame('allow', $data['features']['ai.credits']['outcome'], $reply->json());
         self::assertSame('b2b_private_school-v1', $data['features']['ai.credits']['evaluated_attributes']['rate_card_slug']);
         self::assertSame(100, $data['features']['community.messenger']['evaluated_attributes']['max_roster']);
         self::assertSame('3000', $data['wallets']['school_lesson']['available_credits_minor']);
@@ -124,7 +124,7 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         $request['actor_credential'] = null;
         $allowed = $this->send($operation, $request);
         self::assertSame(200, $allowed->status, $allowed->json());
-        self::assertSame('allow', $this->wireResult($allowed)['features']['platform.school_portal']['outcome']);
+        self::assertSame('allow', $this->wireResult($allowed)['features']['platform.school_portal']['outcome'], $allowed->json());
         self::assertSame([], $this->wireResult($allowed)['wallets']);
         self::assertSame(['/internal/v1/billing-profile/read'], array_keys($fixture->calls));
         foreach ([
@@ -187,7 +187,8 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
             self::assertNotEmpty((array) $result);
             $again = $this->send($operation, $request);
             self::assertSame(200, $again->status, $again->json());
-            self::assertSame($first->json(), $again->json());
+            // PostgreSQL jsonb can reorder object keys on replay.
+            self::assertJsonStringEqualsJsonString($first->json(), $again->json());
             self::assertSame(1, DB::table('bil_wire_commands')->where('operation_id', $request['operation_id'])->count());
 
             if (in_array($operation, ['commerce.overage_consents.manage', 'commerce.credit_policies.manage'], true)) {
@@ -279,7 +280,10 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         $account = 'billing_account:'.Str::uuid7();
         $invoice = (string) Str::uuid7();
         $db = DB::connection('pgsql');
-        $db->transaction(function () use ($db, $fixture, $entity, $profile, $account, $invoice): void {
+        $db->table('identity.users')->insert(['id' => $fixture->actor, 'name' => 'Verifier',
+            'email' => $fixture->actor.'@example.test', 'password' => 'unused']);
+        $db = DB::connection('commerce');
+        $db->transaction(function () use ($db, $fixture, $entity, $profile, $account): void {
             $db->table('commerce.bil_legal_entities')->insert([
                 'id' => $entity, 'owner_type' => 'school', 'owner_id' => $fixture->school, 'entity_kind' => 'state_budget_institution',
                 'legal_name' => 'P6.1 Test School', 'inn' => '7701234567', 'kpp' => '770101001', 'tax_regime' => 'osno',
@@ -289,6 +293,9 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
                 'id' => $profile, 'legal_entity_id' => $entity, 'billium_account_ref' => $account,
                 'currency' => 'RUB', 'contact_email' => 'billing@example.test',
             ]);
+        });
+        $db = DB::connection('commerce_maintenance');
+        $db->transaction(function () use ($db, $fixture, $account, $invoice): void {
             $installation = config('billium.installation_ref');
             $environment = config('edufy-billing-host.environment');
             $seller = 'seller:school:'.$fixture->school;

@@ -10,19 +10,18 @@ use Billing\Tests\Support\BillingPolicy;
 use Billing\Tests\Support\SyntheticCreditAccountAuthority;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 
-uses(ServiceTestCase::class, RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedDatabase::class);
 
 beforeEach(function (): void {
     BillingPolicy::forPlatform();
 });
 
-it('keeps Billing school credit read custody intact and exposes a fail-closed Billium reconciliation stub', function (): void {
+it('keeps Billing school credit read custody intact and denies unverified Billium reconciliation', function (): void {
     $schoolA = (string) Str::uuid7();
     $schoolB = (string) Str::uuid7();
 
@@ -36,9 +35,11 @@ it('keeps Billing school credit read custody intact and exposes a fail-closed Bi
         return $accA;
     });
 
-    // Default Billium reconciliation port fails closed in production/default wiring.
-    expect(fn () => app(CreditAccountAuthorityPort::class)->schoolBillingStatus($schoolA, '2026-10-01T00:00:00Z', '2026-11-01T00:00:00Z'))
-        ->toThrow(CapabilityUnavailable::class);
+    $decision = app(CreditAccountAuthorityPort::class)->schoolBillingStatus($schoolA, '2026-10-01T00:00:00Z', '2026-11-01T00:00:00Z');
+    expect($decision)->not->toBeNull();
+    expect($decision->allowed)->toBeFalse()
+        ->and($decision->reason)->toBe('billium.external_billing_unreconciled')
+        ->and($decision->canonicalAccountId)->toBeNull();
 
     // Existing school credit activity read verifies school/account ownership and rejects cross-school reads.
     $page = app(TenantContext::class)->runFor(

@@ -22,7 +22,7 @@ return new class extends Migration
         $db = DB::connection();
         if (config('packman.schema.auto_load_migrations') !== false || config('billium.schema') !== 'commerce'
             || config('edufy-billing-host.rls.enforce_for_table_owner') !== false
-            || $db->scalar('SELECT session_user') !== 'commerce_migrator'
+            || ! OwnerAdmission::installationLogin($db)
             || $db->scalar('SELECT current_schema()') !== 'commerce') {
             throw new LogicException('Billium requires the commerce migrator and host-managed migrations');
         }
@@ -39,6 +39,11 @@ return new class extends Migration
         }
 
         $db->transaction(function () use ($db, $files): void {
+            // migrate:fresh removes tables and triggers but leaves standalone functions.
+            if (OwnerAdmission::guardedDatabaseOwner($db)) {
+                $this->dropPackageFunctions($db);
+            }
+
             // Default Edufy CRUD/EXECUTE would leak into package grants. Suspend only the
             // recorded runtime defaults for this owner/schema and restore them in the same commit.
             $defaults = $db->select(<<<'SQL'
@@ -163,12 +168,17 @@ return new class extends Migration
                     $db->unprepared("DROP {$type} {$names} CASCADE");
                 }
             }
-            foreach ($db->select("SELECT format('commerce.%I(%s)', proname, pg_get_function_identity_arguments(oid)) AS signature FROM pg_proc WHERE pronamespace='commerce'::regnamespace AND starts_with(proname,'billium_') ORDER BY 1") as $routine) {
-                $db->unprepared("DROP ROUTINE IF EXISTS {$routine->signature} CASCADE");
-            }
+            $this->dropPackageFunctions($db);
             foreach ($db->select("SELECT quote_ident(typname) AS name FROM pg_type WHERE typnamespace='commerce'::regnamespace AND starts_with(typname,'billium_') ORDER BY 1") as $type) {
                 $db->unprepared("DROP TYPE IF EXISTS commerce.{$type->name} CASCADE");
             }
         });
+    }
+
+    private function dropPackageFunctions(Connection $db): void
+    {
+        foreach ($db->select("SELECT format('commerce.%I(%s)', proname, pg_get_function_identity_arguments(oid)) AS signature FROM pg_proc WHERE pronamespace='commerce'::regnamespace AND starts_with(proname,'billium_') ORDER BY 1") as $routine) {
+            $db->unprepared("DROP ROUTINE IF EXISTS {$routine->signature} CASCADE");
+        }
     }
 };

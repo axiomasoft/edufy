@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ final class TarifflerConcurrencyBarrierS14Test extends ServiceTestCase
 {
     public function test_twenty_postgres_sessions_spend_against_the_same_school_and_class_windows(): void
     {
-        $f = new DelegationFixture;
+        $f = new DelegationFixture(schoolSpace: true);
         $pool = $f->ministry('1000');
         $school = 'school:'.$f->owner->school;
         $class = 'class:'.Str::uuid7();
@@ -26,6 +27,19 @@ final class TarifflerConcurrencyBarrierS14Test extends ServiceTestCase
         $f->query = $f->owner->query('school_lesson', 'student', $f->owner->student);
         app(EdufyAuthorityVerifier::class)->verify($f->query, ReserveUsage::ACTION);
         $f->usageCatalog();
+        $admin = DB::connection('pgsql');
+        self::assertTrue(OwnerAdmission::guardedDatabaseOwner($admin));
+        $limit = (int) $admin->scalar("SELECT rolconnlimit FROM pg_roles WHERE rolname='commerce_runtime'");
+        $admin->statement('ALTER ROLE commerce_runtime CONNECTION LIMIT 48');
+        try {
+            $this->runWorkers($f, $pool);
+        } finally {
+            DB::connection('pgsql')->statement("ALTER ROLE commerce_runtime CONNECTION LIMIT {$limit}");
+        }
+    }
+
+    private function runWorkers(DelegationFixture $f, string $pool): void
+    {
         // No inherited PostgreSQL sockets. The controller opens its lock session after the fork.
         foreach (array_keys(DB::getConnections()) as $name) {
             DB::purge($name);
@@ -49,8 +63,11 @@ final class TarifflerConcurrencyBarrierS14Test extends ServiceTestCase
                         }
                         $db = DB::connection();
                         $backend = $db->scalar('SELECT pg_backend_pid()');
+                        $timeout = $db->scalar('SHOW lock_timeout');
+                        $db->statement("SET lock_timeout = '35s'");
                         $db->selectOne('SELECT pg_advisory_lock_shared(?)', [$gate]);
                         $db->selectOne('SELECT pg_advisory_unlock_shared(?)', [$gate]);
+                        $db->selectOne("SELECT set_config('lock_timeout', ?, false)", [$timeout]);
                         [$fact] = $f->spend('20', '15');
                         fwrite($worker, json_encode(['backend' => $backend, 'fact' => $fact->factId])."\n");
                         exit(0);
@@ -106,6 +123,10 @@ final class TarifflerConcurrencyBarrierS14Test extends ServiceTestCase
             self::assertSame('1000', bcadd($committed, $f->remaining($pool), 0));
             $windows = DB::table('trf_binding_windows')->where('pool_id', $pool)->orderByDesc('limit_minor')->get();
             self::assertSame(['600', '500', '400'], $windows->pluck('limit_minor')->all());
+            $daily = $windows->last();
+            self::assertSame(86400, strtotime($daily->ends_at) - strtotime($daily->starts_at));
+            self::assertSame($daily->period_key, (new \DateTimeImmutable($daily->starts_at))
+                ->setTimezone(new \DateTimeZone('Europe/Moscow'))->format('Y-m-d'));
             foreach ($windows as $window) {
                 self::assertSame('0', $window->held);
                 self::assertSame($committed, $window->used);

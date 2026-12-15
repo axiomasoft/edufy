@@ -454,7 +454,14 @@ final class DelegationFixture
         $query = $this->query;
         return $this->usage('reserve', ['maximum' => $maximum, 'meter' => $this->meter, 'query' => ReserveUsage::input($query, $this->meter, $maximum)],
             function ($handlers, $op, $registry) use ($query): void {
-                $h = new CommerceWireReserveHandler(app(PreparedTarifflerReservePort::class), $registry, fn () => DB::connection(),
+                $h = new CommerceWireReserveHandler(app(PreparedTarifflerReservePort::class), $registry, static function () {
+                    $db = DB::connection();
+                    if (!$db instanceof \Illuminate\Database\PostgresConnection) {
+                        throw new \LogicException('Reservation requires PostgreSQL');
+                    }
+
+                    return $db;
+                },
                     fn () => $query, fn ($r) => $this->identity(ReserveUsage::ACTION, $r->operationId, ReserveUsage::input($query, $r->payload['meter'], $r->payload['maximum'])),
                     fn ($r) => $r->payload['meter'], fn ($r) => $r->payload['maximum'], function ($receipt) {
                         $this->failAt('handler');
@@ -507,7 +514,7 @@ final class DelegationFixture
         $dispatch = app(DispatchReservation::class);
         $args = [$this->query, $r['id'], $r['version'], $r['fence'], 'attempt-one'];
         $this->ok($this->effect('dispatch', DispatchReservation::AUTHORIZE, DispatchReservation::input(...$args),
-            fn ($id) => $dispatch->prepareAuthorize($id, ...$args), $dispatch->executePreparedDispatch(...)));
+            fn ($id) => $dispatch->prepareDispatch($id, $this->query, DispatchReservation::AUTHORIZE, ...array_slice($args, 1)), $dispatch->executePreparedDispatch(...)));
         $now = new DateTimeImmutable;
         $fact = new UsageFact(new Ref('edufy', 'service', 'ai'), (string) Str::uuid7(), 'attempt-one', $this->meter, 'credit', $actual,
             $now->modify('-1 second'), $now, new Ref('edufy', 'usage', $work), workRef: $work);

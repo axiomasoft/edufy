@@ -135,7 +135,11 @@ final class QuotaDelegationHandlers
         $from = new DateTimeImmutable($p['effective_at']);
         $space = config('tariffler.space_id');
         DB::table('trf_spaces')->where('id', $space)->lockForUpdate()->firstOrFail();
-        if ($heads !== [] && $this->heads->check(DB::connection(), $space, $heads, $request->operation->id,
+        $db = DB::connection();
+        if (!$db instanceof \Illuminate\Database\PostgresConnection) {
+            throw new \LogicException("Quota delegation requires PostgreSQL.");
+        }
+        if ($heads !== [] && $this->heads->check($db, $space, $heads, $request->operation->id,
             new DateTimeImmutable, lock: true) !== null) {
             throw new WireException(ErrorCode::Forbidden);
         }
@@ -229,7 +233,7 @@ final class QuotaDelegationHandlers
                 ->whereRaw('upper_inf(known) AND valid @> ?::timestamptz', [CatalogStore::timestamp($from)])
                 ->first(['id', 'pool_id as pool_uuid', 'meter_id']) ?? throw new WireException(ErrorCode::NotFound);
             $secondary = DB::table('trf_pool_binding_pools')->where(['space_id' => $space, 'binding_id' => $binding->id])
-                ->where('rank', '>', 1)->orderBy('rank')->pluck('pool_id')->all();
+                ->where('pool_id', '!=', $binding->pool_uuid)->orderBy('priority')->pluck('pool_id')->all();
         } else {
             $secondary = [];
             if ($p['spillover'] ?? false) {
@@ -246,7 +250,7 @@ final class QuotaDelegationHandlers
             $this->limits->delegate($selector, $edge, $from, $edgeRevision, $proof);
         }
         return $this->limits->bind($p['assignment_id'], $owner, $child, $selector, $binding,
-            $from, $p['limit_minor'], self::calendar($p['cadence']), $secondary, $revision, $proof);
+            $from, $p['limit_minor'], $p['cadence'] === 'daily' ? null : self::calendar($p['cadence']), $secondary, $revision, $proof);
     }
 
     private function requireSchoolBranch(array $p, string $space, string $schoolId, DateTimeImmutable $from): void

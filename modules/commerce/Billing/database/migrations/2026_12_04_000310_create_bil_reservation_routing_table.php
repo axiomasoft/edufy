@@ -30,7 +30,7 @@ return new class extends Migration
                 UNIQUE (caller_service, external_reserve_key), UNIQUE (caller_service, external_capture_key),
                 UNIQUE (caller_service, external_overdraft_key), UNIQUE (caller_service, external_refund_key)
             );
-            CREATE FUNCTION commerce.bil_keep_reservation_owner() RETURNS trigger LANGUAGE plpgsql AS $$
+            CREATE OR REPLACE FUNCTION commerce.bil_keep_reservation_owner() RETURNS trigger LANGUAGE plpgsql AS $$
             BEGIN
                 IF (NEW.canonical_version, NEW.financial_owner, NEW.account_id, NEW.caller_service)
                     IS DISTINCT FROM (OLD.canonical_version, OLD.financial_owner, OLD.account_id, OLD.caller_service) THEN

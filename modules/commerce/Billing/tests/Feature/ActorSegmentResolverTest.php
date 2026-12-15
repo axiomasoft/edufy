@@ -14,13 +14,13 @@ use Billing\Contracts\Segments\VerifiedAuthorPort;
 use Billing\Infrastructure\Segments\EdufyActorSegmentResolver;
 use Closure;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\RequestInterface;
@@ -29,7 +29,7 @@ use Tests\TestCase;
 final class ActorSegmentResolverTest extends TestCase
 {
     // The wire guard must see real transaction levels, including zero on the positive paths.
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     private const ACTOR = '01920000-0000-7000-8000-000000000001';
     private const SCHOOL = '01920000-0000-7000-8000-000000000002';

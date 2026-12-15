@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
+use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billium\Core\Contracts\Runner\OperationRunner;
 use Billium\Core\Contracts\Runtime\CallerContext;
 use Billium\Core\Data\Runner\OperationSpec;
@@ -15,6 +16,7 @@ use Billium\Core\Database\RlsSessionContext;
 use Billium\Platform\Data\Migration\RoutingScope;
 use Edufy\Runtime\Database\ConnectionHygiene;
 use Illuminate\Database\Connection;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Symfony\Component\Process\Process;
@@ -66,8 +68,28 @@ final class BilliumPgFixture
             }
             self::command('provision');
         }
+        // RefreshDatabase can replace the service tables with administrator-owned copies.
+        // Reinstall through the real migrator so its grants and RLS checks use service ownership.
+        if (!$schemaInstalled && $db->scalar(<<<'SQL'
+            SELECT EXISTS (SELECT FROM pg_catalog.pg_class WHERE oid = to_regclass('commerce.migrations')
+                AND pg_catalog.pg_get_userbyid(relowner) = session_user)
+            SQL)) {
+            $run = getenv('TEST_RUN_ID');
+            if (!OwnerAdmission::guardedDatabaseOwner($db) || self::$env['EDUFY_DB_DATABASE'] !== 'edufy_'.$run.'_test') {
+                throw new LogicException('Commerce reset requires the guarded module database owner');
+            }
+            self::$env['EDUFY_DB_DISPOSABLE'] = '1';
+            try {
+                self::command('reset', 'commerce');
+            } finally {
+                unset(self::$env['EDUFY_DB_DISPOSABLE']);
+            }
+            self::$migrated = false;
+        }
         if (!$schemaInstalled && !self::$migrated) {
             self::command('migrate', 'all');
+            // Subsequent RefreshDatabase cases must rebuild after committed service fixtures.
+            RefreshDatabaseState::$migrated = false;
             self::$migrated = true;
         }
         foreach (['commerce' => 'runtime', 'commerce_maintenance' => 'maintenance'] as $name => $role) {
@@ -77,6 +99,38 @@ final class BilliumPgFixture
                 config([$key => $password]);
                 DB::purge($name);
             }
+        }
+    }
+
+    /** Exercise destructive package down() only on the dedicated clean-install database. */
+    public static function cleanInstall(callable $test): void
+    {
+        $db = DB::connection('pgsql');
+        if (!OwnerAdmission::guardedDatabaseOwner($db)) {
+            throw new LogicException('Clean install requires the guarded module database owner');
+        }
+        self::install(schemaInstalled: true);
+        $run = getenv('TEST_RUN_ID');
+        $name = 'edufy_clean_'.$run;
+        $previous = self::$env;
+        $admin = DB::build(['name' => 'clean_admin'] + $db->getConfig());
+        $admin->unprepared("CREATE DATABASE {$name}");
+        try {
+            $admin->unprepared("COMMENT ON DATABASE {$name} IS 'edufy-test-run:{$run}'");
+            self::$env['EDUFY_DB_DATABASE'] = $name;
+            self::$env['EDUFY_DB_DISPOSABLE'] = '1';
+            self::command('provision');
+            self::command('migrate', 'commerce');
+            $clean = DB::build(['name' => 'clean_probe', 'database' => $name] + $db->getConfig());
+            try {
+                $test($clean);
+            } finally {
+                DB::purge('clean_probe');
+            }
+        } finally {
+            self::$env = $previous;
+            $admin->unprepared("DROP DATABASE {$name}");
+            DB::purge('clean_admin');
         }
     }
 
@@ -121,6 +175,8 @@ final class BilliumSchemaGrantsAndRlsTest extends TestCase
         self::assertEqualsCanonicalizing(array_column($expected, 'name'), array_column($actual, 'name'));
         BilliumPgFixture::command('grants', 'commerce');
         BilliumPgFixture::command('grants', 'commerce');
+        // The privilege matrix opens its own single-slot maintenance connection.
+        DB::disconnect('commerce_maintenance');
         BilliumPgFixture::command('matrix');
         $runtime = DB::connection('commerce');
         self::assertSame('commerce_runtime', $runtime->scalar('SELECT current_user'));
@@ -156,7 +212,7 @@ final class BilliumSchemaGrantsAndRlsTest extends TestCase
             $owner->table('billium_authority_route')->insert(['scope_key' => $key, 'executor_ref' => 'p51', 'routing_epoch' => 1]);
             $owner->table('billium_intent_binding')->insert(['scope_key' => $key, 'kind' => 'charge', 'source_context' => 'p51',
                 'business_intent_ref' => 'intent', 'operation_ref' => 'op', 'executor_ref' => 'p51', 'routing_epoch' => 1,
-                'merchant_account_ref' => 'account', 'binding_revision' => '1', 'command_key' => 'key', 'payload_digest' => 'hash']);
+                'merchant_account_ref' => 'account', 'binding_revision' => '1', 'command_key' => 'key', 'payload_digest' => 'sha256:'.hash('sha256', $key)]);
             $owner->table('billium_outbox_command')->insert(['command_ref' => $key, 'business_ref' => 'p51', 'owner_module_id' => 'ledger',
                 'command_schema' => 'billium.command.v1', 'command_type' => 'p51', 'source_scope' => json_encode($scope),
                 'payload_digest' => 'sha256:'.str_repeat('a',64), 'payload' => '{}']);

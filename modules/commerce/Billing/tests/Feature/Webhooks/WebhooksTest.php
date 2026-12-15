@@ -48,6 +48,7 @@ afterEach(function (): void {
     paymentsSetPaymentDriver(driver: null);
 });
 
+// YooKassa and ATOL use Billium callback custody. SBP exercises the legacy inbox.
 describe('BillingWebhooks inbox', function (): void {
     it('accepts duplicate webhook delivery once in inbox and once in purchase', function (): void {
         $school = SchoolRef::create();
@@ -63,7 +64,7 @@ describe('BillingWebhooks inbox', function (): void {
         $externalId = (string) Str::uuid7();
         $paymentId = app(RegisterPayment::class)->execute(
             invoiceId: $invoiceId,
-            provider: PaymentProvider::Yookassa,
+            provider: PaymentProvider::Sbp,
             externalId: $externalId,
         );
 
@@ -73,8 +74,9 @@ describe('BillingWebhooks inbox', function (): void {
             'external_payment_id' => $externalId,
         ];
 
-        $first = $this->postJson('/billing/webhooks/yookassa', $payload);
-        $second = $this->postJson('/billing/webhooks/yookassa', $payload);
+        /** @var \Edufy\Testing\ServiceTestCase $this */
+        $first = $this->postJson('/billing/webhooks/sbp', $payload);
+        $second = $this->postJson('/billing/webhooks/sbp', $payload);
 
         expect($first->status())->toBe(200)
             ->and($second->status())->toBe(200)
@@ -89,7 +91,7 @@ describe('BillingWebhooks inbox', function (): void {
         expect(CreditEntry::query()->where('entry_type', CreditEntryType::Purchase->value)->count())->toBe(1)
             ->and(Payment::query()->findOrFail($paymentId)->status->value)->toBe('succeeded');
 
-        $retry = $this->postJson('/billing/webhooks/yookassa', $payload);
+        $retry = $this->postJson('/billing/webhooks/sbp', $payload);
         app(ProcessWebhookEvent::class)->execute(
             webhookId: (string) PaymentWebhook::query()->value('id'),
         );
@@ -101,7 +103,8 @@ describe('BillingWebhooks inbox', function (): void {
     it('rejects webhook intake when payment driver is empty', function (): void {
         paymentsSetPaymentDriver(driver: null);
 
-        $response = $this->postJson('/billing/webhooks/yookassa', [
+        /** @var \Edufy\Testing\ServiceTestCase $this */
+        $response = $this->postJson('/billing/webhooks/sbp', [
             'external_event_id' => 'evt_reject',
             'event_type' => 'payment.succeeded',
             'external_payment_id' => 'pay_1',

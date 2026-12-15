@@ -200,11 +200,11 @@ final readonly class ReconcileChain
     private function reportBreak(string $accountId, CreditEntryData $entry, string $reason, array $details = []): bool
     {
         $cacheKey = "billing.chain_break.{$accountId}.{$entry->id}.{$reason}";
-        if (Cache::has($cacheKey)) {
+        if (Cache::store('central')->has($cacheKey)) {
             return false;
         }
 
-        Cache::forever($cacheKey, true);
+        Cache::store('central')->forever($cacheKey, true);
         OwnerAdmission::resolve($this->incidents, ChainBreakIncident::class)->record(
             accountId: $accountId,
             entryId: $entry->id,

@@ -64,11 +64,11 @@ final readonly class BurnRateAlerts
             }
 
             $cacheKey = "billing.burn_alert.{$accountId}.{$periodKey}.{$thresholdValue}";
-            if (Cache::has($cacheKey)) {
+            if (Cache::store('central')->has($cacheKey)) {
                 continue;
             }
 
-            Cache::put($cacheKey, true, now()->addDays(40));
+            Cache::store('central')->put($cacheKey, true, now()->addDays(40));
 
             OwnerAdmission::resolve($this->events, EventBus::class)->publish(new CreditBurnRateAlert(
                 tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),

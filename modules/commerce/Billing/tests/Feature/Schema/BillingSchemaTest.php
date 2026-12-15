@@ -13,6 +13,7 @@ use Billing\Domain\Models\Entitlement;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
+use Billing\Tests\Feature\BilliumPgFixture;
 use Billing\Tests\Support\BillingPolicy;
 use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -20,7 +21,6 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -60,22 +60,15 @@ it('creates the seven billing wave tables with their database constraints', func
 });
 
 it('rolls back and reapplies the Billing migration path', function (): void {
-    $marketplacePaymentFkPath = dirname(__DIR__, 4).'/Marketplace/database/migrations/2026_09_21_150070_add_payment_fk_to_mkt_purchases.php';
-    $path = dirname(__DIR__, 3).'/database/migrations';
-    // The application suite boots Billing's declared closure; the integration suite also boots Marketplace.
-    $withMarketplace = Schema::hasTable('mkt_purchases');
-
-    if ($withMarketplace) {
-        expect(Artisan::call('migrate:rollback', ['--path' => $marketplacePaymentFkPath, '--realpath' => true, '--force' => true]))->toBe(0);
-    }
-    expect(Artisan::call('migrate:rollback', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
-    expect(Schema::hasTable('bil_credit_accounts'))->toBeFalse();
-
-    expect(Artisan::call('migrate', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
-    if ($withMarketplace) {
-        expect(Artisan::call('migrate', ['--path' => $marketplacePaymentFkPath, '--realpath' => true, '--force' => true]))->toBe(0);
-    }
-    expect(Schema::hasTable('bil_credit_accounts'))->toBeTrue();
+    require_once dirname(__DIR__).'/BilliumSchemaGrantsAndRlsTest.php';
+    BilliumPgFixture::cleanInstall(function ($db): void {
+        $exists = fn () => $db->scalar("SELECT to_regclass('commerce.bil_credit_accounts') IS NOT NULL");
+        expect($exists())->toBeTrue();
+        BilliumPgFixture::command('maintenance', 'commerce', 'migrate:rollback', '--force', '--no-interaction');
+        expect($exists())->toBeFalse();
+        BilliumPgFixture::command('migrate', 'commerce');
+        expect($exists())->toBeTrue();
+    });
 });
 
 it('rejects duplicate consume references through the partial unique index', function (): void {

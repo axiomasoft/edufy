@@ -141,7 +141,9 @@ final class BilliumWiringAndOutboxTest extends TestCase
         $support = InstalledVersions::getInstallPath('axiomasoft/billium-core').'/tests/Support';
         require_once $support.'/FixedSessionAdmission.php';
         require_once $support.'/SimulatedFinancialAuthorityEvidence.php';
-        $installation = config('billium.installation_ref');
+        $installation = 'p51-'.bin2hex(random_bytes(8));
+        config(['billium.installation_ref' => $installation]);
+        self::assertSame(0, Artisan::call('billium:event-contracts:register', ['--database' => 'commerce_maintenance']));
         $seller = config('edufy-billing-host.default_seller_ref');
         $caller = new Caller($seller, 'test', $installation, 'operator');
         $this->app->instance(CallerContext::class, new readonly class($caller) implements CallerContext {
@@ -184,8 +186,9 @@ final class BilliumWiringAndOutboxTest extends TestCase
         $issue = new IssueInvoice('issue-'.$ref,$account,$ref);
         self::assertTrue($ledger->issueInvoice($issue)->accepted);
         self::assertTrue($ledger->issueInvoice($issue)->replayed);
-        self::assertSame(0, Artisan::call('billium:outbox:relay'));
-        self::assertSame(0, Artisan::call('billium:outbox:relay'));
+        for ($attempt = 0; $attempt < 2; ++$attempt) {
+            self::assertSame(0, Artisan::call('billium:outbox:relay'));
+        }
         self::assertSame(1, DB::connection('commerce_maintenance')->table('carrier_outbox')->where('name','billing.invoice.issued')
             ->where('payload->aggregateRef',$ref)->count());
     }

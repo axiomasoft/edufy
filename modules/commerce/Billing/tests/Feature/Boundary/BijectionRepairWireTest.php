@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
 uses(ServiceTestCase::class, CommittedDatabase::class);
 
 beforeEach(function (): void {
-    Cache::forget('billing.reconcile.bijection_repairs.'.now()->format('Y-m-d'));
+    Cache::store('central')->forget('billing.reconcile.bijection_repairs.'.now()->format('Y-m-d'));
 });
 
 afterEach(fn () => app(TenantContext::class)->clear());

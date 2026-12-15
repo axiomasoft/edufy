@@ -7,11 +7,11 @@ namespace Billing\Tests\Feature\Cutover;
 use Billing\Application\Cutover\QualifyBilliumMoneyCutover;
 use Billing\Contracts\Cutover\BilliumCutoverQualificationPort;
 use Billing\Tests\Support\SyntheticP12BilliumCutoverWitnesses;
-use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Tenant\Exceptions\Context\ScopeRequired;
 
 require_once dirname(__DIR__, 2).'/Support/SyntheticP12BilliumCutoverWitnesses.php';
 
@@ -27,9 +27,9 @@ final class BilliumCutoverConformanceTest extends ServiceTestCase
         $defaultService = $this->app->make(QualifyBilliumMoneyCutover::class);
         try {
             $defaultService->qualifyParity((string) Str::uuid(), (string) Str::uuid(), 'usage-1', 1000, 'RUB', 2, 1);
-            self::fail('Expected UnavailableBilliumCutoverQualification to fail closed');
-        } catch (CapabilityUnavailable $e) {
-            self::assertStringContainsString('commerce.billing.billium_cutover_qualification', $e->getMessage());
+            self::fail('An unscoped caller qualified a monetary cutover');
+        } catch (ScopeRequired) {
+            self::assertSame(0, DB::table('bil_monetary_qualifications')->count());
         }
 
         $witness = new SyntheticP12BilliumCutoverWitnesses;

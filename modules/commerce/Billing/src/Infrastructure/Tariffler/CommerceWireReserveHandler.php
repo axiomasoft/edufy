@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Tariffler;
 
+use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\AtomicIdempotencyRegistry;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\Server\RetryableTransactionException;
 use Edufy\Wire\Server\WireKernel;
+use Edufy\Wire\WireException;
 use Illuminate\Database\PostgresConnection;
 use LogicException;
 use PDOException;
@@ -115,6 +117,10 @@ final class CommerceWireReserveHandler
 
             return ($this->toHandlerResult)($receipt);
         } catch (PDOException $e) {
+            // The command journal has rolled back its savepoint before Wire records the rejection.
+            if ($e->getCode() === 'EDQ01') {
+                throw new WireException(ErrorCode::Conflict, [['reason' => 'sublimit_exceeded']]);
+            }
             $retryable = RetryableTransactionException::fromThrowable($e);
             if ($retryable !== null) {
                 throw $retryable;

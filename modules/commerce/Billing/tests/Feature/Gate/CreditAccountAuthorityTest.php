@@ -10,22 +10,24 @@ use Billing\Tests\Support\BillingPolicy;
 use Billing\Tests\Support\SyntheticCreditAccountAuthority;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 
-uses(ServiceTestCase::class, RefreshDatabase::class);
+uses(ServiceTestCase::class, CommittedDatabase::class);
 
 beforeEach(function (): void {
     BillingPolicy::forPlatform();
 });
 
-it('binds UnavailableCreditAccountAuthority by default in BillingServiceProvider as a fail-closed Billium stub', function (): void {
+it('denies holder operations without authenticated Billium evidence', function (): void {
     $port = app(CreditAccountAuthorityPort::class);
 
-    expect( fn () => $port->authorizeHolderOperation('school', 'cred-1', (string) Str::uuid7(), null, 'resolve'))
-        ->toThrow(CapabilityUnavailable::class);
+    $decision = $port->authorizeHolderOperation('school', 'cred-1', (string) Str::uuid7(), null, 'resolve');
+    expect($decision)->not->toBeNull();
+    expect($decision->allowed)->toBeFalse()
+        ->and($decision->reason)->toBe('billium.unauthenticated_credential')
+        ->and($decision->canonicalAccountId)->toBeNull();
 });
 
 it('refuses ambiguous school holder accounts in ReserveCredits and supports synthetic Billium stub resolution', function (): void {
@@ -44,7 +46,7 @@ it('refuses ambiguous school holder accounts in ReserveCredits and supports synt
             TenantKey::platform(),
             fn () => app(ReserveCredits::class)->reserve('ai', (string) Str::uuid7(), hash('sha256', 'ambiguous'), 'school:'.$schoolId, 1000, 'ai.run_execution', 60),
         );
-        $this->fail('Expected ReservationRejected with commerce.account_ambiguous.');
+        \PHPUnit\Framework\Assert::fail('Expected ReservationRejected with commerce.account_ambiguous.');
     } catch (ReservationRejected $e) {
         expect($e->reason)->toBe('commerce.account_ambiguous');
     }

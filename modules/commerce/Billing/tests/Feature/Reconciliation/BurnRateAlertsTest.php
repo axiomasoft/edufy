@@ -8,7 +8,6 @@ use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -18,7 +17,6 @@ uses(RefreshDatabase::class)->group('BillingReconciliation');
 
 beforeEach(function (): void {
     seedBillingLedger();
-    Cache::flush();
 });
 
 afterEach(function (): void {
