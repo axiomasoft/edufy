@@ -11,8 +11,9 @@ return new class extends Migration
 
     public function up(): void
     {
-        DB::statement(<<<'SQL'
-            CREATE INDEX CONCURRENTLY carrier_outbox_pending_relay_idx
+        $concurrently = $this->concurrently();
+        DB::statement(<<<SQL
+            CREATE INDEX {$concurrently}IF NOT EXISTS carrier_outbox_pending_relay_idx
             ON carrier_outbox (id)
             WHERE relayed_at IS NULL AND status IN ('pending', 'delivering')
             SQL);
@@ -20,6 +21,16 @@ return new class extends Migration
 
     public function down(): void
     {
-        DB::statement('DROP INDEX CONCURRENTLY IF EXISTS carrier_outbox_pending_relay_idx');
+        $concurrently = $this->concurrently();
+        DB::statement("DROP INDEX {$concurrently}IF EXISTS carrier_outbox_pending_relay_idx");
+    }
+
+    private function concurrently(): string
+    {
+        $connection = DB::connection();
+
+        return $connection->transactionLevel() === 0 && ! $connection->getPdo()->inTransaction()
+            ? 'CONCURRENTLY '
+            : '';
     }
 };

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Qualification;
 
+use Illuminate\Database\Capsule\Manager;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\PostgresConnection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use PDO;
@@ -123,8 +123,11 @@ final class A8OutboxLoadBenchmark
 
     private static function schema(PDO $db): void
     {
-        $connection = new PostgresConnection($db);
-        DB::swap($connection);
+        $capsule = new Manager;
+        $capsule->addConnection(['driver' => 'pgsql', 'database' => 'postgres']);
+        $connection = $capsule->getConnection();
+        $connection->setPdo($db);
+        DB::swap($capsule->getDatabaseManager());
         Schema::swap($connection->getSchemaBuilder());
         try {
             foreach ([

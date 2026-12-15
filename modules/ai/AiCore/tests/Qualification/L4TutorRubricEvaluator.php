@@ -160,7 +160,7 @@ final class L4TutorRubricEvaluator
             foreach ($values as [, $top, $bottom]) {
                 $answer = $answer || ((int) $bottom > 0 && $top * $d === $bottom * $n);
             }
-            if (preg_match('~=\s*(\d+)/(\d+)~', $student, $prior) && $prior[1] * $d === $prior[2] * $n) {
+            if (preg_match('~=\s*(\d+)/(\d+)~', $student, $prior) && (int) $prior[2] > 0 && $prior[1] * $d === $prior[2] * $n) {
                 $answer = false;
             }
         }
