@@ -19,19 +19,11 @@ final class DualHashCompatReadTest extends ServiceTestCase
 {
     public function test_twenty_frozen_vectors_through_the_host_bindings(): void
     {
-        $path = getenv('AGENTOOLS_F1_VECTORS') ?: dirname(__DIR__, 5)
-            .'/plans/MASTER-PLAN/examples/golden-vectors/canon-2026-09-vs-v1.vectors.json';
-        if (! is_file($path) && ! getenv('AGENTOOLS_F1_VECTORS')) {
-            // Linked worktrees can share the supervisor's read-only fixtures.
-            $path = getenv('HOME').'/projects/edufy/plans/MASTER-PLAN/examples/golden-vectors/canon-2026-09-vs-v1.vectors.json';
-        }
-        if (! is_file($path) && ! getenv('AGENTOOLS_F1_VECTORS')) {
-            // The suite container mounts the worktree alone. Verify the staged frozen input.
-            $path = dirname(__DIR__, 5).'/storage/hybrid/master-plan/phase-05/P5.2/tmp/canon-2026-09-vs-v1.vectors.json';
-            self::assertFileExists($path);
+        $path = getenv('AGENTOOLS_F1_VECTORS') ?: dirname(__DIR__).'/Fixtures/canon-2026-09-vs-v1.vectors.json';
+        self::assertFileExists($path);
+        if (! getenv('AGENTOOLS_F1_VECTORS')) {
             self::assertSame('241b639123d97076a98f443d9d53e466568fc5107545e1f4a3de9d5c1562e277', hash_file('sha256', $path));
         }
-        self::assertFileExists($path);
         $fixture = json_decode(file_get_contents($path), false, 513, JSON_THROW_ON_ERROR);
         $json = app(CanonicalJson::class);
         $sdk = app(SdkCanonicalJson::class);
