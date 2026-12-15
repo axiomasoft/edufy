@@ -14,6 +14,7 @@
   "repositories": [
     {
       "id": "azguard-private",
+      "local_dir": "azguard",
       "url": "https://github.com/axiomasoft/azguard.git",
       "aliases": [
         "https://github.com/axioma-studio/azguard-private.git"
@@ -119,8 +120,8 @@
     {
       "id": "vaulter",
       "url": "https://github.com/axiomasoft/vaulter.git",
-      "commit": "39185f73a9109a8d72789ebf0601e4cb62fc7c04",
-      "commit_date": "2026-11-30T11:22:41+04:00",
+      "commit": "0b065ea0981b5e3812f0b7894b443702ad816ecb",
+      "commit_date": "2026-12-01T22:34:27+04:00",
       "token_env": "VAULTER_TOKEN",
       "consumers": [
         "files"
@@ -153,8 +154,8 @@
     {
       "id": "vaulter-ai",
       "url": "https://github.com/axiomasoft/vaulter-ai.git",
-      "commit": "326bad0fd3e6e13dbec39d9d1330cd8350b6da14",
-      "commit_date": "2026-11-30T11:22:42+04:00",
+      "commit": "ca5e41a467ab1820c532ecf8d54544ab37110ad1",
+      "commit_date": "2026-12-08T19:13:10+03:00",
       "token_env": "VAULTER_TOKEN",
       "consumers": [
         "files"
@@ -187,8 +188,8 @@
     {
       "id": "vaulter-collaboration",
       "url": "https://github.com/axiomasoft/vaulter-collaboration.git",
-      "commit": "7d8415f970a01ef53bf13509b8cc1e06dd3beb2c",
-      "commit_date": "2026-11-30T11:22:42+04:00",
+      "commit": "c84f8289033532b18d6d1d4146744971db5a702c",
+      "commit_date": "2026-12-08T18:21:56+03:00",
       "token_env": "VAULTER_TOKEN",
       "consumers": [
         "files"
@@ -206,8 +207,8 @@
     {
       "id": "vaulter-editor-pro",
       "url": "https://github.com/axiomasoft/vaulter-editor-pro.git",
-      "commit": "badd13a1ccab52f79b4741723b3dcb06f17e50bc",
-      "commit_date": "2026-11-30T11:22:42+04:00",
+      "commit": "dc273c0b23ede736409737c3ba6f5a32d3daa0b4",
+      "commit_date": "2026-12-08T22:02:21+03:00",
       "token_env": "VAULTER_TOKEN",
       "consumers": [
         "files"
@@ -230,8 +231,8 @@
     {
       "id": "vaulter-sheets",
       "url": "https://github.com/axiomasoft/vaulter-sheets.git",
-      "commit": "952962d274e471bab3989c567c573bc1deddd6e2",
-      "commit_date": "2026-11-30T11:22:42+04:00",
+      "commit": "c10adbd4898f211d2510da62d5d83deb4ac3e34a",
+      "commit_date": "2026-12-12T09:14:24+04:00",
       "token_env": "VAULTER_TOKEN",
       "consumers": [
         "files"
@@ -249,7 +250,8 @@
     {
       "id": "packman",
       "url": "https://github.com/axiomasoft/packman.git",
-      "commit": "1732671cdb252f50a0338f83bdc413c1fb407354",
+      "commit": "a0bd0ff40dc7db4b2e9c293361b661132248797a",
+      "commit_date": "2026-11-30T07:45:52+04:00",
       "token_env": "PACKMAN_TOKEN",
       "consumers": [
         "admin",
@@ -463,7 +465,8 @@
     {
       "id": "controllm",
       "url": "https://github.com/axiomasoft/controllm.git",
-      "commit": "bce644ce2494cb0b8224c4bb2a0dfd7e779afcbd",
+      "commit": "10adc045d5d137e17c8d96a1a4b22ea2c79beaed",
+      "commit_date": "2026-12-04T16:37:02+03:00",
       "token_env": "CONTROLLM_TOKEN",
       "consumers": [
         "ai",
@@ -506,7 +509,8 @@
     {
       "id": "tariffler",
       "url": "https://github.com/axiomasoft/tariffler.git",
-      "commit": "1242ef21d1a1e68bd027cb3c4171982f086dd2ce",
+      "commit": "dd76560b591eda93035de16e3e649688108efcab",
+      "commit_date": "2026-11-30T03:47:02+04:00",
       "token_env": "TARIFFLER_TOKEN",
       "consumers": [
         "commerce"
@@ -610,7 +614,8 @@
     {
       "id": "sockit",
       "url": "https://github.com/axiomasoft/sockit.git",
-      "commit": "cb5c2c3921df53211eaeecaff5ca3e26ccb491c6",
+      "commit": "8b68b8eddd56043fd61c8f13bf691b02aedae62e",
+      "commit_date": "2026-11-19T14:29:26+04:00",
       "token_env": "SOCKIT_TOKEN",
       "consumers": [
         "community"
