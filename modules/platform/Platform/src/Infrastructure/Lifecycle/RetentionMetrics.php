@@ -15,7 +15,7 @@ final readonly class RetentionMetrics
     {
         $record = ['contour' => $contour, 'last_success_at' => $at->toIso8601String(), ...$result->toArray()];
         Log::info('retention.success', $record);
-        Cache::forever(key: 'retention:last-success:'.$contour, value: $record);
+        Cache::store('central')->forever(key: 'retention:last-success:'.$contour, value: $record);
     }
 
     public function failure(string $contour, string $exception): void

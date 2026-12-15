@@ -6,6 +6,7 @@ namespace AiCore\Presentation\Internal;
 
 use AiCore\Application\Ports\Identity\ActorPrincipal;
 use AiCore\Contracts\AgentTaskReader;
+use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -13,7 +14,6 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
-use Illuminate\Support\Facades\DB;
 
 final readonly class RunEventsHandlers
 {
@@ -28,7 +28,7 @@ final readonly class RunEventsHandlers
         }
         $actor = $this->principals->accountIdForRun($request->actorCredential, $scope->id, $p['run_id'], 'ai.runs.events.read');
         return $this->tenant->runFor($scope, function () use ($scope, $p, $actor) {
-            $task = AiTask::query()->where('school_id', $scope->id)->where('initiated_by', $actor)->whereKey($p['task_id'])->first();
+            $task = AiTask::query()->where('ai_tasks.school_id', $scope->id)->where('initiated_by', $actor)->whereKey($p['task_id'])->first();
             if ($task === null || ! AiTaskPayload::query()->where('ai_task_id', $task->id)->where('input->run_id', $p['run_id'])->exists()) {
                 throw new WireException(ErrorCode::NotFound);
             }
@@ -49,7 +49,8 @@ final readonly class RunEventsHandlers
                             'input' => is_array($call['input']) ? (object) $call['input'] : $call['input']];
                     }
                 }
-                $proof = DB::table('ai_run_executions')->where(['task_id' => $task->id, 'school_id' => $scope->id])->value('provider_receipt');
+                $proof = AiRunExecution::query()->where('ai_run_executions.school_id', $scope->id)
+                    ->where('task_id', $task->id)->value('provider_receipt');
                 if ($proof !== null) {
                     $evidence = json_decode($proof, true, flags: JSON_THROW_ON_ERROR);
                     $events[] = ['type' => 'usage', 'input_tokens' => $task->tokens_in, 'output_tokens' => $task->tokens_out,

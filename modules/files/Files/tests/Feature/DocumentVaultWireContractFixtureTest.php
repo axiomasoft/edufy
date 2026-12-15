@@ -17,11 +17,11 @@ use Vaulter\Drive\Access\OperationGuard;
 use Vaulter\Drive\Data\Trash\PurgeNodeInput;
 use Vaulter\Drive\Data\Trash\TrashNodeInput;
 use Vaulter\Drive\Data\UploadSource;
-use Vaulter\Drive\Exceptions\Security\NodeDeletionBlockedException;
+use Vaulter\Drive\Exceptions\Nodes\NodeDeletionBlockedException;
 use Vaulter\Drive\Models\Drive;
 use Vaulter\Drive\Models\Node;
 use Vaulter\Drive\Operations\DriveContext;
-use Vaulter\Vaulter;
+use Vaulter\Drive\Vaulter;
 
 require_once __DIR__.'/DocumentVaultWireTest.php';
 
@@ -151,6 +151,9 @@ final class DocumentVaultWireContractFixtureTest extends DocumentVaultWireCase
                 $drive = Drive::findOrFail($document['drive_id']);
                 $node = Node::findOrFail($document['node_id']);
                 $context = DriveContext::system($drive, OperationGuard::PURGE_REASON);
+                if ($action === 'finish') {
+                    DB::table('v_drives')->where('id', $drive->id)->update(['status' => 'deleting']);
+                }
                 match ($action) {
                     'trash' => app(TrashNodeAction::class)->execute($context, new TrashNodeInput($node)),
                     'purge' => app(PurgeNodeAction::class)->execute($context, new PurgeNodeInput($node, bypassTrashRequirement: true)),
@@ -158,8 +161,8 @@ final class DocumentVaultWireContractFixtureTest extends DocumentVaultWireCase
                     'finish' => (new \ReflectionMethod(PurgeDriveStepAction::class, 'finish'))->invoke(
                         app(PurgeDriveStepAction::class), $context, $drive->rootNode()->first(), $this->school),
                 };
-            }), static function (NodeDeletionBlockedException $error): bool {
-                return $error->httpStatus() === 423;
+            }), static function (\Throwable $error): bool {
+                return $error instanceof NodeDeletionBlockedException && $error->httpStatus() === 423;
             });
         }
     }

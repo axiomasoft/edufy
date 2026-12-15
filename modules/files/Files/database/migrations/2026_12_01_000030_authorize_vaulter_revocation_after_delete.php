@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Files\Infrastructure\Composition\FilesRunDatabase;
 use Files\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         OwnerAdmission::require('files.migrations.execute');
+        // migrate:fresh leaves the previous definer in place even when the new tables have a different owner.
+        if (FilesRunDatabase::admits(DB::connection())) {
+            DB::statement('DROP FUNCTION IF EXISTS files.att_track_retiring_permission_scope()');
+        }
         // A permission event follows the physical delete inside the same Vaulter transaction.
         // Keep the deleted scope visible only to that transaction until its counter is written.
         DB::unprepared(<<<'SQL'

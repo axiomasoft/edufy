@@ -10,6 +10,8 @@ use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\EdufyCoverageEvidence;
 use Billing\Infrastructure\Tariffler\PreparedTarifflerReservePort;
 use Billing\Contracts\Segments\VerifiedAuthorPort;
+use Billing\Presentation\Internal\BatchEntitlementHandlers;
+use Billing\Presentation\Internal\ReservationHandlers;
 use DateTimeImmutable;
 use Edufy\Outbox\Relay;
 use Edufy\Testing\ServiceTestCase;
@@ -32,7 +34,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Assert;
 use Psr\Http\Message\RequestInterface;
+use ReflectionMethod;
+use Tariffler\Core\Access\DecideAccess;
+use Tariffler\Core\Access\PolicyView;
 use Tariffler\Core\Contracts\AuthorityVerifier;
+use Tariffler\Core\Storage\CatalogStore;
 use Tariffler\Core\Data\AccessQuery;
 use Tariffler\Core\Data\CommandIdentity;
 use Tariffler\Core\Data\Ref;
@@ -79,11 +85,14 @@ final class MultiLevelQuotaDelegationAndSpilloverTest extends ServiceTestCase
         $f->edge($region, $network, '60');
         $f->edge($network, $school, '100');
         $f->useSchool($f->owner->school);
+        $this->assertAvailable($f->query, '60');
         $f->spend('60', '60');
+        $this->assertAvailable($f->query, '0');
         self::assertSame(409, $f->reserve('1')->status);
         $update = $f->edgePayload($region, $network, '70');
         unset($update['action'], $update['spillover']);
         $f->ok($f->command('sublimit', $update, revision: 1));
+        $this->assertAvailable($f->query, '10');
         $f->spend('10', '10');
         self::assertSame('930', $f->remaining($pool));
     }
@@ -150,7 +159,9 @@ final class MultiLevelQuotaDelegationAndSpilloverTest extends ServiceTestCase
         }
         $f->edge($f->root, $child, '20', cadence: 'daily');
         $f->query = $f->owner->query('home_homework', 'student', $f->owner->student);
+        $this->assertAvailable($f->query, '20');
         $f->spend('15', '15');
+        $this->assertAvailable($f->query, '5');
         self::assertSame('25', $f->remaining($family));
         self::assertSame(['10', '5'], DB::table('trf_grants')->where('pool_id', $family)->orderBy('priority')->pluck('used')->all());
         self::assertSame('20', $f->remaining($private));
@@ -158,6 +169,22 @@ final class MultiLevelQuotaDelegationAndSpilloverTest extends ServiceTestCase
         $denied = $f->recordWithoutReservation();
         self::assertSame(409, $denied->status, $denied->json());
         self::assertSame('reservation_required', $denied->body['details'][0]['reason']);
+    }
+
+    private function assertAvailable(AccessQuery $query, string $expected): void
+    {
+        $preview = (new ReflectionMethod(ReservationHandlers::class, 'preview'))->invoke(app(ReservationHandlers::class), $query);
+        self::assertSame($expected, $preview['max_allowed_credits_minor']);
+
+        $proof = app(AuthorityVerifier::class)->verify($query, DecideAccess::ACTION);
+        $wallet = PolicyView::snapshot(app(CatalogStore::class), static function ($db) use ($query, $proof): array {
+            $decision = app(DecideAccess::class)->onSnapshot($db, $query, $proof, DecideAccess::ACTION, required: true);
+
+            return (new ReflectionMethod(BatchEntitlementHandlers::class, 'wallet'))->invoke(
+                app(BatchEntitlementHandlers::class), $db, $query, $decision, new DateTimeImmutable,
+            );
+        });
+        self::assertSame($expected, $wallet['available_credits_minor']);
     }
 
     public function test_lock_timeout_at_the_postgres_command_lock_retries_with_one_preparation(): void

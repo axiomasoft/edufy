@@ -129,8 +129,12 @@ return new class extends Migration
                 throw new LogicException('Missing satellite migrations in '.$directory);
             }
             foreach ($migrations as $path) {
-                // The proposal mirror is outside the P3.5 host schema.
-                if (basename($path) !== '0001_01_01_000806_create_review_proposal_mirrors.php') {
+                // These optional tables are outside the host schema and its tenant policies.
+                if (!in_array(basename($path), [
+                    '0001_01_01_000613_create_v_sheets_workbook_provisions_table.php',
+                    '0001_01_01_000710_create_ai_review_projections.php',
+                    '0001_01_01_000806_create_review_proposal_mirrors.php',
+                ], true)) {
                     $paths[] = $path;
                 }
             }

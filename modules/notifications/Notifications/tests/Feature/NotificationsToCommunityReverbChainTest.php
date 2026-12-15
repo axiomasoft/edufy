@@ -59,7 +59,6 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
         $this->storage = TestResourceGuard::storageRoot();
         $this->reverb = new ReverbRealtimeFixture($root.'/apps/community');
         $this->reverb->start();
-        $this->ownerAddress = ReverbRealtimeFixture::address();
         $this->wireSecret = bin2hex(random_bytes(24));
         $this->startCommunity();
         self::assertSame(['ready' => true], $this->ownerProbe('reset'));
@@ -114,6 +113,7 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
         self::assertSame(0, $this->ownerProbe('intents')['pending']);
         $this->owners->stop();
         $this->startCommunity();
+        self::assertSame(0, $this->ownerProbe('intents')['pending']);
 
         // Only the scheduled sweep is invoked after intake. No job dispatch or afterCommit callback is needed.
         $port = $this->port();
@@ -125,6 +125,8 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
         // Community acknowledges while every Reverb intent is still pending. Restart its HTTP process before publishing.
         $this->owners->stop();
         $this->startCommunity();
+        self::assertSame(8, $this->ownerProbe('intents')['pending']);
+        $port = $this->port();
         [$peerA, $channelA] = $this->subscribe($first);
         [$peerB, $channelB] = $this->subscribe($second);
         [$peerCustomer, $customerChannel] = $this->subscribe($customer);
@@ -252,6 +254,7 @@ final class NotificationsToCommunityReverbChainTest extends ServiceTestCase
 
     private function startCommunity(): void
     {
+        $this->ownerAddress = ReverbRealtimeFixture::address();
         $this->owners->serve('community', [[
             'caller' => 'notifications', 'sha256' => hash('sha256', $this->wireSecret),
             'operations' => ['community.realtime.publish_alert'], 'testing' => true,

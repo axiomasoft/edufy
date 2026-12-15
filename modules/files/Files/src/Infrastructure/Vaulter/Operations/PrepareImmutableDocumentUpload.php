@@ -70,6 +70,9 @@ final readonly class PrepareImmutableDocumentUpload
                 throw new WireException(ErrorCode::Conflict, [['reason' => 'files.staged_upload_consumed']]);
             }
 
+            // StagedUpload resolves the storage disk after leaving this tenant transaction.
+            $session->setRelation('storage', $drive);
+
             return [$drive, $session];
         });
 
@@ -97,7 +100,7 @@ final readonly class PrepareImmutableDocumentUpload
             $tenant = $this->tenant->toVaulterHostUuid();
             $scope = BlobScope::tenant($tenant);
             $profile = $this->profiles->get($payload['drive_profile']);
-            $scan = $this->scan($staged, $scope, $tenant, $drive?->id ?? 'document-vault', $operationId,
+            $scan = $this->scan($staged, $scope, $tenant, $drive->id ?? 'document-vault', $operationId,
                 $payload['content_type'], $this->policy->scanSpecs($profile)[0]->policyVersion);
 
             return ['blob' => $this->blobs->commitStaged($staged, $scope, $profile->getDisk()),

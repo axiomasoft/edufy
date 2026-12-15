@@ -27,6 +27,11 @@ use Illuminate\Support\Str;
 use Psr\Http\Message\RequestInterface;
 use stdClass;
 use Symfony\Component\Process\Process;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\IsolationIdentity;
+use Tenant\Data\Context\ProfileRef;
+use Tenant\Data\Context\Purpose;
+use Tenant\Data\Context\Selection;
 use Vaulter\Ai\Core\Contracts\HostPolicy;
 use Vaulter\Ai\Core\Data\CallContext as OfficeContext;
 use Vaulter\Ai\Core\Data\HostProfile;
@@ -336,7 +341,10 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
 
     private function inSchool(Closure $operation): mixed
     {
-        return app(TenantContext::class)->runFor(new TenantKey('school', $this->school), $operation);
+        $selection = Selection::tenant(new IsolationIdentity('school', $this->school), new ProfileRef('laravel-scoped', 1));
+
+        return app(TenantRuntime::class)->run($selection, new Purpose('files:test'),
+            fn () => app(TenantContext::class)->runFor(new TenantKey('school', $this->school), $operation));
     }
 
     private function assertQueuedWorkbook(DriveContext $context, string $node): void
@@ -351,14 +359,12 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         $row = $this->within(fn () => DB::table('v_sheets_commands')->where('command_id', $command->id)->first());
         self::assertSame($this->school, $row->tenant_id);
         self::assertSame(FixedActor::ACCOUNT, $row->subject_id);
-        $scope = \Vaulter\Sheets\Exchange\ExchangeActorScope::forRecovery($row);
-        self::assertTrue($scope->matches($context));
-        $invalid = clone $row;
-        $invalid->subject_id = null;
-        self::assertNull(\Vaulter\Sheets\Exchange\ExchangeActorScope::forRecovery($invalid));
-        $invalid = clone $row;
-        $invalid->tenant_id = null;
-        self::assertNull(\Vaulter\Sheets\Exchange\ExchangeActorScope::forRecovery($invalid));
+        $scope = \Vaulter\Sheets\Exchange\ExchangeActorScope::from($context)->columns();
+        foreach ($scope as $column => $value) {
+            self::assertSame($value, $row->{$column});
+        }
+        self::assertFalse(\Vaulter\Sheets\Support\HostKeyIdentity::matches($scope['subject_id'], null));
+        self::assertFalse(\Vaulter\Sheets\Support\HostKeyIdentity::matches($scope['tenant_id'], null));
         app()->call([new \Vaulter\Sheets\Jobs\RunWorkbookCommand($row->id), 'handle']);
         self::assertSame('committed', $operations->status($context, $node, $command->id)['state']);
 
@@ -422,9 +428,9 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
     public function test_e2e22_e2e23_live_room_sessions_and_redis_revocation(): void
     {
         $ca = $this->startRoomServices();
-        $drive = $this->materialsDrive();
         $gates = $this->entitlementPort();
-        $this->app->instance(Gating\TenantFeatureEntitlementPort::class, $gates);
+        $this->app->scoped(Gating\TenantFeatureEntitlementPort::class, fn () => $gates);
+        $drive = $this->materialsDrive();
         $this->inSchool(function () use ($drive, $gates, $ca) {
             $request = Request::create('/satellite-session');
             $request->attributes->set('edufy_actor_ref', FixedActor::ACCOUNT);
@@ -448,8 +454,8 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                 self::assertStringStartsWith(rtrim(config('vaulter-sheets.realtime.url'), '/').'/v1/rooms/', $sheetSession->endpoint);
                 self::assertSame('wss', parse_url($sheetSession->endpoint, PHP_URL_SCHEME));
                 $sheetProbe = new Process(['node', '--input-type=module', '-e', <<<'JS'
-                    const ws = new WebSocket(process.env.P35_ENDPOINT);
-                    ws.onopen = () => ws.send(JSON.stringify({type:'open',token:process.env.P35_TOKEN,after_seq:0}));
+                    const ws = new WebSocket(process.env.P35_ENDPOINT, 'univer-sheets.v1');
+                    ws.onopen = () => ws.send(JSON.stringify({type:'open',token:process.env.P35_TOKEN}));
                     ws.onmessage = e => { if (JSON.parse(e.data).type === 'state') process.exit(0); };
                     ws.onerror = ws.onclose = () => process.exit(1);
                     setTimeout(() => process.exit(2), 15000);
@@ -473,8 +479,19 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                     url.searchParams.set('client_session_id', crypto.randomUUID());
                     const p = new HocuspocusProvider({url:url.href,name:process.env.P35_ROOM,
                         token:process.env.P35_TOKEN,document:new Doc()});
-                    p.on('synced', ({state}) => { if (state) console.log('connected'); });
-                    p.on('close', ({event}) => { if (event.code === 4403) process.exit(0); });
+                    let synced = false, bound = false;
+                    const ready = () => { if (synced && bound) console.log('connected'); };
+                    p.on('synced', ({state}) => { synced = state; ready(); });
+                    p.on('stateless', ({payload}) => {
+                        const message = JSON.parse(payload);
+                        if (message.t === 'binding' && message.profile === 'strict' && Number.isInteger(message.client_id)) {
+                            bound = true;
+                            ready();
+                        }
+                    });
+                    p.on('close', ({event}) => {
+                        if (event.code === 4404 && event.reason === 'document_gone') process.exit(0);
+                    });
                     p.on('authenticationFailed', () => process.exit(1));
                     setTimeout(() => process.exit(2), 30000);
                     JS], '/opt/vaulter-collaboration-hub', [
@@ -509,6 +526,9 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                         app(\Vaulter\Database\VaulterDatabase::class), app(\Vaulter\Configuration\DatabaseOptions::class),
                         $event->eventId, $consumer->id(), 1, null));
                     self::assertSame(0, $probe->wait(), $probe->getErrorOutput());
+                    // The hub hides inaccessible documents. The row itself must still exist.
+                    self::assertTrue($this->within(fn () => DB::table('v_documents')
+                        ->where('tenant_id', $this->school)->where('node_id', $node->id)->exists()));
                 } finally {
                     if ($probe->isRunning()) {
                         $probe->stop();
@@ -550,7 +570,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         $denied = $policy->profile(new OfficeContext(CallContext::uuid(), 'another-school', $context->effectiveSubject));
         self::assertTrue(Ai\EdufyResumableOfficeExecutor::isRevokedEntitlement($denied));
         $outage = new Ai\TarifflerVaulterAiHostPolicy(new Gating\TenantFeatureEntitlementPort(null), $reader);
-        $this->assertThrows(fn () => $outage->profile($context), fn (OfficeException $e) => $e->getMessage() === 'commerce.entitlements_unavailable');
+        $this->assertThrows(fn () => $outage->profile($context), fn (\Throwable $e) => $e instanceof OfficeException && $e->getMessage() === 'commerce.entitlements_unavailable');
         $signed['snapshot_sha256'] = str_repeat('0', 64);
         File::put($path, json_encode($signed, JSON_THROW_ON_ERROR));
         $this->expectExceptionMessage('ai.rate_card_unavailable');

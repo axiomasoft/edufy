@@ -80,7 +80,7 @@ return [
         'restore_deadline' => 10,
         // The cache store of the draining flag vaulter:collaboration:drain sets (null: the default store). Every PHP
         // process must see it, so not an `array` or `null` store (the doctor reports one as an error).
-        'cache_store' => null,
+        'cache_store' => 'central',
         // The longest an append transaction lasts, lock waits included (seconds): a drain reports its outcome no earlier
         // than this after it set the flag, so an append that read the flag before it was set has committed by then.
         'max_append_tx' => 5,

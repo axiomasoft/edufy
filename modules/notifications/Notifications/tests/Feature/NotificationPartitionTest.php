@@ -10,7 +10,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Edufy\Testing\CommittedDatabase;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Notifications\Domain\Models\NotificationPartitionStep;
@@ -20,7 +20,7 @@ use Tests\TestCase;
 
 final class NotificationPartitionTest extends TestCase
 {
-    use DatabaseMigrations;
+    use CommittedDatabase;
 
     private const PASSWORD = 'partition-test-secret';
 

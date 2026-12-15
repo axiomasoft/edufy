@@ -36,6 +36,14 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         'commerce.payments.reconcile', 'commerce.credit_policies.manage', 'commerce.tariffs.manage',
     ];
 
+    public function createApplication(): \Illuminate\Foundation\Application
+    {
+        // The storefront assertions require Marketplace before the plugin registry freezes.
+        \Illuminate\Foundation\Bootstrap\RegisterProviders::merge([\Marketplace\MarketplaceServiceProvider::class]);
+
+        return parent::createApplication();
+    }
+
     public function test_student_reads_two_wallets_and_an_open_hold_in_one_repeatable_read_snapshot(): void
     {
         $fixture = $this->configureOwner('student');

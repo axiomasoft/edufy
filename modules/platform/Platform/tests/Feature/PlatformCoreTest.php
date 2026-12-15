@@ -27,6 +27,7 @@ use Platform\Domain\Models\SetDefinition;
 use Platform\Domain\Models\SetScopeLevel;
 use Platform\Domain\Models\SetValue;
 use Platform\Domain\Settings\SettingsScopeRegistry;
+use Platform\Infrastructure\Settings\CachedSettingsRepository;
 use Platform\Infrastructure\Settings\SettingsCacheKey;
 use Platform\Tests\Feature\Fixtures\SchoolRecord;
 use Tests\TestCase;
@@ -180,7 +181,7 @@ final class PlatformCoreTest extends TestCase
             $corrupted = DB::connection()->getPdo()->prepare('UPDATE set_values SET value = ?::jsonb WHERE definition_key = ?');
             $corrupted->execute([json_encode(30, JSON_THROW_ON_ERROR), $definition->key]);
             $this->assertGreaterThan(0, $corrupted->rowCount());
-            app('cache.store')->flush();
+            Cache::store('central')->clear();
             $this->expectException(ValidationException::class);
             $settings->resolve($definition->key);
         });
@@ -319,12 +320,7 @@ final class PlatformCoreTest extends TestCase
             $this->assertSame('fixture.second', $audit->find($second)->action);
             $row = AuditLog::query()->where('id', $first->id)->where('created_at', $first->createdAt->format('Y-m-d H:i:s.uP'))->firstOrFail();
             foreach ([fn () => $row->update(['action' => 'forbidden']), fn () => $row->delete(), fn () => $row->save(), fn () => AuditLog::query()->find($row->id), fn () => $row->getQueueableId()] as $write) {
-                try {
-                    $write();
-                    $this->fail('forbidden partition addressing accepted');
-                } catch (LogicException) {
-                    $this->assertTrue(true);
-                }
+                $this->assertThrows($write, LogicException::class);
             }
             $this->assertSame('fixture.second', $audit->find($second)->action);
         });
@@ -425,7 +421,9 @@ final class PlatformCoreTest extends TestCase
                 return parent::put($key, $value, $seconds);
             }
         };
-        app()->instance(\Illuminate\Contracts\Cache\Repository::class, new Repository($store));
+        app()->when(CachedSettingsRepository::class)
+            ->needs(\Illuminate\Contracts\Cache\Repository::class)
+            ->give(static fn () => new Repository($store));
         $definition = $this->settingsFixture();
         $settings = app(SettingsPort::class);
         $this->tenant()->runFor(new TenantKey('school', $this->schoolA), function () use ($definition, $settings, $store): void {

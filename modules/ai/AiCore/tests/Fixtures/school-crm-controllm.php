@@ -6,6 +6,7 @@ use AiCore\Application\Ports\Identity\ActorPrincipal;
 use AiCore\Application\Ports\School\SchoolMembershipData;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
 use AiCore\Application\Run\ExecuteRunExecution;
+use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Database\Seeders\AiAgentsSeeder;
 use AiCore\Infrastructure\ControLLM\Ed25519SnapshotSigner;
 use AiCore\Infrastructure\ControLLM\RateCardAdminService;
@@ -21,13 +22,16 @@ use Illuminate\Http\Client\Request as ProviderRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Symfony\Component\Process\Process;
 
 require dirname(__DIR__, 5).'/tools/testing/OwnerApplications.php';
 OwnerApplications::boot('ai');
 
-if (PHP_SAPI !== 'cli-server') {
+$arguments = $argv ?? [];
+$worker = PHP_SAPI === 'cli' && ($arguments[1] ?? null) === 'execute';
+if (PHP_SAPI !== 'cli-server' && ! $worker) {
     require dirname(__DIR__).'/Support/AiPolicy.php';
-    $input = json_decode($argv[1], true, flags: JSON_THROW_ON_ERROR);
+    $input = json_decode($arguments[1] ?? throw new InvalidArgumentException('Missing fixture input.'), true, flags: JSON_THROW_ON_ERROR);
     AiPolicy::forPlatform();
     app()->call([new AiAgentsSeeder, 'run']);
     $card = $input['card'];
@@ -100,6 +104,18 @@ Http::fake(['https://provider.test/v1/chat/completions' => static function (Prov
     ]);
 }]);
 
+if ($worker) {
+    [, , $school, $task] = $arguments;
+    app(TenantContext::class)->runFor(new TenantKey('school', $school), static function () use ($school, $task): void {
+        $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school)->where('task_id', $task)->sole();
+        if ($execution->state === AiRunExecution::QUEUED) {
+            app(ExecuteRunExecution::class)->execute($school, $execution->id);
+        }
+    });
+
+    return;
+}
+
 $kernel = app(Kernel::class);
 $request = Request::capture();
 $response = $kernel->handle($request);
@@ -110,12 +126,7 @@ $trace(['operation' => app(ContractCatalog::class)->byPath('ai', $path)?->id,
     'school_id' => $school, 'status' => $response->getStatusCode()]);
 if ($path === '/internal/v1/runs/request' && $response->getStatusCode() === 202) {
     $result = json_decode((string) $response->getContent(), true, flags: JSON_THROW_ON_ERROR)['data']['result'];
-    app(TenantContext::class)->runFor(new TenantKey('school', $school), static function () use ($result, $school): void {
-        $execution = DB::table('ai_run_executions')->where('school_id', $school)->where('task_id', $result['task_id'])->sole();
-        if ($execution->state === 'queued') {
-            app(ExecuteRunExecution::class)->execute($school, $execution->id);
-        }
-    });
+    (new Process([PHP_BINARY, __FILE__, 'execute', $school, $result['task_id']], env: getenv()))->mustRun();
 }
 $response->send();
 $kernel->terminate($request, $response);

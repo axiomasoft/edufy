@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Contingent\ContingentServiceProvider;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -29,6 +30,11 @@ use SchoolOrg\Tests\Support\ParentLinks;
 uses(ServiceTestCase::class, RefreshDatabase::class);
 
 beforeEach(function (): void {
+    // The application suite boots SchoolOrg alone. These wire cases also exercise Contingent.
+    if (! app()->getProvider(ContingentServiceProvider::class)) {
+        app()->register(ContingentServiceProvider::class);
+        $this->artisan('migrate', ['--force' => true])->assertSuccessful();
+    }
     config()->set('school.wire.credentials', array_map(static fn (string $caller): array => [
         'caller' => $caller,
         'sha256' => hash('sha256', schoolBillingBearer($caller)),

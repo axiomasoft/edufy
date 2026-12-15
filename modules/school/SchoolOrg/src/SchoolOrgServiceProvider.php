@@ -202,7 +202,6 @@ final class SchoolOrgServiceProvider extends ServiceProvider
         }
         // daily report-only reconcile of K1 orphans (no CASCADE).
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
-            $schedule->command('edufy:outbox:sweep')->everyMinute()->withoutOverlapping();
             $schedule->command('school:reconcile-orphans')->dailyAt('03:40')->withoutOverlapping();
         });
 

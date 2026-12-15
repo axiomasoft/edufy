@@ -49,6 +49,8 @@ use Vaulter\Drive\Configuration\DownloadsOptions;
 use Vaulter\Drive\Configuration\DriveOptions;
 use Vaulter\Drive\Configuration\DriveOptionsValidator;
 use Vaulter\Drive\Content\ContentDelivery;
+use Vaulter\Drive\Contracts\Deletion\DriveContext as DeletionContext;
+use Vaulter\Drive\Contracts\Deletion\NodeDeletionGuard;
 use Vaulter\Drive\Contracts\DriveHandle;
 use Vaulter\Drive\Data\Access\GrantInput;
 use Vaulter\Drive\Data\Trash\PurgeNodeInput;
@@ -56,7 +58,7 @@ use Vaulter\Drive\Data\Trash\TrashNodeInput;
 use Vaulter\Drive\Data\UploadOptions;
 use Vaulter\Drive\Data\UploadSource;
 use Vaulter\Drive\Exceptions\Profiles\ProfileRestrictionException;
-use Vaulter\Drive\Exceptions\Security\NodeDeletionBlockedException;
+use Vaulter\Drive\Exceptions\Nodes\NodeDeletionBlockedException;
 use Vaulter\Drive\Jobs\PurgeDriveJob;
 use Vaulter\Drive\Models\Drive;
 use Vaulter\Drive\Models\FileRevision;
@@ -198,6 +200,7 @@ abstract class VaulterDrivePostgresCase extends ServiceTestCase
             'purge_drive_finish' => (new ReflectionMethod(PurgeDriveStepAction::class, 'finish'))
                 ->invoke(app(PurgeDriveStepAction::class), $context, $drive->rootNode()->first(), $fixture['tenant']),
             'delete_file_revision' => app(DeleteFileRevisionAction::class)->execute($context, $node, $fixture['revision']),
+            default => throw new InvalidArgumentException('Unknown test action.'),
         };
     }
 }
@@ -281,6 +284,20 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
         });
     }
 
+    public function test_unknown_deletion_operation_is_locked(): void
+    {
+        $fixture = $this->fixture();
+        $this->within(function () use ($fixture): void {
+            $this->assertThrows(
+                fn () => app(NodeDeletionGuard::class)->assertCanDelete(new DeletionContext(
+                    self::SCHOOL, $fixture['drive'], [$fixture['node']], 'node.unknown',
+                )),
+                static fn (\Throwable $error): bool => $error instanceof NodeDeletionBlockedException && $error->httpStatus() === 423
+                    && str_contains($error->getMessage(), 'unknown_deletion_operation'),
+            );
+        });
+    }
+
     public static function holdKinds(): iterable
     {
         foreach (['drive', 'subtree', 'node', 'file', 'revision'] as $kind) {
@@ -299,10 +316,11 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
         self::assertSame($hold, $this->apply($fixture, $kind, $operation, new DateTimeImmutable('2032-01-01T04:00:00+04:00')));
         $this->assertThrows(
             fn () => $this->apply($fixture, $kind, $operation, $deadline->modify('+1 day')),
-            fn (ConflictHttpException $error): bool => $error->getMessage() === 'files.legal_hold.operation_id_conflict',
+            fn (\Throwable $error): bool => $error instanceof ConflictHttpException && $error->getMessage() === 'files.legal_hold.operation_id_conflict',
         );
         $this->within(function () use ($hold): void {
             $row = DB::table('att_legal_holds')->where('id', $hold['legal_hold_id'])->first();
+            self::assertEquals(new DateTimeImmutable('2032-01-01T00:00:00Z'), new DateTimeImmutable($row->hold_until));
             self::assertSame('invoice', $row->document_category);
             self::assertSame(2026, (int) $row->reporting_year);
             self::assertNotNull($row->created_at);
@@ -318,9 +336,9 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
                     }
                     self::deleteTarget($fixture, $action);
                 });
-            }, function (NodeDeletionBlockedException $error) use ($deadline): bool {
-                return $error->httpStatus() === 423 && $error->reason === 'statutory_accounting_402fz'
-                    && $error->holdUntil == $deadline;
+            }, static function (\Throwable $error): bool {
+                return $error instanceof NodeDeletionBlockedException && $error->httpStatus() === 423 && $error->problemCode() === 'node_deletion_blocked'
+                    && str_contains($error->getMessage(), 'statutory_accounting_402fz');
             });
         }
         $this->within(function () use ($fixture): void {

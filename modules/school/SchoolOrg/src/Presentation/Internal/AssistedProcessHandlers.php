@@ -51,7 +51,7 @@ final class AssistedProcessHandlers
 
     public function __invoke(Request $request): JsonResponse
     {
-        $catalog = new ContractCatalog(getenv('EDUFY_WIRE_CONTRACTS') ?: dirname(__DIR__, 6).'/contracts');
+        $catalog = new ContractCatalog(getenv('EDUFY_WIRE_CONTRACTS') ?: dirname(base_path(), 2).'/contracts');
         $registry = new HandlerRegistry($catalog, 'school');
         $entries = config('school.wire.credentials', []);
         $this->bind($registry);
@@ -132,6 +132,9 @@ final class AssistedProcessHandlers
         $binding = $this->binding($request);
         $outcome = $this->outcomes->find($request->caller->service, $request->payload['target_operation_id']);
         $result = ((array) ($outcome?->body['data'] ?? []))['result'] ?? null;
+        if ($result instanceof \stdClass) {
+            $result = (array) $result;
+        }
         if ($outcome?->authorizationBinding !== $binding || ! is_array($result)
             || $result['process_id'] !== $request->payload['process_id']) {
             throw new WireException(ErrorCode::NotFound);
@@ -191,7 +194,7 @@ final class AssistedProcessHandlers
         if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             throw new WireException(ErrorCode::Unavailable);
         }
-        $catalog = new ContractCatalog(getenv('EDUFY_WIRE_CONTRACTS') ?: dirname(__DIR__, 6).'/contracts');
+        $catalog = new ContractCatalog(getenv('EDUFY_WIRE_CONTRACTS') ?: dirname(base_path(), 2).'/contracts');
 
         return new PrincipalClient(new WireClient($catalog, new OwnerEndpoint('school', 'identity', $url, $secret, ! app()->isProduction())));
     }
@@ -211,6 +214,7 @@ final class AssistedProcessHandlers
             'parent' => EventParticipantRole::Parent,
             'school_staff' => EventParticipantRole::Staff,
             'student' => EventParticipantRole::Student,
+            default => throw new WireException(ErrorCode::Forbidden),
         };
         if ($participant === null || $participant->participant_role !== $role) {
             throw new WireException(ErrorCode::Forbidden);

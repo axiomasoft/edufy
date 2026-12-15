@@ -7,10 +7,15 @@ namespace Billing\Infrastructure\Tariffler\Quotas;
 use DateTimeImmutable;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
+use Illuminate\Database\PostgresConnection;
 use Illuminate\Support\Facades\DB;
+use Tariffler\Core\Data\AccessQuery;
+use Tariffler\Core\Data\CoverageDecision;
 use Tariffler\Core\Data\Ref;
+use Tariffler\Core\Storage\CatalogStore;
 use Tariffler\Quotas\Funding\ConfigureFunding;
 use Tariffler\Quotas\Funding\FundingCalendar;
+use Tariffler\Quotas\Funding\MinorUnits;
 use Tariffler\Sponsorship\Coverage\CoverageEdge;
 use Tariffler\Sponsorship\Coverage\CoveragePeriod;
 use Tariffler\Sponsorship\Coverage\SetCoverage;
@@ -18,6 +23,28 @@ use Tariffler\Sponsorship\Coverage\SetCoverage;
 final readonly class SchoolInternalSublimitService
 {
     public function __construct(private ConfigureFunding $funding, private SetCoverage $coverage) {}
+
+    public function remainingAt(PostgresConnection $db, AccessQuery $query, CoverageDecision $decision,
+        string $meter, DateTimeImmutable $at, \stdClass $binding): ?string
+    {
+        $space = $query->space->externalId;
+        $remaining = $this->funding->readSublimitsAt(
+            $db, $space, $decision, $meter, $at, $query->coveragePath, $binding,
+        )['min_remaining'];
+        if (! str_starts_with($binding->coverage_selector, 'edge:')) {
+            return $remaining;
+        }
+
+        $delegated = $db->scalar(<<<'SQL'
+            SELECT min(greatest(0, c.amount - coalesce(w.held, 0) - coalesce(w.used, 0)))::text
+            FROM commerce.trf_delegated_caps(?, ?, coalesce(?::bigint,
+                (SELECT policy_epoch FROM commerce.trf_spaces WHERE id=?)), ?) c
+            LEFT JOIN commerce.trf_binding_windows w ON w.space_id=? AND w.pool_id=c.pool_id
+                AND w.sublimit_key=c.key AND w.period_key=c.period_key
+            SQL, [$space, $binding->id, $decision->policyEpoch, $space, CatalogStore::timestamp($at), $space]);
+
+        return $delegated === null ? $remaining : ($remaining === null ? $delegated : MinorUnits::min($remaining, $delegated));
+    }
 
     public function delegate(string $selector, CoverageEdge $edge, DateTimeImmutable $from, int $revision, callable $proof): void
     {

@@ -39,7 +39,7 @@ use Vaulter\Documents\Enums\Documents\DocumentWriteMode;
 use Vaulter\Drive\Access\Roles\RoleRegistry;
 use Vaulter\Drive\Access\ValueObjects\Subject;
 use Vaulter\Drive\Data\Access\GrantInput;
-use Vaulter\Drive\Exceptions\Security\NodeDeletionBlockedException;
+use Vaulter\Drive\Exceptions\Nodes\NodeDeletionBlockedException;
 use Vaulter\Drive\Models\Drive;
 use Vaulter\Drive\Models\FileRevision;
 use Vaulter\Drive\Operations\DriveContext;
@@ -90,7 +90,7 @@ if (PHP_SAPI === 'cli-server') {
     return;
 }
 
-$input = json_decode($argv[1], true, flags: JSON_THROW_ON_ERROR);
+$input = json_decode($argv[1] ?? throw new InvalidArgumentException('Missing fixture input.'), true, flags: JSON_THROW_ON_ERROR);
 $school = $input['school'];
 $vaulterTx = static fn (Closure $work) => app(VaulterDatabase::class)->transaction($work);
 $subject = static fn (string $id): Actor => Actor::user((new User)->setKeyType('string')->setIncrementing(false)->forceFill(['id' => $id]));
@@ -156,7 +156,10 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
                 try {
                     $nodes->trash($node);
                 } catch (NodeDeletionBlockedException $failure) {
-                    $blocked[$target] = $failure->reason;
+                    if (! preg_match('/ Reason: ([a-z0-9_]+)\.$/', $failure->getMessage(), $matches)) {
+                        throw $failure;
+                    }
+                    $blocked[$target] = $matches[1];
                 }
             }
 

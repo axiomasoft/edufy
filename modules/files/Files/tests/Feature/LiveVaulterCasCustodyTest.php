@@ -52,6 +52,21 @@ use Vaulter\Media\Encryption\KeyManagementPort;
 use Vaulter\Media\VaulterMediaServiceProvider;
 use Vaulter\VaulterServiceProvider;
 
+final class CustodyQueueProvider extends \Illuminate\Support\ServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->instance('edufy.queue.handlers', ['files:accept' => [
+            'producer' => 'files:test', 'purposes' => ['files:upload'], 'extensions' => [EdufyHierarchyExtensionDecoder::TYPE.'/1'],
+            'admit' => static fn (array $data) => \PHPUnit\Framework\Assert::assertSame($data['tenant'], app(EdufyVaulterTenantResolver::class)->current()),
+            'handle' => static function (array $data): void {
+                \PHPUnit\Framework\Assert::assertSame($data['tenant'], app(EdufyVaulterTenantResolver::class)->current());
+                app(AcceptBytes::class)->execute($data['upload'], 'same', 'school');
+            },
+        ]]);
+    }
+}
+
 final class LiveVaulterCasCustodyTest extends ServiceTestCase
 {
     private const SCHOOL = '01920000-0000-7000-8000-0000000000a1';
@@ -60,6 +75,14 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
     private const HISTORICAL_RECEIPT = '01920000-0000-7000-8000-0000000000f2';
     private static array $roles = [];
     private PDO $admin;
+
+    public function createApplication(): \Illuminate\Foundation\Application
+    {
+        // Tenant freezes the signed queue registry while booting providers.
+        \Illuminate\Foundation\Bootstrap\RegisterProviders::merge([CustodyQueueProvider::class]);
+
+        return parent::createApplication();
+    }
 
     protected function setUp(): void
     {
@@ -109,18 +132,24 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
                 $roles[$role['role']] = $env['EDUFY_DB_PASSWORD_'.strtoupper($role['role'])] = bin2hex(random_bytes(24));
             }
         }
-        $runDb('provision');
+        // Preserve the suite's owner login across the guarded clean-install exercise.
+        if (getenv('EDUFY_TEST_OWNER_RUNTIME') === 'files_runtime' && getenv('EDUFY_TEST_OWNER_PASSWORD')) {
+            $roles['files_runtime'] = $env['EDUFY_DB_PASSWORD_FILES_RUNTIME'] = getenv('EDUFY_TEST_OWNER_PASSWORD');
+        }
+        $env['EDUFY_DB_DISPOSABLE'] = '1';
+        $runDb('reset', 'files');
         $runDb('migrate', 'identity');
         $runDb('migrate', 'files');
         // Roll back Drive and Documents first, then exercise the CAS cutover with a historical file.
-        $rollback = static fn (array $env): Process => new Process(
-            [PHP_BINARY, 'artisan', 'migrate:rollback', '--step=1', '--force'], $root.'/apps/files',
+        $rollback = static fn (array $env, int $steps = 1): Process => new Process(
+            [PHP_BINARY, 'artisan', 'migrate:rollback', '--step='.$steps, '--force'], $root.'/apps/files',
             $env + ['DB_USERNAME' => 'files_maintenance', 'DB_PASSWORD' => $roles['files_maintenance'],
                 'DB_DATABASE' => $name, 'DB_SCHEMA' => 'files', 'DB_CONNECTION' => 'pgsql',
                 'TEST_RUN_ID' => $run, 'EDUFY_DB_DISPOSABLE' => '1'],
         );
-        self::assertCount(31, $this->vaulterTables());
-        $rollback([])->mustRun();
+        self::assertCount(75, $this->vaulterTables());
+        // Undo status hash, retiring scopes, hold deadline, satellites and Drive before CAS.
+        $rollback([], 5)->mustRun();
         self::assertEqualsCanonicalizing(
             ['v_outbox', 'v_outbox_consumers', 'v_outbox_deliveries', 'v_idempotency_keys', 'v_blobs', 'v_blob_references'],
             $this->vaulterTables(),
@@ -146,12 +175,14 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
         }
         $rollback([])->mustRun();
         self::assertSame([], $this->vaulterTables());
-        $this->admin->prepare("INSERT INTO identity.users (id,name,email,password,created_at,updated_at) VALUES (?, 'CAS', 'cas@example.test', 'fixture',now(),now())")
+        $this->admin->prepare("INSERT INTO identity.users (id,name,email,password,created_at,updated_at) VALUES (?, 'CAS', 'cas@example.test', 'fixture',now(),now()) ON CONFLICT (id) DO NOTHING")
             ->execute([FixedActor::ACCOUNT]);
-        $this->admin->prepare("INSERT INTO files.att_files (id,school_id,uploaded_by,disk,storage_key,original_name,mime,size_bytes,kind,visibility,sha256,owner_service,attachable_type,attachable_id)
+        // K1 checks the session login, including for historical attachment rows.
+        $runtime = new PDO("pgsql:host={$config['host']};port={$config['port']};dbname={$name}", 'files_runtime', $roles['files_runtime']);
+        $runtime->prepare("INSERT INTO files.att_files (id,school_id,uploaded_by,disk,storage_key,original_name,mime,size_bytes,kind,visibility,sha256,owner_service,attachable_type,attachable_id)
             VALUES (?,?,?,'files','historical/file','old','text/plain',3,'document','private',?,'school','document',?)")
             ->execute([self::HISTORICAL, self::SCHOOL, FixedActor::ACCOUNT, hash('sha256', 'old'), (string) Str::uuid7()]);
-        $this->admin->prepare("INSERT INTO files.att_download_receipts
+        $runtime->prepare("INSERT INTO files.att_download_receipts
             (id,file_version_id,caller_service,owner_service,actor_account_id,version_number,sha256,object_type,object_id,scope_type,scope_id,purpose,expires_at)
             SELECT ?,id,'school','school',uploaded_by,version_number,sha256,attachable_type,attachable_id,'school',school_id::text,'downloads.authorize',now()+interval '15 minutes'
             FROM files.att_files WHERE id=?")->execute([self::HISTORICAL_RECEIPT, self::HISTORICAL]);
@@ -180,7 +211,7 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
         self::assertSame('uuid', $options->ids->hostKeys);
         self::assertSame('tenant', app(MediaOptions::class)->dedupScope->value);
         self::assertSame('files', app(MediaOptions::class)->disk());
-        self::assertCount(31, $this->vaulterTables());
+        self::assertCount(75, $this->vaulterTables());
         self::assertSame(['uuid','uuid'], $this->admin->query("SELECT data_type FROM information_schema.columns
             WHERE table_schema='files' AND table_name='v_blobs' AND column_name IN ('id','tenant_id')")->fetchAll(PDO::FETCH_COLUMN));
         $this->expectException(ScopeRequired::class);
@@ -192,20 +223,16 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
         $profile = new ProfileRef('laravel-scoped', 1);
         $purpose = new Purpose('files:upload');
         $resolver = app(EdufyVaulterTenantResolver::class);
-        $this->app->instance('edufy.queue.handlers', ['files:accept' => [
-            'producer' => 'files:test', 'purposes' => [$purpose->id], 'extensions' => [EdufyHierarchyExtensionDecoder::TYPE.'/1'],
-            'admit' => fn (array $data) => self::assertSame($data['tenant'], $resolver->current()),
-            'handle' => function (array $data) use ($resolver): void {
-                self::assertSame($data['tenant'], $resolver->current());
-                app(AcceptBytes::class)->execute($data['upload'], 'same', 'school');
-            },
-        ]]);
         $firstBlob = null;
         foreach ([['school', self::SCHOOL], ['school', self::SCHOOL], ['school', (string) Str::uuid7()],
             ['ministry', (string) Str::uuid7()], ['platform', null]] as $index => [$type, $id]) {
             $intent = $this->intent('same', $type, $id);
             $uuid = $id ?? config('files.vaulter.edufy_platform_tenant_uuid');
-            $extensions = $type === 'ministry' ? [new ExtensionRef(EdufyHierarchyExtensionDecoder::TYPE, 1, true, ['ministryId' => $id, 'networkId' => $id])] : [];
+            $extensions = $type === 'ministry' ? [new ExtensionRef(EdufyHierarchyExtensionDecoder::TYPE, 1, true, [
+                'ministryId' => $id, 'networkId' => $id, 'schoolId' => self::SCHOOL, 'regionId' => $id,
+                'portalId' => 'edu', 'ownershipKind' => 'public_regional',
+                'billingMode' => 'ministry_delegated', 'serviceContext' => 'school_lesson',
+            ])] : [];
             $selection = $id === null ? Selection::central($profile) : Selection::tenant(new IsolationIdentity($type, $id), $profile, $extensions);
             $this->app->instance(TenantHttpKernelBoundary::REQUEST_SELECTION_RESOLVER, fn () => $selection);
             $path = '/test/files-custody/'.$intent->id;
@@ -323,6 +350,7 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
         config(['app.previous_keys' => [config('app.key')], 'app.key' => 'base64:'.base64_encode(random_bytes(32))]);
         self::assertNotSame($envelope['key_id'], $keys->wrap($dek)['key_id']);
         self::assertSame($dek, $keys->unwrap($envelope['key_id'], $envelope['wrapped_dek']));
+        $this->app->forgetInstance(DeterministicTestScanner::class);
         $this->app->instance('env', 'production');
         $this->expectException(CapabilityUnavailable::class);
         $this->expectExceptionMessage('production_fake_forbidden');

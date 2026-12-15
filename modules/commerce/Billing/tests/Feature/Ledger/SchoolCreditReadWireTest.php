@@ -15,7 +15,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
-uses(ServiceTestCase::class, RefreshDatabase::class);
+trait RegistersStorefrontProvider
+{
+    public function createApplication(): \Illuminate\Foundation\Application
+    {
+        // The storefront assertions require Marketplace before the plugin registry freezes.
+        \Illuminate\Foundation\Bootstrap\RegisterProviders::merge([\Marketplace\MarketplaceServiceProvider::class]);
+
+        return parent::createApplication();
+    }
+}
+
+uses(ServiceTestCase::class, RegistersStorefrontProvider::class, RefreshDatabase::class);
 
 const SCHOOL_CREDIT_READ_BEARER = 'commerce-school-credit-read-secret-01';
 

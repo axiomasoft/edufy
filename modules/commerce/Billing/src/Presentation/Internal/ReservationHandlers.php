@@ -11,6 +11,7 @@ use Billing\Infrastructure\ControLLM\ProviderReceiptProofVerifier;
 use Billing\Infrastructure\Tariffler\CommerceWireReserveHandler;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\PreparedTarifflerReservePort;
+use Billing\Infrastructure\Tariffler\Quotas\SchoolInternalSublimitService;
 use DateTimeImmutable;
 use DomainException;
 use Edufy\Wire\Server\AtomicIdempotencyRegistry;
@@ -33,6 +34,7 @@ use Tariffler\Quotas\Data\SourcePosition;
 use Tariffler\Quotas\Data\UsageFact;
 use Tariffler\Quotas\Funding\ConfigureFunding;
 use Tariffler\Quotas\Funding\GrantLedger;
+use Tariffler\Quotas\Funding\MinorUnits;
 use Tariffler\Quotas\Usage\CorrectUsage;
 use Tariffler\Quotas\Usage\DispatchReservation;
 use Tariffler\Quotas\Usage\ReserveUsage;
@@ -175,9 +177,9 @@ final readonly class ReservationHandlers
                     $topup = bcadd($topup, $available, 0);
                 }
             }
-            $sublimit = $funding->readSublimitsAt($db, $space, $decision, $meter, $now, $query->coveragePath, $binding)['min_remaining'];
-            if ($sublimit !== null && ($limit === null || bccomp($sublimit, $limit, 0) < 0)) {
-                $limit = $sublimit;
+            $sublimit = app(SchoolInternalSublimitService::class)->remainingAt($db, $query, $decision, $meter, $now, $binding);
+            if ($sublimit !== null) {
+                $limit = $limit === null ? $sublimit : MinorUnits::min($limit, $sublimit);
             }
         }
         $mode = $decision->attributes['overage_ux_mode'];
@@ -193,10 +195,10 @@ final readonly class ReservationHandlers
             }
         }
         if ($limit !== null) {
-            $included = \Tariffler\Quotas\Funding\MinorUnits::min($included, $limit);
+            $included = MinorUnits::min($included, $limit);
             $remaining = bcsub($limit, $included, 0);
-            $topup = \Tariffler\Quotas\Funding\MinorUnits::min($topup, $remaining);
-            $overage = \Tariffler\Quotas\Funding\MinorUnits::min($overage, bcsub($remaining, $topup, 0));
+            $topup = MinorUnits::min($topup, $remaining);
+            $overage = MinorUnits::min($overage, bcsub($remaining, $topup, 0));
         }
         return ['max_allowed_credits_minor' => bcadd(bcadd($included, $topup, 0), $overage, 0),
             'remaining_included_minor' => $included, 'remaining_topup_minor' => $topup, 'remaining_overage_minor' => $overage,

@@ -79,9 +79,9 @@ SQL);
             $this->assertFalse(Storage::disk('testing')->exists($open->storage_key));
             $this->assertNull($held->refresh()->expires_at);
             $this->assertNotNull($open->refresh()->bytes_purged_at);
-            $provider = \Mockery::mock(Factory::class);
-            $provider->shouldNotReceive('disk');
-            $again = (new SubjectFileTombstone(lock: app(FileRetentionLock::class), storage: $provider))->erase(subjectUserId: $actor);
+            $provider = \Mockery::mock(FileBytes::class);
+            $provider->shouldNotReceive('delete');
+            $again = app()->makeWith(SubjectFileTombstone::class, ['bytes' => $provider])->erase(subjectUserId: $actor);
             $this->assertSame(1, $again->counts['tombstoned']);
         });
     }
@@ -104,6 +104,7 @@ SQL);
         $actor = (string) Str::uuid7();
         app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor, $reason, $holdDays): void {
             $file = $this->fileWithPersistedHold($school, $actor, $reason, $holdDays);
+            /** @var Factory&\Mockery\MockInterface $provider */
             $provider = \Mockery::mock(Factory::class);
             $provider->shouldNotReceive('disk');
             $at = CarbonImmutable::now('UTC');
@@ -131,11 +132,11 @@ SQL);
         $actor = (string) Str::uuid7();
         app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor, $reason, $holdDays): void {
             $file = $this->fileWithPersistedHold($school, $actor, $reason, $holdDays);
-            $provider = \Mockery::mock(Factory::class);
-            $provider->shouldNotReceive('disk');
+            $provider = \Mockery::mock(FileBytes::class);
+            $provider->shouldNotReceive('delete');
 
             try {
-                (new SubjectFileTombstone(lock: app(FileRetentionLock::class), storage: $provider))->erase(subjectUserId: $actor);
+                app()->makeWith(SubjectFileTombstone::class, ['bytes' => $provider])->erase(subjectUserId: $actor);
                 $this->fail('An unknown retention policy must not authorize subject erasure.');
             } catch (LogicException $error) {
                 $this->assertSame('Unknown attachment retention hold; owner policy verification required.', $error->getMessage());

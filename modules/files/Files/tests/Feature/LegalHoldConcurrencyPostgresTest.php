@@ -11,7 +11,12 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\Process\Process;
-use Vaulter\Drive\Exceptions\Security\NodeDeletionBlockedException;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\IsolationIdentity;
+use Tenant\Data\Context\ProfileRef;
+use Tenant\Data\Context\Purpose;
+use Tenant\Data\Context\Selection;
+use Vaulter\Drive\Exceptions\Nodes\NodeDeletionBlockedException;
 
 require_once __DIR__.'/VaulterDriveProfilesAndLegalHoldTest.php';
 
@@ -67,10 +72,14 @@ final class LegalHoldConcurrencyPostgresTest extends VaulterDrivePostgresCase
         $operation = (string) Str::uuid7();
         $worker = null;
         try {
-            $this->within(function () use ($fixture, $deletion, $kind, $operation, &$worker): void {
-                self::deleteTarget($fixture, $deletion);
-                $worker = $this->startContender($fixture, 'hold', $kind, $operation);
-                $this->assertWaitingForCurrentConnection($worker);
+            // The after-commit dispatch acquires a tenant-scoped unique job lock.
+            $selection = Selection::tenant(new IsolationIdentity('school', self::SCHOOL), new ProfileRef('laravel-scoped', 1));
+            app(TenantRuntime::class)->run($selection, new Purpose('files:test'), function () use ($fixture, $deletion, $kind, $operation, &$worker): void {
+                $this->within(function () use ($fixture, $deletion, $kind, $operation, &$worker): void {
+                    self::deleteTarget($fixture, $deletion);
+                    $worker = $this->startContender($fixture, 'hold', $kind, $operation);
+                    $this->assertWaitingForCurrentConnection($worker);
+                });
             });
             self::assertSame($deletion === 'delete_drive' ? 409 : 404, $this->workerStatus($worker));
             $this->within(fn () => self::assertFalse(DB::table('att_legal_holds')->where('operation_id', $operation)->exists()));
@@ -104,7 +113,7 @@ final class LegalHoldConcurrencyPostgresTest extends VaulterDrivePostgresCase
 
         try {
             $this->within(function () use ($fixture, $action, $kind, $operation): void {
-                DB::statement("SET LOCAL statement_timeout = '12 seconds'");
+                DB::statement("SET LOCAL statement_timeout = '12s'");
                 printf("backend=%d\n", DB::scalar('SELECT pg_backend_pid()'));
                 fflush(STDOUT);
                 if ($action === 'hold') {

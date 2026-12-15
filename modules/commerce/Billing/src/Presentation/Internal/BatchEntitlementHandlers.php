@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Billing\Presentation\Internal;
 
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
+use Billing\Infrastructure\Tariffler\Quotas\SchoolInternalSublimitService;
 use DateTimeImmutable;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
@@ -158,7 +159,7 @@ final readonly class BatchEntitlementHandlers
                     $topup = bcadd($topup, $remaining, 0);
                 }
             }
-            $sublimit = $this->funding->readSublimitsAt($db, $space, $decision, $meter, $at, $query->coveragePath, $binding)['min_remaining'];
+            $sublimit = app(SchoolInternalSublimitService::class)->remainingAt($db, $query, $decision, $meter, $at, $binding);
             $limit = $decision->limitMinor;
             if ($sublimit !== null) {
                 $limit = $limit === null ? $sublimit : MinorUnits::min($limit, $sublimit);
