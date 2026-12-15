@@ -78,7 +78,7 @@ final class TutorLabRunCommand extends Command
 
         return in_array($configured, $safe, true)
             && in_array(Env::get('APP_ENV', $configured), $safe, true)
-            && in_array($app->environment(), [...$safe, ...TutorLabRunManifest::ENVIRONMENTS], true);
+            && in_array($app->environment(), [...$safe, ...TutorLabRunManifest::FREE_ENVIRONMENTS], true);
     }
 
     public function handle(): int
@@ -91,8 +91,8 @@ final class TutorLabRunCommand extends Command
         $scenario = $this->option('scenario');
         $level = $this->option('env') ?? 'L0';
         $seed = filter_var($this->option('seed'), FILTER_VALIDATE_INT);
-        if (! in_array($scenario, TutorLabRunManifest::SCENARIOS, true)
-            || ! in_array($level, TutorLabRunManifest::ENVIRONMENTS, true) || $seed === false) {
+        if (! in_array($scenario, TutorLabRunManifest::FREE_SCENARIOS, true)
+            || ! in_array($level, TutorLabRunManifest::FREE_ENVIRONMENTS, true) || $seed === false) {
             $this->error('TUTOR_LAB_INVALID_RUN');
 
             return self::INVALID;

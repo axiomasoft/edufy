@@ -183,6 +183,11 @@ final readonly class StudentWorkspaceHandlers
             throw new WireException(ErrorCode::Unavailable);
         } catch (InvalidArgumentException) {
             throw new WireException(ErrorCode::Invalid);
+        } catch (LogicException $error) {
+            if ($method !== 'utterance' || $error->getMessage() !== 'PAID_VOICE_DISABLED_V1') {
+                throw $error;
+            }
+            throw new WireException(ErrorCode::Forbidden, [['reason' => 'PAID_VOICE_DISABLED_V1']]);
         }
     }
 

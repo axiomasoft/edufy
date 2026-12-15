@@ -1,6 +1,30 @@
 {
   "tests": [
     {
+      "class": "FullS01ToS18QualificationTest",
+      "owners": [
+        "ai",
+        "identity",
+        "school",
+        "platform",
+        "content",
+        "community",
+        "commerce",
+        "files",
+        "notifications"
+      ],
+      "runtime_apps": [
+        "identity",
+        "school",
+        "platform",
+        "content",
+        "community",
+        "commerce",
+        "files",
+        "notifications"
+      ]
+    },
+    {
       "class": "KbPassageHostTest",
       "owners": [
         "identity",

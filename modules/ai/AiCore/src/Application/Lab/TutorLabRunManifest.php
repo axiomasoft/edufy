@@ -9,9 +9,14 @@ use JsonSerializable;
 
 final readonly class TutorLabRunManifest implements JsonSerializable
 {
-    public const SCENARIOS = ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S10', 'S11', 'S17'];
+    public const FREE_SCENARIOS = ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S10', 'S11', 'S17'];
 
-    public const ENVIRONMENTS = ['L0', 'L1', 'L2'];
+    public const FREE_ENVIRONMENTS = ['L0', 'L1', 'L2'];
+
+    public const SCENARIOS = ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09',
+        'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18'];
+
+    public const ENVIRONMENTS = [...self::FREE_ENVIRONMENTS, 'L3', 'L4', 'L5', 'L6'];
 
     /** @var array<string, 'real'|'stub'|'unavailable'> */
     public array $adapterBindings;

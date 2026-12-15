@@ -418,7 +418,10 @@ final class MessengerServiceProvider extends ServiceProvider
         $this->app->bind(HeldMessageReports::class, fn (): HeldMessageReports => new HttpHeldMessageReports($this->moderationClient(), $this->moderationContext()));
         $this->app->bindIf(Contracts\ChatomDriverQualificationPort::class, Infrastructure\Unavailable\Domain\UnavailableChatomDriverQualification::class);
         $this->app->bindIf(Contracts\AssistantTranscriptBridgePort::class, Infrastructure\Unavailable\Domain\UnavailableAssistantTranscriptBridge::class);
-        $this->app->bindIf(Contracts\TextJourneyTranscriptPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneyTranscript::class);
+        $this->app->bindIf(Contracts\TextJourneyTranscriptPort::class,
+            config('messenger.chatom.enabled') === true && env('MESSENGER_TEXT_JOURNEY_ENABLED', false) === true
+                ? Infrastructure\Chatom\DatabaseTextJourneyTranscript::class
+                : Infrastructure\Unavailable\Domain\UnavailableTextJourneyTranscript::class);
         $this->app->bindIf(Contracts\TextJourneySafetyMatrixPort::class, Infrastructure\Unavailable\Domain\UnavailableTextJourneySafetyMatrix::class);
         $this->app->scoped(Application\ChatTranscript\QualifyChatomDriver::class, Application\ChatTranscript\QualifyChatomDriver::class);
         $this->app->scoped(Application\ChatTranscript\DeliverAssistantTranscriptReply::class, Application\ChatTranscript\DeliverAssistantTranscriptReply::class);
