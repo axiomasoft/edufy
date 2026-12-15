@@ -31,9 +31,13 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\ServiceTestCase;
-use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\IsolationIdentity;
+use Tenant\Data\Context\Purpose;
+use Tenant\Data\Context\Selection;
 
 require_once __DIR__.'/../Support/KbOwnerFixture.php';
 
@@ -51,8 +55,6 @@ final class KbProductionClosureTest extends ServiceTestCase
     {
         parent::setUp();
         $this->connectKbOwner();
-        // Both cases exercise platform publication without a school tenant.
-        config(['cache.default' => 'central']);
         $this->prescreen = new KbPrescreenFixture;
         $this->app->instance(PublicationPrescreen::class, $this->prescreen);
     }
@@ -73,7 +75,7 @@ final class KbProductionClosureTest extends ServiceTestCase
             $snapshot = $entry->toArray();
             $payload = ['moderated_by' => self::ACTOR, 'moderated_at' => now()->toIso8601String()];
             $generation = app(KbCacheKey::class)->topic($entry->topic_id).':generation';
-            app(Repository::class)->put($generation, 'unchanged');
+            Cache::store('central')->put($generation, 'unchanged');
             $attempts = [
                 fn () => app(KbPrescreenAdapter::class)->screen($entry->id, $snapshot),
                 fn () => app(KbResolver::class)->resolve($entry->topic_id, $context),
@@ -103,7 +105,7 @@ final class KbProductionClosureTest extends ServiceTestCase
             self::assertSame(0, KbPublicationBasis::query()->count());
             self::assertSame(0, KbAuditReadFixture::query()->count());
             self::assertSame(0, DB::table('carrier_outbox')->count());
-            self::assertSame('unchanged', app(Repository::class)->get($generation));
+            self::assertSame('unchanged', Cache::store('central')->get($generation));
         });
     }
 
@@ -131,12 +133,20 @@ final class KbProductionClosureTest extends ServiceTestCase
             $audit = KbAuditReadFixture::query()->count();
             $outbox = DB::table('carrier_outbox')->count();
             $generation = app(KbCacheKey::class)->topic($entry->topic_id).':generation';
-            $cachedGeneration = app(Repository::class)->get($generation);
+            $cachedGeneration = Cache::store('central')->get($generation);
             self::assertIsString($cachedGeneration);
             $cacheKey = app(KbCacheKey::class)->resolve(app(KbCacheKey::class)->topic($entry->topic_id), [], 7, $cachedGeneration);
-            self::assertSame($entry->id, app(Repository::class)->get($cacheKey)['entries'][0]['entry_id']);
+            self::assertNull(Cache::store('central')->get($cacheKey));
 
-            $this->restoreKbProductionCapabilities();
+            $school = Selection::single(new IsolationIdentity('school', '01920000-0000-7000-8000-0000000000a1'));
+            app(TenantRuntime::class)->run($school, new Purpose('test:kb'), function () use ($resolver, $entry, $context, $cacheKey): void {
+                self::assertSame($entry->id, $resolver->resolve($entry->topic_id, $context)->entries[0]->entryId);
+                self::assertSame($entry->id, Cache::store('tenant')->get($cacheKey)['entries'][0]['entry_id']);
+                self::assertNull(Cache::store('central')->get($cacheKey));
+                $this->restoreKbProductionCapabilities();
+                $this->closed('content.infrastructure.knowledge.cachedkbresolver.resolve', fn () => $resolver->resolve($entry->topic_id, $context));
+            });
+
             self::assertSame($production, ServiceCatalog::read('capabilities.json'));
             $this->closed('content.application.knowledge.publication.publishentry.execute', fn () => app(PublishEntry::class)->execute($entry->id, self::ACTOR, $payload));
             $this->closed('content.infrastructure.knowledge.cachedkbresolver.resolve', fn () => $resolver->resolve($entry->topic_id, $context));
@@ -145,7 +155,7 @@ final class KbProductionClosureTest extends ServiceTestCase
             self::assertSame($audit, KbAuditReadFixture::query()->count());
             self::assertSame($outbox, DB::table('carrier_outbox')->count());
             self::assertSame($basis->id, $entry->fresh()->published_basis_id);
-            self::assertSame($cachedGeneration, app(Repository::class)->get($generation));
+            self::assertSame($cachedGeneration, Cache::store('central')->get($generation));
         });
     }
 

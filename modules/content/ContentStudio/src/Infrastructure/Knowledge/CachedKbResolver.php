@@ -10,7 +10,9 @@ use ContentStudio\Contracts\KbResolution;
 use ContentStudio\Contracts\KbResolvedEntry;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Throwable;
@@ -34,21 +36,24 @@ final readonly class CachedKbResolver implements KbResolverPort
         $cacheKey = null;
         $cached = null;
 
-        try {
-            $generation = OwnerAdmission::resolve($this->cache, Repository::class)->get($topicKey.':generation', '0');
-            if (! is_string($generation)) {
-                throw new LogicException('Invalid KB cache generation.');
-            }
+        // Platform reads bypass the tenant store. Only the opaque generation is shared.
+        if ($this->cache instanceof Repository || ! app(TenantContext::class)->isPlatform()) {
+            try {
+                $generation = Cache::store('central')->get($topicKey.':generation', '0');
+                if (! is_string($generation)) {
+                    throw new LogicException('Invalid KB cache generation.');
+                }
 
-            $cacheKey = OwnerAdmission::resolve($this->keys, KbCacheKey::class)->resolve(
-                topicKey: $topicKey,
-                scopeIds: $context->scopeIds,
-                studentAge: $context->studentAge,
-                generation: $generation,
-            );
-            $cached = OwnerAdmission::resolve($this->cache, Repository::class)->get($cacheKey);
-        } catch (Throwable) {
-            $cacheKey = null;
+                $cacheKey = OwnerAdmission::resolve($this->keys, KbCacheKey::class)->resolve(
+                    topicKey: $topicKey,
+                    scopeIds: $context->scopeIds,
+                    studentAge: $context->studentAge,
+                    generation: $generation,
+                );
+                $cached = ($this->cache ?: Cache::store('tenant'))->get($cacheKey);
+            } catch (Throwable) {
+                $cacheKey = null;
+            }
         }
 
         $hydrated = null;
@@ -79,7 +84,7 @@ final readonly class CachedKbResolver implements KbResolverPort
         // A temporarily denied source can become eligible again without a new entry publication.
         if ($cacheKey !== null && $resolution->entries !== []) {
             try {
-                OwnerAdmission::resolve($this->cache, Repository::class)->put(key: $cacheKey, value: $this->dehydrate($resolution, $authority), ttl: KbCacheKey::TTL);
+                ($this->cache ?: Cache::store('tenant'))->put(key: $cacheKey, value: $this->dehydrate($resolution, $authority), ttl: KbCacheKey::TTL);
             } catch (Throwable) {
                 // Cache outage: resolver remains authoritative.
             }

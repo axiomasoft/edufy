@@ -8,6 +8,7 @@ use ContentStudio\Application\Ports\Knowledge\KbCacheInvalidatorPort;
 use ContentStudio\Application\Ports\Knowledge\KbWithdrawalCache;
 use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
@@ -44,7 +45,7 @@ final readonly class KbCacheInvalidator implements KbCacheInvalidatorPort, KbWit
     private function bumpGeneration(string $topicKey): void
     {
         try {
-            $cache = $this->cache ?? app(Repository::class);
+            $cache = $this->cache ?? Cache::store('central');
             $cache->put(key: $topicKey.':generation', value: (string) Str::uuid7(), ttl: KbCacheKey::TTL * 2);
         } catch (Throwable) {
             // Cache outage: TTL preserves eventual consistency.

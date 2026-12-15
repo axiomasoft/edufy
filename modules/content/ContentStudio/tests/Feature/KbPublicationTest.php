@@ -8,6 +8,8 @@ use ContentStudio\Application\Knowledge\Publication\KbPublicationBinding;
 use ContentStudio\Application\Knowledge\Publication\PublishEntry;
 use ContentStudio\Application\Knowledge\Publication\SubmitEntry;
 use ContentStudio\Application\Ports\Moderation\PublicationPrescreen;
+use ContentStudio\Contracts\KbContext;
+use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
@@ -27,8 +29,8 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Runtime\StateMachine\NamedStateMachine;
 use Edufy\Testing\ServiceTestCase;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -36,6 +38,10 @@ use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\IsolationIdentity;
+use Tenant\Data\Context\Purpose;
+use Tenant\Data\Context\Selection;
 
 require_once __DIR__.'/../Support/KbOwnerFixture.php';
 
@@ -68,7 +74,6 @@ final class KbPublicationTest extends ServiceTestCase
 
     public function test_current_exact_basis_is_published_and_locally_lookupable_without_confusing_display_version(): void
     {
-        config(['cache.default' => 'central']);
         $this->scope(function (): void {
             self::assertSame('content_runtime', DB::selectOne('SELECT session_user AS login')->login);
             $topic = KbTopic::factory()->create();
@@ -86,11 +91,46 @@ final class KbPublicationTest extends ServiceTestCase
             self::assertSame($basis->id, app(KbPublicationBinding::class)->accepted('content', $basis->verdict_id, 1, null)?->id);
             self::assertNull(app(KbPublicationBinding::class)->accepted('school', $basis->verdict_id, 1, null));
             self::assertNull(app(KbPublicationBinding::class)->accepted('content', $basis->verdict_id, 2, null));
-            self::assertNotNull(app(Repository::class)->get(app(KbCacheKey::class)->topic($topic->id).':generation'));
+            self::assertNotNull(Cache::store('central')->get(app(KbCacheKey::class)->topic($topic->id).':generation'));
             self::assertSame(self::MODERATOR, $second->fresh()->moderated_by);
             self::assertNotNull($second->fresh()->moderated_at);
             self::assertSame(2, DB::table('carrier_outbox')->whereRaw("payload->>'action' = ?", ['kb_entry.publish'])->count());
             self::assertSame(2, KbAuditReadFixture::query()->where('action', 'kb_entry.publish')->count());
+        });
+    }
+
+    public function test_platform_addition_invalidates_a_warm_school_resolution(): void
+    {
+        $first = $this->scope(function (): KbEntry {
+            $entry = $this->draft();
+            $this->publish($entry);
+
+            return $entry;
+        });
+        $school = new IsolationIdentity('school', (string) Str::uuid7());
+        app(TenantRuntime::class)->run(Selection::single($school), new Purpose('test:kb'), function () use ($first, $school): void {
+            self::assertSame('tenant', config('cache.default'));
+            $context = new KbContext(scopeIds: ['school' => $school->id], studentAge: 7);
+            $resolver = app(KbResolverPort::class);
+            $keys = app(KbCacheKey::class);
+            $topic = $keys->topic($first->topic_id);
+            $generation = Cache::store('central')->get($topic.':generation');
+            self::assertIsString($generation);
+            self::assertCount(1, $resolver->resolve($first->topic_id, $context)->entries);
+            $key = $keys->resolve($topic, $context->scopeIds, 7, $generation);
+            self::assertSame($first->id, Cache::store('tenant')->get($key)['entries'][0]['entry_id']);
+
+            $added = $this->scope(function () use ($first): KbEntry {
+                $entry = $this->draft(['topic_id' => $first->topic_id, 'age_min' => 6, 'age_max' => 8]);
+                $this->publish($entry);
+
+                return $entry;
+            });
+            $nextGeneration = Cache::store('central')->get($topic.':generation');
+            self::assertTrue(Str::isUuid($nextGeneration, 7));
+            self::assertNotSame($generation, $nextGeneration);
+            self::assertSame($first->id, Cache::store('tenant')->get($key)['entries'][0]['entry_id']);
+            self::assertEqualsCanonicalizing([$first->id, $added->id], array_column($resolver->resolve($first->topic_id, $context)->entries, 'entryId'));
         });
     }
 

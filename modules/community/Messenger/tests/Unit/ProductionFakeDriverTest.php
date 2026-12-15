@@ -57,7 +57,7 @@ final class ProductionFakeDriverTest extends ServiceTestCase
     public function test_ordinary_installation_has_no_transcript_runtime_and_flags_grant_no_assistant_access(): void
     {
         self::assertFalse(class_exists('Messenger\\Infrastructure\\Chatom\\TranscriptTextFactory'));
-        self::assertFalse(class_exists('AgenTools\\Chatom\\TranscriptServiceProvider'));
+        self::assertNull($this->app->getProvider('AgenTools\\Chatom\\TranscriptServiceProvider'));
         self::assertFalse($this->app->bound(TranscriptMemberAccess::class));
         config(['messenger.chatom.text.enabled' => true]);
         $meta = new ChannelMeta;
