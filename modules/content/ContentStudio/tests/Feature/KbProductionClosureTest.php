@@ -51,6 +51,8 @@ final class KbProductionClosureTest extends ServiceTestCase
     {
         parent::setUp();
         $this->connectKbOwner();
+        // Both cases exercise platform publication without a school tenant.
+        config(['cache.default' => 'central']);
         $this->prescreen = new KbPrescreenFixture;
         $this->app->instance(PublicationPrescreen::class, $this->prescreen);
     }

@@ -15,7 +15,7 @@ use Throwable;
 final readonly class KbCacheInvalidator implements KbCacheInvalidatorPort, KbWithdrawalCache
 {
     public function __construct(
-        private Repository $cache,
+        private ?Repository $cache,
         private KbCacheKey $keys,
     ) {}
 
@@ -44,7 +44,8 @@ final readonly class KbCacheInvalidator implements KbCacheInvalidatorPort, KbWit
     private function bumpGeneration(string $topicKey): void
     {
         try {
-            $this->cache->put(key: $topicKey.':generation', value: (string) Str::uuid7(), ttl: KbCacheKey::TTL * 2);
+            $cache = $this->cache ?? app(Repository::class);
+            $cache->put(key: $topicKey.':generation', value: (string) Str::uuid7(), ttl: KbCacheKey::TTL * 2);
         } catch (Throwable) {
             // Cache outage: TTL preserves eventual consistency.
         }

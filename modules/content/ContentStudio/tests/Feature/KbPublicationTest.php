@@ -68,6 +68,7 @@ final class KbPublicationTest extends ServiceTestCase
 
     public function test_current_exact_basis_is_published_and_locally_lookupable_without_confusing_display_version(): void
     {
+        config(['cache.default' => 'central']);
         $this->scope(function (): void {
             self::assertSame('content_runtime', DB::selectOne('SELECT session_user AS login')->login);
             $topic = KbTopic::factory()->create();
@@ -250,6 +251,7 @@ final class KbPublicationTest extends ServiceTestCase
             $this->submit($entry);
             $this->prescreen->results[$original] = [...$this->prescreen->results[$original], 'verdict' => 'allowed', 'complete' => true, 'revision' => 2];
             $real = app(StateMachinePort::class);
+            /** @var AuditPort&Mockery\MockInterface $audit */
             $audit = Mockery::mock(AuditPort::class);
             $audit->shouldReceive('write')->andThrow(new RuntimeException('confirmation commit rollback fixture'));
             $this->app->instance(StateMachinePort::class, new NamedStateMachine(app(StateMachineRegistry::class), app(TenantContext::class), $audit));
@@ -345,6 +347,7 @@ final class KbPublicationTest extends ServiceTestCase
             $this->publish($first);
             $second = $this->draft(['topic_id' => $first->topic_id]);
             $this->submit($second);
+            /** @var AuditPort&Mockery\MockInterface $audit */
             $audit = Mockery::mock(AuditPort::class);
             $audit->shouldReceive('write')->andThrow(new RuntimeException('audit rollback fixture'));
             $real = app(StateMachinePort::class);
@@ -405,6 +408,7 @@ final class KbPublicationTest extends ServiceTestCase
     {
         $this->scope(function (): void {
             $entry = $this->draft();
+            /** @var AuditPort&Mockery\MockInterface $audit */
             $audit = Mockery::mock(AuditPort::class);
             $audit->shouldReceive('write')->andThrow(new RuntimeException('submit audit rollback fixture'));
             $real = app(StateMachinePort::class);

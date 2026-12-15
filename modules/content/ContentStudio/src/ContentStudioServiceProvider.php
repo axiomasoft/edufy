@@ -139,8 +139,8 @@ use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Arr;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
 
@@ -154,7 +154,11 @@ final class ContentStudioServiceProvider extends ServiceProvider
         $this->registerUnavailableAdapters();
         $this->app->register(ContentTranscriptServiceProvider::class);
         $this->app->singleton(KbCacheKey::class);
-        $this->app->singleton(KbCacheInvalidator::class);
+        // The guarded store belongs to the active tenant generation, never to the singleton.
+        $this->app->singleton(KbCacheInvalidator::class, fn (Application $app) => new KbCacheInvalidator(
+            cache: null,
+            keys: $app->make(KbCacheKey::class),
+        ));
         $this->app->bind(abstract: KbCacheInvalidatorPort::class, concrete: KbCacheInvalidator::class);
         $this->app->bind(KbWithdrawalCache::class, fn (Application $app): KbWithdrawalCache => $app->make(KbCacheInvalidator::class));
         $this->app->singleton(KbCandidateQuery::class);
@@ -163,7 +167,6 @@ final class ContentStudioServiceProvider extends ServiceProvider
             abstract: KbResolverPort::class,
             concrete: fn (Application $app): CachedKbResolver => new CachedKbResolver(
                 inner: $app->make(KbResolver::class),
-                cache: $app->make(Repository::class),
                 keys: $app->make(KbCacheKey::class),
             ),
         );
@@ -320,9 +323,9 @@ final class ContentStudioServiceProvider extends ServiceProvider
         }
         $tenant = $this->app->make(TenantContext::class);
         $key = $tenant->key();
-        $purpose = $context->scope['purpose'] ?? null;
-        if ($key->type !== 'school' || ($context->scope['type'] ?? null) !== 'school'
-            || ($context->scope['owner'] ?? null) !== 'ai' || ($context->scope['id'] ?? null) !== $key->id
+        $purpose = Arr::get($context->scope, 'purpose');
+        if ($key->type !== 'school' || Arr::get($context->scope, 'type') !== 'school'
+            || Arr::get($context->scope, 'owner') !== 'ai' || Arr::get($context->scope, 'id') !== $key->id
             || ! in_array($purpose, ['runs.request', 'runs.read', 'agents.read'], true)
             || ($purpose !== 'agents.read' && ($context->actorCredential === null || trim($context->actorCredential) === ''))) {
             throw new CapabilityUnavailable('content.ai', 'ai', 'wire:forbidden:not_applied');
@@ -333,7 +336,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
             throw new CapabilityUnavailable('content.ai', 'ai', 'wire:unavailable:not_applied');
         }
 
-        return new HttpAgentRuns($this->app->makeWith(WireClient::class, [
+        return new HttpAgentRuns($this->app->make(WireClient::class, [
             'catalog' => new ContractCatalog($this->wireContractsDir()),
             'endpoint' => new OwnerEndpoint('content', 'ai', $url, $secret, ! $this->app->environment('production')),
         ]), $tenant, $context);
@@ -453,7 +456,7 @@ final class ContentStudioServiceProvider extends ServiceProvider
             throw new CapabilityUnavailable('commerce.reservations.reserve', 'commerce', 'persisted_context_required');
         }
 
-        return new HttpCreditReservations($app->makeWith(WireClient::class, [
+        return new HttpCreditReservations($app->make(WireClient::class, [
             'catalog' => new ContractCatalog($this->wireContractsDir()),
             'endpoint' => new OwnerEndpoint('content', 'commerce', $url, $secret, testing: true),
         ]), $app->make(TenantContext::class), $context);
