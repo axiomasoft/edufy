@@ -435,7 +435,7 @@ it('commits the intent before commerce is asked, with a fresh operation id and p
     $intent = runIntentIn($school->id, fn (): AiRunIntent => app(RecordRunIntent::class)->execute($school->id, 'tutor', 'acct-1', 10_000, consentRef: 'consent:1', dataRef: 'data:1'));
 
     expect($intent->state)->toBe(AiRunIntent::PENDING)
-        ->and($intent->operation_id)->toBeString()->not->toBe('')
+        ->and($intent->operation_id)->toBeUuid()
         ->and($intent->consent_ref)->toBe('consent:1')
         ->and($commerce->calls)->toBe([]);
 });
@@ -798,6 +798,7 @@ it('recovers a crash after confirmed capture without repeating Commerce IO or th
     $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
     runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
         $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        /** @var StateMachinePort&Mockery\MockInterface $badMachines */
         $badMachines = Mockery::mock(StateMachinePort::class);
         $badMachines->shouldReceive('fire')->once()->andThrow(new RuntimeException('crash in local finalization'));
         $badSettlement = new SettleRunExecution($commerce, $badMachines, app(AiTaskRunWriter::class));
@@ -825,6 +826,7 @@ it('recovers confirmed release after a local crash without contacting Commerce o
     $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
     runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
         $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        /** @var StateMachinePort&Mockery\MockInterface $badMachines */
         $badMachines = Mockery::mock(StateMachinePort::class);
         $badMachines->shouldReceive('fire')->once()->andThrow(new RuntimeException('crash before local cancellation'));
         $settle = new SettleRunExecution($commerce, $badMachines, app(AiTaskRunWriter::class));
@@ -1021,6 +1023,7 @@ it('bounds local finalization failures after confirmed capture without sending a
     $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
     runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
         $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        /** @var StateMachinePort&Mockery\MockInterface $machines */
         $machines = Mockery::mock(StateMachinePort::class);
         $machines->shouldReceive('fire')->times(5)->andThrow(new RuntimeException('local projection unavailable'));
         $settle = new SettleRunExecution($commerce, $machines, app(AiTaskRunWriter::class));
@@ -1200,6 +1203,7 @@ it('resumes a committed private provider reply without a second LLM request', fu
     $handle = aiRunAgent(aiRunRequest($school->id, AgentCode::LessonSummary->value, 'lsn_lessons'));
     runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
         $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
+        /** @var LlmPort&Mockery\MockInterface $llm */
         $llm = Mockery::mock(LlmPort::class);
         $llm->shouldReceive('complete')->once()->andReturn(new LlmResult('{"preview":"once"}', 'single-provider', 2, 3, 4));
         app()->instance(LlmPort::class, $llm);
@@ -1391,6 +1395,7 @@ it('refuses a different immutable native operation body without reserving again'
 
 it('replays a free terminal operation without creating a second task or a paid intent', function (): void {
     $commerce = runIntentStart();
+    AiAgent::query()->where('code', AgentCode::LessonSummary->value)->update(['credit_price' => '0.0000']);
     $school = aiLifecycleSchool();
     $request = new AgentRunRequest(agentCode: 'lesson_summary', schoolId: $school->id, input: ['prompt' => 'free durable operation'], estimate: '0', operationId: (string) Str::uuid7());
     runIntentIn($school->id, function () use ($school, $request, $commerce): void {
@@ -1592,6 +1597,7 @@ it('binds admission consent and input and rechecks current data permission befor
                     throw new LogicException('unexpected');
                 }
             }),
+            default => throw new InvalidArgumentException('Unknown consent change.'),
         };
         $llm = Mockery::mock(LlmPort::class);
         $llm->shouldNotReceive('complete');

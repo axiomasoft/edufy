@@ -114,15 +114,15 @@ final readonly class ReconcileRunPayments
 
     private function recoverMetered(string $school, array &$report): void
     {
-        $rows = AiRunExecution::query()->where('school_id', $school)
+        $rows = AiRunExecution::query()->where('ai_run_executions.school_id', $school)
             ->whereIn('state', [AiRunExecution::RUNNING, AiRunExecution::UNCERTAIN, AiRunExecution::READY])
             ->where('started_at', '<', now()->subSeconds(ExecuteRunExecution::STALE_SECONDS))
-            ->whereIn('task_id', AiRunIntent::query()->where('school_id', $school)->whereNotNull('controllm_plan')
+            ->whereIn('task_id', AiRunIntent::query()->where('ai_run_intents.school_id', $school)->whereNotNull('controllm_plan')
                 ->whereIn('state', [AiRunIntent::RESERVED, 'authorized'])->select('task_id'))
             ->orderBy('updated_at')->limit(100)->get();
         foreach ($rows as $execution) {
             try {
-                $intent = AiRunIntent::query()->where('school_id', $school)->where('task_id', $execution->task_id)->firstOrFail();
+                $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school)->where('task_id', $execution->task_id)->firstOrFail();
                 ReserveRunIntent::assertProtocol($intent, 'v2');
                 $local = DB::table('cllm_metering_records')->where('call_id', $intent->id)->value('state');
                 if ($local === 'settled_conservative') {
@@ -147,10 +147,11 @@ final readonly class ReconcileRunPayments
                     $local = 'dispatching';
                 }
                 if ($execution->dispatch_fence === null) {
-                    AiRunExecution::query()->where('school_id', $school)->whereKey($execution->id)->whereNull('dispatch_fence')
+                    AiRunExecution::query()->where('ai_run_executions.school_id', $school)->whereKey($execution->id)->whereNull('dispatch_fence')
                         ->update(['provider_attempt' => $attempt, 'provider_reservation_id' => $id, 'physical_call_id' => $plan['physical_call_id'],
                             'dispatch_fence' => $status['fence'], 'dispatch_state_version' => $status['state_version']]);
-                    $execution->refresh();
+                    $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school)
+                        ->whereKey($execution->id)->firstOrFail();
                 }
                 if ($local === 'dispatching') {
                     $coordinator->markUnknown($intent->id);
@@ -168,13 +169,13 @@ final readonly class ReconcileRunPayments
 
     private function processTrueUps(string $school, array &$report): void
     {
-        $due = AiRunIntent::query()->where('school_id', $school)->where('state', 'captured')
+        $due = AiRunIntent::query()->where('ai_run_intents.school_id', $school)->where('state', 'captured')
             ->where('settlement_basis', 'conservative_timeout')->where('settlement_outcome', 'provisional_timeout')
             ->where('true_up_due_at', '<=', now())->orderBy('true_up_due_at')->limit(100)->get();
         foreach ($due as $intent) {
             try {
                 ReserveRunIntent::assertProtocol($intent, 'v2');
-                $execution = AiRunExecution::query()->where('school_id', $school)->where('task_id', $intent->task_id)
+                $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school)->where('task_id', $intent->task_id)
                     ->whereKey($intent->settlement_operation_id)->where('provider_reservation_id', $intent->reservation_id)->firstOrFail();
                 $delta = json_decode($intent->true_up, true, flags: JSON_THROW_ON_ERROR);
                 $blocked = $execution->state === AiRunExecution::READY && $this->settlement->decideReady($execution) === 'release';
@@ -188,7 +189,7 @@ final readonly class ReconcileRunPayments
                 } else {
                     $this->refundTimeout($intent, $execution, $delta, $blocked);
                 }
-                AiRunIntent::query()->where('school_id', $school)->whereKey($intent->id)->where('intent_version', $intent->intent_version)
+                AiRunIntent::query()->where('ai_run_intents.school_id', $school)->whereKey($intent->id)->where('intent_version', $intent->intent_version)
                     ->where('settlement_basis', 'conservative_timeout')->update(['true_up_due_at' => null, 'reconcile_enabled' => false]);
             } catch (Throwable) {
                 $report['deferred']++;
@@ -225,7 +226,7 @@ final readonly class ReconcileRunPayments
             // Freeze the decision before IO. A lost reply must replay the same correction, even if a receipt arrives.
             $delta['refund_key'] = $key;
             $delta['reason'] = $blocked ? 'policy_rejected' : 'missing_leaf_facts';
-            $claimed = AiRunIntent::query()->where('school_id', $intent->school_id)->whereKey($intent->id)
+            $claimed = AiRunIntent::query()->where('ai_run_intents.school_id', $intent->school_id)->whereKey($intent->id)
                 ->where('intent_version', $intent->intent_version)->where('true_up_due_at', $intent->true_up_due_at)
                 ->where('true_up', $intent->true_up)->update(['true_up' => json_encode($delta, JSON_THROW_ON_ERROR)]);
             $claimed === 1 || throw new LogicException('True-up changed before refund.');
@@ -299,14 +300,14 @@ final readonly class ReconcileRunPayments
                 return null;
             }
             if ($action === null) {
-                $neverStarted = $execution?->state === AiRunExecution::UNCERTAIN && $execution->started_at === null
+                $neverStarted = $execution !== null && $execution->state === AiRunExecution::UNCERTAIN && $execution->started_at === null
                     && $execution->reason === 'task_not_queued_operator_needed';
                 if ($row->task_id === null || ($task?->status->value === 'cancelled'
-                    && (in_array($execution?->state, [AiRunExecution::QUEUED, AiRunExecution::READY], true) || $neverStarted))) {
+                    && (in_array($execution->state, [AiRunExecution::QUEUED, AiRunExecution::READY], true) || $neverStarted))) {
                     $action = 'release';
-                } elseif ($execution?->state === AiRunExecution::READY && $task?->status->value === 'running') {
+                } elseif ($execution->state === AiRunExecution::READY && $task?->status->value === 'running') {
                     $action = $this->settlement->decideReady($execution);
-                } elseif ($execution?->state === AiRunExecution::UNCERTAIN) {
+                } elseif ($execution->state === AiRunExecution::UNCERTAIN) {
                     $scoped()->update(['reason' => 'operator_needed', 'reconcile_enabled' => false, 'reconcile_error' => 'provider_outcome_unknown', 'updated_at' => now()]);
                     $row->reason = 'operator_needed';
 
@@ -327,7 +328,7 @@ final readonly class ReconcileRunPayments
             }
             $attempt = $row->reconcile_attempts + 1;
             $token = (string) Str::uuid7();
-            $op = $execution?->id ?? $row->settlement_operation_id ?? (string) Str::uuid7();
+            $op = $execution->id ?? $row->settlement_operation_id ?? (string) Str::uuid7();
             $scoped()->update([
                 'state' => $action === 'capture' ? 'authorized' : AiRunIntent::RESERVED,
                 'settlement_action' => $action, 'settlement_operation_id' => $op, 'settlement_outcome' => $row->settlement_outcome ?? 'pending',

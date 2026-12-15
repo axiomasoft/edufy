@@ -18,7 +18,6 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Wire\Client\CallContext;
 use Illuminate\Console\Command;
-use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Env;
 use LogicException;
@@ -72,8 +71,7 @@ final class TutorLabRunCommand extends Command
     public static function allowed(Application $app): bool
     {
         // Laravel's global --env can override environment() even on a production host.
-        $config = $app->make('config');
-        $configured = $config instanceof Repository ? $config->get('app.env') : null;
+        $configured = $app->make('config')->get('app.env');
         $safe = ['local', 'testing'];
 
         return in_array($configured, $safe, true)
@@ -226,7 +224,7 @@ final class TutorLabRunCommand extends Command
         $visible = $this->history('A', 'L1');
         $this->check(! str_contains(implode('', $visible), 'only-B'), 'school_isolation');
 
-        $debits = $this->journal === null ? 0 : AiRunIntent::query()->where('school_id', $this->id('A'))
+        $debits = $this->journal === null ? 0 : AiRunIntent::query()->where('ai_run_intents.school_id', $this->id('A'))
             ->whereIn('operation_id', array_column($this->calls, 'operation'))->where('state', 'captured')->count();
         $this->check($debits === 0, 'unmetered');
 
@@ -344,7 +342,7 @@ final class TutorLabRunCommand extends Command
         $school = $this->id('A');
         $operation = $this->id($op);
         $intent = $this->journal === null ? null : AiRunIntent::query()
-            ->where('school_id', $school)->where('operation_id', $operation)->first();
+            ->where('ai_run_intents.school_id', $school)->where('operation_id', $operation)->first();
         $this->payment->assertAdmittedForPublication(new AiTask(['pricing_decision' => 'free',
             'school_id' => $school, 'student_id' => $this->id('L1'), 'operation_id' => $operation]), $intent);
     }

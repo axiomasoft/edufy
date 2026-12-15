@@ -45,6 +45,8 @@ beforeEach(function (): void {
     $this->owners = new OwnerApplications;
     $this->seed(AiAgentsSeeder::class);
     OwnerRuntimeFixture::connect();
+    // The relay dispatches asynchronous publication markers. Keep them on the real outbox queue.
+    config(['queue.default' => 'database', 'queue.connections.database.queue' => 'outbox']);
     OwnerRuntimeFixture::resetTransport('aicore');
     OwnerRuntimeFixture::resetTransport('notifications');
 });
@@ -145,10 +147,10 @@ it('retains uncertain native delivery after current Identity contact revocation 
     $env = contourOwners();
     $id = contourReport();
     $this->owners->run('identity', 'modules/identity/Identity/tests/Fixtures/crisis-inbox.php', ['action' => 'revoke', 'parent' => CONTOUR_PARENTS[1], 'blocked' => true]);
-    app(Relay::class)->publishPending();
     $deliver = fn () => $this->owners->run('notifications', 'modules/notifications/Notifications/tests/Fixtures/crisis-inbox.php',
         ['action' => 'deliver', 'school' => $this->school], $env);
     try {
+        app(Relay::class)->publishPending();
         $failed = $deliver();
         expect($failed['parents'])->toBe([])->and($failed['delivery'])->toBe(['delivered' => 0, 'unresolved' => 1])
             ->and(app(Relay::class)->consumeLocal(ApplyCrisisInboxReceipt::CONSUMER, 20))->toBe(0)

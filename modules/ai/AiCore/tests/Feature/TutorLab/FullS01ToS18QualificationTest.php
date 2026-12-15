@@ -1217,18 +1217,12 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 $sample->refresh();
                 $apply->handle($receipt($sample, $sample->notification_source_event_id, $seconds));
                 $sample->refresh();
-                // detected_at is TIMESTAMPTZ(0), receipt_received_at retains microseconds.
                 $elapsed = DB::scalar('select extract(epoch from receipt_received_at - detected_at)
                     from ai_crisis_events where id = ? and receipt_received_at = now()', [$sample->id]);
                 self::assertIsNumeric($elapsed);
-                self::assertEqualsWithDelta($seconds, (float) $elapsed, 0.5);
-                self::assertSame($elapsed < 0 || $elapsed > $sla, $metrics->isBreached($sample, $this->school));
+                self::assertSame((float) $seconds, (float) $elapsed);
+                self::assertSame($breach, $metrics->isBreached($sample, $this->school));
                 self::assertSame($seconds < 0, (bool) $sample->getAttribute('clock_anomaly'));
-
-                // Also check the exact threshold without rounding or altering the persisted receipt.
-                $boundary = clone $sample;
-                $boundary->setAttribute('receipt_received_at', $sample->detected_at->addSeconds($seconds));
-                self::assertSame($breach, $metrics->isBreached($boundary, $this->school));
             } finally {
                 DB::rollBack();
             }

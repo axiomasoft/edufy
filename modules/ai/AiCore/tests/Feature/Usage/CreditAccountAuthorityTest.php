@@ -10,7 +10,7 @@ use AiCore\Contracts\Usage\SchoolAiUsageReadAuthorityPort;
 use AiCore\Infrastructure\Unavailable\CommerceCreditLedgerQuery;
 use AiCore\Infrastructure\Unavailable\CommerceEntitlementPort;
 use AiCore\Infrastructure\Unavailable\CommerceReservationsUnavailable;
-use AiCore\Infrastructure\Unavailable\Domain\UnavailableProviderMonetaryCost;
+use AiCore\Infrastructure\ControLLM\ControLlmMonetaryCostReader;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailableSchoolAiUsageReadAuthority;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\ServiceTestCase;
@@ -28,7 +28,7 @@ it('keeps Commerce and Billium/Azguard ports fail-closed when external endpoints
             ->and(app(CreditLedgerQuery::class))->toBeInstanceOf(CommerceCreditLedgerQuery::class)
             ->and(app(EntitlementPort::class))->toBeInstanceOf(CommerceEntitlementPort::class)
             ->and(app(SchoolAiUsageReadAuthorityPort::class))->toBeInstanceOf(UnavailableSchoolAiUsageReadAuthority::class)
-            ->and(app(ProviderMonetaryCostPort::class))->toBeInstanceOf(UnavailableProviderMonetaryCost::class);
+            ->and(app(ProviderMonetaryCostPort::class))->toBeInstanceOf(ControLlmMonetaryCostReader::class);
 
         expect(fn () => app(CommerceReservations::class)->reserve('op-1', 'school:1', 100, 'ai.run_execution', 60))
             ->toThrow(CapabilityUnavailable::class);

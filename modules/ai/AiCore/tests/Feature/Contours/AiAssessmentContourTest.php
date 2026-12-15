@@ -146,7 +146,9 @@ it('does not publish a proposal when the capture reply is lost', function (): vo
         $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->where('task_id', $handle->taskId)->sole();
         app(ExecuteRunExecution::class)->execute($school->id, $execution->id);
         $intent = AiRunIntent::query()->where('ai_run_intents.school_id', $school->id)->sole();
-        expect($intent->state)->toBe(AiRunIntent::RESERVED)
+        expect($intent->state)->toBe('authorized')
+            ->and($intent->settlement_action)->toBe('capture')
+            ->and($intent->settlement_operation_id)->toBe($execution->id)
             ->and($intent->settlement_outcome)->toBe('unknown')
             ->and(app(AgentTaskReader::class)->output($handle->taskId))->toBeNull()
             ->and(app(AgentTaskReader::class)->isAttested($handle->taskId))->toBeFalse();

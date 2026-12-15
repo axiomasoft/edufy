@@ -15,16 +15,21 @@ use DateTimeImmutable;
 use DomainException;
 use Edufy\Wire\Server\AtomicIdempotencyRegistry;
 use Edufy\Wire\Server\HandlerRegistry;
+use Illuminate\Database\PostgresConnection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tariffler\Core\Access\DecideAccess;
+use Tariffler\Core\Access\PolicyView;
+use Tariffler\Core\Contracts\AuthorityVerifier;
 use Tariffler\Core\Data\AccessQuery;
 use Tariffler\Core\Data\CommandIdentity;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Core\Enums\CommandResultCode;
 use Tariffler\Core\Enums\DecisionOutcome;
+use Tariffler\Core\Storage\CatalogStore;
 use Tariffler\Quotas\Data\PreapprovedBasis;
 use Tariffler\Quotas\Data\ReservationReceipt;
+use Tariffler\Quotas\Data\SourcePosition;
 use Tariffler\Quotas\Data\UsageFact;
 use Tariffler\Quotas\Funding\ConfigureFunding;
 use Tariffler\Quotas\Funding\GrantLedger;
@@ -85,7 +90,7 @@ final readonly class ReservationHandlers
                 $maximum = $p['amount']['minor_units'];
                 $key = $p['external_reserve_key'] ?? $r->operationId;
                 $identity = $this->identity($query, ReserveUsage::ACTION, $key, ReserveUsage::input($query, $meter, $maximum));
-                $h = new CommerceWireReserveHandler(app(PreparedTarifflerReservePort::class), $registry, fn () => DB::connection(),
+                $h = new CommerceWireReserveHandler(app(PreparedTarifflerReservePort::class), $registry, self::connection(...),
                     fn () => $query, fn () => $identity, fn () => $meter, fn () => $maximum,
                     fn ($receipt) => $this->reserved($receipt, $r, $account->id, $preview, $key));
                 $prepared[$r] = [$h, $account->id];
@@ -95,6 +100,16 @@ final readonly class ReservationHandlers
             CommerceWireReserveHandler::bindParticipant($handlers, 'commerce.reservations.'.$op, $authorize, fn () => DB::connection(),
                 fn ($r) => $this->prepareTransition($r, $op), fn ($db, $execute) => $execute($db));
         }
+    }
+
+    private static function connection(): PostgresConnection
+    {
+        $connection = DB::connection();
+        if (! $connection instanceof PostgresConnection) {
+            throw new WireException(ErrorCode::Unavailable);
+        }
+
+        return $connection;
     }
 
     private function meter(): string
@@ -136,22 +151,25 @@ final readonly class ReservationHandlers
 
     private function preview(AccessQuery $query): array
     {
-        $decision = app(DecideAccess::class)->decide($query);
+        // School authorization needs network access before the read-only policy snapshot.
+        $proof = app(AuthorityVerifier::class)->verify($query, DecideAccess::ACTION);
+        $decision = PolicyView::snapshot(app(CatalogStore::class), fn ($db) => app(DecideAccess::class)
+            ->onSnapshot($db, $query, $proof, DecideAccess::ACTION, required: true));
         if ($decision->outcome !== DecisionOutcome::Allow || $query->featureKey !== 'ai.credits') {
             throw new WireException(ErrorCode::Forbidden);
         }
         $funding = app(ConfigureFunding::class);
         $now = new DateTimeImmutable;
         $space = $query->space->externalId;
-        $db = DB::connection();
+        $db = self::connection();
         $meter = $this->meter();
         $binding = $funding->resolveBinding($space, $decision, $meter, $now)['binding'];
         $included = $topup = $overage = '0';
         $limit = $decision->limitMinor;
         if ($binding !== null) {
-            foreach ($funding->rankedPools($db, $space, $binding) as $rank => $pool) {
+            foreach ($funding->bindingPools($db, $space, $binding) as $rank => $pool) {
                 $available = app(GrantLedger::class)->remaining($space, $pool, $now, $binding->id)['available'] ?? $limit ?? '0';
-                if ($rank === 1) {
+                if ($rank === 0) {
                     $included = $available;
                 } else {
                     $topup = bcadd($topup, $available, 0);
@@ -162,7 +180,7 @@ final readonly class ReservationHandlers
                 $limit = $sublimit;
             }
         }
-        $mode = $decision->evaluatedAttributes['overage_ux_mode'];
+        $mode = $decision->attributes['overage_ux_mode'];
         if ($mode === 'postpaid' && $decision->overageFunding !== null && $decision->payerRef !== null) {
             $consent = $funding->resolveConsent($space, $decision->overageFunding, $meter, $now, $decision->policyEpoch, $decision->payerRef);
             if ($consent?->valid && $consent->mode === 'postpaid') {
@@ -183,7 +201,7 @@ final readonly class ReservationHandlers
         return ['max_allowed_credits_minor' => bcadd(bcadd($included, $topup, 0), $overage, 0),
             'remaining_included_minor' => $included, 'remaining_topup_minor' => $topup, 'remaining_overage_minor' => $overage,
             'hard_stop' => $mode !== 'postpaid' || $overage === '0', 'overage_ux_mode' => $mode,
-            'allowed_models' => $decision->evaluatedAttributes['allowed_models'], 'rate_card_slug' => $decision->evaluatedAttributes['rate_card_slug']];
+            'allowed_models' => $decision->attributes['allowed_models'], 'rate_card_slug' => $decision->attributes['rate_card_slug']];
     }
 
     private function identity(AccessQuery $q, string $action, string $key, array $input): CommandIdentity
@@ -193,7 +211,7 @@ final readonly class ReservationHandlers
 
     private function requireTarifflerWriter(string $account): void
     {
-        $db = DB::connection();
+        $db = self::connection();
         $db->table('bil_credit_accounts')->where('id', $account)->lockForUpdate()->firstOrFail();
         $writer = $db->table('trf_cutover_journal')->where(['space_id' => config('tariffler.space_id'), 'account_id' => $account])->value('writer_owner')
             ?? config('tariffler.cutover.default_mode');
@@ -326,7 +344,12 @@ final readonly class ReservationHandlers
             };
         }
 
-        $kind = match ($op) { 'capture_v2' => 'capture', 'refund_v2' => 'refund', 'record_overdraft_v2' => 'overdraft' };
+        $kind = match ($op) {
+            'capture_v2' => 'capture',
+            'refund_v2' => 'refund',
+            'record_overdraft_v2' => 'overdraft',
+            default => throw new WireException(ErrorCode::Invalid),
+        };
         $reserve = $route->reserved_credits_minor;
         $key = $p['external_capture_key'] ?? $p[$kind.'_key'] ?? $r->operationId;
         $isConservative = ($p['settlement_mode'] ?? null) === 'conservative';
@@ -377,27 +400,31 @@ final readonly class ReservationHandlers
         // A preapproved overdraft is a separate billable fact. Tariffler keys an
         // unreserved line by fact ID when it has no reservation work reference.
         $workRef = $kind === 'overdraft' ? null : $reservation->work_ref;
-        $fact = new UsageFact(new Ref('edufy', 'service', 'ai'), $factId, $kind === 'overdraft' ? null : $route->attempt,
+        $source = new Ref('edufy', 'service', 'ai');
+        $fact = new UsageFact($source, $factId, $kind === 'overdraft' ? null : $route->attempt,
             $this->meter(), 'credit', $amount, $from, $from->modify('+1 microsecond'), new Ref('edufy', 'usage', $id),
             breakdown: $p['confirmed_breakdown'] ?? [], workRef: $workRef, revision: $revision,
-            predecessorDigest: $p['predecessor_digest'] ?? null);
-        $service = $kind === 'refund' ? app(CorrectUsage::class) : app(SettleUsage::class);
+            predecessorDigest: $p['predecessor_digest'] ?? null,
+            positions: $kind === 'overdraft' ? [] : $this->sourcePositions($id, $source, $p));
         if ($kind === 'overdraft') {
             $snapshot = json_decode(DB::table('trf_decision_snapshots')->where('id', $reservation->snapshot_id)->soleValue('body'), true, flags: JSON_THROW_ON_ERROR);
             $consent = $snapshot['consent']['id'] ?? throw new WireException(ErrorCode::Forbidden);
             $basis = new PreapprovedBasis($consent, $amount, true, false);
             $args = [$query, $basis, $fact];
             $identity = $this->identity($query, SettleUsage::RECORD, $key, SettleUsage::recordInput(...$args));
+            $service = app(SettleUsage::class);
             $prepare = $service->prepareRecord(...);
             $execute = $service->executePreparedRecord(...);
         } elseif ($kind === 'refund') {
             $args = [$query, $fact, new Ref('edufy', 'reason', 'verified_receipt')];
             $identity = $this->identity($query, CorrectUsage::ACTION, $key, CorrectUsage::input(...$args));
+            $service = app(CorrectUsage::class);
             $prepare = $service->prepareCorrection(...);
             $execute = $service->executePreparedCorrection(...);
         } else {
             $args = [$query, $id, $fact];
             $identity = $this->identity($query, SettleUsage::SETTLE, $key, SettleUsage::settleInput(...$args));
+            $service = app(SettleUsage::class);
             $prepare = $service->prepareSettle(...);
             $execute = $service->executePreparedSettle(...);
         }
@@ -436,6 +463,29 @@ final readonly class ReservationHandlers
             }
             return new HandlerResult(['result' => $out]);
         };
+    }
+
+    /** @return list<SourcePosition> */
+    private function sourcePositions(string $reservation, Ref $source, array $payload): array
+    {
+        // Prepare the exact input at Tx0. Tariffler checks the sequence under the window
+        // lock at commit, so a concurrent writer cannot consume the same position.
+        $space = config('tariffler.space_id');
+        $partitions = DB::table('trf_window_sources as s')
+            ->join('trf_window_work as w', function ($join) {
+                $join->on('w.space_id', 's.space_id')->on('w.stream_window_id', 's.window_id');
+            })->where(['w.space_id' => $space, 'w.reservation_id' => $reservation, 's.source_ref' => $source->key()])
+            ->get(['s.window_id', 's.input_partition']);
+        $digest = \ControLLM\Contracts\Math\CanonicalJson::sha256($payload);
+        $positions = [];
+        foreach ($partitions as $partition) {
+            $last = DB::table('trf_source_inputs')
+                ->where(['space_id' => $space, 'input_partition' => $partition->input_partition])->max('source_seq');
+            $positions[] = new SourcePosition($partition->window_id, $partition->input_partition,
+                bcadd((string) ($last ?? '0'), '1', 0), $digest);
+        }
+
+        return $positions;
     }
 
     private function lockRoute(object $basis): void

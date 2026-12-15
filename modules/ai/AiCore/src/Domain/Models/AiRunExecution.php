@@ -8,7 +8,22 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
-/** Durable worker inbox; results stay private here until the capture transition. */
+/**
+ * Durable worker inbox. Results stay private here until the capture transition.
+ *
+ * @property string $id
+ * @property string $school_id
+ * @property string $task_id
+ * @property string $agent_code
+ * @property string $state
+ * @property string $prompt
+ * @property array|null $result
+ * @property string|null $reason
+ * @property \Carbon\CarbonImmutable|null $started_at
+ * @property string|null $provider_attempt
+ * @property string|null $provider_receipt
+ * @property int|null $dispatch_fence
+ */
 #[Table(name: 'ai_run_executions')]
 final class AiRunExecution extends Model
 {

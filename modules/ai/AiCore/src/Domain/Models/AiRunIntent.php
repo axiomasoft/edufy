@@ -33,6 +33,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property CarbonImmutable|null $reconcile_after
  * @property string|null $reconcile_token
  * @property string|null $reconcile_error
+ * @property string $protocol_version
+ * @property string|null $controllm_plan
+ * @property int $intent_version
+ * @property string|null $true_up
+ * @property string|null $true_up_due_at
  * @property int $attempts
  * @property array|null $lease_maintenance
  */
@@ -50,6 +55,21 @@ final class AiRunIntent extends Model
     public const REJECTED = 'rejected';
 
     protected $guarded = [];
+
+    // Eloquent saves and refreshes an existing intent without the original query predicates.
+    protected function setKeysForSaveQuery($query)
+    {
+        parent::setKeysForSaveQuery($query);
+
+        return $query->where($this->qualifyColumn('school_id'), $this->getRawOriginal('school_id'));
+    }
+
+    protected function setKeysForSelectQuery($query)
+    {
+        parent::setKeysForSelectQuery($query);
+
+        return $query->where($this->qualifyColumn('school_id'), $this->getRawOriginal('school_id'));
+    }
 
     protected function casts(): array
     {

@@ -170,7 +170,7 @@ final readonly class ExecuteRunExecution
         $reservation = $intent->reservation_id;
         $attempt = 'exec:'.$plan['physical_call_id'].':1';
         $key = 'dispatch:'.$execution->id;
-        $rows = AiRunExecution::query()->where('school_id', $intent->school_id)->whereKey($execution->id);
+        $rows = AiRunExecution::query()->where('ai_run_executions.school_id', $intent->school_id)->whereKey($execution->id);
         $request = (clone $rows)->value('dispatch_request');
         if ($request === null) {
             $status = CommerceWireQuotaDebitAdapter::body($wire->statusV2($reservation, ['reservation_id' => $reservation]));
@@ -189,7 +189,7 @@ final readonly class ExecuteRunExecution
         if (! $fresh) {
             throw new LogicException('Replayed dispatch requires reconciliation.');
         }
-        $won = AiRunExecution::query()->where('school_id', $intent->school_id)->whereKey($execution->id)
+        $won = AiRunExecution::query()->where('ai_run_executions.school_id', $intent->school_id)->whereKey($execution->id)
             ->where('state', AiRunExecution::RUNNING)->where('attempt_dispatched', false)->update([
                 'attempt_dispatched' => true, 'provider_reservation_id' => $reservation, 'provider_attempt' => $attempt,
                 'dispatch_fence' => $reply['fence'], 'dispatch_state_version' => $reply['state_version'], 'physical_call_id' => $plan['physical_call_id'],
@@ -211,7 +211,7 @@ final readonly class ExecuteRunExecution
                 $breakdown = array_diff_key($usage->toArray(), array_flip(['schema_version', 'unknown', 'usage_confirmed', 'usage_digest', 'attribution']));
                 $attestation = app(ProviderReceiptAttestor::class)->attest('provider:'.$spec->provider.':'.$binding->physicalCallId,
                     $raw, $attempt, $reservation, $reply['fence'], $breakdown);
-                AiRunExecution::query()->where('school_id', $intent->school_id)->whereKey($execution->id)->update([
+                AiRunExecution::query()->where('ai_run_executions.school_id', $intent->school_id)->whereKey($execution->id)->update([
                     'provider_receipt' => json_encode(['proof' => $attestation, 'breakdown' => $breakdown, 'digest' => $proof->pinnedReceiptSha256], JSON_THROW_ON_ERROR),
                 ]);
             }];

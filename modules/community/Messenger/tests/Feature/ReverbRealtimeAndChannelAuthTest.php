@@ -7,7 +7,7 @@ namespace Messenger\Tests\Feature;
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Channels\Contracts\Channels;
 use Chatom\Channels\Data\CreateChannel;
-use Chatom\Realtime\Contracts\BroadcastDriver;
+use Chatom\ChatManager;
 use Chatom\Realtime\Contracts\ChannelNamer;
 use Chatom\Spaces\Data\SpaceId;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -60,6 +60,10 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
     {
         parent::setUp();
 
+        // The application suite boots Messenger alone. Social owns the shared community Wire registry.
+        if (! $this->app->bound(WireKernel::class)) {
+            $this->app->register(\Social\SocialServiceProvider::class);
+        }
         $this->admitFixtureCapabilities('community.application.messengerevents.publish');
         config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true]);
         $this->app->register(\Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider::class);
@@ -123,7 +127,8 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
 
         config(['broadcasting.default' => 'reverb']);
         app(TenantContext::class)->runFor(TenantKey::platform(), function () use ($default, $forum): void {
-            $driver = app(BroadcastDriver::class);
+            self::assertSame('echo', config('chatom.drivers.broadcast'));
+            $driver = app(ChatManager::class)->broadcastDriver();
             $driver->toChannel(SpaceId::from('default'), $default->value, 'chatom.default', ['ref' => $default->value]);
             $driver->toChannel(SpaceId::from('forum'), $forum->value, 'chatom.forum', ['ref' => $forum->value]);
             $driver->toUser(ActorRef::of('account', $this->actor), 'chatom.actor', ['ref' => $this->actor]);
@@ -471,7 +476,15 @@ final class ReverbRealtimeSocket
         $size = $length < 126 ? chr(0x80 | $length) : chr(0x80 | 126).pack('n', $length);
         $masked = $json ^ substr(str_repeat($mask, (int) ceil($length / 4)), 0, $length);
         fwrite($this->stream, chr(0x81).$size.$mask.$masked);
-        $this->expect('pusher_internal:subscription_succeeded', $channel);
+        // A scaled Reverb presence subscription gathers cluster data for up to ten seconds.
+        if (str_starts_with($channel, 'presence-')) {
+            stream_set_timeout($this->stream, 12);
+        }
+        try {
+            $this->expect('pusher_internal:subscription_succeeded', $channel);
+        } finally {
+            stream_set_timeout($this->stream, 4);
+        }
     }
 
     public function expect(string $name, ?string $channel = null): array

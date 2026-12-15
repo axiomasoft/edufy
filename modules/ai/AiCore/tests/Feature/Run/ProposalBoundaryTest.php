@@ -73,7 +73,7 @@ it('does not attest or confirm an unpaid proposal', function (): void {
     $actor = UserRef::create();
     $task = aiCreateTask($school->id, ['status' => AiTaskStatus::AwaitingConfirmation, 'initiated_by' => $actor->id, 'credits_cost' => '1.0000', 'reservation_id' => (string) str()->uuid7()]);
     aiInSchool($school->id, function () use ($task, $actor): void {
-        expect(fn () => app(ConfirmAgentRun::class)->confirm($task->id, $actor->id))->toThrow(LogicException::class, 'confirmed Commerce capture');
+        expect(fn () => app(ConfirmAgentRun::class)->confirm($task->id, $actor->id))->toThrow(LogicException::class, 'AI output requires an admitted publication.');
         expect(AiTask::query()->findOrFail($task->id)->status)->toBe(AiTaskStatus::AwaitingConfirmation)
             ->and(app(AgentTaskReader::class)->isAttested($task->id))->toBeFalse();
     });

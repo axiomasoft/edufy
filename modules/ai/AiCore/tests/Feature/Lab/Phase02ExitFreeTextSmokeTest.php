@@ -82,7 +82,7 @@ final class Phase02ExitFreeTextSmokeTest extends ServiceTestCase
             self::assertSame($preview['summary'], $saved['summary']);
             self::assertFalse($saved['billing_captured']);
             self::assertSame('cancelled', $handoff->cancelPreparedHandoff($student, $id('preview'), $scope)['state']);
-            self::assertSame(0, AiRunIntent::query()->where('school_id', $school)->count());
+            self::assertSame(0, AiRunIntent::query()->where('ai_run_intents.school_id', $school)->count());
         });
     }
 }

@@ -6,6 +6,8 @@ namespace AiCore\Infrastructure\ControLLM;
 
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Run\ReserveRunIntent;
+use AiCore\Domain\Models\AiRunIntent;
 use ControLLM\Contracts\Math\CanonicalJson;
 use ControLLM\Ledger\QuotaDebitPort;
 use ControLLM\Ledger\QuotaEffectResult;
@@ -269,7 +271,10 @@ final readonly class RunLeaseReservations implements CommerceReservations
 
     private function metered(string $reservationId): bool
     {
-        return DB::table('ai_run_intents')->where('school_id', app(\Edufy\Kernel\Tenancy\TenantContext::class)->key()->id)
-            ->where('reservation_id', $reservationId)->whereNotNull('controllm_plan')->exists();
+        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', app(\Edufy\Kernel\Tenancy\TenantContext::class)->key()->id)
+            ->where('reservation_id', $reservationId)->sole();
+        ReserveRunIntent::assertProtocol($intent, $intent->protocol_version);
+
+        return $intent->protocol_version === 'v2';
     }
 }

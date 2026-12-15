@@ -6,6 +6,7 @@ namespace AiCore\Tests\Unit;
 
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\CreditReservations;
+use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
 use Edufy\Wire\Contracts\ContractCatalog;
 use LogicException;
 use PHPUnit\Framework\TestCase;
@@ -15,7 +16,7 @@ use ReflectionMethod;
 final class AiIntegrationPreparationTest extends TestCase
 {
     private const CALLERS = [
-        'ai.runs.request' => ['content', 'moderation', 'school'],
+        'ai.runs.request' => ['content', 'files', 'moderation', 'school'],
         'ai.runs.read' => ['content', 'moderation', 'school'],
         'ai.runs.decide' => ['school'],
         'ai.agents.read' => ['content'],
@@ -37,7 +38,7 @@ final class AiIntegrationPreparationTest extends TestCase
         $operations = array_column($this->json('contracts/ai/http/v1/operations.json')['operations'], null, 'id');
         foreach (self::CALLERS as $id => $callers) {
             self::assertEqualsCanonicalizing($callers, array_values(array_unique(array_column($operations[$id]['ports'], 'consumer_service'))), $id);
-            foreach (['content', 'moderation', 'school'] as $service) {
+            foreach (['content', 'files', 'moderation', 'school'] as $service) {
                 $consumed = $this->json('apps/'.$service.'/service.json')['consumes']['http'];
                 self::assertSame(in_array($service, $callers, true), in_array($id, $consumed, true), $service.' -> '.$id);
                 self::assertCount(count(array_unique($consumed)), $consumed);
@@ -71,7 +72,10 @@ final class AiIntegrationPreparationTest extends TestCase
     public function test_reservation_contract_methods_are_declared_on_the_consumer_port(): void
     {
         $operations = $this->json('contracts/commerce/http/v1/operations.json')['operations'];
-        self::assertTrue(is_a(CommerceReservations::class, CreditReservations::class, true));
+        self::assertContains(CreditReservations::class, class_implements(CommerceReservations::class));
+        $legacy = ['reserve', 'capture', 'release', 'renew', 'status'];
+        $metered = ['budgetPreview', 'reserveV2', 'authorizeDispatch', 'captureV2', 'recordOverdraftV2',
+            'refundV2', 'releaseV2', 'renewV2', 'statusV2'];
         $methods = [];
         foreach ($operations as $operation) {
             if (! str_starts_with($operation['id'], 'commerce.reservations.')) {
@@ -81,13 +85,15 @@ final class AiIntegrationPreparationTest extends TestCase
                 if ($port['consumer_service'] !== 'ai') {
                     continue;
                 }
-                self::assertSame(CommerceReservations::class, $port['port']);
+                $expected = in_array($port['method'], $legacy, true)
+                    ? CommerceReservations::class : EdufyTarifflerQuotaDebitAdapter::class;
+                self::assertSame($expected, $port['port']);
                 $method = new ReflectionMethod($port['port'], $port['method']);
                 self::assertSame($port['port'], $method->getDeclaringClass()->getName());
                 $methods[] = $port['method'];
             }
         }
-        self::assertEqualsCanonicalizing(['reserve', 'capture', 'release', 'renew', 'status'], $methods);
+        self::assertEqualsCanonicalizing([...$legacy, ...$metered], $methods);
     }
 
     public function test_agent_price_schema_keeps_decimal_validation_without_backslashes(): void

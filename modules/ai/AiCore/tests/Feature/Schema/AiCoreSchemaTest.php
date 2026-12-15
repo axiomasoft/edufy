@@ -64,16 +64,21 @@ it('creates the seven AiCore wave tables with their database constraints', funct
     expect(Schema::hasColumn('ai_crisis_events', 'ai_task_id'))->toBeTrue();
 });
 
-it('rolls back and reapplies the AiCore migration path', function (): void {
-    // Module-relative path (the app under test is apps/ai). The former school jrn_* FK migrations are gone:
-    // services own separate schemas (0 cross-schema foreign keys), so nothing outside AiCore references ai_tasks here.
+it('rolls back and reapplies AiCore migrations up to the protected ControLLM installation', function (): void {
     $path = dirname(__DIR__, 3).'/database/migrations';
+    $options = ['--path' => $path, '--realpath' => true, '--force' => true];
 
-    expect(Artisan::call('migrate:rollback', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
-    expect(Schema::hasTable('ai_tasks'))->toBeFalse();
+    // Module suites have a guarded run database. Only a separate clean install can tear down ControLLM.
+    expect(fn () => Artisan::call('migrate:rollback', $options))
+        ->toThrow(LogicException::class, 'ControLLM teardown requires the current run-owned disposable clean-install database.');
+    expect(Schema::hasTable('ai_publications'))->toBeFalse()
+        ->and(Schema::hasTable('ai_human_handoffs'))->toBeFalse()
+        ->and(Schema::hasTable('cllm_metering_records'))->toBeTrue();
 
-    expect(Artisan::call('migrate', ['--path' => $path, '--realpath' => true, '--force' => true]))->toBe(0);
-    expect(Schema::hasTable('ai_tasks'))->toBeTrue();
+    expect(Artisan::call('migrate', $options))->toBe(0);
+    expect(Schema::hasTable('ai_publications'))->toBeTrue()
+        ->and(Schema::hasTable('ai_human_handoffs'))->toBeTrue()
+        ->and(Schema::hasTable('ai_tasks'))->toBeTrue();
 });
 
 it('creates payload partitions through the horizon command idempotently', function (): void {
@@ -101,6 +106,7 @@ it('creates payload partitions through the horizon command idempotently', functi
 });
 
 it('creates a payload partition for a frozen ISO week that is not the wall-clock week', function (): void {
+    /** @var ServiceTestCase $this */
     $this->travelTo(CarbonImmutable::parse('2026-09-14 10:00:00', 'UTC'));
     $maintenance = TaskPartitionFixture::maintenance();
     $weekStart = CarbonImmutable::parse('2026-09-14 00:00:00', 'UTC');
@@ -205,7 +211,9 @@ it('isolates school-scoped AiCore rows by denormalized school_id', function (): 
     });
 
     $tenant->runFor(new TenantKey('school', $schoolA->id), function () use ($taskA, $taskB): void {
-        expect(AiTask::query()->pluck('id')->all())->toContain($taskA)->not->toContain($taskB);
+        $ids = AiTask::query()->pluck('id')->all();
+        expect($ids)->toContain($taskA);
+        PHPUnit\Framework\Assert::assertNotContains($taskB, $ids);
         expect(AiLessonSummary::query()->count())->toBe(1);
         expect(AiRecommendation::query()->count())->toBe(1);
         expect(TchReport::query()->count())->toBe(1);

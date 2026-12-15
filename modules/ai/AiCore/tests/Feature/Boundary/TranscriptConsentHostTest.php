@@ -164,7 +164,7 @@ final class TranscriptConsentHostTest extends ServiceTestCase
         $native = $this->owners->run('community', 'modules/community/Messenger/tests/Fixtures/transcript-consent-channel.php',
             ['school' => $this->school, 'channel' => $this->channel, 'student' => self::STUDENT], $this->communityEnv);
         self::assertSame('community_runtime', $native['login']);
-        self::assertSame('42P01', $native['native_storage_sqlstate']);
+        self::assertSame('MESSENGER_TRANSCRIPT_CHANNEL_UNAVAILABLE', $native['denial']);
         self::assertFalse($native['member_access_bound']);
         // No native channel/member/runtime has been provisioned: current consent alone cannot produce disclosure refs.
         $this->authorityDenied('chatom.bind', 'ai.transcript.private_channel_required');
@@ -237,6 +237,7 @@ final class TranscriptConsentHostTest extends ServiceTestCase
         return $reply->data['result'];
     }
 
+    /** @phpstan-impure */
     private function current(ConsentService $service): ?ConsentRecord
     {
         return $service->current(self::STUDENT, 'personal_data', ConsentScope::School, $this->school);
@@ -275,7 +276,7 @@ final class TranscriptConsentHostTest extends ServiceTestCase
             $operation();
             self::fail('Current owner authority must fail closed.');
         } catch (CapabilityUnavailable) {
-            self::assertTrue(true);
+            $this->addToAssertionCount(1);
         }
     }
 }

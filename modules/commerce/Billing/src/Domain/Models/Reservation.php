@@ -12,6 +12,10 @@ use Illuminate\Database\Eloquent\Model;
  * one credit reservation of a caller service operation (commerce.reservations.*). UNIQUE(caller, operation_id):
  * a retry with the same request_hash returns the same reservation; a different body is a conflict. State is durable and
  * explicit (reserved → captured | released | expired); capture/release have exactly one winner.
+ *
+ * @property string $id
+ * @property string $state
+ * @property \Carbon\CarbonImmutable $lease_until
  */
 #[Table(name: 'bil_reservations')]
 final class Reservation extends Model

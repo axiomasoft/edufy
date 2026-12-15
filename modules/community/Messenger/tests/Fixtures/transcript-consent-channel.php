@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Tools\Testing\OwnerApplications;
-use Illuminate\Database\QueryException;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Messenger\Application\Ports\Transcript\TranscriptMemberAccess;
 use Messenger\Contracts\ChannelKind;
@@ -14,7 +14,7 @@ use Messenger\Infrastructure\Chatom\TranscriptChannelAccess;
 
 require dirname(__DIR__, 5).'/tools/testing/OwnerApplications.php';
 OwnerApplications::boot('community');
-$input = json_decode($argv[1], true, flags: JSON_THROW_ON_ERROR);
+$input = json_decode($argv[1] ?? throw new InvalidArgumentException('Missing fixture input.'), true, flags: JSON_THROW_ON_ERROR);
 $result = app(TenantContext::class)->runFor(new TenantKey('school', $input['school']), function () use ($input): array {
     // Retained host metadata fixture only. No native channel, member, message or runtime authority is fabricated.
     ChannelMeta::query()->create(['chatom_channel_ref' => $input['channel'], 'school_id' => $input['school'],
@@ -22,12 +22,8 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $input['scho
     try {
         app(TranscriptChannelAccess::class)->current($input['channel'], $input['student'], 'assistant.synthetic', 'bind');
         throw new RuntimeException('Expected this unprovisioned native transcript composition to refuse.');
-    } catch (QueryException $error) {
-        if (($error->errorInfo[0] ?? null) !== '42P01') {
-            throw $error;
-        }
-
-        return ['native_storage_sqlstate' => $error->errorInfo[0], 'member_access_bound' => app()->bound(TranscriptMemberAccess::class)];
+    } catch (AuthorizationException $error) {
+        return ['denial' => $error->getMessage(), 'member_access_bound' => app()->bound(TranscriptMemberAccess::class)];
     }
 });
 echo json_encode($result + ['login' => DB::selectOne('SELECT session_user AS login')->login], JSON_THROW_ON_ERROR);

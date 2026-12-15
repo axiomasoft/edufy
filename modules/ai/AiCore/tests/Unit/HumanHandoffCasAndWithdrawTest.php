@@ -60,7 +60,7 @@ final class HumanHandoffCasAndWithdrawTest extends TestCase
         };
         $this->db->setTransactionManager(new DatabaseTransactionsManager);
         $migration = file_get_contents(dirname(__DIR__, 2).'/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php');
-        $ddl = explode('CREATE FUNCTION', explode("<<<'SQL'", $migration)[1])[0];
+        $ddl = explode('CREATE OR REPLACE FUNCTION', explode("<<<'SQL'", $migration)[1])[0];
         $ddl = str_replace(['ai.ai_human_handoffs (tenant_scope', 'DEFAULT now()', 'INDEX IF NOT EXISTS uq_'],
             ['ai_human_handoffs (tenant_scope', 'DEFAULT (now())', 'INDEX IF NOT EXISTS ai.uq_'], $ddl);
         $pdo->exec("PRAGMA foreign_keys = ON; ATTACH ':memory:' AS ai; ".$ddl);

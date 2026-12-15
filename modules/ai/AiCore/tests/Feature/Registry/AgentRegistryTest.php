@@ -16,6 +16,7 @@ use AiCore\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 
@@ -25,17 +26,19 @@ beforeEach(function (): void {
     AiPolicy::forPlatform();
 });
 
-it('registers fourteen canonical agents at bootstrap', function (): void {
-    expect(app(AgentRegistry::class)->all())->toHaveCount(14);
+it('registers every canonical agent at bootstrap', function (): void {
+    expect(collect(app(AgentRegistry::class)->all())->pluck('code')->all())
+        ->toEqualCanonicalizing(array_column(AgentCode::cases(), 'value'));
 });
 
 it('seeds ai_agents idempotently from the registry', function (): void {
+    /** @var ServiceTestCase $this */
     $this->seed(AiAgentsSeeder::class);
     $firstSnapshot = AiAgent::query()->orderBy('code')->get(['code', 'name', 'autonomy', 'default_enabled', 'credit_price', 'is_active'])->toArray();
 
     $this->seed(AiAgentsSeeder::class);
 
-    expect(AiAgent::query()->count())->toBe(14)
+    expect(AiAgent::query()->count())->toBe(count(AgentCode::cases()))
         ->and(AiAgent::query()->orderBy('code')->get(['code', 'name', 'autonomy', 'default_enabled', 'credit_price', 'is_active'])->toArray())
         ->toBe($firstSnapshot);
 });
@@ -81,6 +84,7 @@ it('resolves effective autonomy only through settings', function (): void {
 
 it('does not grant entitlement from local defaults when Commerce is unconfigured', function (): void {
     $school = SchoolRef::create();
+    /** @var ServiceTestCase $this */
     $this->seed(AiAgentsSeeder::class);
     AiAgent::query()->where('code', AgentCode::Recommendations->value)->update(['default_enabled' => true]);
     $url = getenv('AI_COMMERCE_URL');

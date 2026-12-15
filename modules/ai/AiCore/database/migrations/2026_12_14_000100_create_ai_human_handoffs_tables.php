@@ -75,6 +75,8 @@ CREATE TRIGGER handoff_events_append_only BEFORE UPDATE OR DELETE OR TRUNCATE
     EXECUTE FUNCTION ai.reject_handoff_event_mutation();
 
 ALTER TABLE ai.ai_crisis_events
+    -- Preserve the same precision on both sides of the database-clock SLA.
+    ALTER COLUMN detected_at TYPE TIMESTAMPTZ(6),
     ADD COLUMN IF NOT EXISTS sla_seconds INTEGER NOT NULL DEFAULT 300 CHECK (sla_seconds > 0),
     ADD COLUMN IF NOT EXISTS escalation_deadline_at TIMESTAMPTZ,
     ADD COLUMN IF NOT EXISTS receipt_received_at TIMESTAMPTZ,
