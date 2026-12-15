@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Clients\Identity;
 
 use AiCore\Application\Ports\Identity\ActorPrincipal;
+use AiCore\Presentation\Internal\StudentWorkspaceHandlers;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\ErrorCode;
@@ -46,14 +47,18 @@ final readonly class HttpActorPrincipal implements ActorPrincipal
         if ($credential === null || $credential === '') {
             throw new WireException(ErrorCode::Unauthenticated);
         }
+        $workspace = in_array($operation, array_map(
+            static fn (string $path): string => 'ai.'.str_replace(['-', '/'], ['_', '.'], $path),
+            array_keys(StudentWorkspaceHandlers::OPERATIONS),
+        ), true);
         if ($schoolId === null || ! Str::isUuid($schoolId)
-            || ! in_array($operation, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'], true)) {
+            || (! $workspace && ! in_array($operation, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'], true))) {
             throw new WireException(ErrorCode::Forbidden);
         }
         if ($this->client === null) {
             throw new WireException(ErrorCode::Unavailable);
         }
-        $result = $this->client->call('identity.principals.validate', ['audience' => 'ai', 'school_id' => $schoolId, 'operation' => $operation], new CallContext(
+        $result = $this->client->call('identity.principals.validate', $workspace ? ['audience' => 'ai'] : ['audience' => 'ai', 'school_id' => $schoolId, 'operation' => $operation], new CallContext(
             CallContext::uuid(), CallContext::uuid(),
             ['type' => 'platform', 'owner' => 'identity', 'id' => null, 'purpose' => 'principals.validate'],
             actorCredential: $credential,
@@ -67,6 +72,14 @@ final readonly class HttpActorPrincipal implements ActorPrincipal
             throw new WireException(ErrorCode::Unavailable);
         }
         $facts = $result->data['result'];
+        // Workspace operations require an unscoped session. Run delegations never authorize them.
+        if ($workspace) {
+            if (array_intersect(['credential_type', 'school_id', 'operation'], array_keys($facts)) !== []) {
+                throw new WireException(ErrorCode::Forbidden);
+            }
+
+            return $account;
+        }
         // The owner authenticates the type from storage, never from token shape or a
         // failed contextual lookup. Legacy actors still pass every AI authorization check.
         $authenticated = match ($facts['credential_type'] ?? null) {

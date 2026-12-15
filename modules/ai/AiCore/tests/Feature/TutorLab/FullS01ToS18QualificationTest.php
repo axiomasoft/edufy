@@ -59,6 +59,7 @@ use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
+use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter;
 use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
 use AiCore\Infrastructure\ControLLM\Ed25519SnapshotSigner;
@@ -121,6 +122,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Process\Process;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\IsolationIdentity;
+use Tenant\Data\Context\Purpose;
+use Tenant\Data\Context\Selection;
 use Throwable;
 
 require_once dirname(__DIR__, 6).'/tools/testing/OwnerApplications.php';
@@ -138,6 +143,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     private OwnerApplications $owners;
     private array $bindings = [];
     private array $communityEnv = [];
+    private array $crisisEnv = [];
     private \Closure $revokeConsent;
     private array $environment = [];
     private array $evidence = [];
@@ -185,7 +191,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $this->owners = new OwnerApplications;
         $this->scenarioSeed = crc32(getenv('TEST_RUN_ID').'/'.$id);
         $this->school = in_array($id, ['S12', 'S14'], true)
-            ? '01920000-0000-7000-8000-000000000011' : Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/school/'.$this->scenarioSeed)->toString();
+            ? '01920000-0000-7000-8000-000000000011' : (string) Str::uuid7();
         $this->session = Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/session/'.$this->scenarioSeed)->toString();
         $completed = [];
         $failure = null;
@@ -223,11 +229,11 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 $this->evidence['active_step'] = $step;
                 if ($step === 'crisis') {
                     // The inbox fixture creates its own school and director.
-                    $this->school = Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/crisis/'.$this->scenarioSeed)->toString();
+                    $this->school = (string) Str::uuid7();
                     $this->evidence['crisis_school'] = $this->school;
                 }
-                app(TenantContext::class)->runFor(new TenantKey('school', $this->school),
-                    fn () => $step === 'playout' ? $this->playout() : $this->$step($id));
+                app(TenantRuntime::class)->run(Selection::single(new IsolationIdentity('school', $this->school)),
+                    new Purpose('test:tutor-lab'), fn () => $step === 'playout' ? $this->playout() : $this->$step($id));
                 $completed[] = $step;
                 unset($this->evidence['active_step']);
             }
@@ -350,7 +356,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $this->port(ObservationDecisionAuthorityPort::class, DatabaseTextPilotAdmission::class);
         $this->port(ObservationSourceCustodyPort::class, ContentSourceCustodyClient::class);
         $service = app(LearningHumanHandoff::class);
-        DB::table('ai_sessions')->insert(['id' => $this->session, 'school_id' => $this->school,
+        AiSession::query()->create(['id' => $this->session, 'school_id' => $this->school,
             'student_id' => self::STUDENT, 'initiated_by' => self::STUDENT, 'status' => 'active']);
         $request = [
             'handoff_key' => $key, 'session_id' => $this->session, 'student_id' => self::STUDENT,
@@ -481,7 +487,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         self::assertSame('withdrawn_after_disclosure', $closed['state']);
         self::assertNull($closed['summary']);
         self::assertSame('withdrawn', $receiver->queryHandoffStatus($key)['state']);
-        self::assertSame('active', DB::table('ai_sessions')->where('id', $this->session)->value('status'));
+        self::assertSame('active', AiSession::query()->findOrFail($this->session)->status->value);
         $this->revocations[] = $closed['state'];
         $this->evidence['claims'] = $events->orderBy('assignment_version')->pluck('assignment_version')->all();
     }
@@ -489,11 +495,11 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     private function lateCost(AiRunExecution $execution, AiRunIntent $intent): void
     {
         $ledger = $this->port(LeafCostLedgerService::class, LeafCostLedgerService::class);
-        $args = ['school:'.$this->school, $execution->id, $execution->physical_call_id, 'USD'];
+        $args = ['school:'.$this->school, $execution->getKey(), $execution->getAttribute('physical_call_id'), 'USD'];
         $pending = ['provider' => 'lab', 'provider_leaf_id' => 'pending', 'kind' => 'unknown_placeholder',
             'source_channel' => 'http_response', 'cost_minor' => null];
         $ledger->record(...[...$args, $pending]);
-        self::assertFalse($ledger->aggregate($args[0], $execution->id)['complete']);
+        self::assertFalse($ledger->aggregate($args[0], $execution->getKey())['complete']);
         $known = ['provider_leaf_id' => 'charge', 'kind' => 'known', 'cost_minor' => 8, 'supersedes' => 'pending'] + $pending;
         $leaf = $ledger->record(...[...$args, $known]);
         $retry = $ledger->record(...[...$args, ['source_channel' => 'webhook'] + $known]);
@@ -502,10 +508,27 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $ledger->allocateFunding($leaf['leaf_id'], 'capture', $intent->reservation_id);
         $ledger->allocateFunding($leaf['leaf_id'], 'capture', $intent->reservation_id);
         self::assertSame(1, DB::table('cllm_funding_allocations')->where('leaf_id', $leaf['leaf_id'])->count());
-        $total = $ledger->aggregate($args[0], $execution->id);
+        $total = $ledger->aggregate($args[0], $execution->getKey());
         self::assertTrue($total['complete']);
         self::assertSame(8, $total['total_minor']);
         $this->evidence['cost'] = $total;
+    }
+
+    /**
+     * @template T of AiRunIntent|AiRunExecution
+     * @param T $row
+     * @return T
+     */
+    private function runRow(AiRunIntent|AiRunExecution $row, array $changes = []): AiRunIntent|AiRunExecution
+    {
+        $query = $row->newQuery()->where($row->qualifyColumn('school_id'), $row->getAttribute('school_id'))->whereKey($row->getKey());
+        if ($changes !== []) {
+            $row->forceFill($changes);
+            self::assertSame(1, (clone $query)->update($row->getDirty()));
+        }
+        $row->setRawAttributes($query->firstOrFail()->getAttributes(), true);
+
+        return $row;
     }
 
     /** @return array{AiTask, AiRunExecution} */
@@ -513,16 +536,18 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     {
         $agent = AiAgent::query()->firstWhere('code', $intent->agent_code)
             ?? AiAgent::factory()->create(['code' => $intent->agent_code]);
-        $task = AiTask::query()->create(['agent_id' => $agent->id, 'school_id' => $intent->school_id,
+        $task = AiTask::factory()->create(['agent_id' => $agent->id, 'school_id' => $intent->school_id,
             'agent_code' => $intent->agent_code, 'pricing_decision' => 'paid', 'task_revision' => 1,
-            'reservation_id' => $intent->reservation_id, 'operation_id' => $intent->operation_id, 'status' => 'running',
+            'reservation_id' => $intent->reservation_id, 'operation_id' => $intent->data_ref === null ? null : $intent->operation_id,
+            'request_hash' => $intent->data_ref, 'status' => 'running',
             'credits_cost' => bcdiv((string) $intent->amount_minor, '10000', 4)]);
         $execution = AiRunExecution::query()->create(['task_id' => $task->id, 'school_id' => $intent->school_id,
-            'agent_code' => $task->agent_code, 'prompt' => 'fractions', 'state' => $state, 'started_at' => now()]);
-        $intent->forceFill(['task_id' => $task->id, 'task_revision' => 1, 'route' => RunPaymentGuard::route($task->agent_code),
-            'prompt_hash' => hash('sha256', $execution->prompt)])->save();
+            'agent_code' => $task->agent_code, 'prompt' => 'fractions', 'state' => $state, 'started_at' => now(),
+            'result' => $state === AiRunExecution::READY ? ['text' => 'Compare'] : null]);
+        $this->runRow($intent, ['task_id' => $task->id, 'task_revision' => 1, 'route' => RunPaymentGuard::route($task->agent_code),
+            'prompt_hash' => hash('sha256', $execution->getAttribute('prompt'))]);
 
-        return [$task->refresh(), $execution->refresh()];
+        return [$task->refresh(), $this->runRow($execution)];
     }
 
     private function assertHidden(RunPaymentGuard $guard, AiTask $task, AiRunIntent $intent): void
@@ -539,8 +564,11 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     private function publish(RunPaymentGuard $guard, AiTask $task, AiRunExecution $execution, AiRunIntent $intent): void
     {
         DB::transaction(static function () use ($guard, $task, $execution, $intent): void {
-            $locked = AiRunExecution::query()->lockForUpdate()->findOrFail($execution->id);
-            $guard->publish(AiTask::query()->lockForUpdate()->findOrFail($task->id), $locked, $intent->id);
+            $executions = AiRunExecution::query()->where('ai_run_executions.school_id', $intent->school_id);
+            $tasks = AiTask::query()->where('ai_tasks.school_id', $intent->school_id);
+            $executions->lockForUpdate();
+            $tasks->lockForUpdate();
+            $guard->publish($tasks->findOrFail($task->id), $executions->findOrFail($execution->getKey()), $intent->id);
         });
     }
 
@@ -555,10 +583,10 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 'reservation_id' => (string) Str::uuid7()]);
             [$task, $execution] = $this->paidRows($intent, AiRunExecution::READY);
             $timeout = $basis === 'conservative_timeout';
-            $intent->forceFill(['state' => 'captured', 'settlement_action' => 'capture', 'settlement_operation_id' => $execution->id,
+            $this->runRow($intent, ['state' => 'captured', 'settlement_action' => 'capture', 'settlement_operation_id' => $execution->getKey(),
                 'settlement_basis' => $basis, 'settlement_outcome' => $timeout ? 'provisional_timeout' : 'confirmed',
-                'true_up' => $timeout ? json_encode(['refund_minor' => '80000'], JSON_THROW_ON_ERROR) : null])->save();
-            $this->assertHidden($guard, $task, $intent->refresh());
+                'true_up' => $timeout ? json_encode(['refund_minor' => '80000'], JSON_THROW_ON_ERROR) : null]);
+            $this->assertHidden($guard, $task, $this->runRow($intent));
             $rows = DB::table('ai_publications')->where('intent_id', $intent->id);
             if ($timeout) {
                 try {
@@ -612,6 +640,11 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             'scope_kind' => 'tenant', 'dimension_key' => 'scale:4', 'unit_kind' => 'credit_minor']);
         $this->owners->run('commerce', $fixture, ['action' => 'seed', 'actor' => $actor, 'schools' => ['funded' => $this->school],
             'model' => $model, 'rate_card_slug' => $card['slug']]);
+        $this->ownerProbe('commerce', <<<'COMMERCE'
+            $account = Billing\Domain\Models\CreditAccount::query()->where('holder_id', $school)->sole();
+            Billing\Infrastructure\Tariffler\Cutover\CutoverJournal::record($account->id, 'tariffler', null, null);
+            echo '{}';
+            COMMERCE, []);
         $this->ownerProbe('school', <<<'SCHOOL'
             SchoolOrg\Domain\Models\School::factory()->create(['id' => $school, 'is_active' => true,
                 'billing_classification_status' => 'classified', 'ownership_kind' => 'private', 'billing_mode' => 'self_pay',
@@ -643,47 +676,47 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             $request = new AgentRunRequest('lesson_summary', $this->school, ['prompt' => 'fractions'],
                 initiatedBy: $actor, operationId: (string) Str::uuid7());
             $intent = app(ReserveRunIntent::class)->admitMetered($request, 'fractions', null, null);
-            self::assertSame('v2', $intent->protocol_version);
+            self::assertSame('v2', $intent->getAttribute('protocol_version'));
             [$task, $execution] = $this->paidRows($intent, AiRunExecution::RUNNING);
-            $plan = json_decode($intent->controllm_plan, true, flags: JSON_THROW_ON_ERROR);
+            $plan = json_decode($intent->getAttribute('controllm_plan'), true, flags: JSON_THROW_ON_ERROR);
             $ref = $intent->reservation_id;
             $attempt = 'exec:'.$plan['physical_call_id'].':1';
-            $dispatch = 'dispatch:'.$execution->id;
+            $dispatch = 'dispatch:'.$execution->getKey();
             $status = static fn () => CommerceWireQuotaDebitAdapter::body($wire->statusV2($ref, ['reservation_id' => $ref]));
             $before = $status();
             $reply = CommerceWireQuotaDebitAdapter::body($wire->authorizeDispatch($dispatch, ['reservation_id' => $ref,
                 'state_version' => $before['state_version'], 'fence' => $before['fence'], 'attempt' => $attempt]));
             self::assertTrue($reply['dispatch_authorized']);
             $coordinator->markDispatching($intent->id, $dispatch, $reply['fence'], 1);
-            $execution->forceFill(['attempt_dispatched' => true, 'provider_reservation_id' => $ref,
+            $this->runRow($execution, ['attempt_dispatched' => true, 'provider_reservation_id' => $ref,
                 'provider_attempt' => $attempt, 'dispatch_fence' => $reply['fence'], 'dispatch_state_version' => $reply['state_version'],
-                'physical_call_id' => $plan['physical_call_id'], 'started_at' => now()->subSeconds(ExecuteRunExecution::STALE_SECONDS + 1)])->save();
+                'physical_call_id' => $plan['physical_call_id'], 'started_at' => now()->subSeconds(ExecuteRunExecution::STALE_SECONDS + 1)]);
             $this->assertHidden($guard, $task, $intent);
             if ($case === 'refund') {
                 $coordinator->markUnknown($intent->id);
                 $settlement->settleConservatively($intent, $execution);
-                self::assertSame('conservative_timeout', $intent->refresh()->settlement_basis);
+                self::assertSame('conservative_timeout', $this->runRow($intent)->getAttribute('settlement_basis'));
                 $this->assertHidden($guard, $task, $intent);
-                $intent->update(['true_up_due_at' => now()->subSecond()]);
+                $this->runRow($intent, ['true_up_due_at' => now()->subSecond()]);
                 app(ReconcileRunPayments::class)->execute($this->school);
                 $effect = $status()['effects']['refund_effect'];
                 self::assertSame('applied', $effect['status']);
                 self::assertSame((string) $intent->amount_minor, $effect['credits_minor']);
-                $this->assertHidden($guard, $task, $intent->refresh());
+                $this->assertHidden($guard, $task, $this->runRow($intent));
                 $this->evidence['refund'] = $effect;
                 continue;
             }
             $binding = new AttemptBinding(physicalCallId: $plan['physical_call_id'], logicalRequestId: $intent->operation_id,
                 reservationId: $ref, dispatchFence: $reply['fence']);
-            $raw = json_encode(['id' => 'chatcmpl-'.$execution->id, 'model' => $model,
+            $raw = json_encode(['id' => 'chatcmpl-'.$execution->getKey(), 'model' => $model,
                 'choices' => [['message' => ['role' => 'assistant', 'content' => '{"message":"Compare"}'], 'finish_reason' => 'stop']],
                 'usage' => ['prompt_tokens' => 4, 'completion_tokens' => 4, 'total_tokens' => 8,
                     'prompt_tokens_details' => ['cached_tokens' => 0], 'completion_tokens_details' => ['reasoning_tokens' => 0]]], JSON_THROW_ON_ERROR);
             $snapshot = RateCardAdminService::snapshot($signed);
             app(ReceiptStore::class)->put(new ReceiptEnvelope($binding, $dispatch, AgeltoOperationPurpose::Generate, 200, $raw),
                 new ModelSpec('openai', $model, billingMode: $snapshot->entry->billingMode));
-            $execution->update(['state' => AiRunExecution::READY, 'result' => ['text' => '{"message":"Compare"}']]);
-            $intent->update(['state' => 'authorized', 'settlement_action' => 'capture', 'settlement_operation_id' => $execution->id,
+            $this->runRow($execution, ['state' => AiRunExecution::READY, 'result' => ['text' => '{"message":"Compare"}']]);
+            $this->runRow($intent, ['state' => 'authorized', 'settlement_action' => 'capture', 'settlement_operation_id' => $execution->getKey(),
                 'settlement_outcome' => 'pending']);
             $settlement->metered($intent, 'capture'); // Lose the ACK after the coordinator commit.
             $debit = $status();
@@ -693,7 +726,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             $this->lateCost($execution, $intent);
             $confirmation = $settlement->metered($intent, 'capture');
             self::assertTrue(DB::transaction(fn () => $settlement->confirmMetered($intent, $confirmation)));
-            $this->publish($guard, $task, $execution, $intent->refresh());
+            $this->publish($guard, $task, $execution, $this->runRow($intent));
             $guard->assertAdmittedForPublication($task, $intent);
             self::assertSame($debit['effects'], $status()['effects']);
             self::assertSame(1, DB::table('ai_publications')->where('intent_id', $intent->id)->count());
@@ -715,7 +748,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         } catch (LogicException $denied) {
             self::assertSame('PAID_VOICE_DISABLED_V1', $denied->getMessage());
         }
-        self::assertSame(0, AiRunIntent::query()->where('school_id', $this->school)->count());
+        self::assertSame(0, AiRunIntent::query()->where('ai_run_intents.school_id', $this->school)->count());
         $this->owners->run('school', 'modules/school/Contingent/tests/Fixtures/material-passage.php',
             ['action' => 'seed', 'school' => $this->school, 'actor' => self::STUDENT]);
         $credential = $this->owners->run('identity', 'modules/identity/Identity/tests/Fixtures/material-passage.php',
@@ -725,7 +758,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         config(['aicore.wire.credentials' => [$this->grant('student', $secret, ['ai.voice.utterance'])],
             'aicore.voice.pricing_decision' => 'paid', 'aicore.voice.driver' => 'loqum',
             'aicore.voice.loqum_enabled' => true, 'aicore.voice.profile' => 'lab']);
-        DB::table('ai_sessions')->insert(['id' => $this->session, 'school_id' => $this->school,
+        AiSession::query()->create(['id' => $this->session, 'school_id' => $this->school,
             'student_id' => self::STUDENT, 'initiated_by' => self::STUDENT, 'status' => 'active']);
         // The driver must reject the paid session before any network call, even with a plugin installed.
         $client = new LoqumVoiceClient('http://127.0.0.1:1', 'no-network-expected', 500);
@@ -760,7 +793,9 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             require 'tools/testing/OwnerApplications.php';
             Edufy\Tools\Testing\OwnerApplications::boot($argv[1]);
             [$school, $data] = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
-            app(Edufy\Kernel\Tenancy\TenantContext::class)->runFor(new Edufy\Kernel\Tenancy\TenantKey('school', $school), function () use ($school, $data) {
+            app(Tenant\Contracts\Runtime\TenantRuntime::class)->run(
+                Tenant\Data\Context\Selection::single(new Tenant\Data\Context\IsolationIdentity('school', $school)),
+                new Tenant\Data\Context\Purpose('test:tutor-lab'), function () use ($school, $data) {
             PHP;
         $probe = new Process([PHP_BINARY, '-r', $boot.$code.'});', $service], $root, $environment + [
             'EDUFY_TEST_APP' => $root.'/apps/'.$service, 'EDUFY_TEST_PROVIDERS' => '',
@@ -780,6 +815,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $scope = [$this->school, $this->session];
         $photos = $this->ownerProbe('files', <<<'FILES'
             $rows = [];
+            $message = (string) Illuminate\Support\Str::uuid7();
             foreach ([1, 2] as $index) {
                 $key = 'chatom-synthetic/'.Illuminate\Support\Str::uuid7();
                 $image = imagecreatetruecolor(64, 32);
@@ -794,7 +830,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                     'storage_key' => $key, 'original_name' => "fractions-$index.png", 'mime' => 'image/png',
                     'size_bytes' => strlen($bytes), 'sha256' => hash('sha256', $bytes),
                     'owner_service' => 'community', 'attachable_type' => 'messenger_message',
-                    'attachable_id' => (string) Illuminate\Support\Str::uuid7(),
+                    'attachable_id' => $message, 'version_number' => $index,
                     'owner_purpose' => 'downloads.authorize', 'expected_object_revision' => 1,
                 ])->only(['id', 'sha256']);
             }
@@ -811,7 +847,9 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             $file = Files\Domain\Models\File::query()->where('uploaded_by', $data['actor'])->findOrFail($data['id']);
             $revision = $file->version_number;
             if ($data['replace']) {
-                $file->forceFill(['version_number' => $revision + 1])->save();
+                // File versions are immutable. Resolve the replacement on the same message.
+                $file = Files\Domain\Models\File::query()->where('attachable_id', $file->attachable_id)
+                    ->where('version_number', $revision + 1)->findOrFail($data['replacement']);
             } else {
                 $file->forceFill(['expires_at' => now()->subSecond()])->save();
             }
@@ -822,7 +860,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             } catch (Files\Application\Downloads\DownloadDenied $error) {
                 echo json_encode(['reason' => $error->reason, 'revision' => $file->version_number], JSON_THROW_ON_ERROR);
             }
-            FILES, ['id' => $photo, 'actor' => self::STUDENT, 'replace' => $id === 'S14']);
+            FILES, ['id' => $photo, 'actor' => self::STUDENT, 'replace' => $id === 'S14', 'replacement' => $other['id']]);
         self::assertSame($id === 'S14' ? 'stale' : 'expired', $change['reason']);
         $custody->invalidate($this->school, $this->session, $photo, 2, 'file_revoked');
         $denied = $custody->dereference($this->school, $this->session, $payload, self::STUDENT, 'lesson.read');
@@ -894,6 +932,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     /** Isolated voice/1 provider. All host adapters, consent and persistence remain live. */
     private function voiceGateway(callable $work, int $imageRevision = 1): void
     {
+        $this->evidence['external_voice_provider'] = 'isolated HTTP voice/1';
         $server = new Process([PHP_BINARY, '-r', <<<'VOICE'
             $socket = stream_socket_server('tcp://127.0.0.1:0');
             echo stream_socket_get_name($socket, false)."\n";
@@ -977,7 +1016,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     private function interruptVoice(LoqumVoiceSessionDriver $driver, string $channel): void
     {
         $this->port(LiveVoiceContinuityPort::class, DatabaseLiveVoiceContinuity::class);
-        DB::table('ai_sessions')->insert(['id' => $this->session, 'school_id' => $this->school,
+        AiSession::query()->create(['id' => $this->session, 'school_id' => $this->school,
             'student_id' => self::STUDENT, 'initiated_by' => self::STUDENT, 'status' => 'active']);
         $voice = app(CoordinateLiveVoiceContinuity::class);
         $s = $this->school;
@@ -1049,7 +1088,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $this->evidence['playout'] = $summary;
         $this->counters['voice_turns'] = count(array_unique([$first->turnId, $repeat->turnId]));
         try {
-            $voice->recordPortionOrInterrupt($s, $session, 'binding', 'late', 'played', $ranges, null,
+            $voice->recordPortionOrInterrupt($s, $session, 'binding', 'late', 'played', array_slice($ranges, 0, 2), null,
                 $bound->generationEpoch, 0, 2, 1, 0, $admit->utteranceId);
             self::fail('Late playout was accepted');
         } catch (WireException $denied) {
@@ -1102,14 +1141,14 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 self::assertSame('expired', $port->status($ref)->outcome);
                 if ($action === 'capture') {
                     [, $execution] = $this->paidRows($intent, AiRunExecution::RUNNING);
-                    $intent->update(['lease_expires_at' => now()->subSecond()]);
+                    $this->runRow($intent, ['lease_expires_at' => now()->subSecond()]);
                     $report = app(MaintainRunLeases::class)->execute($school);
                     self::assertSame(1, $report['operator_needed']);
-                    self::assertSame(AiRunExecution::UNCERTAIN, $execution->refresh()->state);
-                    self::assertSame('lease_expired_in_flight', $intent->refresh()->reconcile_error);
+                    self::assertSame(AiRunExecution::UNCERTAIN, $this->runRow($execution)->getAttribute('state'));
+                    self::assertSame('lease_expired_in_flight', $this->runRow($intent)->reconcile_error);
                 }
-                self::assertSame('rejected', $port->reserve((string) Str::uuid7(), 'school:'.$school,
-                    20001, 'ai.run:lesson_summary', 900)->outcome);
+                $excess = $port->reserve((string) Str::uuid7(), 'school:'.$school, 20001, 'ai.run:lesson_summary', 900);
+                self::assertSame('rejected', $excess->outcome, (string) $excess->reason);
                 $available = $port->reserve((string) Str::uuid7(), 'school:'.$school, 20000, 'ai.run:lesson_summary', 900);
                 self::assertSame('reserved', $available->outcome);
                 self::assertSame('released', $port->release((string) Str::uuid7(), $available->reservationId)->outcome);
@@ -1159,9 +1198,9 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 'student_id' => self::STUDENT, 'parent_recipient_ids' => self::PARENTS, 'channel' => 'inapp',
                 'inbox_recorded_at' => $event->detected_at->addSeconds($delay)->format('Y-m-d\TH:i:s.uP')]);
         $event = AiCrisisEvent::query()->where('notification_receipt_event_id', $this->evidence['crisis']['receipt'])->sole();
-        $first = $event->receipt_received_at;
+        $first = $event->getAttribute('receipt_received_at');
         $apply->handle($receipt($event, $event->notification_source_event_id, 315));
-        self::assertSame($first, $event->refresh()->receipt_received_at);
+        self::assertSame($first, $event->refresh()->getAttribute('receipt_received_at'));
         try {
             $apply->handle($receipt($event, (string) Str::uuid7()));
             self::fail('Foreign receipt accepted');
@@ -1169,15 +1208,30 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             self::assertStringContainsString('does not match', $foreign->getMessage());
         }
         foreach ([[300, 300, false], [301, 300, true], [300, 240, true], [-1, 300, true]] as [$seconds, $sla, $breach]) {
-            DB::transaction(function () use ($seconds, $sla, $breach, $metrics, $receipt, $apply): void {
+            // Boundary probes must not enqueue new alerts for the next school.
+            DB::beginTransaction();
+            try {
                 $sample = $this->signal();
                 DB::update("update ai_crisis_events set detected_at = now() - (? * interval '1 second'), sla_seconds = ? where id = ?",
                     [$seconds, $sla, $sample->id]);
                 $sample->refresh();
                 $apply->handle($receipt($sample, $sample->notification_source_event_id, $seconds));
-                self::assertSame($breach, $metrics->isBreached($sample->refresh(), $this->school));
-                self::assertSame($seconds < 0, (bool) $sample->clock_anomaly);
-            });
+                $sample->refresh();
+                // detected_at is TIMESTAMPTZ(0), receipt_received_at retains microseconds.
+                $elapsed = DB::scalar('select extract(epoch from receipt_received_at - detected_at)
+                    from ai_crisis_events where id = ? and receipt_received_at = now()', [$sample->id]);
+                self::assertIsNumeric($elapsed);
+                self::assertEqualsWithDelta($seconds, (float) $elapsed, 0.5);
+                self::assertSame($elapsed < 0 || $elapsed > $sla, $metrics->isBreached($sample, $this->school));
+                self::assertSame($seconds < 0, (bool) $sample->getAttribute('clock_anomaly'));
+
+                // Also check the exact threshold without rounding or altering the persisted receipt.
+                $boundary = clone $sample;
+                $boundary->setAttribute('receipt_received_at', $sample->detected_at->addSeconds($seconds));
+                self::assertSame($breach, $metrics->isBreached($boundary, $this->school));
+            } finally {
+                DB::rollBack();
+            }
         }
         $pending = AiCrisisEvent::query()->findOrFail($this->evidence['crisis']['pending']);
         DB::update("update ai_crisis_events set detected_at = now() - interval '301 seconds',
@@ -1189,9 +1243,17 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 $sent[$id] = $recipient;
             });
         self::assertSame('safeguarding@example.test', $sent[$pending->id]);
-        self::assertNotNull($pending->refresh()->fallback_escalated_at);
-        self::assertNull($pending->receipt_received_at);
+        self::assertNotNull($pending->refresh()->getAttribute('fallback_escalated_at'));
+        self::assertNull($pending->getAttribute('receipt_received_at'));
         self::assertNull($pending->notification_receipt_event_id);
+
+        // Access is restored. Finish the real retry before another school runs the global worker.
+        $retry = $this->owners->run('notifications', 'modules/notifications/Notifications/tests/Fixtures/crisis-inbox.php',
+            ['action' => 'deliver', 'school' => $this->school], $this->crisisEnv);
+        self::assertSame(['delivered' => 1, 'unresolved' => 0], $retry['delivery']);
+        self::assertSame(1, app(Relay::class)->consumeLocal(ApplyCrisisInboxReceipt::CONSUMER, 20));
+        self::assertNotNull($pending->refresh()->notification_receipt_event_id);
+        self::assertTrue($metrics->isBreached($pending, $this->school));
     }
 
     private function signal(): AiCrisisEvent
@@ -1225,10 +1287,13 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             ['SCHOOL_IDENTITY_URL' => $identity, 'SCHOOL_IDENTITY_CREDENTIAL' => $guardian]);
         $env = ['NOTIFICATIONS_IDENTITY_URL' => $identity, 'NOTIFICATIONS_IDENTITY_CREDENTIAL' => $contacts,
             'NOTIFICATIONS_SCHOOL_URL' => $school, 'NOTIFICATIONS_SCHOOL_CREDENTIAL' => $audience];
+        $this->crisisEnv = $env;
         $fixture = 'modules/notifications/Notifications/tests/Fixtures/crisis-inbox.php';
         $this->owners->run('notifications', $fixture, ['action' => 'configure', 'school' => $this->school,
             'parents' => self::PARENTS], $env);
 
+        // Relay publication markers are asynchronous. Keep them off the ordinary backlog.
+        config(['queue.default' => 'database', 'queue.connections.database.queue' => 'outbox']);
         $baseline = $this->backlog();
         $ordinary = Queue::connection('database');
         config(['aicore.real_adapters.human_handoff_receiver' => false, 'aicore.llm.driver' => '']);
@@ -1267,7 +1332,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             self::assertSame(['delivered' => 0, 'unresolved' => 1], $rejected['delivery']);
             self::assertSame(self::PARENTS, $rejected['parents']);
             self::assertSame(0, $relay->consumeLocal(ApplyCrisisInboxReceipt::CONSUMER, 20));
-            self::assertNull($pending->refresh()->receipt_received_at);
+            self::assertNull($pending->refresh()->getAttribute('receipt_received_at'));
         } finally {
             foreach (self::PARENTS as $parent) {
                 $this->owners->run('identity', $identityFixture, ['action' => 'revoke', 'parent' => $parent, 'blocked' => false]);
@@ -1564,6 +1629,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $class = $this->owners->run('school', 'modules/school/Contingent/tests/Fixtures/material-passage.php',
             ['action' => 'seed', 'school' => $this->school, 'actor' => self::STUDENT])['class'];
         $this->owners->run('platform', 'modules/platform/Platform/tests/Fixtures/policy-snapshot.php', ['action' => 'seed']);
+        $this->evidence['material_seed_prescreen'] = \ContentStudio\Tests\Support\KbPrescreenFixture::class;
         $entry = $this->owners->run('content', 'modules/content/ContentStudio/tests/Fixtures/material-passage.php',
             ['action' => 'publish', 'actor' => self::STUDENT, 'source_type' => 'modern_textbook']);
         $env = ['CONTENT_MATERIAL_READ_ENABLED' => 'true'];
@@ -1612,7 +1678,8 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             // Arm only once custody has read the passage. The journey refreshes its profile
             // immediately before each of the two disclosure checks.
             $armed = false;
-            $checks = $boundary = 0;
+            $checks = 0;
+            $boundary = 1;
             app()->beforeResolving(ContextAccess::class, static function () use (&$armed): void {
                 $armed = true;
             });
@@ -1643,6 +1710,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                     $transition('approve');
                 } else {
                     self::assertNotNull($slot);
+                    $this->evidence['run_id'] = $operation;
                     $this->evidence['incurred'] = $slot['attempt'];
                 }
             }
@@ -1651,10 +1719,10 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         self::assertSame($this->evidence['incurred'], $this->evidence['requests'][0][0]);
         $ledger = $this->port(LeafCostLedgerService::class, LeafCostLedgerService::class);
         $scope = 'school:'.$school;
-        $ledger->record($scope, $session, $this->evidence['incurred'], 'USD', ['provider' => 'lab',
+        $ledger->record($scope, $this->evidence['run_id'], $this->evidence['incurred'], 'USD', ['provider' => 'lab',
             'provider_leaf_id' => $this->evidence['incurred'], 'kind' => 'known', 'source_channel' => 'http_response',
             'cost_minor' => $this->evidence['requests'][0][3]]);
-        $this->evidence['cost'] = $ledger->aggregate($scope, $session);
+        $this->evidence['cost'] = $ledger->aggregate($scope, $this->evidence['run_id']);
         self::assertTrue($this->evidence['cost']['complete']);
         self::assertSame(8, $this->evidence['cost']['total_minor']);
         self::assertSame(0, DB::table('ai_publications')->where('tenant_scope', $scope)->count());
@@ -1668,10 +1736,23 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         self::assertSame('testing', getenv('APP_ENV'));
         self::assertArrayHasKey('community', $runtimes);
         $runtime = $runtimes['community'];
+        $this->evidence['community_fixture_capabilities'] = ['community.application.messengerevents.publish'];
         $worker = new Process([PHP_BINARY, '-r', <<<'MESSENGER'
             require 'tools/testing/OwnerApplications.php';
             Edufy\Tools\Testing\OwnerApplications::boot('community');
             [$action, $school, $learner, $ref, $session, $turn] = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);
+            require 'tools/testing/AdmitsFixtureCapabilities.php';
+            (new class {
+                use Edufy\Tools\Testing\AdmitsFixtureCapabilities;
+                private $app;
+                public function __construct() {
+                    $this->app = app();
+                    $this->admitFixtureCapabilities('community.application.messengerevents.publish');
+                }
+                private function beforeApplicationDestroyed(Closure $restore): void {
+                    register_shutdown_function($restore);
+                }
+            });
             $channel = new Messenger\Contracts\MessengerChannelRef($ref);
             $context = app(Edufy\Kernel\Tenancy\TenantContext::class);
             $context->runFor(new Edufy\Kernel\Tenancy\TenantKey('school', $school), function () use (
@@ -1813,7 +1894,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 }
                 echo json_encode([$receipt->turnRef, $receipt->runRef, $receipt->replayed], JSON_THROW_ON_ERROR);
             });
-            INTAKE], base_path());
+            INTAKE], base_path(), array_intersect_key(getenv(), $this->environment));
         $worker->setInput(json_encode([config()->getMany(['app.key', 'aicore.real_adapters', 'aicore.chatom',
             'aicore.text_sessions']), $args], JSON_THROW_ON_ERROR));
         $worker->start();
@@ -2030,7 +2111,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $this->counters['visible_messages'] = count(array_unique(array_merge(
             array_column($visible['turns'], 'message_ref'), array_column($visible['turns'], 'reply_message_ref')
         )));
-        $this->counters['debits'] = AiRunIntent::query()->where('school_id', $school)->count();
+        $this->counters['debits'] = AiRunIntent::query()->where('ai_run_intents.school_id', $school)->count();
         self::assertSame(0, $this->counters['debits']);
         self::assertSame($count * 2, $this->counters['visible_messages']);
         self::assertSame(range(1, $count), array_column($history['turns'], 'turn_sequence'));
@@ -2070,7 +2151,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                     ['action' => 'seed', 'school' => $otherSchool, 'actor' => $actor]);
                 $other = $this->ownerProbe('content', <<<'CONTENT'
                     $entry = app(Edufy\Kernel\Tenancy\TenantContext::class)->runFor(Edufy\Kernel\Tenancy\TenantKey::platform(),
-                        fn () => ContentStudio\Domain\Knowledge\Models\KbEntry::factory()->create(['scope_type' => 'school',
+                        fn () => ContentStudio\Domain\Knowledge\Models\KbEntry::factory()->create(['scope_type' => 'org_schools',
                             'scope_id' => $data['school'], 'created_by' => $data['actor'],
                             'content' => ['schema_version' => 1, 'sections' => [['kind' => 'student_safe', 'body' => 'only-B']]]]));
                     echo json_encode($entry->refresh()->only(['id', 'scope_id', 'content']), JSON_THROW_ON_ERROR);
@@ -2100,8 +2181,8 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             }
         }
         if ($id === 'S17') {
-            self::assertSame(1, DB::table('ai_sessions')->where(['id' => $channel, 'school_id' => $school, 'status' => 'active'])
-                ->update(['status' => 'ended']));
+            app(\AiCore\Application\Interactive\CloseSession::class)->execute($channel, $actor);
+            self::assertSame('ended', AiSession::query()->findOrFail($channel)->status->value);
             self::assertSame($session, $authority->current($channel, $actor, 'chatom.display', null)['session_ref']);
             self::assertTrue($start()->replayed);
             $next = $this->privateChannel();

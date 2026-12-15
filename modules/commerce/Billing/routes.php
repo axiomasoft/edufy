@@ -10,7 +10,11 @@ Route::post('/billing/webhooks/{provider}', PaymentWebhookController::class)
     ->name('billing.webhooks.receive');
 
 // commerce wire operations served so far (contracts/commerce/http/v1/operations.json).
-foreach (['reserve', 'capture', 'release', 'renew', 'status'] as $op) {
+foreach ([
+    'reserve', 'capture', 'release', 'renew', 'status',
+    'budget-preview', 'reserve-v2', 'authorize-dispatch', 'capture-v2', 'record-overdraft-v2',
+    'refund-v2', 'release-v2', 'renew-v2', 'status-v2',
+] as $op) {
     Route::post('/internal/v1/reservations/'.$op, CommerceWireController::class);
 }
 Route::post('/internal/v1/entitlements/check', CommerceWireController::class);

@@ -171,7 +171,11 @@ final readonly class CommerceWireQuotaDebitAdapter implements EdufyTarifflerQuot
 
     private function confirmed(array $request): array
     {
-        $stored = DB::table('ai_run_executions')->where('provider_reservation_id', $request['reservation_id'])->value('provider_receipt')
+        $tenant = app(\Edufy\Kernel\Tenancy\TenantContext::class)->key();
+        $stored = \AiCore\Domain\Models\AiRunExecution::query()
+            ->where('ai_run_executions.school_id', $tenant->id)
+            ->where('provider_reservation_id', $request['reservation_id'])
+            ->value('provider_receipt')
             ?? DB::table('cllm_metering_records')->where(['external_reservation_ref' => $request['reservation_id'], 'provider' => 'loqum'])->soleValue('voice_receipt');
         $evidence = json_decode($stored, true, flags: JSON_THROW_ON_ERROR);
         return ['provider_receipt_proof' => $evidence['proof'], 'confirmed_breakdown' => $evidence['breakdown']];

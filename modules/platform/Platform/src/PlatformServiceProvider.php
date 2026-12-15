@@ -140,6 +140,10 @@ final class PlatformServiceProvider extends ServiceProvider
         $this->app->scoped(AccountRetentionClock::class, LocalAccountRetentionClock::class);
         $this->app->scoped(LifecycleSchoolDirectory::class, LocalLifecycleSchoolDirectory::class);
         $this->app->scoped(abstract: SettingsPort::class, concrete: SettingsResolver::class);
+        // A platform update must invalidate the same generation for every scope chain.
+        $this->app->when(CachedSettingsRepository::class)
+            ->needs(\Illuminate\Contracts\Cache\Repository::class)
+            ->give(static fn ($app) => $app['cache']->store('central'));
         $this->app->scoped(abstract: SettingsCatalogCompatibility::class, concrete: CachedSettingsRepository::class);
         $this->app->singleton(abstract: ScopeLevelRegistry::class, concrete: EloquentScopeLevelRegistry::class);
         $this->app->scoped(abstract: AuditPort::class, concrete: AuditRepository::class);

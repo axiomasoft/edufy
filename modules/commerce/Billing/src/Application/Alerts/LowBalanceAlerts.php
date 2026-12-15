@@ -30,8 +30,9 @@ final readonly class LowBalanceAlerts
             return;
         }
 
+        $cache = Cache::store('central');
         if ($account->low_balance_threshold === null) {
-            Cache::forget($this->cacheKey(accountId: $accountId));
+            $cache->forget($this->cacheKey(accountId: $accountId));
 
             return;
         }
@@ -40,16 +41,16 @@ final readonly class LowBalanceAlerts
         $cacheKey = $this->cacheKey(accountId: $accountId);
 
         if (bccomp($balanceAfter, $threshold, 4) >= 0) {
-            Cache::forget($cacheKey);
+            $cache->forget($cacheKey);
 
             return;
         }
 
-        if (Cache::has($cacheKey)) {
+        if ($cache->has($cacheKey)) {
             return;
         }
 
-        Cache::forever($cacheKey, true);
+        $cache->forever($cacheKey, true);
 
         OwnerAdmission::resolve($this->events, EventBus::class)->publish(new CreditBalanceLow(
             tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),

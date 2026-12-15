@@ -465,8 +465,8 @@
     {
       "id": "controllm",
       "url": "https://github.com/axiomasoft/controllm.git",
-      "commit": "b52c7a3abd196ab63c1a834be96b71aa289cd906",
-      "commit_date": "2026-12-15T09:12:53+04:00",
+      "commit": "763765ce69d436b7316ad846bbf2dfef12ce0b04",
+      "commit_date": "2026-12-15T09:56:46+04:00",
       "token_env": "CONTROLLM_TOKEN",
       "consumers": [
         "ai",
@@ -509,8 +509,8 @@
     {
       "id": "tariffler",
       "url": "https://github.com/axiomasoft/tariffler.git",
-      "commit": "dd76560b591eda93035de16e3e649688108efcab",
-      "commit_date": "2026-11-30T03:47:02+04:00",
+      "commit": "6c8d421f37fd32128a657a9072f7691e84c278b5",
+      "commit_date": "2026-12-15T09:53:14+04:00",
       "token_env": "TARIFFLER_TOKEN",
       "consumers": [
         "commerce"

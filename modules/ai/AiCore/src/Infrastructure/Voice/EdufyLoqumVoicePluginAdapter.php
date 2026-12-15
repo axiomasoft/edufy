@@ -14,7 +14,6 @@ use AiCore\Domain\Sessions\Models\AiSession;
 use Closure;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /** School-side authorization and durable media state. No school fields cross the plugin port. */
@@ -45,24 +44,33 @@ class EdufyLoqumVoicePluginAdapter
 
     private function hasPaidRun(AiSession $session): bool
     {
-        $paidIntent = AiRunIntent::query()->whereColumn('ai_run_intents.school_id', 'ai_tasks.school_id')
-            ->where(static fn (Builder $link) => $link->whereColumn('ai_run_intents.task_id', 'ai_tasks.id')
-                ->orWhereColumn('ai_run_intents.operation_id', 'ai_tasks.operation_id'))
-            ->where(static fn (Builder $intent) => $intent->whereNull('pricing_decision')
-                ->orWhere('pricing_decision', '!=', 'free')->orWhereNotNull('reservation_id'));
-
-        // Live turns use external_session_id. The session's own task is normally assigned only at closure.
-        return AiTask::query()->where('ai_tasks.school_id', $session->school_id)
-            ->where(static function (Builder $link) use ($session): void {
-                $link->where('external_session_id', $session->id);
-                if ($session->ai_task_id !== null) {
-                    $link->orWhere('id', $session->ai_task_id);
+        // Keep each lookup conjunctive and explicitly scoped, including pre-closure turns.
+        $tasks = AiTask::query()->where('ai_tasks.school_id', $session->school_id)
+            ->select(['id', 'operation_id', 'pricing_decision', 'reservation_id', 'credit_account_id']);
+        $linked = (clone $tasks)->where('external_session_id', $session->id)->get();
+        if ($session->ai_task_id !== null) {
+            $linked = $linked->merge($tasks->where('ai_tasks.id', $session->ai_task_id)->get());
+        }
+        foreach ($linked as $task) {
+            if ($task->pricing_decision !== 'free' || $task->reservation_id !== null || $task->credit_account_id !== null) {
+                return true;
+            }
+        }
+        foreach (['task_id' => 'id', 'operation_id' => 'operation_id'] as $link => $field) {
+            $ids = $linked->pluck($field)->filter()->all();
+            if ($ids === []) {
+                continue;
+            }
+            $intents = AiRunIntent::query()->where('ai_run_intents.school_id', $session->school_id)
+                ->whereIn($link, $ids)->get(['pricing_decision', 'reservation_id']);
+            foreach ($intents as $intent) {
+                if ($intent->pricing_decision !== 'free' || $intent->reservation_id !== null) {
+                    return true;
                 }
-            })
-            ->where(static fn (Builder $task) => $task->whereNull('pricing_decision')
-                ->orWhere('pricing_decision', '!=', 'free')->orWhereNotNull('reservation_id')
-                ->orWhereNotNull('credit_account_id')->orWhereExists($paidIntent))
-            ->exists();
+            }
+        }
+
+        return false;
     }
 
     public function pin(VoiceSessionHandle $handle, string $serviceContext, array $view): void

@@ -54,7 +54,7 @@ final readonly class SettleRunExecution
     {
         ReserveRunIntent::assertProtocol($intent, 'v2');
         in_array($action, ['capture', 'release'], true) || throw new LogicException('Invalid settlement action.');
-        $execution = $intent->task_id === null ? null : AiRunExecution::query()->where('school_id', $intent->school_id)
+        $execution = $intent->task_id === null ? null : AiRunExecution::query()->where('ai_run_executions.school_id', $intent->school_id)
             ->where('task_id', $intent->task_id)->firstOrFail();
         if ($action === 'release' && $execution?->attempt_dispatched) {
             return $this->releaseRejectedOutput($intent, $execution);
@@ -133,7 +133,7 @@ final readonly class SettleRunExecution
             $raw = json_decode($envelope, true, flags: JSON_THROW_ON_ERROR)['body'];
             $proof = app(ProviderReceiptAttestor::class)->attest('provider:'.$card->entry->provider.':'.$binding->physicalCallId,
                 $raw, $execution->provider_attempt, $intent->reservation_id, $execution->dispatch_fence, $breakdown);
-            AiRunExecution::query()->where('school_id', $intent->school_id)->whereKey($execution->id)->whereNull('provider_receipt')
+            AiRunExecution::query()->where('ai_run_executions.school_id', $intent->school_id)->whereKey($execution->id)->whereNull('provider_receipt')
                 ->update(['provider_receipt' => json_encode(['proof' => $proof, 'breakdown' => $breakdown, 'digest' => $receipt->pinnedReceiptSha256], JSON_THROW_ON_ERROR)]);
         }
         if ($receipt !== null) {

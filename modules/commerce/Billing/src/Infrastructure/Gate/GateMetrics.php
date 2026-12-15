@@ -23,21 +23,21 @@ final readonly class GateMetrics implements AdmissionMetrics
     private function incrementDaily(string $prefix): void
     {
         $key = $this->dailyKey(prefix: $prefix);
-        if (! Cache::has($key)) {
-            Cache::put($key, 0);
-        }
-        Cache::increment($key);
+        // Admission counters aggregate all accounts, including platform wire calls.
+        $cache = Cache::store('central');
+        $cache->add($key, 0);
+        $cache->increment($key);
     }
 
     public function dailyDenials(): int
     {
-        return ModelSnapshot::intFromScalar(Cache::get($this->dailyKey(prefix: 'billing.gate.denials'), 0));
+        return ModelSnapshot::intFromScalar(Cache::store('central')->get($this->dailyKey(prefix: 'billing.gate.denials'), 0));
     }
 
     public function dailyExpiredReservations(): int
     {
         return ModelSnapshot::intFromScalar(
-            Cache::get($this->dailyKey(prefix: 'billing.gate.expired_reservations'), 0),
+            Cache::store('central')->get($this->dailyKey(prefix: 'billing.gate.expired_reservations'), 0),
         );
     }
 
