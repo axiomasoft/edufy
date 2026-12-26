@@ -13,7 +13,7 @@ State the observable result first. For a teacher accepting an AI homework sugges
 
 ### Give a test command to a delegated reviewer
 
-Supply the service, module, suite and filter in the assignment, and follow the rules in [AGENTS.md](../../../AGENTS.md) and [.ai/guidelines/guidelines.md](../../../.ai/guidelines/guidelines.md). Always run tests through the service harness.
+Supply the service, module, suite and filter in the assignment, and follow the rules in root `AGENTS.md` and `.ai/guidelines/guidelines.md`. Always run tests through the service harness.
 
 ## Select verification
 

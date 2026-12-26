@@ -102,6 +102,7 @@ export default defineConfig({
           ['Test suites', 'suites'],
           ['Continuous integration', 'continuous-integration'],
         ]),
+        { text: 'CI pipeline', link: '/development/ci' },
       ],
       '/operations/': [
         { text: 'Operations overview', link: '/operations/' },

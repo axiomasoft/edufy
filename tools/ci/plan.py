@@ -143,7 +143,7 @@ def run_impact(base: str | None, temp_dir: Path) -> dict[str, Any]:
         cmd.extend([base, "HEAD"])
     else:
         cmd.append("--full")
-    cmd.extend(["--out", str(out_file)])
+    cmd.append(f"--out={out_file}")
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
     return json.loads(out_file.read_text())
 

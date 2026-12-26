@@ -29,3 +29,27 @@ condition = "AND"
 regexTarget = "secret"
 paths = ['''(?:^|/)modules/community/Messenger/tests/Fixtures/transcript-text-fixture\.php$''']
 regexes = ['''^synthetic-p10$''']
+
+[[allowlists]]
+description = "Synthetic HMAC test key in AiCore PromptCacheHmacAndRevocationTest."
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)modules/ai/AiCore/tests/Unit/PromptCacheHmacAndRevocationTest\.php$''']
+regexes = ['''^8f23595abd38c4d65212d9946f11ba390ff4f83f4d417a1082a5d464f52a01a9$''']
+
+[[allowlists]]
+description = "Synthetic fixture credential label in Commerce Billing feature test."
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)modules/commerce/Billing/tests/Feature/CommerceAdminAndStudentOwnerOperationsTest\.php$''']
+regexes = ['''^p61-owner-fixture$''']
+
+[[allowlists]]
+description = "Array key name P93_DELEGATION_KEY adjacent to fixture env array in SchoolOrg test."
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)modules/school/SchoolOrg/tests/Feature/SchoolCrmDocumentBridgeAndVaulterSuiteTest\.php$''']
+regexes = ['''^P93_DELEGATION_KEY$''']
