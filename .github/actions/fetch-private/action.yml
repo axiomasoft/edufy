@@ -1,0 +1,25 @@
+name: Fetch pinned private workspace dependencies
+description: Restore cached .private/ checkouts keyed by private-packages.json, fetch on miss, and verify SHAs.
+inputs:
+  services:
+    description: Optional comma-separated list of services to fetch (empty = all)
+    default: ''
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: .private
+        key: private-${{ runner.os }}-${{ hashFiles('architecture/manifests/private-packages.json') }}
+    - shell: bash
+      env:
+        SERVICES: ${{ inputs.services }}
+      run: |
+        if [ -n "$SERVICES" ]; then
+          php tools/bin/fetch-private --services="$SERVICES"
+          php tools/bin/fetch-private --services="$SERVICES" --check
+        else
+          php tools/bin/fetch-private
+          php tools/bin/fetch-private --check
+        fi

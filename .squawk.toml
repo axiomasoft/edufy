@@ -1,0 +1,13 @@
+# Squawk lints changed PostgreSQL 19 migrations in CI (tools/ci/squawk-migrations.sh).
+pg_version = "19.0"
+
+excluded_rules = [
+    "prefer-identity",
+    "prefer-text-field",
+    "prefer-bigint-over-int",
+    "prefer-bigint-over-smallint",
+    "prefer-timestamp-tz",
+    "ban-char-field",
+    "require-lock-timeout",
+    "require-statement-timeout",
+]

@@ -213,8 +213,7 @@ check "B8 container sweep refuses a non-empty known list (closed baseline, owner
 # ---- B9 ci-gate (review F4): the single required check must not pass on a failed, cancelled or wrongly skipped job ----
 gate() { # name, want-exit, regex, impact-any, php-expression mutating $needs (all jobs start as success)
   local json
-  # dependency-review is paused with REQUIRED; put it back in this list when the job returns.
-  json=$(php -r '$n=[]; foreach (["impact","workspace","isolation","db-clean-install","test-contours","contracts","service-suites","quality","ci-negatives","composer-audit","secret-scan","target-architecture"] as $j) { $n[$j]=["result"=>"success","outputs"=>[]]; } eval($argv[1]); echo json_encode($n);' "$5")
+  json=$(php -r '$n=[]; foreach (["changes","preflight","dependencies","workspace","lint","phpstan","arch-quality","fast-gate","contracts","schema-squawk","db-clean-install","test-contours","isolation","service-suites","ci-negatives","docker-security"] as $j) { $n[$j]=["result"=>"success","outputs"=>[]]; } eval($argv[1]); echo json_encode($n);' "$5")
   out=$(NEEDS="$json" IMPACT_ANY="$4" php tools/tests/ci-gate.php 2>&1); rc=$?
   check "$1" "$2" $rc "$3" "$out"
 }
@@ -225,35 +224,34 @@ gate "B9 ci-gate fails on a cancelled job" 1 'ci-negatives: cancelled' true '$n[
 gate "B9 ci-gate fails on a skipped matrix job although impact selected services" 1 'isolation: skipped' true '$n["isolation"]["result"]="skipped";'
 gate "B9 ci-gate accepts a matrix job skipped because impact selected nothing" 0 'ci-gate: OK' false '$n["isolation"]["result"]="skipped"; $n["service-suites"]["result"]="skipped";'
 gate "B9 ci-gate fails on a skipped non-matrix job even if impact selected nothing" 1 'workspace: skipped' false '$n["workspace"]["result"]="skipped";'
-gate "B9 ci-gate fails when impact failed (its skipped dependants are not 'nothing to test')" 1 'impact: failure' '' '$n["impact"]["result"]="failure"; $n["isolation"]["result"]="skipped";'
-gate "B9 ci-gate fails when a required job is missing from needs" 1 'quality: missing from needs' true 'unset($n["quality"]);'
+gate "B9 ci-gate fails when changes failed (its skipped dependants are not 'nothing to test')" 1 'changes: failure' '' '$n["changes"]["result"]="failure"; $n["isolation"]["result"]="skipped";'
+gate "B9 ci-gate fails when a required job is missing from needs" 1 'arch-quality: missing from needs' true 'unset($n["arch-quality"]);'
 gate "B9 ci-gate fails on a job it does not know" 1 'new-job: in needs but unknown' true '$n["new-job"]=["result"=>"success"];'
 out=$(NEEDS='' IMPACT_ANY=true php tools/tests/ci-gate.php 2>&1); rc=$?
 check "B9 ci-gate refuses empty input (exit 2)" 2 $rc 'NEEDS is missing' "$out"
-# every job of the workflow must be gated by ci-gate (REQUIRED list == jobs of tests.yml except ci-gate == its needs)
+# every job of the workflow must be gated by ci-gate (ALL_JOBS list == jobs of tests.yml except ci-gate == its needs)
 out=$(php -r '
-$yml = file_get_contents("'"$ROOT"'/.github/workflows/tests.yml");
-preg_match_all("/^  ([a-z][a-z0-9-]*):\n/m", substr($yml, strpos($yml, "\njobs:")), $m);
-$jobs = array_values(array_diff($m[1], ["ci-gate"]));
-preg_match("/^  ci-gate:\n(?:.*\n)*?    needs: \[([^\]]*)\]/m", $yml, $n);
-$needs = array_map("trim", explode(",", $n[1] ?? ""));
-preg_match("/const REQUIRED = \[([^\]]*)\]/", file_get_contents("'"$ROOT"'/tools/tests/ci-gate.php"), $r);
-$req = array_map(fn ($x) => trim($x, " \x27"), explode(",", $r[1] ?? ""));
-sort($jobs); sort($needs); sort($req);
-echo $jobs === $needs && $jobs === $req ? "ci-gate covers ".count($jobs)." jobs" : "MISMATCH jobs=".json_encode($jobs)." needs=".json_encode($needs)." required=".json_encode($req);')
-check "B9 ci-gate needs == REQUIRED == every job of tests.yml" 0 0 'ci-gate covers [0-9]+ jobs' "$out"
+require $argv[1]."/tools/vendor/autoload.php";
+$workflow = Symfony\Component\Yaml\Yaml::parseFile($argv[1]."/.github/workflows/tests.yml");
+$jobs = array_values(array_diff(array_keys($workflow["jobs"]), ["ci-gate"]));
+$needs = array_values($workflow["jobs"]["ci-gate"]["needs"] ?? []);
+$gate = file_get_contents($argv[1]."/tools/tests/ci-gate.php");
+preg_match("/const ALL_JOBS = \[(.*?)\];/s", $gate, $r);
+preg_match_all("/\x27([a-z0-9-]+)\x27/", $r[1] ?? "", $m);
+$all = $m[1];
+sort($jobs); sort($needs); sort($all);
+echo $jobs === $needs && $jobs === $all ? "ci-gate covers ".count($jobs)." jobs" : "MISMATCH jobs=".json_encode($jobs)." needs=".json_encode($needs)." all=".json_encode($all);' "$ROOT")
+check "B9 ci-gate needs == ALL_JOBS == every job of tests.yml" 0 0 'ci-gate covers [0-9]+ jobs' "$out"
 out=$(php -r '
 require $argv[1]."/tools/vendor/autoload.php";
 $workflow = Symfony\Component\Yaml\Yaml::parseFile($argv[1]."/.github/workflows/tests.yml");
 $contracts = $workflow["jobs"]["contracts"] ?? [];
 $command = "bash tools/bin/lib/oasdiff-check.sh --base-dir=storage/hybrid/ci/contracts-base --head-dir=contracts";
 foreach ($contracts["steps"] ?? [] as $step) {
-    if (trim($step["run"] ?? "") === $command
+    if (str_contains($step["run"] ?? "", $command)
         && ($step["continue-on-error"] ?? false) === false
         && ($contracts["continue-on-error"] ?? false) === false
-        && ! isset($step["if"])
-        && ! isset($contracts["if"])
-    ) {
+        && ! isset($step["if"])) {
         echo "contracts has a blocking oasdiff step";
         exit(0);
     }

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared heavy-run lock for canonical tools and local helpers (Bash, Linux).
 # FD200 survives child tools; EDUFY_HEAVY_LOCK_OWNER is diagnostic, never authority.
 heavy_lock() {

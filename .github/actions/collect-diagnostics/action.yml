@@ -1,0 +1,28 @@
+name: Collect suite diagnostics and JUnit summary
+description: Summarize JUnit XML reports into GITHUB_STEP_SUMMARY and upload diagnostics artifact on failure.
+inputs:
+  label:
+    description: Label for summary section and artifact name
+    required: true
+  path:
+    description: Directory containing JUnit XML and logs
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      if: always()
+      env:
+        LABEL: ${{ inputs.label }}
+        REPORT_PATH: ${{ inputs.path }}
+      run: |
+        if [ -d "$REPORT_PATH" ] && find "$REPORT_PATH" -name '*.xml' | grep -q .; then
+          python3 -B tools/ci/summary.py --label "$LABEL" --summary "$GITHUB_STEP_SUMMARY" "$REPORT_PATH" || true
+        fi
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      if: always()
+      with:
+        name: ${{ inputs.label }}-${{ github.sha }}
+        path: ${{ inputs.path }}
+        if-no-files-found: warn
+        retention-days: 14

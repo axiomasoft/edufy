@@ -1,4 +1,4 @@
 # Active Plan Pointer
 
-- **Active plan**: `plans/blockers-and-upstreams-closure-plan.md`
-- **Status**: `queued` — закрытие оставшихся предсуществующих/внешних блокеров CI, подтягивание последних версий `axiomasoft/*`, аудит копий/веток `edufy` и выход на `gate --full` exit 0. Предыдущий план `plans/flexcrm-alignment-plan.md` (`completed`) завершён со всеми квитанциями.
+- **Active plan**: `plans/refactor-typing-pest55-ci-plan.md`
+- **Status**: `completed` — все фазы 1–6 выполнены и подтверждены локальными проверками (PHP 8.6, PG19, Pest 5.5, 14/14 `isolation`, 15/15 `composer audit`, `test-runner.sh` 26/26, `module-independence.sh` 42/42, `ci-negatives.sh` 60/60, `service-suites.sh identity` 150/150). Стабилизация удалённого GitHub Actions CI вынесена в новую сессию без push.

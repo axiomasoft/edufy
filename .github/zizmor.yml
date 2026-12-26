@@ -1,0 +1,4 @@
+# zizmor runs in preflight with the default (regular) persona; any finding fails the job.
+rules:
+  self-repository:
+    disable: true

@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Minimal spans around external commands; never record arguments/environment.
 timing_start() { php "$ROOT/tools/bin/lib/timing.php" start "$1" "${EDUFY_TIMING_PARENT:-}"; }
 timing_end() { php "$ROOT/tools/bin/lib/timing.php" end "$@"; }
