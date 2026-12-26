@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Tariffler\Cutover;
 
-use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
+use Billing\Infrastructure\BilliumRust\TransactionGuard;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
 use DateTimeImmutable;
 use DomainException;
@@ -27,7 +27,7 @@ final readonly class LegacyCreditBalanceMigrator
 
     public function migrate(string $accountRef): ?string
     {
-        EdufyDispatchEgress::assertTx0();
+        TransactionGuard::assertTx0();
         $account = $this->router->account($accountRef);
         $holder = $this->router->holder($account);
         [$pool] = $this->bridge->funding($holder);
@@ -63,7 +63,7 @@ final readonly class LegacyCreditBalanceMigrator
 
     public function rollback(string $accountRef): string
     {
-        EdufyDispatchEgress::assertTx0();
+        TransactionGuard::assertTx0();
         $db = CentralConnection::database();
         $account = $this->router->account($accountRef);
         $holder = $this->router->holder($account);

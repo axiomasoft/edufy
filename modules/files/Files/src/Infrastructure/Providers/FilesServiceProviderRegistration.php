@@ -113,8 +113,10 @@ use Vaulter\Modules\PluginModuleSpec;
 use Vaulter\Modules\WithModuleRuntime;
 use Vaulter\Sheets\Contracts\WorkbookExchangeRuntime;
 use Vaulter\Sheets\Contracts\WorkbookRecoveryContext;
+use Vaulter\Sheets\Realtime\SheetsRealtimeModule;
 use Vaulter\Sheets\Realtime\WorkbookRoomDriver;
 use Vaulter\Sheets\Realtime\WorkbookRoomSession;
+use Vaulter\Sheets\SheetsModule;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -134,6 +136,9 @@ abstract class FilesServiceProviderRegistration extends ServiceProvider
         $this->app->scoped(DeterministicTestScanner::class);
         $this->app->bind(DirectContentUrlSigner::class, S3DirectContentUrlSigner::class);
         VaulterPluginRegistrar::register($this->app, FilesDocumentActivityPlugin::class);
+        // axiomasoft/vaulter-sheets only calls offerModule() and omits Packman facet registration.
+        VaulterPluginRegistrar::register($this->app, SheetsModule::class);
+        VaulterPluginRegistrar::register($this->app, SheetsRealtimeModule::class);
         if ($this->app->environment('production')) {
             $command = $_SERVER['argv'][1] ?? '';
             $migrating = $this->app->runningInConsole() && in_array($command, [

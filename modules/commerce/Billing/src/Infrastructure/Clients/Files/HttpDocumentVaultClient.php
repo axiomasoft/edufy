@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Clients\Files;
 
-use Billing\Infrastructure\Billium\Documents\DocumentRenderBindingStore;
+use Billing\Infrastructure\BilliumRust\TransactionGuard;
 use Closure;
 use DomainException;
 use Edufy\Wire\Client\CallContext;
@@ -30,7 +30,7 @@ final readonly class HttpDocumentVaultClient
 
     public function call(string $operationId, array $payload, CallContext $context): WireResult
     {
-        DocumentRenderBindingStore::assertOutsideTransaction();
+        TransactionGuard::assertTx0();
         $wire = new WireClient($this->catalog, ($this->endpoint)(), http: $this->transport);
 
         return $wire->call(operationId: $operationId, payload: $payload, context: $context);
@@ -68,7 +68,7 @@ final readonly class HttpDocumentVaultClient
         ];
         if ($init->replayed) {
             // A repeated completion succeeds for an assembled session after a lost reply.
-            DocumentRenderBindingStore::assertOutsideTransaction();
+            TransactionGuard::assertTx0();
             if ($beforeRequest !== null) {
                 $beforeRequest();
             }
@@ -86,7 +86,7 @@ final readonly class HttpDocumentVaultClient
         $length = strlen($bytes);
         for ($offset = 0; $offset < $length; $offset += strlen($chunk)) {
             $chunk = substr($bytes, $offset, self::CHUNK_SIZE);
-            DocumentRenderBindingStore::assertOutsideTransaction();
+            TransactionGuard::assertTx0();
             if ($beforeRequest !== null) {
                 $beforeRequest();
             }
@@ -103,7 +103,7 @@ final readonly class HttpDocumentVaultClient
                 throw new RuntimeException('Files did not acknowledge the staged chunk');
             }
         }
-        DocumentRenderBindingStore::assertOutsideTransaction();
+        TransactionGuard::assertTx0();
         if ($beforeRequest !== null) {
             $beforeRequest();
         }

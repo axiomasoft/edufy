@@ -2,14 +2,18 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Schema;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Infrastructure\Isolation\MarketplacePerimeterModelList;
 
 uses()->group('MarketplaceInvariants');
 
 describe('MarketplaceInvariants inv 97', function (): void {
-    it('detector finds zero school_id mentions in mkt migrations', function (): void {
+    it('detector finds zero school_id mentions in mkt migrations outside mkt_school_portals', function (): void {
         expect(MarketplacePerimeterModelList::migrationSchoolIdViolations())->toBe([]);
+        foreach (MarketplacePerimeterModelList::models() as $modelClass) {
+            expect(Schema::hasColumn((new $modelClass)->getTable(), 'school_id'))->toBeFalse();
+        }
     });
 
     it('lists every mkt model explicitly for inv 80 perimeter', function (): void {

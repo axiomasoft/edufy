@@ -9,6 +9,7 @@ use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktPurchase;
+use Marketplace\MarketplaceModuleManifest;
 
 require_once dirname(__DIR__, 5).'/modules/commerce/Billing/tests/Feature/Ledger/support.php';
 require_once dirname(__DIR__, 5).'/modules/commerce/Billing/tests/Feature/Payments/support.php';
@@ -37,10 +38,27 @@ afterEach(function (): void {
  */
 it('SC-MARKET-002 keeps paid marketplace access independent of school transfers', function (): void {
     $consumes = json_decode((string) file_get_contents(dirname(__DIR__, 5).'/apps/commerce/service.json'), true, flags: JSON_THROW_ON_ERROR)['consumes'];
-    $schoolHttp = array_values(array_filter($consumes['http'], fn (string $contract): bool => str_starts_with($contract, 'school.')));
-    $schoolEvents = array_values(array_filter($consumes['events'], fn (string $contract): bool => str_starts_with($contract, 'school.')));
-    expect($schoolHttp)->toBe([])
-        ->and($schoolEvents)->toBe([])
+    $transferHttp = array_values(array_filter($consumes['http'], fn (string $contract): bool => str_contains($contract, 'transfer')));
+    $transferEvents = array_values(array_filter($consumes['events'], fn (string $contract): bool => str_contains($contract, 'transfer')));
+    $marketplaceSrc = dirname(__DIR__, 2).'/src';
+    $marketplaceSchoolCalls = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($marketplaceSrc, FilesystemIterator::SKIP_DOTS)) as $file) {
+        if (! $file->isFile() || $file->getExtension() !== 'php') {
+            continue;
+        }
+        $code = (string) file_get_contents($file->getPathname());
+        if (preg_match('/["\'](?:school|contingent)\.[a-z0-9_.]+["\']/', $code, $match) === 1) {
+            $marketplaceSchoolCalls[] = $file->getFilename().':'.$match[0];
+        }
+    }
+    $marketplaceEvents = array_values(array_filter(
+        (new MarketplaceModuleManifest)->eventConsumers(),
+        fn (string $event): bool => str_starts_with($event, 'school.') || str_starts_with($event, 'contingent.'),
+    ));
+    expect($transferHttp)->toBe([])
+        ->and($transferEvents)->toBe([])
+        ->and($marketplaceSchoolCalls)->toBe([])
+        ->and($marketplaceEvents)->toBe([])
         ->and(Schema::hasColumn('mkt_purchases', 'school_id'))->toBeFalse();
 
     $student = marketUser(['birth_date' => marketMinorBirthDate()]);

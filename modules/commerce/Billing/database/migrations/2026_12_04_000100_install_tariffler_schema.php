@@ -182,6 +182,10 @@ return new class extends Migration
             foreach ($provider->sets() as $set) {
                 foreach (glob($set->path.'/*.php') as $path) {
                     $name = basename($path);
+                    // Edufy's host schema defines its own trf_delivery_receipts table for DeliveryStore.
+                    if ($name === '2026_12_25_000001_create_trf_delivery_receipts.php') {
+                        continue;
+                    }
                     if (isset($files[$name])) {
                         throw new LogicException("Duplicate Tariffler migration {$name}");
                     }

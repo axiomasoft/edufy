@@ -7,15 +7,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.7",
-        "larastan_version": "3.15.0",
+        "phpstan_version": "2.4.1",
+        "larastan_version": "3.16.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "d4022e4357784a5bb649176c5724319815f9a61f437ab2e2560129bac8a12bf9",
+        "sources_sha256": "afdaa12715cbf58360670b27e3c220ffeab573a6aa3d091e96ba1ad04d0e6540",
         "config_sha256": "465a6f215a0b81d488f59609bc23c010fa13f6afd3a7c20aa4e1f36c08d94f0c",
-        "vendor_sha256": "7c8aac4257e277102f0cead410f0c86536643020814f3d36c6ac12e3e0a0d3aa"
+        "vendor_sha256": "9a3ade981a9f47f806277644ac48dc5aeec127e798554174993919a6fb2ea598"
     },
     "coverage": {
         "status": "complete",
@@ -4706,7 +4706,7 @@
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
             "line": 30,
             "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::grants",
-            "to": "AzGuard\\AzGuardManager::check",
+            "to": "AzGuard\\AzGuard::check",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4722,7 +4722,7 @@
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
             "line": 43,
             "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::currentContext",
-            "to": "AzGuard\\AzGuardManager::currentScope",
+            "to": "AzGuard\\AzGuard::currentScope",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4755,14 +4755,6 @@
             "line": 48,
             "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::currentContext",
             "to": "AzGuard\\Kernel\\Identity\\AssignmentScopeRef::type",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
-            "line": 56,
-            "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::withinContext",
-            "to": "AzGuard\\AzGuardManager::panels",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4770,29 +4762,13 @@
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
             "line": 57,
             "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::withinContext",
-            "to": "AzGuard\\Panels\\CurrentPanel::get",
+            "to": "AzGuard\\AzGuard::withinScope",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
-            "line": 59,
-            "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::withinContext",
-            "to": "AzGuard\\Panels\\CurrentPanel::set",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
-            "line": 62,
-            "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::withinContext",
-            "to": "AzGuard\\AzGuardManager::withinScope",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
-            "line": 62,
+            "line": 57,
             "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::withinContext",
             "to": "AzGuard\\Kernel\\Identity\\AssignmentScopeRef::of",
             "kind": "static",
@@ -4800,17 +4776,17 @@
         },
         {
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
-            "line": 64,
+            "line": 57,
             "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::withinContext",
-            "to": "Throwable::getMessage",
-            "kind": "method",
+            "to": "Closure::fromCallable",
+            "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/AzGuardAuthorizationEngine.php",
-            "line": 68,
+            "line": 59,
             "from": "Identity\\Infrastructure\\Authorization\\AzGuardAuthorizationEngine::withinContext",
-            "to": "AzGuard\\Panels\\CurrentPanel::set",
+            "to": "Throwable::getMessage",
             "kind": "method",
             "commit_boundary": false
         },
@@ -4864,7 +4840,15 @@
         },
         {
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/IdentityAdminPanelProvider.php",
-            "line": 22,
+            "line": 23,
+            "from": "Identity\\Infrastructure\\Authorization\\IdentityAdminPanelProvider::panel",
+            "to": "AzGuard\\Panels\\PanelBuilder::assignmentScopes",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/identity/Identity/src/Infrastructure/Authorization/IdentityAdminPanelProvider.php",
+            "line": 23,
             "from": "Identity\\Infrastructure\\Authorization\\IdentityAdminPanelProvider::panel",
             "to": "AzGuard\\Panels\\PanelBuilder::default",
             "kind": "method",
@@ -4872,7 +4856,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/IdentityAdminPanelProvider.php",
-            "line": 22,
+            "line": 23,
             "from": "Identity\\Infrastructure\\Authorization\\IdentityAdminPanelProvider::panel",
             "to": "AzGuard\\Panels\\PanelBuilder::for",
             "kind": "method",
@@ -4880,7 +4864,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/IdentityAdminPanelProvider.php",
-            "line": 22,
+            "line": 23,
             "from": "Identity\\Infrastructure\\Authorization\\IdentityAdminPanelProvider::panel",
             "to": "AzGuard\\Panels\\PanelBuilder::permissions",
             "kind": "method",
@@ -4888,7 +4872,7 @@
         },
         {
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/IdentityAdminPanelProvider.php",
-            "line": 22,
+            "line": 23,
             "from": "Identity\\Infrastructure\\Authorization\\IdentityAdminPanelProvider::panel",
             "to": "AzGuard\\Panels\\PanelBuilder::roles",
             "kind": "method",
@@ -4896,23 +4880,23 @@
         },
         {
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/IdentityAdminPanelProvider.php",
-            "line": 22,
+            "line": 26,
             "from": "Identity\\Infrastructure\\Authorization\\IdentityAdminPanelProvider::panel",
-            "to": "AzGuard\\Panels\\PanelBuilder::scopes",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/identity/Identity/src/Infrastructure/Authorization/IdentityAdminPanelProvider.php",
-            "line": 25,
-            "from": "Identity\\Infrastructure\\Authorization\\IdentityAdminPanelProvider::panel",
-            "to": "AzGuard\\Scopes\\AssignmentScopePolicy::inherit",
-            "kind": "static",
+            "to": "AzGuard\\Context\\AssignmentScopeDeclaration::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/identity/Identity/src/Infrastructure/Authorization/IdentityAdminPanelProvider.php",
             "line": 26,
+            "from": "Identity\\Infrastructure\\Authorization\\IdentityAdminPanelProvider::panel",
+            "to": "Identity\\Infrastructure\\Authorization\\CountryScope::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/identity/Identity/src/Infrastructure/Authorization/IdentityAdminPanelProvider.php",
+            "line": 27,
             "from": "Identity\\Infrastructure\\Authorization\\IdentityAdminPanelProvider::panel",
             "to": "Identity\\Infrastructure\\Authorization\\PlatformAdminGrantSource::__construct",
             "kind": "new",
@@ -7809,7 +7793,7 @@
         {
             "file": "modules/identity/Identity/src/Presentation/Http/PrivateDocumentation.php",
             "line": 72,
-            "from": "AnonymousClass8f0fbf6a7cfe2ea31ce5192eab205f92::__construct",
+            "from": "AnonymousClassc58d68b94bdc6a1ce29f3e4d76ae4bed::__construct",
             "to": "Symfony\\Component\\HttpFoundation\\StreamedResponse::__construct",
             "kind": "static",
             "commit_boundary": false

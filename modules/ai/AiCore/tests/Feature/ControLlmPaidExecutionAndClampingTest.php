@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Feature;
 
+use AiCore\Application\Ports\ControLLM\QuotaEffectResult;
 use AiCore\Application\Run\ReserveRunIntent;
 use AiCore\Contracts\AgentRunRequest;
 use AiCore\Contracts\VoiceSessionRequest;
@@ -16,14 +17,13 @@ use AiCore\Infrastructure\Voice\VoiceDriverManager;
 use AiCore\Presentation\Internal\ControLlmHandlers;
 use AiCore\Tests\Support\AiPolicy;
 use AiCore\Tests\Support\SchoolRef;
-use ControLLM\Contracts\Data\Modality;
-use ControLLM\Contracts\Data\ModelCapabilities;
-use ControLLM\Contracts\Data\UpperBoundRequest;
-use ControLLM\Contracts\Exceptions\UnprovableUpperBoundException;
-use ControLLM\Contracts\Math\BcMath;
-use ControLLM\Contracts\Math\OutputClampingCalculator;
-use ControLLM\Contracts\Normalizers\LoqumVoiceNormalizer;
-use ControLLM\Ledger\QuotaEffectResult;
+use ControLlm\Application\Metering\MeteringMath;
+use ControLlm\Application\Metering\Normalizers\LoqumVoiceUsageNormalizer;
+use ControLlm\Application\Metering\OutputClampingCalculator;
+use ControLlm\Domain\Dto\Metering\ModelCapabilities;
+use ControLlm\Domain\Dto\Metering\UpperBoundRequest;
+use ControLlm\Domain\Enums\Modality;
+use ControLlm\Errors\UnprovableUpperBoundException;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
@@ -71,7 +71,7 @@ final class ControLlmPaidExecutionAndClampingTest extends ServiceTestCase
             'aicore.model_bounds.openai' => ['model' => $model, 'context_tokens' => 8192, 'output_tokens' => 4096,
                 'reasoning_tokens' => 0, 'prompt_overhead_tokens' => 1],
             'aicore.rate_cards' => ['issuer' => $issuer, 'key_id' => $card['issuer_key_id'], 'secret' => base64_encode(sodium_crypto_sign_secretkey($key))],
-            'controllm.signature.issuers' => [$issuer => [$card['issuer_key_id'] => base64_encode(sodium_crypto_sign_publickey($key))]]]);
+            'aicore.controllm.signature.issuers' => [$issuer => [$card['issuer_key_id'] => base64_encode(sodium_crypto_sign_publickey($key))]]]);
         $signed = app(Ed25519SnapshotSigner::class)->sign($card, $issuer, $card['issuer_key_id'], new \DateTimeImmutable);
         app(RateCardAdminService::class)->upsert($signed, $actor);
         DB::table('cllm_policy_accounts')->insert(['account_key' => 'tenant:'.$school.':scale:4',
@@ -155,12 +155,12 @@ final class ControLlmPaidExecutionAndClampingTest extends ServiceTestCase
         self::assertSame(6, $result->tokensOut);
         Http::assertSent(fn (Request $request) => $request->url() === 'https://model.test/gemini'
             && $request['generationConfig'] === ['maxOutputTokens' => 4, 'thinkingConfig' => ['thinkingBudget' => 2]]);
-        self::assertSame('1', BcMath::ceilMs('0.0001'));
+        self::assertSame('1', MeteringMath::ceilMs('0.0001'));
     }
 
     public function test_loqum_normalizes_partial_seconds_without_rounding_down(): void
     {
-        $usage = (new LoqumVoiceNormalizer)->normalize('loqum',
+        $usage = (new LoqumVoiceUsageNormalizer)->normalize('loqum',
             ['input_duration_seconds' => '0.0001', 'output_duration_seconds' => '12.00001']);
         self::assertSame(1, $usage->audioInputMs);
         self::assertSame(12001, $usage->audioOutputMs);

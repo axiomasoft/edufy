@@ -12,8 +12,6 @@
         "ext-openssl": "*",
         "ext-pdo": "*",
         "ext-sodium": "*",
-        "axiomasoft/billium-contracts": "0.1.0",
-        "axiomasoft/billium-core": "0.1.0",
         "axiomasoft/commerz": "0.1.0",
         "axiomasoft/commerz-b2b": "0.1.0",
         "axiomasoft/commerz-catalog": "0.1.0",
@@ -24,8 +22,8 @@
         "axiomasoft/commerz-shipping": "0.1.0",
         "axiomasoft/commerz-stored-value": "0.1.0",
         "axiomasoft/commerz-subscriptions": "0.1.0",
-        "axiomasoft/controllm-contracts": "0.1.0",
-        "axiomasoft/controllm-tariffler": "0.1.0",
+        "axiomasoft/controllm-core": "1.1.0",
+        "axiomasoft/controllm-tariffler-bridge": "1.1.0",
         "axiomasoft/packman": "0.1.2",
         "axiomasoft/packman-panels": "0.1.2",
         "axiomasoft/packman-plugins": "0.1.2",
@@ -89,26 +87,6 @@
                 "versions": {
                     "edufy/billing": "dev-main",
                     "edufy/marketplace": "dev-main"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../.private/billium/packages/contracts",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axiomasoft/billium-contracts": "0.1.0"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../.private/billium/packages/core",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axiomasoft/billium-core": "0.1.0"
                 }
             }
         },
@@ -218,27 +196,17 @@
             "options": {
                 "reference": "config",
                 "versions": {
-                    "axiomasoft/controllm": "0.1.0"
+                    "axiomasoft/controllm-core": "1.1.0"
                 }
             }
         },
         {
             "type": "path",
-            "url": "../../.private/controllm/packages/contracts",
+            "url": "../../.private/controllm/packages/tariffler-bridge",
             "options": {
                 "reference": "config",
                 "versions": {
-                    "axiomasoft/controllm-contracts": "0.1.0"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../.private/controllm/packages/tariffler",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axiomasoft/controllm-tariffler": "0.1.0"
+                    "axiomasoft/controllm-tariffler-bridge": "1.1.0"
                 }
             }
         },
@@ -334,7 +302,7 @@
         },
         {
             "type": "path",
-            "url": "../../.private/billium-rust/bridges/billium-laravel",
+            "url": "../../.private/billium/bridges/billium-laravel",
             "options": {
                 "reference": "config",
                 "versions": {

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Llm\Drivers;
 
-use ControLLM\Contracts\Normalizers\GeminiNormalizer;
+use ControLlm\Application\Metering\Normalizers\GeminiUsageNormalizer;
 
 final class GeminiLlmDriver extends OpenAiLlmDriver
 {
@@ -21,6 +21,6 @@ final class GeminiLlmDriver extends OpenAiLlmDriver
     {
         $parts = array_filter($data['candidates'][0]['content']['parts'], static fn ($part) => ! ($part['thought'] ?? false));
 
-        return [implode('', array_column($parts, 'text')), (new GeminiNormalizer)->normalize($model, $data['usageMetadata'])];
+        return [implode('', array_column($parts, 'text')), (new GeminiUsageNormalizer)->normalize($model, $data['usageMetadata'])];
     }
 }

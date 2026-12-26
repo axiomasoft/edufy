@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 use AiCore\AiCoreServiceProvider;
-use ControLLM\ControLLMServiceProvider;
+use ControLlm\Laravel\ControLlmServiceProvider;
 use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Outbox\OutboxServiceProvider;
+use Packman\Panels\Laravel\PanelsServiceProvider;
 use Packman\Plugins\Laravel\PluginsServiceProvider;
 use Packman\Schema\Laravel\SchemaServiceProvider;
 
@@ -16,6 +17,7 @@ return [
     OutboxServiceProvider::class,
     PluginsServiceProvider::class,
     SchemaServiceProvider::class,
-    ControLLMServiceProvider::class,
+    PanelsServiceProvider::class,
+    ControLlmServiceProvider::class,
     AiCoreServiceProvider::class,
 ];

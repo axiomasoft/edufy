@@ -55,6 +55,7 @@ final class SchoolPortalCatalogConnection extends PostgresConnection
                 'handler_version' => '1', 'config_schema_version' => '1', 'params_json' => null, 'meter_policy_ref' => null,
             ]],
             str_contains($query, 'from "trf_overrides"') => [],
+            str_contains($query, 'from "trf_features"') => [(object) ['exists' => false]],
             default => throw new LogicException('Unexpected portal catalog query: '.$query),
         };
     }

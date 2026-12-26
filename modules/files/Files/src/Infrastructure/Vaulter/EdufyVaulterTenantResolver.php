@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use LogicException;
 use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Enums\ContextKind;
 use Tenant\Exceptions\Context\ScopeRequired;
 use Vaulter\Contracts\Tenancy\ResolvesOwnerTenant;
 use Vaulter\Contracts\Tenancy\TenantResolver;
@@ -107,9 +108,9 @@ final class EdufyVaulterTenantResolver implements ResolvesOwnerTenant, TenantRes
         $state = $this->runtime->current();
 
         return match ($state->kind) {
-            'active' => new TenantKey($state->context->identity->namespace, $state->context->identity->id),
+            ContextKind::Active => new TenantKey($state->context->identity->namespace, $state->context->identity->id),
             // Entering a central runtime frame requires an explicit Purpose.
-            'central' => TenantKey::platform(),
+            ContextKind::Central => TenantKey::platform(),
             default => throw new ScopeRequired,
         };
     }

@@ -29,6 +29,9 @@ use AiCore\Application\Lab\TutorLabRunManifest;
 use AiCore\Application\Lessons\PrepareLesson;
 use AiCore\Application\Observations\LearningHumanHandoff;
 use AiCore\Application\Ports\Commerce\CommerceReservations;
+use AiCore\Application\Ports\ControLLM\ReceiptEnvelope;
+use AiCore\Application\Ports\ControLLM\ReceiptStorePort;
+use AiCore\Application\Ports\ControLLM\ReservationCoordinatorPort;
 use AiCore\Application\Run\ExecuteRunExecution;
 use AiCore\Application\Run\MaintainRunLeases;
 use AiCore\Application\Run\ReconcileRunPayments;
@@ -76,6 +79,7 @@ use AiCore\Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter;
 use AiCore\Infrastructure\ControLLM\Ed25519SnapshotSigner;
 use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
 use AiCore\Infrastructure\ControLLM\RateCardAdminService;
+use AiCore\Infrastructure\ControLLM\ReservationCoordinator;
 use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
 use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
 use AiCore\Infrastructure\Journey\DatabaseTextJourneyRecovery;
@@ -92,12 +96,9 @@ use Composer\Autoload\ClassLoader;
 use ContentStudio\Infrastructure\KnowKit\AtomicFormulaGraphemeGuard;
 use ContentStudio\Infrastructure\KnowKit\DirectKnowKitRetrievalAdapter;
 use ContentStudio\Infrastructure\KnowKit\R1VerbatimOverlapGate;
-use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
-use ControLLM\Contracts\Data\AttemptBinding;
-use ControLLM\Contracts\Data\ModelSpec;
-use ControLLM\Ledger\ReservationCoordinator;
-use ControLLM\Receipts\ReceiptEnvelope;
-use ControLLM\Receipts\ReceiptStore;
+use ControLlm\Domain\Dto\Metering\AttemptBinding;
+use ControLlm\Domain\Dto\Metering\ModelSpec;
+use ControLlm\Domain\Enums\OperationPurpose;
 use DomainException;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -202,12 +203,9 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     public function test_live_routes(string $id, array $steps): void
     {
         $root = dirname(__DIR__, 6);
-        $knowkit = getenv('KNOWKIT_ROOT') ?: $root.'/.private/knowkit';
         $loader = new ClassLoader;
         $loader->addPsr4('Messenger\\', $root.'/modules/community/Messenger/src');
         $loader->addPsr4('ContentStudio\\', $root.'/modules/content/ContentStudio/src');
-        $loader->addPsr4('KnowKit\\', $knowkit.'/packages/core/src');
-        $loader->addPsr4('KnowKit\\ContextCompilers\\', $knowkit.'/packages/context-compilers/src');
         $loader->addPsr4('AgenTools\\Bot\\', $root.'/.private/agentools-platform/packages/agentools-bot/src');
         $loader->register();
         $this->owners = new OwnerApplications;
@@ -657,7 +655,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 'reasoning_tokens' => 0, 'prompt_overhead_tokens' => 1],
             'aicore.rate_cards' => ['issuer' => $issuer, 'key_id' => $key, 'secret' => base64_encode(sodium_crypto_sign_secretkey($signing))],
             'aicore.receipt_signing_secret' => base64_encode(sodium_crypto_sign_secretkey($attestation)),
-            'controllm.signature.issuers' => [$issuer => [$key => $public]]]);
+            'aicore.controllm.signature.issuers' => [$issuer => [$key => $public]]]);
         $signed = app(Ed25519SnapshotSigner::class)->sign($card, $issuer, $key, new \DateTimeImmutable);
         app(RateCardAdminService::class)->upsert($signed, $actor);
         DB::table('cllm_policy_accounts')->insert(['account_key' => 'tenant:'.$this->school.':scale:4',
@@ -694,7 +692,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $this->endpoint('COMMERCE', $url, $secret);
         $wire = $this->port(EdufyTarifflerQuotaDebitAdapter::class, CommerceWireQuotaDebitAdapter::class);
         $guard = $this->port(PaymentGuardPort::class, RunPaymentGuard::class);
-        $coordinator = $this->port(ReservationCoordinator::class, ReservationCoordinator::class);
+        $coordinator = $this->port(ReservationCoordinatorPort::class, ReservationCoordinator::class);
         $settlement = app(SettleRunExecution::class);
         foreach (['late_usage', 'refund'] as $case) {
             $request = new AgentRunRequest('lesson_summary', $this->school, ['prompt' => 'fractions'],
@@ -738,7 +736,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 'usage' => ['prompt_tokens' => 4, 'completion_tokens' => 4, 'total_tokens' => 8,
                     'prompt_tokens_details' => ['cached_tokens' => 0], 'completion_tokens_details' => ['reasoning_tokens' => 0]]], JSON_THROW_ON_ERROR);
             $snapshot = RateCardAdminService::snapshot($signed);
-            app(ReceiptStore::class)->put(new ReceiptEnvelope($binding, $dispatch, AgeltoOperationPurpose::Generate, 200, $raw),
+            app(ReceiptStorePort::class)->put(new ReceiptEnvelope($binding, $dispatch, OperationPurpose::Generate, 200, $raw),
                 new ModelSpec('openai', $model, billingMode: $snapshot->entry->billingMode));
             $this->runRow($execution, ['state' => AiRunExecution::READY, 'result' => ['text' => '{"message":"Compare"}']]);
             $this->runRow($intent, ['state' => 'authorized', 'settlement_action' => 'capture', 'settlement_operation_id' => $execution->getKey(),

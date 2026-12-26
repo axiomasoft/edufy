@@ -10,11 +10,10 @@ use Billing\Contracts\Fulfillment\FulfillmentReceipt;
 use Billing\Contracts\Fulfillment\PlanFulfillmentRequest;
 use Billing\Contracts\Fulfillment\RefundFinalizeRequest;
 use Billing\Contracts\Fulfillment\TutorSecondsFulfillmentRequest;
+use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
+use Billing\Infrastructure\BilliumRust\RenewalConsentGuard;
 use Billing\Infrastructure\Tariffler\TarifflerGrantReceiptRepository;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
-use Billium\Collection\Contracts\CollectionConsentGuard;
-use Billium\Collection\Data\CollectionScope;
-use Billium\Core\Contracts\Runtime\CallerContext;
 use DateTimeImmutable;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +32,8 @@ final readonly class BillingCommerceFulfillmentAdapter implements CommerceFulfil
         private TarifflerGrantReceiptRepository $grants,
         private GrantLedger $ledger,
         private BillingRefundAuthorizationAdapter $authorization,
-        private BilliumPaymentAdapter $payments,
+        private BilliumRustPaymentFacade $payments,
+        private RenewalConsentGuard $consents = new RenewalConsentGuard,
     ) {}
 
     public function fulfillTariffPlanLine(PlanFulfillmentRequest $request): FulfillmentReceipt
@@ -118,7 +118,7 @@ final readonly class BillingCommerceFulfillmentAdapter implements CommerceFulfil
 
     public function finalizeFrozenRefund(RefundFinalizeRequest $request): void
     {
-        $this->payments->creditNote($request);
+        $this->payments->issueRefundCreditNote($request);
         BillingRefundAuthorizationAdapter::atomic(function () use ($request): void {
             $space = config('tariffler.space_id');
             $freeze = DB::table('trf_grant_freezes')->where(['id' => $request->freezeToken, 'space_id' => $space])->sole();
@@ -150,13 +150,6 @@ final readonly class BillingCommerceFulfillmentAdapter implements CommerceFulfil
 
     public function checkRenewalConsent(string $customerRef, string $paymentMethodRef): bool
     {
-        $account = BilliumPaymentAdapter::billingProfile($customerRef)->billium_account_ref;
-
-        return BilliumPaymentAdapter::forCheckout(function () use ($account, $paymentMethodRef) {
-            $caller = app(CallerContext::class)->current();
-
-            return app(CollectionConsentGuard::class)->currentAuthority(new CollectionScope($caller->sellerRef, $caller->environment),
-                $account, $paymentMethodRef)->active;
-        });
+        return $this->consents->isActive($customerRef, $paymentMethodRef);
     }
 }

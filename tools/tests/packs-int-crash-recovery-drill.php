@@ -13,17 +13,13 @@ use Billing\Contracts\Payments\CheckoutRefundRequest;
 use Billing\Contracts\Payments\CheckoutRefundStatus;
 use Billing\Database\Seeders\TarifflerCatalogSeeder;
 use Billing\Domain\Models\CreditAccount;
-use Billing\Infrastructure\Billium\Fiscal\EdufyFiscalPolicySelector;
-use Billing\Infrastructure\Billium\Payments\EdufyExecutionReadiness;
+use Billing\Infrastructure\BilliumRust\SellerTenantSelection;
+use Billing\Infrastructure\BilliumRust\YooKassaClient;
 use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
 use Billing\Presentation\Http\PaymentWebhookController;
-use Billing\Tests\Feature\BilliumPaymentAndFiscalExecutionTest;
 use Billing\Tests\Feature\TarifflerP61Fixture;
-use Billium\Execution\Contracts\AttemptWorker;
-use Billium\Execution\Contracts\ExecutionStore;
-use Billium\Execution\Contracts\Fiscal\FiscalOrchestrator;
-use Billium\Execution\Enums\AttemptState;
-use Billium\Execution\Enums\Fiscal\FiscalOperationKind;
+use Billing\Tests\Support\SignedBilliumHttpFake;
+use Billium\Laravel\Wire\SignedTransport;
 use Commerz\Sales\Checkout\Contracts\Checkout;
 use Commerz\Sales\Payments\Contracts\Payments;
 use Commerz\Sales\Payments\Data\InitiatePayment;
@@ -35,13 +31,13 @@ use Commerz\Sales\Refunds\Data\ReconcileRefund;
 use Commerz\Sales\Refunds\Data\RefundId;
 use Commerz\Sales\Refunds\Enums\RefundStatus;
 use Commerz\Sales\Refunds\Exceptions\RefundOutcomeUnknown;
-use ControLLM\Contracts\Compat\Agelto\AgeltoPricingSnapshotV1Codec;
-use ControLLM\Contracts\Compat\Agelto\AgeltoProviderUsageV1Codec;
-use ControLLM\Contracts\Data\AttemptBinding;
-use ControLLM\Contracts\Data\ModelSpec;
-use ControLLM\Contracts\Math\CanonicalJson;
-use ControLLM\Contracts\Normalizers\AgentHubReceiptNormalizer;
-use ControLLM\Tariffler\AiCreditsMeterDefinition;
+use ControLlm\Application\Compat\Agelto\AgeltoPricingSnapshotV1Codec;
+use ControLlm\Application\Compat\Agelto\AgeltoProviderUsageV1Codec;
+use ControLlm\Application\Normalizers\AgentHubReceiptNormalizer;
+use ControLlm\Application\Schema\CanonicalJson;
+use ControLlm\Domain\Dto\AttemptBinding;
+use ControLlm\Domain\Dto\ModelSpec;
+use ControLlm\Tariffler\AiCreditsMeterDefinition;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\Relay;
@@ -490,65 +486,77 @@ function wireEvidence(string $root, string $scratch, ?string $ageltoArchive): ar
 
 function billiumEvidence(string $scratch): array
 {
-    $test = new BilliumPaymentAndFiscalExecutionTest('test_e2e13_timeout_and_404_then_repeated_webhook_settles_once');
-    (new ReflectionMethod($test, 'setUp'))->invoke($test);
-    try {
-        [$binding, $attempt] = (new ReflectionMethod($test, 'admit'))->invoke($test, 'yookassa', 'card');
-        $scope = $binding->scope;
-        $fiscal = app(FiscalOrchestrator::class);
-        app(EdufyFiscalPolicySelector::class)->configure(
-            $fiscal, $scope, 'standalone-billium', FiscalOperationKind::Charge, 'b2c', 'card',
-        );
-        $remote = $scratch.'/yookassa-payment.json';
-        Http::fake(static function ($request) use ($remote) {
-            if ($request->method() === 'POST') {
-                demand(! is_file($remote) && $request->header('Idempotence-Key') === ['p53-payment'],
-                    'Unexpected or duplicated YooKassa submit');
-                $object = ['id' => 'p94-payment', 'metadata' => $request['metadata'], 'status' => 'succeeded',
-                    'test' => true, 'recipient' => ['account_id' => 'shop'], 'amount' => $request['amount']];
-                persist($remote, CanonicalJson::encode($object));
-                exit(73);
-            }
-            if (str_contains($request->url(), '/receipts')) {
-                return Http::response(['items' => [[
-                    'id' => 'p94-fiscal', 'type' => 'payment', 'payment_id' => 'p94-payment',
-                    'status' => 'succeeded', 'fiscal_document_number' => '321',
-                ]]]);
-            }
-
-            return Http::response(json_decode(file_get_contents($remote), true, flags: JSON_THROW_ON_ERROR));
-        });
-        $crashed = crashAfterEffect(static fn () => app(TenantRuntime::class)->run(
-            EdufyExecutionReadiness::sellerSelection($scope->sellerRef),
-            new Purpose('billing:dispatch'),
-            static fn () => app(AttemptWorker::class)
-                ->dispatch($scope, $attempt->attemptRef, 'sender', new DateTimeImmutable('+1 minute'))->orThrow(),
-        ));
-        $store = app(ExecutionStore::class);
-        demand(is_file($remote) && $store->attempt($scope, $attempt->attemptRef)->state !== AttemptState::Succeeded,
-            'Billium completed locally before the injected crash');
-        Storage::fake('local');
-        $raw = CanonicalJson::encode(['type' => 'notification', 'event' => 'payment.succeeded',
-            'object' => json_decode(file_get_contents($remote), true, flags: JSON_THROW_ON_ERROR)]);
-        foreach ([false, true] as $duplicate) {
-            $request = Request::create('/billing/webhooks/yookassa', 'POST', server: [
-                'REMOTE_ADDR' => '185.71.76.1', 'CONTENT_TYPE' => 'application/json',
-            ], content: $raw);
-            $response = app(PaymentWebhookController::class)($request, 'yookassa');
-            demand($response->getStatusCode() === 200 && $response->getData(true)['duplicate'] === $duplicate,
-                'CallbackCustody did not recover and deduplicate the YooKassa effect');
-        }
-        demand($store->attempt($scope, $attempt->attemptRef)->state === AttemptState::Succeeded,
-            'Recovered Billium attempt did not succeed');
-        (new ReflectionMethod($test, 'assertInvoiceSettledOnce'))->invoke($test);
-        $intents = $fiscal->intentsForRoot($scope, 'pay');
-        demand(count($intents) === 1, 'Expected one Billium fiscal finalization intent');
-
-        return ['attempt' => $attempt->attemptRef, 'worker_exit' => $crashed, 'provider_effects' => count(glob($remote)),
-            'callback_sha256' => hash('sha256', $raw), 'fiscal_intents' => count($intents)];
-    } finally {
-        (new ReflectionMethod($test, 'tearDown'))->invoke($test);
+    $seller = 'seller:edufy_platform';
+    $directory = $scratch.'/billing-keys';
+    mkdir($directory, 0700, true);
+    foreach (['authority', 'dispatch', 'absence', 'evidence', 'atol-callback'] as $name) {
+        file_put_contents($directory.'/billing.'.$name.'.key', str_repeat($name, 32));
     }
+    config([
+        'edufy-billing-host.default_seller_ref' => $seller,
+        'edufy-billing-host.environment' => 'test',
+        'edufy-billing-host.execution.callback_seller' => $seller,
+        'edufy-billing-host.execution.directory' => $directory,
+    ]);
+    $fake = new SignedBilliumHttpFake(
+        installationRef: 'p94-inst',
+        defaultSellerRef: $seller,
+        handler: static function ($request) use ($seller): array {
+            static $seen = [];
+            $key = $request->data()['commandKey'] ?? '';
+            $dup = isset($seen[$key]);
+            $seen[$key] = true;
+
+            return ['seller_ref' => $seller, 'corroborated' => $dup];
+        },
+    );
+    $fake->installIntoConfig(['installation_ref' => 'p94-inst', 'default_seller_ref' => $seller]);
+    $cfg = $fake->config();
+    app()->singleton(SignedTransport::class, static fn () => new SignedTransport(
+        $fake->http, $cfg->origin, $cfg->clientKid, $cfg->clientSeed, $cfg->serverKid, $cfg->serverPublicKey, $cfg->transportOptions(),
+    ));
+    $operation = 'p94-payment';
+    $digest = hash('sha256', CanonicalJson::encode([$seller, $operation]));
+    $claims = ['kind' => 'callback-auth', 'identity' => $digest, 'expiresAt' => time() + 600, 'shopId' => 'shop', 'secretKey' => 'fixture'];
+    $sig = hash_hmac('sha256', CanonicalJson::encode($claims), str_repeat('authority', 32));
+    file_put_contents($directory.'/callback-auth-'.$digest.'.json', json_encode(compact('claims', 'sig') + ['signature' => $sig], JSON_THROW_ON_ERROR));
+
+    $remote = $scratch.'/yookassa-payment.json';
+    Http::fake(static function ($request) use ($remote, $operation) {
+        if ($request->method() === 'POST') {
+            demand(! is_file($remote) && $request->header('Idempotence-Key') === [$operation],
+                'Unexpected or duplicated YooKassa submit');
+            $object = ['id' => $operation, 'metadata' => $request['metadata'], 'status' => 'succeeded',
+                'test' => true, 'recipient' => ['account_id' => 'shop'], 'amount' => $request['amount']];
+            persist($remote, CanonicalJson::encode($object));
+            exit(73);
+        }
+
+        return Http::response(json_decode(file_get_contents($remote), true, flags: JSON_THROW_ON_ERROR));
+    });
+    $crashed = crashAfterEffect(static fn () => app(TenantRuntime::class)->run(
+        SellerTenantSelection::forSeller($seller),
+        new Purpose('billing:dispatch'),
+        static fn () => app(YooKassaClient::class)->post('payments', ['shopId' => 'shop', 'secretKey' => 'fixture'], [
+            'amount' => ['value' => '122.00', 'currency' => 'RUB'],
+            'metadata' => ['operation' => $operation, 'kind' => 'charge'],
+        ], $operation),
+    ));
+    demand(is_file($remote), 'Simulated YooKassa effect missing after crash');
+    Storage::fake('local');
+    $raw = CanonicalJson::encode(['type' => 'notification', 'event' => 'payment.succeeded',
+        'object' => json_decode(file_get_contents($remote), true, flags: JSON_THROW_ON_ERROR)]);
+    foreach ([false, true] as $duplicate) {
+        $request = Request::create('/billing/webhooks/yookassa', 'POST', server: [
+            'REMOTE_ADDR' => '185.71.76.1', 'CONTENT_TYPE' => 'application/json',
+        ], content: $raw);
+        $response = app(PaymentWebhookController::class)($request, 'yookassa');
+        demand($response->getStatusCode() === 200 && $response->getData(true)['duplicate'] === $duplicate,
+            'Webhook did not recover and deduplicate the YooKassa effect');
+    }
+
+    return ['attempt' => $operation, 'worker_exit' => $crashed, 'provider_effects' => count(glob($remote)),
+        'callback_sha256' => hash('sha256', $raw), 'observations_sent' => count($fake->requests)];
 }
 
 function commerzEvidence(string $scratch): array
@@ -693,7 +701,6 @@ try {
     try {
         bootCommerce($root, (string) getenv('TEST_RUN_ID'));
         require_once $root.'/modules/commerce/Billing/tests/Feature/TarifflerCatalogAndAuthorityTest.php';
-        require_once $root.'/modules/commerce/Billing/tests/Feature/BilliumPaymentAndFiscalExecutionTest.php';
         require_once $root.'/modules/commerce/Marketplace/tests/Feature/CommerzBilliumTarifflerEndToEndTest.php';
         $wire = wireEvidence($root, $scratch, $options['agelto-archive'] ?? null);
         $billium = billiumEvidence($scratch);

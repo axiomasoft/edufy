@@ -21,6 +21,7 @@ use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Context\ProfileRef;
 use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
+use Tenant\Enums\ContextKind;
 use Vaulter\Database\VaulterDatabase;
 use Vaulter\Drive\Access\OperationGuard;
 use Vaulter\Drive\Content\ContentAvailabilityGuard;
@@ -231,7 +232,7 @@ final readonly class EncryptedDocumentStreamGrantService
             throw new AccessDeniedHttpException;
         }
 
-        if ($key->isPlatform() && $runtime->kind !== 'central') {
+        if ($key->isPlatform() && $runtime->kind !== ContextKind::Central) {
             return $this->runtime->run(Selection::central(new ProfileRef('laravel-scoped', 1)), new Purpose('files:document_stream'), $operation);
         }
 

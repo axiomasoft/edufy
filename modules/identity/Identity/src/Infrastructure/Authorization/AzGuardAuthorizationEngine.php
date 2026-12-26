@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Identity\Infrastructure\Authorization;
 
-use AzGuard\AzGuardManager;
+use AzGuard\AzGuard;
 use AzGuard\Kernel\Identity\AssignmentScopeRef;
-use AzGuard\Panels\CurrentPanel;
+use Closure;
 use Identity\Application\Ports\Authorization\AuthorizationEngine;
 use Identity\Domain\Models\User;
 use Throwable;
 
 /**
- * Calls AzGuard 0.6. A thrown check is recorded and denied — never turned into an allow.
+ * Calls AzGuard v2. A thrown check is recorded and denied — never turned into an allow.
  * Only the admin panel is answered. School, ministry and club object rights are not granted here.
  */
 final class AzGuardAuthorizationEngine implements AuthorizationEngine
 {
     public ?string $lastException = null;
 
-    public function __construct(private readonly AzGuardManager $guard, private readonly CurrentPanel $currentPanel) {}
+    public function __construct(private readonly AzGuard $guard) {}
 
     public function grants(User $user, string $panelId, string $permission): bool
     {
@@ -53,19 +53,12 @@ final class AzGuardAuthorizationEngine implements AuthorizationEngine
         if ($panelId !== 'admin') {
             return $operation();
         }
-        $panel = $this->guard->panels()[$panelId] ?? null;
-        $previous = $this->currentPanel->get();
-        if ($panel !== null) {
-            $this->currentPanel->set($panel);
-        }
         try {
-            return $this->guard->withinScope(AssignmentScopeRef::of($type, $id), $operation);
+            return $this->guard->withinScope(AssignmentScopeRef::of($type, $id), Closure::fromCallable($operation));
         } catch (Throwable $e) {
             $this->lastException = $e::class.': '.$e->getMessage();
 
             throw $e;
-        } finally {
-            $this->currentPanel->set($previous);
         }
     }
 }

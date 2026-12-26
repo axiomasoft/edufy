@@ -31,6 +31,17 @@ return [
         'key_id' => env('CONTROLLM_ISSUER_KEY_ID', 'rc-ed25519-2026-q4'),
         'secret' => env('CONTROLLM_ED25519_SIGNING_CREDENTIAL'),
     ],
+    'controllm' => [
+        'schema' => 'ai',
+        'receipts_path' => storage_path('app/private/controllm-receipts'),
+        'unknown_policy' => 'quarantine',
+        'policy_scope' => 'tenant',
+        'signature' => ['issuers' => [
+            env('CONTROLLM_ISSUER_ID', 'edufy-ai-core') => [
+                env('CONTROLLM_ISSUER_KEY_ID', 'rc-ed25519-2026-q4') => env('CONTROLLM_ED25519_PUBLIC_CREDENTIAL', ''),
+            ],
+        ]],
+    ],
     'receipt_signing_secret' => env('CONTROLLM_RECEIPT_SIGNING_CREDENTIAL'),
     'model_bounds' => json_decode((string) env('AICORE_MODEL_BOUNDS', '{}'), true, flags: JSON_THROW_ON_ERROR),
     'providers' => [

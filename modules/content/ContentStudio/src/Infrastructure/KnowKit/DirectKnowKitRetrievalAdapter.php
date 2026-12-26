@@ -6,11 +6,11 @@ namespace ContentStudio\Infrastructure\KnowKit;
 
 use ContentStudio\Domain\Knowledge\R1SummaryArtifact;
 use ContentStudio\Domain\Knowledge\SummaryOnlyPassage;
+use KnowKit\Domain\Layers\DisclosureMode;
+use KnowKit\Domain\Layers\ResolutionTier;
 
 final readonly class DirectKnowKitRetrievalAdapter
 {
-    private const string RESOLUTION_TIER_CLASS = 'KnowKit\\Domain\\Layers\\ResolutionTier';
-
     public function __construct(private bool $enabled, private AtomicFormulaGraphemeGuard $guard) {}
 
     /**
@@ -18,17 +18,17 @@ final readonly class DirectKnowKitRetrievalAdapter
      * before ranking and once more before disclosure. No full-text index is accepted.
      *
      * @param  iterable<?R1SummaryArtifact>  $summaryIndex
-     * @param  callable(string, int): ?object  $currentGrant
+     * @param  callable(string, int): ?DisclosureMode  $currentGrant
      * @return list<array{source_id:string, source_rev:int, emitted_rung:string, text:string}>
      */
     public function search(string $tenantScope, string $audienceProof, string $query, iterable $summaryIndex,
         callable $currentGrant, int $k, int $maxGraphemes): array
     {
-        if (! $this->enabled || $k < 1 || $maxGraphemes < 1 || trim($query) === '' || ! enum_exists(self::RESOLUTION_TIER_CLASS)) {
+        if (! $this->enabled || $k < 1 || $maxGraphemes < 1 || trim($query) === '') {
             return [];
         }
 
-        $r1Digest = constant(self::RESOLUTION_TIER_CLASS.'::R1Digest');
+        $r1Digest = ResolutionTier::R1Digest;
         $needle = mb_strtolower(trim($query));
         $ranked = [];
         foreach ($summaryIndex as $artifact) {

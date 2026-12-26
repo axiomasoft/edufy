@@ -102,9 +102,9 @@ final readonly class SocKitSocialDriver implements SocialPort
                 $this->assertActor($handle, $viewerUserId);
                 foreach (array_chunk($ids, 200) as $batch) {
                     $refs = array_map(fn (string $id) => new ResourceRef($handle->surface->panel, ResourceKind::Post, $id), $batch);
-                    $views = $this->posts->readMany($handle, $refs);
+                    $views = $this->posts->readMany($refs, $handle->actor);
                     foreach ($refs as $ref) {
-                        $view = $views["{$ref->panel->value}:{$ref->kind->value}:{$ref->id}"] ?? null;
+                        $view = $views[$ref->id] ?? null;
                         if ($view !== null) {
                             $visible[$ref->id] = ['ref' => $ref->id, 'body' => $view->body, 'status' => $view->publication->value];
                         }

@@ -24,19 +24,15 @@ it('allows tenancy bypass and raw settings access only at named Platform write s
         // Moderation-owned history projection: DISTINCT ON in the select list only, tenant scope stays in the WHERE builder.
         'modules/moderation/Moderation/src/Presentation/Internal/SanctionProjectionHandlers.php' => ['selectRaw'],
         // Tx0 guards (S04): check ->inTransaction() before external I/O or event pull; execute no tenant queries via PDO.
-        'modules/commerce/Billing/src/Infrastructure/Billium/Payments/EdufyDispatchEgress.php' => ['getRawPdo'],
-        'modules/commerce/Billing/src/Infrastructure/Billium/Runtime/FinancialSessionAuthorityClient.php' => ['getRawPdo'],
+        'modules/ai/AiCore/src/Infrastructure/ControLLM/ReceiptStore.php' => ['getRawPdo'],
+        'modules/commerce/Billing/src/Infrastructure/BilliumRust/TransactionGuard.php' => ['getRawPdo'],
         'modules/commerce/Billing/src/Infrastructure/BilliumRust/BilliumProjectionConsumer.php' => ['getPdo'],
         'modules/commerce/Billing/src/Infrastructure/BilliumRust/RustPaymentReconcileAdapter.php' => ['getPdo'],
-        // Delegated PDO accessor on the Billium runtime connection wrapper and Chatom cursor factory.
-        'modules/commerce/Billing/src/Infrastructure/Providers/BillingServiceProviderRegistration.php' => ['getPdo'],
+        // Delegated PDO accessor on the Chatom cursor factory.
         'modules/community/Messenger/src/Infrastructure/Chatom/EdufyChatomBridgeServiceProvider.php' => ['getPdo'],
-        // Billium carrier_outbox idempotency payload JSONB equality + Tx0 check.
-        'modules/commerce/Billing/src/Infrastructure/Billium/Runtime/EdufyBilliumEventPublisher.php' => ['getPdo', 'whereRaw'],
         // Commerce-owned Tariffler/Billium PostgreSQL range/JSONB/cast predicates with explicit space_id/seller_ref scoping.
         'modules/commerce/Billing/src/Infrastructure/Tariffler/Cutover/EntitlementBridge.php' => ['whereRaw'],
         'modules/commerce/Billing/src/Infrastructure/Tariffler/Cutover/LegacyCreditBalanceMigrator.php' => ['selectRaw', 'whereRaw'],
-        'modules/commerce/Billing/src/Presentation/Console/BilliumInstallationPassportCommand.php' => ['selectRaw'],
         'modules/commerce/Billing/src/Presentation/Console/MigrateLegacyCreditAccountsCommand.php' => ['whereRaw'],
         'modules/commerce/Billing/src/Presentation/Internal/BatchEntitlementHandlers.php' => ['selectRaw', 'whereRaw'],
         'modules/commerce/Billing/src/Presentation/Internal/CreditPolicyHandlers.php' => ['whereRaw'],

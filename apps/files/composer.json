@@ -8,7 +8,7 @@
         "ext-mbstring": "*",
         "ext-sodium": "*",
         "aws/aws-sdk-php": "^3.371.5",
-        "axiomasoft/controllm-contracts": "0.1.0",
+        "axiomasoft/controllm-core": "1.1.0",
         "axiomasoft/packman-plugins": "0.1.2",
         "axiomasoft/tenant": "^1.0",
         "axiomasoft/vaulter-ai-collaboration": "dev-main",
@@ -79,11 +79,11 @@
         },
         {
             "type": "path",
-            "url": "../../.private/controllm/packages/contracts",
+            "url": "../../.private/controllm/packages/core",
             "options": {
                 "reference": "config",
                 "versions": {
-                    "axiomasoft/controllm-contracts": "0.1.0"
+                    "axiomasoft/controllm-core": "1.1.0"
                 }
             }
         },
@@ -94,6 +94,16 @@
                 "reference": "config",
                 "versions": {
                     "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/panels",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-panels": "0.1.2"
                 }
             }
         },

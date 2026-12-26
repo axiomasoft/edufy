@@ -4,24 +4,6 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\BilliumRust;
 
-use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
-use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
-use Billium\Contracts\Data\Currency;
-use Billium\Contracts\Data\Money;
-use Billium\Execution\Contracts\ProviderAbsenceVerifier;
-use Billium\Execution\Data\AbsenceCertificate;
-use Billium\Execution\Data\AttemptRecord;
-use Billium\Execution\Data\CapabilitySnapshot;
-use Billium\Execution\Data\FrozenBinding;
-use Billium\Execution\Data\OperationRecord;
-use Billium\Execution\Data\ProviderLookupResult;
-use Billium\Execution\Data\VerifiedAbsence;
-use Billium\Execution\Enums\AttemptState;
-use Billium\Execution\Enums\EffectKind;
-use Billium\Execution\Enums\ProviderLookupState;
-use Billium\Execution\Enums\QualificationMode;
-use Billium\Execution\Internal\Authority\AuthorityClaims;
-use Billium\Execution\Internal\Storage\ExecutionCodec;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\ProblemException;
 use Billium\Laravel\ReceiptRecoveryClient;
@@ -64,8 +46,8 @@ final readonly class AcquisitionSagaReconciler
         private ?Closure $loadStuck = null,
         private ?Closure $updateSaga = null,
         private ?ConnectionInterface $db = null,
-        private ?EdufyMerchantCredentials $credentials = null,
-        private ?ProviderAbsenceVerifier $absenceVerifier = null,
+        private ?HostAuthorityCredentials $credentials = null,
+        private ?YooKassaAbsenceVerifier $absenceVerifier = null,
     ) {}
 
     /** @return array{advanced: int, compensated: int, rejected: int, still_unknown: int, results: list<array<string, mixed>>} */
@@ -694,7 +676,7 @@ final readonly class AcquisitionSagaReconciler
      */
     public function resolveAmbiguousDispatchOwnership(
         array $saga,
-        ProviderLookupResult $providerResolution,
+        array $providerResolution,
         bool $compensateAfterRelease = false,
         array $stepInputs = [],
     ): array {
@@ -726,8 +708,10 @@ final readonly class AcquisitionSagaReconciler
         ];
         $dispatchClaim = $replay['dispatch_claim'] ?? [];
         $attempt = $dispatchClaim['attempt'] ?? null;
-        $absence = $providerResolution->absence;
-        $snapshot = $providerResolution->snapshot;
+        $absence = is_array($providerResolution['absence'] ?? null) ? $providerResolution['absence'] : null;
+        $snapshot = is_array($providerResolution['snapshot'] ?? null) ? $providerResolution['snapshot'] : null;
+        $resolutionState = (string) ($providerResolution['state'] ?? 'unavailable');
+        $resolutionReason = $providerResolution['reason_code'] ?? null;
         if ($state !== 'dispatched' || $executionId === null || $paymentRef === ''
             || ($dispatchClaim['status'] ?? null) !== 'active'
             || ($dispatchClaim['execution_id'] ?? null) !== $executionId
@@ -742,16 +726,19 @@ final readonly class AcquisitionSagaReconciler
             return $deferred;
         }
 
-        $kind = $saga['acquisition_kind'] === BilliumRustPaymentFacade::KIND_REFUND ? EffectKind::Refund : EffectKind::Charge;
+        $kind = $saga['acquisition_kind'] === BilliumRustPaymentFacade::KIND_REFUND ? 'refund' : 'charge';
         $providerStatus = null;
         $providerRef = null;
         try {
-            EdufyDispatchEgress::assertTx0();
+            TransactionGuard::assertTx0();
             $binding = $this->dispatchBinding($replay, $providerResolution);
-            if ($binding->scope->sellerRef !== $sellerRef || $binding->scope->installationRef !== $this->config->installationRef
-                || $binding->scope->environment !== (in_array($this->config->environment, ['live', 'production'], true) ? 'live' : 'test')
-                || $binding->rootOperationRef !== ($kind === EffectKind::Refund ? ($replay['original_payment_ref'] ?? null) : $paymentRef)
-                || $binding->driverId !== 'yookassa' || $binding->driverContractVersion !== 'yookassa.v1'
+            $env = in_array($this->config->environment, ['live', 'production'], true) ? 'live' : 'test';
+            if (($binding['scope']['seller_ref'] ?? null) !== $sellerRef
+                || ($binding['scope']['installation_ref'] ?? null) !== $this->config->installationRef
+                || ($binding['scope']['environment'] ?? null) !== $env
+                || ($binding['root_operation_ref'] ?? null) !== ($kind === 'refund' ? ($replay['original_payment_ref'] ?? null) : $paymentRef)
+                || ($binding['driver_id'] ?? null) !== 'yookassa'
+                || ($binding['driver_contract_version'] ?? null) !== 'yookassa.v1'
                 || ($attempt !== null && (($attempt['operation_ref'] ?? null) !== $paymentRef
                     || ($attempt['attempt_ref'] ?? null) !== ($dispatchClaim['task_id'] ?? null)))
             ) {
@@ -780,15 +767,15 @@ final readonly class AcquisitionSagaReconciler
         if ($absence !== null || $providerStatus === 'canceled') {
             $dispatchClaim['status'] = 'released_verified_absent';
             $dispatchClaim['resolved_at'] = $now;
-            $dispatchClaim['resolution_state'] = $providerResolution->state->value;
+            $dispatchClaim['resolution_state'] = $resolutionState;
             $dispatchClaim['resolution_provider_status'] = $providerStatus;
             $replay['dispatch_claim'] = $dispatchClaim;
             $replay['dispatch_resolution'] = [
-                'state' => $providerResolution->state->value,
+                'state' => $resolutionState,
                 'provider_status' => $providerStatus,
                 'provider_ref' => $providerRef,
-                'absence_certificate_ref' => $absence?->certificateRef,
-                'reason' => $providerResolution->reasonCode,
+                'absence_certificate_ref' => $absence['certificate_ref'] ?? null,
+                'reason' => $resolutionReason,
                 'resolved_at' => $now,
             ];
             $replay['compensation_intent'] = [
@@ -861,113 +848,110 @@ final readonly class AcquisitionSagaReconciler
         ];
     }
 
-    /** @param array<string, mixed> $replay */
-    private function dispatchBinding(array $replay, ProviderLookupResult $resolution): FrozenBinding
+    /** @param array<string, mixed> $replay @param array<string, mixed> $resolution @return array<string, mixed> */
+    private function dispatchBinding(array $replay, array $resolution): array
     {
         $attempt = $replay['dispatch_claim']['attempt'] ?? null;
-        if (is_array($attempt)) {
-            return ExecutionCodec::decode(FrozenBinding::class, ExecutionCodec::encode($attempt['binding'] ?? null));
+        if (is_array($attempt) && is_array($attempt['binding'] ?? null)) {
+            return $attempt['binding'];
         }
-
-        // Older pending rows already carry the writer binding. Its scope must also match the
-        // authenticated evidence and binding digest below. Never reconstruct it from current credentials.
         $frozen = $replay['verified_dispatch']['frozen_binding'] ?? null;
-        if (! is_array($frozen) || $resolution->evidence === null || ($replay['verified_dispatch']['provider_status'] ?? null) !== 'pending') {
+        if (! is_array($frozen) || ! is_array($resolution['evidence'] ?? null) || ($replay['verified_dispatch']['provider_status'] ?? null) !== 'pending') {
             throw new DomainException('Missing writer-admitted binding.');
         }
 
-        return new FrozenBinding(
-            $resolution->evidence->scope, $frozen['execution_profile'], $frozen['business_intent_ref'],
-            $frozen['root_operation_ref'], $frozen['merchant_revision_ref'], $frozen['merchant_account_ref'],
-            $frozen['driver_id'], $frozen['driver_contract_version'], $frozen['capability_digest'],
-            $frozen['semantic_digest'], $frozen['canonicalization_version'], $frozen['collection_authorization_ref'] ?? null,
-            $frozen['source_context'],
-        );
+        return ['scope' => $resolution['evidence']['scope']] + $frozen;
     }
 
     /**
+     * @param  array<string, mixed>  $result
+     * @param  array<string, mixed>  $binding
      * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     private function verifiedProviderResult(
-        ProviderLookupResult $result,
-        FrozenBinding $binding,
-        EffectKind $kind,
+        array $result,
+        array $binding,
+        string $kind,
         array $replay,
         ?string $externalRef,
     ): array {
-        $snapshot = $result->snapshot;
-        $evidence = $result->evidence;
+        $snapshot = is_array($result['snapshot'] ?? null) ? $result['snapshot'] : null;
+        $evidence = is_array($result['evidence'] ?? null) ? $result['evidence'] : null;
         $previous = $replay['verified_dispatch'] ?? [];
-        $merchant = PullHostSpiWorker::merchantBindingFields($binding);
-        $frozen = PullHostSpiWorker::frozenBindingFields($binding);
-        if ($snapshot === null || $evidence === null || $evidence->signatureVerdict !== 'authenticated'
-            || $evidence->scope != $binding->scope || $snapshot->merchantAccountRef !== $binding->merchantAccountRef
-            || $snapshot->materialDigest !== $evidence->payloadDigest || $snapshot->evidenceRefs !== [$evidence->evidenceRef]
-            || $snapshot->kind !== $kind || $snapshot->operationRef !== $replay['payment_ref']
-            || $snapshot->providerReference !== $replay['execution_id'] || $snapshot->bindingDigest !== AuthorityClaims::bindingDigest($binding)
-            || $snapshot->providerOperationId === null || ($externalRef !== null && $externalRef !== $snapshot->providerOperationId)
-            || ($previous['external_payment_ref'] ?? $snapshot->providerOperationId) !== $snapshot->providerOperationId
+        $bindingDigest = CanonicalDigest::digest($binding);
+        if ($snapshot === null || $evidence === null || ($evidence['trustLevel'] ?? null) !== 'authenticated'
+            || ($evidence['scope'] ?? null) !== ($binding['scope'] ?? null)
+            || ($snapshot['merchantAccountRef'] ?? null) !== ($binding['merchant_account_ref'] ?? null)
+            || ($snapshot['materialDigest'] ?? null) !== ($evidence['payloadDigest'] ?? null)
+            || ($snapshot['evidenceRefs'] ?? null) !== [$evidence['evidenceRef'] ?? null]
+            || ($snapshot['kind'] ?? null) !== $kind
+            || ($snapshot['operationRef'] ?? null) !== $replay['payment_ref']
+            || ($snapshot['providerReference'] ?? null) !== $replay['execution_id']
+            || ($snapshot['bindingDigest'] ?? null) !== $bindingDigest
+            || ! is_string($snapshot['providerOperationId'] ?? null)
+            || ($externalRef !== null && $externalRef !== $snapshot['providerOperationId'])
+            || ($previous['external_payment_ref'] ?? $snapshot['providerOperationId']) !== $snapshot['providerOperationId']
             || ($previous['execution_id'] ?? $replay['execution_id']) !== $replay['execution_id']
-            || ExecutionCodec::differs($previous['merchant_binding'] ?? $merchant, $merchant)
-            || ExecutionCodec::differs($previous['frozen_binding'] ?? $frozen, $frozen)
         ) {
             throw new DomainException('Provider recovery identity mismatch.');
         }
 
-        $material = $this->credentials->verified($evidence, 'yookassa', $binding->merchantAccountRef);
+        $material = $this->credentials->verifyEvidence($evidence, 'yookassa', (string) $binding['merchant_account_ref']);
         $status = match ($material['status'] ?? null) {
             'succeeded' => 'succeeded',
             'pending', 'waiting_for_capture' => 'pending',
             'canceled' => 'declined',
             default => throw new DomainException('Unknown provider status.'),
         };
-        if (($material['operation'] ?? null) !== $snapshot->operationRef || ($material['kind'] ?? null) !== $kind->value
-            || ($material['id'] ?? null) !== $snapshot->providerOperationId || ($material['reference'] ?? null) !== $snapshot->providerReference
-            || ($material['binding'] ?? null) !== $snapshot->bindingDigest || $status !== $snapshot->normalizedStatus
-            || ($result->state === ProviderLookupState::Pending) !== ($status === 'pending')
+        if (($material['operation'] ?? null) !== $snapshot['operationRef']
+            || ($material['kind'] ?? null) !== $kind
+            || ($material['id'] ?? null) !== $snapshot['providerOperationId']
+            || ($material['reference'] ?? null) !== $snapshot['providerReference']
+            || ($material['binding'] ?? null) !== $snapshot['bindingDigest']
+            || $status !== ($snapshot['normalizedStatus'] ?? null)
+            || (($result['state'] ?? '') === 'pending') !== ($status === 'pending')
         ) {
             throw new DomainException('Inconsistent provider material.');
         }
 
-        // YooKassa supplies cumulative totals as well as the amount of this operation.
-        $amount = Money::parse($material['amount']['value'] ?? '', $material['amount']['currency'] ?? '');
-        $refund = $kind === EffectKind::Refund;
-        $total = $refund ? $snapshot->refundedTotal : $snapshot->capturedTotal;
-        $payment = Money::parse($material['paymentAmount']['value'] ?? '', $material['paymentAmount']['currency'] ?? '');
-        $signedTotal = $refund
-            ? Money::parse($material['refunded']['value'] ?? '', $material['refunded']['currency'] ?? '')
-            : $payment;
+        $amount = YooKassaClient::parseMoney($material['amount'] ?? null);
+        $payment = YooKassaClient::parseMoney($material['paymentAmount'] ?? null);
+        $refund = $kind === 'refund';
+        $capturedTotal = (int) ($snapshot['capturedMinor'] ?? 0);
+        $refundedTotal = (int) ($snapshot['refundedMinor'] ?? 0);
+        $total = $refund ? $refundedTotal : $capturedTotal;
         $settled = $status === 'succeeded';
-        if ($amount->minor <= 0 || $amount->minor !== ($replay['amount_minor'] ?? null)
-            || $amount->currency->code !== ($replay['currency'] ?? null) || $snapshot->currency !== $amount->currency->code
-            || $total->currency->code !== $snapshot->currency || $payment->currency->code !== $snapshot->currency
-            || (! $refund && ($payment != $amount || ($material['paymentStatus'] ?? null) !== $material['status']))
-            || ($refund && (($material['paymentStatus'] ?? null) !== 'succeeded' || $snapshot->capturedTotal != $payment
-                || $payment->minor < $amount->minor || $total->minor > $payment->minor || $total->minor < 0))
-            || (($refund || $settled) && $signedTotal != $total)
-            || ($settled && ($snapshot->operationAmount != $amount || $total->minor < $amount->minor))
-            || (! $settled && (($snapshot->operationAmount?->minor ?? 0) !== 0 || (! $refund && $total->minor !== 0)))
+        if (! $amount['ok'] || ! $payment['ok'] || $amount['amount_minor'] <= 0
+            || $amount['amount_minor'] !== ($replay['amount_minor'] ?? null)
+            || $amount['currency'] !== ($replay['currency'] ?? null)
+            || ($snapshot['currency'] ?? null) !== $amount['currency']
+            || (! $refund && ($payment['amount_minor'] !== $amount['amount_minor'] || ($material['paymentStatus'] ?? null) !== $material['status']))
+            || ($refund && (($material['paymentStatus'] ?? null) !== 'succeeded' || $capturedTotal !== $payment['amount_minor']
+                || $payment['amount_minor'] < $amount['amount_minor'] || $total > $payment['amount_minor'] || $total < 0))
+            || ($settled && $total < $amount['amount_minor'])
+            || (! $settled && ! $refund && $total !== 0)
         ) {
             throw new DomainException('Provider recovery monetary mismatch.');
         }
 
         return array_replace($previous, [
-            'external_payment_ref' => $snapshot->providerOperationId,
-            'execution_id' => $snapshot->providerReference,
+            'external_payment_ref' => $snapshot['providerOperationId'],
+            'execution_id' => $snapshot['providerReference'],
             'provider_status' => $status === 'declined' ? 'canceled' : $status,
-            // A refund total can include earlier refunds. Only credit this operation's signed amount.
-            'verified_amount_minor' => $amount->minor,
-            'verified_currency' => $amount->currency->code,
-            'provider_evidence_digest' => $evidence->payloadDigest,
-        ]) + ['merchant_binding' => $merchant, 'frozen_binding' => $frozen];
+            'verified_amount_minor' => $amount['amount_minor'],
+            'verified_currency' => $amount['currency'],
+            'provider_evidence_digest' => $evidence['payloadDigest'],
+        ]) + ['frozen_binding' => $binding];
     }
 
     /**
      * @param  array<string, mixed>  $claim
+     * @param  array<string, mixed>  $binding
      * @param  array<string, mixed>  $replay
+     * @param  ?array<string, mixed>  $absence
      */
-    private function verifyRetirement(array $claim, FrozenBinding $binding, EffectKind $kind, array $replay, ?AbsenceCertificate $absence): void
+    private function verifyRetirement(array $claim, array $binding, string $kind, array $replay, ?array $absence): void
     {
         $data = $claim['attempt'] ?? null;
         if (! is_array($data) || empty($data['request_deadline']) || empty($claim['claimed_at'])
@@ -975,47 +959,45 @@ final readonly class AcquisitionSagaReconciler
             || empty($data['lease_fence']) || empty($data['capabilities'])) {
             throw new DomainException('No durable dispatch fence.');
         }
-        $cap = ExecutionCodec::decode(CapabilitySnapshot::class, ExecutionCodec::encode($data['capabilities']));
-        $started = new DateTimeImmutable($claim['claimed_at']);
-        $deadline = new DateTimeImmutable($data['request_deadline']);
-        if ($deadline <= $started || $deadline > new DateTimeImmutable || $cap->digest !== $binding->capabilityDigest
-            || $cap->merchantAccountRef !== $binding->merchantAccountRef || $cap->driverId !== $binding->driverId
-            || $cap->driverContractVersion !== $binding->driverContractVersion || ! in_array($kind, $cap->supportedEffects, true)
-            || $cap->qualificationMode !== QualificationMode::ProviderVerified) {
+        $cap = (array) $data['capabilities'];
+        $started = new DateTimeImmutable((string) $claim['claimed_at']);
+        $deadline = new DateTimeImmutable((string) $data['request_deadline']);
+        if ($deadline <= $started || $deadline > new DateTimeImmutable
+            || ($cap['digest'] ?? null) !== ($binding['capability_digest'] ?? null)
+            || ($cap['merchant_account_ref'] ?? null) !== ($binding['merchant_account_ref'] ?? null)
+            || ($cap['driver_id'] ?? null) !== ($binding['driver_id'] ?? null)
+            || ($cap['driver_contract_version'] ?? null) !== ($binding['driver_contract_version'] ?? null)
+            || ! in_array($kind, (array) ($cap['supported_effects'] ?? []), true)
+            || ($cap['qualification_mode'] ?? null) !== 'provider_verified') {
             throw new DomainException('Active or unqualified dispatch attempt.');
         }
 
-        $operationRef = $data['operation_ref'];
+        $operationRef = (string) $data['operation_ref'];
         $closed = $this->credentials->claims('closed-dispatch', [$binding, $operationRef, $claim['execution_id'],
-            $cap->details->lookupNamespace, $cap->qualificationEvidenceRef]);
+            $cap['lookup_namespace'] ?? '', $cap['qualification_evidence_ref'] ?? '']);
         if (($closed['retired'] ?? null) !== true || ($closed['egressClosed'] ?? null) !== true
-            || ($closed['egressFenceRef'] ?? null) !== $data['egress_fence_ref'] || ($closed['effectKind'] ?? null) !== $kind->value
+            || ($closed['egressFenceRef'] ?? null) !== $data['egress_fence_ref'] || ($closed['effectKind'] ?? null) !== $kind
             || ($closed['attemptRef'] ?? $data['attempt_ref']) !== $data['attempt_ref']
             || ($closed['ticketRef'] ?? $data['ticket_ref']) !== $data['ticket_ref']
             || empty($closed['coverageFrom']) || empty($closed['coverageThrough'])
-            || new DateTimeImmutable($closed['coverageFrom']) > $started
-            || new DateTimeImmutable($closed['coverageThrough']) < $deadline
-            || new DateTimeImmutable($closed['coverageThrough']) > new DateTimeImmutable) {
+            || new DateTimeImmutable((string) $closed['coverageFrom']) > $started
+            || new DateTimeImmutable((string) $closed['coverageThrough']) < $deadline
+            || new DateTimeImmutable((string) $closed['coverageThrough']) > new DateTimeImmutable) {
             throw new DomainException('Dispatcher retirement or egress closure unproven.');
         }
         if ($absence === null) {
             return;
         }
-        if ($this->absenceVerifier === null || ! $cap->inventoryComplete
-            || $absence->egressFenceRef !== $data['egress_fence_ref'] || $absence->certificateRef !== ($closed['certificateRef'] ?? null)
-            || $absence->retirementProofDigest !== ($closed['retirementProofDigest'] ?? null)
-            || $absence->closedDispatchManifestDigest !== ($closed['closedDispatchManifestDigest'] ?? null)
-            || $absence->coverageFrom != new DateTimeImmutable($closed['coverageFrom'])
-            || $absence->coverageThrough != new DateTimeImmutable($closed['coverageThrough'])) {
+        if ($this->absenceVerifier === null || empty($cap['inventory_complete'])
+            || ($absence['egress_fence_ref'] ?? null) !== $data['egress_fence_ref']
+            || ($absence['certificate_ref'] ?? null) !== ($closed['certificateRef'] ?? null)
+            || ($absence['retirement_proof_digest'] ?? null) !== ($closed['retirementProofDigest'] ?? null)
+            || ($absence['closed_dispatch_manifest_digest'] ?? null) !== ($closed['closedDispatchManifestDigest'] ?? null)
+            || new DateTimeImmutable((string) $absence['coverage_from']) != new DateTimeImmutable((string) $closed['coverageFrom'])
+            || new DateTimeImmutable((string) $absence['coverage_through']) != new DateTimeImmutable((string) $closed['coverageThrough'])) {
             throw new DomainException('Absence does not match the retired attempt.');
         }
-
-        $operation = new OperationRecord(1, $operationRef, $binding->rootOperationRef, $kind, $binding,
-            new Money($replay['amount_minor'], Currency::of($replay['currency'])), $data['lease_fence'],
-            'dispatched', $binding->semanticDigest, null, $started);
-        $attempt = new AttemptRecord(1, $data['attempt_ref'], $operationRef, $claim['execution_id'], AttemptState::Unknown,
-            $data['lease_fence'], null, null, null, null, $data['ticket_ref'], $binding->semanticDigest, $started, $deadline, null);
-        VerifiedAbsence::verify($this->absenceVerifier, $absence, $operation, $attempt, $cap);
+        $this->absenceVerifier->verify($absence, $binding);
     }
 
     /**

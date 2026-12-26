@@ -37,11 +37,12 @@ use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
 use Tenant\Data\Runtime\FrameToken;
 use Tenant\Data\Verification\BindingExpectation;
+use Tenant\Enums\IsolationMode;
 use Tenant\Exceptions\Context\ScopeRequired;
 
 final class BilliumRustFacadeSagaTest extends TestCase
 {
-    public function test_default_billing_engine_remains_php_and_shadow_never_inherits_legacy_outgoing_flag(): void
+    public function test_default_billing_engine_is_rust_with_outgoing_disabled_and_shadow_locks_outgoing_off(): void
     {
         $prevEngine = getenv('BILLING_ENGINE');
         $prevRustOut = getenv('BILLIUM_RUST_OUTGOING_ENABLED');
@@ -53,18 +54,12 @@ final class BilliumRustFacadeSagaTest extends TestCase
             putenv('BILLIUM_EXECUTION_OUTGOING_ENABLED=true');
 
             $defaults = EdufyBilliumRustConfig::defaults();
-            self::assertSame(EdufyBilliumRustConfig::ENGINE_PHP, $defaults['engine']);
+            self::assertSame(EdufyBilliumRustConfig::ENGINE_RUST, $defaults['engine']);
             self::assertFalse($defaults['outgoing_enabled']);
 
-            // M3: BILLING_ENGINE=rust_shadow + legacy BILLIUM_EXECUTION_OUTGOING_ENABLED=true MUST keep outgoing disabled.
-            putenv('BILLING_ENGINE=rust_shadow');
-            $shadowDefaults = EdufyBilliumRustConfig::defaults();
-            self::assertSame(EdufyBilliumRustConfig::ENGINE_RUST_SHADOW, $shadowDefaults['engine']);
-            self::assertFalse($shadowDefaults['outgoing_enabled']);
-            self::assertTrue($shadowDefaults['shadow_only']);
-
             $shadowCfg = EdufyBilliumRustConfig::fromConfig([
-                'engine' => 'rust_shadow',
+                'engine' => 'rust',
+                'shadow_only' => true,
                 'outgoing_enabled' => true,
             ]);
             self::assertFalse($shadowCfg->outgoingEnabled);
@@ -2380,10 +2375,10 @@ final class BilliumRustFacadeSagaTest extends TestCase
 
             public function enter(Selection $selection, Purpose $purpose): FrameToken
             {
-                $state = $selection->mode === 'central'
+                $state = $selection->mode === IsolationMode::Central
                     ? ContextState::central()
                     : ContextState::active(new IsolationContext(
-                        'tenant',
+                        IsolationMode::Tenant,
                         $selection->identity,
                         $selection->expectedProfile,
                         new BindingExpectation('db:commerce', 'inc-1', 'rev-1'),

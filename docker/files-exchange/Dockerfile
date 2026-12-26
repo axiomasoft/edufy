@@ -4,6 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && r
 WORKDIR /build
 COPY package.json package-lock.json ./
 COPY packages/docx packages/docx
+COPY tests/corpus/docx/ tests/corpus/docx/
 COPY packages/vue/package.json packages/vue/package.json
 RUN npm ci --workspace @vaulter/editor-pro-docx --ignore-scripts --no-audit --no-fund \
  && npm run build --workspace @vaulter/editor-pro-docx \

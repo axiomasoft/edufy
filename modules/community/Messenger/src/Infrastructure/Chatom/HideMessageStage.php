@@ -10,7 +10,7 @@ use Chatom\Authorization\Data\AuthorizedChannel;
 use Chatom\Authorization\Data\LockedChannel;
 use Chatom\Authorization\Enums\ChannelAccessIntent;
 use Chatom\Channels\Enums\ChannelAction;
-use Chatom\Messages\Contracts\MessageTransitionsV2;
+use Chatom\Messages\Contracts\MessageTransitions;
 use Chatom\Messages\Data\LockedMessage;
 use Chatom\Messages\Data\TransitionMessageStatus;
 use Chatom\Messages\Enums\MessageStatus;
@@ -25,7 +25,7 @@ use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
 final readonly class HideMessageStage implements Stage
 {
     public function __construct(private ChannelAccess $channels,
-        private Authorizer $authorization, private MessageTransitionsV2 $messages,
+        private Authorizer $authorization, private MessageTransitions $messages,
         private ModerationRecordStoreRepository $records) {}
 
     public function handle(OperationContext $context): void

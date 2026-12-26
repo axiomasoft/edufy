@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\ControLLM;
 
-use ControLLM\Contracts\Math\CanonicalJson;
+use ControLlm\Application\Schema\CanonicalJson;
 use DateTimeImmutable;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;

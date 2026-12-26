@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Identity\Infrastructure\Authorization;
 
+use AzGuard\Context\AssignmentScopeDeclaration;
+use AzGuard\Context\AssignmentScopeMode;
 use AzGuard\Panels\PanelBuilder;
 use AzGuard\Panels\PanelProvider;
-use AzGuard\Scopes\AssignmentScopePolicy;
 use Identity\Domain\Models\User;
 
 /** Admin panel scoped to the two identity-local permissions already named by this module. */
@@ -22,7 +23,7 @@ final class IdentityAdminPanelProvider extends PanelProvider
         return $panel
             ->for(User::class)
             ->default()
-            ->scopes(AssignmentScopePolicy::inherit(CountryScope::class))
+            ->assignmentScopes(new AssignmentScopeDeclaration(AssignmentScopeMode::Inherit, [new CountryScope]))
             ->permissions([new PlatformAdminGrantSource])
             ->roles([PlatformAdminRole::class]);
     }

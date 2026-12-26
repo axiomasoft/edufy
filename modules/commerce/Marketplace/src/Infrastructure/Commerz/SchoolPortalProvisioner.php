@@ -36,7 +36,7 @@ final readonly class SchoolPortalProvisioner
         try {
             return $this->transactions->run(function () use ($schoolId, $slug, $name): SchoolPortal {
                 $db = (new SchoolPortal)->getConnection();
-                $db->selectOne('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['marketplace.school_portal:'.$schoolId]);
+                $db->selectOne('SELECT pg_advisory_xact_lock(hashtextextended(?, 701))', ['marketplace.school_portal:'.$schoolId]);
 
                 $portal = SchoolPortal::query()->find($schoolId);
                 if ($portal !== null) {

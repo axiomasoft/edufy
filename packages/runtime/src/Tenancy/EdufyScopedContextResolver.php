@@ -15,6 +15,7 @@ use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\ResolvedIsolation;
 use Tenant\Data\Context\Selection;
 use Tenant\Data\Verification\BindingExpectation;
+use Tenant\Enums\IsolationMode;
 use Tenant\Exceptions\TenantFailure;
 use Tenant\Laravel\Data\ScopeDescriptor;
 
@@ -75,7 +76,7 @@ final readonly class EdufyScopedContextResolver implements ContextResolver
 
     public function resolve(Selection $selection, Purpose $purpose): ResolvedIsolation
     {
-        if ($selection->mode === 'central') {
+        if ($selection->mode === IsolationMode::Central) {
             return new ResolvedIsolation(ContextState::central(), new FacetBindings([]));
         }
 

@@ -236,7 +236,7 @@ final class QuotaDelegationHandlers
                 ->whereRaw('upper_inf(known) AND valid @> ?::timestamptz', [CatalogStore::timestamp($from)])
                 ->first(['id', 'pool_id as pool_uuid', 'meter_id']) ?? throw new WireException(ErrorCode::NotFound);
             $secondary = DB::table('trf_pool_binding_pools')->where(['space_id' => $space, 'binding_id' => $binding->id])
-                ->where('pool_id', '!=', $binding->pool_uuid)->orderBy('priority')->pluck('pool_id')->all();
+                ->where('pool_id', '!=', $binding->pool_uuid)->orderBy('rank')->pluck('pool_id')->all();
         } else {
             $secondary = [];
             if ($p['spillover'] ?? false) {

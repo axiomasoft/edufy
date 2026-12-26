@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\BilliumRust;
 
-use Billing\Database\Seeders\BilliumUsageAndRatingSeeder;
-use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
-use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
-use Billing\Infrastructure\Billium\Relay\DeliveryStore;
-use Billium\Contracts\Contracts\Codec;
+use Billing\Infrastructure\Tariffler\Relay\DeliveryStore;
 use Billium\Laravel\UsageClient;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -25,8 +21,8 @@ final readonly class RustOverageUsageRelay
     public function __construct(
         private UsageClient $usage,
         private EdufyBilliumRustConfig $config,
-        private EdufyMerchantCredentials $authority,
-        private BilliumUsageAndRatingSeeder $catalog,
+        private HostAuthorityCredentials $authority,
+        private UsageMetricCatalog $catalog,
         private DeliveryStore $store,
     ) {}
 
@@ -48,7 +44,7 @@ final readonly class RustOverageUsageRelay
 
     public function ingest(BillableWindow $window, BillableLine $line): string
     {
-        EdufyDispatchEgress::assertTx0();
+        TransactionGuard::assertTx0();
         $data = json_decode($line->payload, true, flags: JSON_THROW_ON_ERROR);
         $mapping = $data['commercial_mapping'];
         $seller = $window->seller?->externalId;
@@ -85,8 +81,8 @@ final readonly class RustOverageUsageRelay
             'schema' => 'usage.fact.v2', 'sellerRef' => $seller, 'source' => 'tariffler',
             'factId' => $line->lineKey, 'revision' => (int) $line->exportRevision,
             'windowRef' => self::windowRef($window->id, $mapping['billingAccountRef'], $metricRef),
-            'metricRef' => $metricRef, 'metricVersion' => $metric->metricVersion, 'metricDigest' => $metric->digest,
-            'unit' => $metric->unit, 'attribution' => [
+            'metricRef' => $metricRef, 'metricVersion' => $metric['metricVersion'], 'metricDigest' => $metric['digest'],
+            'unit' => $metric['unit'], 'attribution' => [
                 'subjectRef' => $mapping['subjectRef']['external_id'], 'customerRef' => $mapping['customerRef'],
                 'billingAccountRef' => $mapping['billingAccountRef'], 'componentRef' => $mapping['componentRef']['external_id'],
                 'agreementRef' => $mapping['agreementRef']['external_id'], 'agreementRevision' => (int) $mapping['agreementRevision'],
@@ -95,7 +91,7 @@ final readonly class RustOverageUsageRelay
             'interval' => ['start' => $start, 'end' => self::utc($mapping['periodEnd'])],
             'eventAt' => self::utc($data['from']), 'receivedAt' => self::utc($data['until']),
             'value' => ['kind' => 'decimal', 'quantity' => $quantity], 'grouping' => [],
-            'billableStream' => $metric->billableStream,
+            'billableStream' => $metric['billableStream'],
             'provenance' => ['collector' => 'tariffler', 'sourceRef' => $line->outboxId,
                 'sourceDigest' => 'sha256:'.$line->digest, 'version' => '1'],
         ];
@@ -104,7 +100,7 @@ final readonly class RustOverageUsageRelay
             $fact['correction'] = ['supersedesRevision' => $fact['revision'] - 1,
                 'originalFactDigest' => $this->store->predecessor($line), 'correctionRef' => $line->outboxId];
         }
-        $fact['digest'] = Codec::forRevision('2027-01')->digest($fact);
+        $fact['digest'] = CanonicalDigest::digest($fact);
         $epoch = $this->config->authorityEpochFor($seller);
         $command = 'usage-'.$line->outboxId;
         $response = $replacement
@@ -121,7 +117,7 @@ final readonly class RustOverageUsageRelay
     /** Called only after WindowPublisher has attested source completeness and sealed delivery evidence. */
     public function bill(WindowManifest $manifest): void
     {
-        EdufyDispatchEgress::assertTx0();
+        TransactionGuard::assertTx0();
         $db = DB::connection('commerce');
         $scope = ['space_id' => $manifest->spaceId, 'window_id' => $manifest->windowId];
         $key = ['space_id' => $manifest->spaceId, 'manifest_id' => $manifest->windowId, 'destination' => 'billium.period.'.$manifest->generation];

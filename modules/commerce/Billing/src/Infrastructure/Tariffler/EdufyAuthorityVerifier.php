@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Billing\Infrastructure\Tariffler;
 
 use Billing\Contracts\Segments\VerifiedAuthorPort;
-use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
+use Billing\Infrastructure\BilliumRust\TransactionGuard;
 use Closure;
 use DateTimeImmutable;
 use Edufy\Wire\Client\CallContext;
@@ -65,7 +65,7 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
         if ($prepared !== null && AuthorityHeads::binds($prepared, $query, $action, $operationKey)) {
             return $prepared;
         }
-        EdufyDispatchEgress::assertTx0();
+        TransactionGuard::assertTx0();
         try {
             $evidence = match ($query->serviceContext) {
                 'school_lesson' => $this->schoolLesson($query, $action),
@@ -94,7 +94,7 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
     /** Read the ministry view with live authority acquired before ExplainAccess opens its snapshot. */
     public function explainForMinistry(AccessQuery $query, Ref $viewer, Ref $ministry): CoverageDecision
     {
-        EdufyDispatchEgress::assertTx0();
+        TransactionGuard::assertTx0();
         $school = $query->beneficiary->type === 'school' ? $query->beneficiary : $query->seller;
         $grants = config('commerce.wire.billing_profile_grants.'.$viewer->externalId, []);
         if ($query->serviceContext !== 'school_lesson' || $school?->type !== 'school' || $ministry->type !== 'ministry'
@@ -296,7 +296,7 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
 
     public function actor(OperationRequest $request, ?string $schoolId = null): string
     {
-        EdufyDispatchEgress::assertTx0();
+        TransactionGuard::assertTx0();
         if ($request->actorCredential === null) {
             throw new WireException(ErrorCode::Forbidden);
         }
@@ -353,7 +353,7 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
 
     private function ownerResult(string $owner, string $operation, array $payload, ?string $schoolId = null): array
     {
-        EdufyDispatchEgress::assertTx0();
+        TransactionGuard::assertTx0();
         $id = CallContext::uuid();
         $reply = ($this->ownerClient)($owner)->call(
             operationId: $owner.'.'.$operation,

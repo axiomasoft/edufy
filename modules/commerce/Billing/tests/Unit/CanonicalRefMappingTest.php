@@ -15,6 +15,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tenant\Data\Context\ProfileRef;
+use Tenant\Enums\IsolationMode;
 
 final class CanonicalRefMappingTest extends TestCase
 {
@@ -85,7 +86,7 @@ final class CanonicalRefMappingTest extends TestCase
                 $refs = [$name => self::ID, 'serviceContext' => $context->value];
                 $resolved = new ResolvedActorSegment($ref, $ref->toBilliumAccountRef(), $ref->toTenantKey($parent), $refs, $context, []);
                 $selection = $resolved->toSelection(new ProfileRef('laravel-scoped', 1));
-                self::assertSame($parent === null ? 'single' : 'tenant', $selection->mode);
+                self::assertSame($parent === null ? IsolationMode::Single : IsolationMode::Tenant, $selection->mode);
                 self::assertSame($parent === null ? 'platform' : 'ministry', $selection->identity->namespace);
                 self::assertSame($parent ?? 'installation', $selection->identity->id);
                 self::assertSame('edufy:hierarchy', $selection->extensions[0]->type);

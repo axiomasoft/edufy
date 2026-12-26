@@ -13,8 +13,8 @@ use Billing\Domain\Models\Entitlement;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
-use Billing\Tests\Feature\BilliumPgFixture;
 use Billing\Tests\Support\BillingPolicy;
+use Billing\Tests\Support\CommercePgFixture;
 use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -60,13 +60,12 @@ it('creates the seven billing wave tables with their database constraints', func
 });
 
 it('rolls back and reapplies the Billing migration path', function (): void {
-    require_once dirname(__DIR__).'/BilliumSchemaGrantsAndRlsTest.php';
-    BilliumPgFixture::cleanInstall(function ($db): void {
+    CommercePgFixture::cleanInstall(function ($db): void {
         $exists = fn () => $db->scalar("SELECT to_regclass('commerce.bil_credit_accounts') IS NOT NULL");
         expect($exists())->toBeTrue();
-        BilliumPgFixture::command('maintenance', 'commerce', 'migrate:rollback', '--force', '--no-interaction');
+        CommercePgFixture::command('maintenance', 'commerce', 'migrate:rollback', '--force', '--no-interaction');
         expect($exists())->toBeFalse();
-        BilliumPgFixture::command('migrate', 'commerce');
+        CommercePgFixture::command('migrate', 'commerce');
         expect($exists())->toBeTrue();
     });
 });

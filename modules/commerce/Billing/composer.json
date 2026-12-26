@@ -4,10 +4,8 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "axiomasoft/billium-contracts": "0.1.0",
-        "axiomasoft/billium-core": "0.1.0",
-        "axiomasoft/controllm-contracts": "0.1.0",
-        "axiomasoft/controllm-tariffler": "0.1.0",
+        "axiomasoft/controllm-core": "1.1.0",
+        "axiomasoft/controllm-tariffler-bridge": "1.1.0",
         "axiomasoft/packman-plugins": "0.1.2",
         "axiomasoft/tariffler": "0.1.0",
         "axiomasoft/tariffler-quotas": "0.1.0",
@@ -42,10 +40,6 @@
         "symfony/process": "^8.1"
     },
     "autoload": {
-        "classmap": [
-            "src/Infrastructure/Billium/Tax/EdufyRatingTaxSnapshotAdapter.php",
-            "src/Infrastructure/Billium/Tax/EdufyDocumentTaxSnapshotAdapter.php"
-        ],
         "psr-4": {
             "Billing\\": "src/",
             "Billing\\Database\\Seeders\\": "database/seeders/",

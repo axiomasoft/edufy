@@ -10,10 +10,8 @@ use Billing\Contracts\Segments\ActorSegmentResolver;
 use Billing\Contracts\Segments\CanonicalRef;
 use Billing\Contracts\Segments\ResolvedActorSegment;
 use Billing\Contracts\Segments\ServiceContext;
-use Billing\Tests\Feature\BilliumPgFixture;
-use Billium\Collection\Contracts\CollectionConsentGuard;
-use Billium\Collection\Data\CollectionScope;
-use Billium\Collection\Data\HostConsentAuthoritySnapshot;
+use Billing\Tests\Support\CommercePgFixture;
+use Billing\Tests\Support\SignedBilliumHttpFake;
 use Commerz\Context\Contracts\ContextResolver;
 use Commerz\Identity\CustomerRef;
 use Commerz\Identity\SellableRef;
@@ -56,8 +54,6 @@ use Tenant\Data\Context\ProfileRef;
 use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
 
-require_once dirname(__DIR__, 3).'/Billing/tests/Feature/BilliumSchemaGrantsAndRlsTest.php';
-
 final class CommerzTransactionBoundaryTest extends ServiceTestCase
 {
     private const string TOKEN = 'storefront-wire-integration-test-credential';
@@ -70,9 +66,10 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
     {
         parent::setUp();
         $this->adminConnection = DB::getDefaultConnection();
-        BilliumPgFixture::install();
+        CommercePgFixture::install();
         DB::setDefaultConnection('commerce');
         $this->app->call([new CommerzBaseStoresSeeder, 'run']);
+        (new SignedBilliumHttpFake)->installIntoConfig();
     }
 
     public function test_cart_checkout_quote_request_and_conversion_prepare_admission_before_the_command_transaction(): void
@@ -163,18 +160,7 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
         DB::table('bil_billing_profiles')->insert(['id' => CallContext::uuid(), 'legal_entity_id' => $entity,
             'billium_account_ref' => $account, 'contact_email' => 'buyer@example.test']);
         config(['edufy-billing-host.execution.callback_seller' => config('edufy-billing-host.default_seller_ref'),
-            'edufy-billing-host.financial_session_authority.actor_ref' => 'renewal-worker',
-            'edufy-billing-host.financial_session_authority.directory' => storage_path('no-lease')]);
-        $guard = $this->createMock(CollectionConsentGuard::class);
-        $guard->expects(self::once())->method('currentAuthority')->with(self::isInstanceOf(CollectionScope::class), $account, 'saved:card')
-            ->willReturnCallback(static function (CollectionScope $scope, string $account, string $method) {
-                self::assertSame(0, DB::transactionLevel());
-                self::assertSame('central', app(TenantRuntime::class)->current()->kind);
-
-                return new HostConsentAuthoritySnapshot($scope->sellerRef, $scope->environment, $account, $method,
-                    1, 1, 0, true, null, 'sha256:'.hash('sha256', $method), new DateTimeImmutable);
-            });
-        $this->app->bind(CollectionConsentGuard::class, fn () => $guard);
+            'edufy-billing-host.renewal_consents' => [$account => ['saved:card']]]);
         $placementDepths = [];
         DB::listen(static function (QueryExecuted $query) use (&$placementDepths): void {
             if (str_starts_with($query->sql, 'insert into "cmz_subscription_renewal_orders"')) {

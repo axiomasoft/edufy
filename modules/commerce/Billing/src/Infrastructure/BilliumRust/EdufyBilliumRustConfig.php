@@ -17,16 +17,10 @@ use SensitiveParameter;
  */
 final readonly class EdufyBilliumRustConfig
 {
-    public const string ENGINE_PHP = 'php';
-
-    public const string ENGINE_RUST_SHADOW = 'rust_shadow';
-
     public const string ENGINE_RUST = 'rust';
 
     /** @var list<string> */
     public const array ALLOWED_ENGINES = [
-        self::ENGINE_PHP,
-        self::ENGINE_RUST_SHADOW,
         self::ENGINE_RUST,
     ];
 
@@ -36,7 +30,7 @@ final readonly class EdufyBilliumRustConfig
      * @param  ?Closure(string): int  $epochResolver
      */
     public function __construct(
-        public string $engine = self::ENGINE_PHP,
+        public string $engine = self::ENGINE_RUST,
         public string $origin = 'http://127.0.0.1:8080',
         public string $tenant = 'edufy',
         public string $installationRef = 'edufy-prod',
@@ -135,10 +129,9 @@ final readonly class EdufyBilliumRustConfig
     public static function defaults(): array
     {
         $rawEngine = getenv('BILLING_ENGINE');
-        $engine = is_string($rawEngine) && $rawEngine !== '' ? $rawEngine : self::ENGINE_PHP;
+        $engine = is_string($rawEngine) && $rawEngine !== '' ? $rawEngine : self::ENGINE_RUST;
 
-        // Strictly isolated from legacy BILLIUM_EXECUTION_OUTGOING_ENABLED (M3):
-        // real Rust outgoing payments require explicit BILLIUM_RUST_OUTGOING_ENABLED=true AND engine=rust.
+        // Real Rust outgoing payments require explicit BILLIUM_RUST_OUTGOING_ENABLED=true AND engine=rust.
         $outgoing = getenv('BILLIUM_RUST_OUTGOING_ENABLED');
         $outgoingEnabled = $engine === self::ENGINE_RUST
             && filter_var($outgoing, FILTER_VALIDATE_BOOLEAN);
@@ -160,7 +153,7 @@ final readonly class EdufyBilliumRustConfig
             'default_authority_epoch' => max(1, (int) (getenv('BILLIUM_RUST_DEFAULT_AUTHORITY_EPOCH') ?: 1)),
             'seller_epochs' => [],
             'outgoing_enabled' => $outgoingEnabled,
-            'shadow_only' => $engine === self::ENGINE_RUST_SHADOW,
+            'shadow_only' => false,
             'default_provider' => (string) (getenv('BILLIUM_RUST_DEFAULT_PROVIDER') ?: 'yookassa'),
             'default_payment_method' => (string) (getenv('BILLIUM_RUST_DEFAULT_PAYMENT_METHOD') ?: 'bank_card'),
             'return_url' => (string) (getenv('BILLIUM_RUST_RETURN_URL') ?: ''),
@@ -193,8 +186,8 @@ final readonly class EdufyBilliumRustConfig
             }
         }
         $resolver = $raw['resolve_epoch'] ?? null;
-        $engine = (string) ($raw['engine'] ?? self::ENGINE_PHP);
-        $shadowOnly = (bool) ($raw['shadow_only'] ?? ($engine === self::ENGINE_RUST_SHADOW));
+        $engine = (string) ($raw['engine'] ?? self::ENGINE_RUST);
+        $shadowOnly = (bool) ($raw['shadow_only'] ?? false);
         $outgoingEnabled = $engine === self::ENGINE_RUST
             && ! $shadowOnly
             && (bool) ($raw['outgoing_enabled'] ?? false);
@@ -203,7 +196,7 @@ final readonly class EdufyBilliumRustConfig
             engine: $engine,
             origin: (string) ($raw['origin'] ?? 'http://127.0.0.1:8080'),
             tenant: (string) ($raw['tenant'] ?? 'edufy'),
-            installationRef: (string) ($raw['installation_ref'] ?? self::configValue('billium.installation_ref', 'edufy-prod')),
+            installationRef: (string) ($raw['installation_ref'] ?? 'edufy-prod'),
             environment: (string) ($raw['environment'] ?? self::configValue('edufy-billing-host.environment', 'test')),
             clientKid: (string) ($raw['client_kid'] ?? ''),
             clientSeed: (string) ($raw['client_seed'] ?? ''),
@@ -221,7 +214,7 @@ final readonly class EdufyBilliumRustConfig
             defaultProvider: (string) ($raw['default_provider'] ?? 'yookassa'),
             defaultPaymentMethod: (string) ($raw['default_payment_method'] ?? 'bank_card'),
             returnUrl: (string) ($raw['return_url'] ?? ''),
-            connection: (string) ($raw['connection'] ?? self::configValue('billium.connection', 'commerce')),
+            connection: (string) ($raw['connection'] ?? 'commerce'),
             spiKinds: array_values(array_map('strval', (array) ($spi['kinds'] ?? ['dispatch_payment', 'render_document', 'fiscalize']))),
             spiMaxTasks: (int) ($spi['max_tasks'] ?? 16),
             spiLeaseTtlSeconds: (int) ($spi['lease_ttl_seconds'] ?? 30),
@@ -264,8 +257,8 @@ final readonly class EdufyBilliumRustConfig
         $options = [
             'tenant' => $this->tenant,
             'installation_ref' => $this->installationRef,
+            'seller_ref' => $this->defaultSellerRef,
             'environment' => $this->environment,
-            'resolve_epoch' => fn (string $sellerRef): int => $this->authorityEpochFor($sellerRef),
         ];
         if ($this->caPem !== null) {
             $options['ca_pem'] = $this->caPem;

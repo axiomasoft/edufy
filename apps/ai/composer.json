@@ -10,11 +10,11 @@
         "ext-filter": "*",
         "ext-intl": "*",
         "ext-mbstring": "*",
+        "ext-pdo": "*",
         "ext-sodium": "*",
         "agentools/platform-core": "dev-main",
         "agentools/sdk": "dev-main",
-        "axiomasoft/controllm": "0.1.0",
-        "axiomasoft/controllm-contracts": "0.1.0",
+        "axiomasoft/controllm-core": "1.1.0",
         "axiomasoft/packman": "0.1.2",
         "axiomasoft/packman-plugins": "0.1.2",
         "axiomasoft/packman-schema": "0.1.2",
@@ -24,6 +24,7 @@
         "edufy/runtime": "dev-main",
         "edufy/sdk": "dev-main",
         "edufy/wire": "dev-main",
+        "knowkit/context-compilers": "0.1.0",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
         "opis/json-schema": "^2.4.1",
@@ -96,17 +97,7 @@
             "options": {
                 "reference": "config",
                 "versions": {
-                    "axiomasoft/controllm": "0.1.0"
-                }
-            }
-        },
-        {
-            "type": "path",
-            "url": "../../.private/controllm/packages/contracts",
-            "options": {
-                "reference": "config",
-                "versions": {
-                    "axiomasoft/controllm-contracts": "0.1.0"
+                    "axiomasoft/controllm-core": "1.1.0"
                 }
             }
         },
@@ -117,6 +108,16 @@
                 "reference": "config",
                 "versions": {
                     "axiomasoft/packman": "0.1.2"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/packman/packages/panels",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "axiomasoft/packman-panels": "0.1.2"
                 }
             }
         },
@@ -157,6 +158,26 @@
                 "reference": "config",
                 "versions": {
                     "axiomasoft/tenant-laravel": "1.0.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/knowkit/packages/context-compilers",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "knowkit/context-compilers": "0.1.0"
+                }
+            }
+        },
+        {
+            "type": "path",
+            "url": "../../.private/knowkit/packages/core",
+            "options": {
+                "reference": "config",
+                "versions": {
+                    "knowkit/core": "0.1.0"
                 }
             }
         }

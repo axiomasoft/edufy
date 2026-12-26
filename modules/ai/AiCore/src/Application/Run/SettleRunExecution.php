@@ -10,21 +10,21 @@ use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
 use AiCore\Application\Ports\ControLLM\RateCardSnapshotDecoder;
 use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
+use AiCore\Application\Ports\ControLLM\ReceiptStorePort;
+use AiCore\Application\Ports\ControLLM\ReleaseCallCommand;
+use AiCore\Application\Ports\ControLLM\ReservationCoordinatorPort;
+use AiCore\Application\Ports\ControLLM\SettleCallCommand;
+use AiCore\Application\Ports\ControLLM\VerifiedReceipt;
 use AiCore\Contracts\PersonalArtifactWriter;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
-use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
-use ControLLM\Contracts\Data\AttemptBinding;
-use ControLLM\Contracts\Data\ModelSpec;
-use ControLLM\Contracts\Data\VerifiedReceipt;
-use ControLLM\Contracts\Math\DualValuationCalculator;
-use ControLLM\Ledger\ReleaseCallCommand;
-use ControLLM\Ledger\ReservationCoordinator;
-use ControLLM\Ledger\SettleCallCommand;
-use ControLLM\Receipts\ReceiptStore;
+use ControLlm\Application\Metering\DualValuationCalculator;
+use ControLlm\Domain\Dto\Metering\AttemptBinding;
+use ControLlm\Domain\Dto\Metering\ModelSpec;
+use ControLlm\Domain\Enums\OperationPurpose;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -59,7 +59,7 @@ final readonly class SettleRunExecution
         if ($action === 'release' && $execution?->attempt_dispatched) {
             return $this->releaseRejectedOutput($intent, $execution);
         }
-        $coordinator = app(ReservationCoordinator::class);
+        $coordinator = app(ReservationCoordinatorPort::class);
         if ($action === 'release') {
             $record = $coordinator->release(new ReleaseCallCommand($intent->id));
         } else {
@@ -120,8 +120,8 @@ final readonly class SettleRunExecution
         $stored = json_decode($execution->provider_receipt ?? '{}', true, flags: JSON_THROW_ON_ERROR);
         $binding = new AttemptBinding(physicalCallId: $plan['physical_call_id'], logicalRequestId: $intent->operation_id,
             reservationId: $intent->reservation_id, dispatchFence: $execution->dispatch_fence);
-        $receipt = app(ReceiptStore::class)->inspect($binding, $pinned ?? $stored['digest'] ?? null, 'dispatch:'.$execution->id,
-            AgeltoOperationPurpose::Generate, new ModelSpec($card->entry->provider, $card->entry->model, billingMode: $card->entry->billingMode));
+        $receipt = app(ReceiptStorePort::class)->inspect($binding, $pinned ?? $stored['digest'] ?? null, 'dispatch:'.$execution->id,
+            OperationPurpose::Generate, new ModelSpec($card->entry->provider, $card->entry->model, billingMode: $card->entry->billingMode));
         if ($receipt !== null && (! $receipt->receipt->usageVerified || $receipt->receipt->usage?->hasUnknownCounters() !== false)) {
             $receipt = null;
         }
@@ -129,8 +129,8 @@ final readonly class SettleRunExecution
             // A worker can die after the durable receipt write but before its local SQL update.
             $usage = $receipt->receipt->usage ?? throw new LogicException('Missing provider usage.');
             $breakdown = array_diff_key($usage->toArray(), array_flip(['schema_version', 'unknown', 'usage_confirmed', 'usage_digest', 'attribution']));
-            $store = app(ReceiptStore::class);
-            $envelope = $store->inspect(config('controllm.receipts_path').'/'.$binding->physicalCallId.'.json', $receipt->pinnedReceiptSha256);
+            $store = app(ReceiptStorePort::class);
+            $envelope = $store->inspect(config('aicore.controllm.receipts_path').'/'.$binding->physicalCallId.'.json', $receipt->pinnedReceiptSha256);
             $raw = json_decode($envelope, true, flags: JSON_THROW_ON_ERROR)['body'];
             $proof = app(ReceiptAttestorPort::class)->attest('provider:'.$card->entry->provider.':'.$binding->physicalCallId,
                 $raw, $execution->provider_attempt, $intent->reservation_id, $execution->dispatch_fence, $breakdown);
@@ -139,7 +139,7 @@ final readonly class SettleRunExecution
         }
         if ($receipt !== null) {
             $actual = (new DualValuationCalculator)
-                ->evaluate($card, $card->creditPolicy, $receipt->receipt->usage)->billableCreditsMinor;
+                ->evaluate($card, $receipt->receipt->usage, $card->creditPolicy)->billableCreditsMinor;
             if ($actual === null) {
                 throw new LogicException('Unpriced provider receipt.');
             }
@@ -298,7 +298,7 @@ final readonly class SettleRunExecution
             ->where('external_reservation_ref', $intent->reservation_id);
         $local = (clone $record)->value('state');
         if (in_array($local, ['unknown', 'settle_pending'], true)) {
-            app(ReservationCoordinator::class)->settleConservatively($intent->id, 'timeout_conservative_capture');
+            app(ReservationCoordinatorPort::class)->settleConservatively($intent->id, 'timeout_conservative_capture');
             $local = $record->value('state');
         }
         if ($local !== 'settled_conservative' && $intent->refresh()->state !== 'captured') {

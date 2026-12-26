@@ -109,7 +109,8 @@ foreach ($service['modules'] as $module) {
 }
 $owners = [
     'Packman\\' => 'private:packman', 'Tenant\\' => 'private:tenant', 'Vaulter\\' => 'private:vaulter',
-    'ControLLM\\' => 'private:controllm', 'Tariffler\\' => 'private:tariffler', 'Billium\\' => 'private:billium',
+    'ControLLM\\' => 'private:controllm', 'ControLlm\\' => 'private:controllm', 'Tariffler\\' => 'private:tariffler', 'Billium\\' => 'private:billium',
+    'KnowKit\\' => 'private:knowkit',
     'Commerz\\' => 'private:commerz', 'SocKit\\' => 'private:sockit', 'Chatom\\' => 'private:chatom',
     'AzGuard\\' => 'private:azguard', 'AzGuard\\Context\\' => 'private:azguard-context(removed)',
     'App\\' => 'root:app', 'Tests\\' => 'root:tests', 'Database\\' => 'root:database',
@@ -459,7 +460,7 @@ function packageAllowlistViolations(string $app, string $id, array $pins): array
                     fail("isolation: missing package name in apps/{$id}/{$source}");
                 }
                 if ($name === 'axiomasoft/tenant-postgres' || (
-                    (isset($pins[$name]) || str_starts_with($name, 'axiomasoft/') || str_starts_with($name, 'agentools/'))
+                    (isset($pins[$name]) || str_starts_with($name, 'axiomasoft/') || str_starts_with($name, 'agentools/') || str_starts_with($name, 'knowkit/') || str_starts_with($name, 'billium/'))
                     && ! in_array($id, $pins[$name]['consumers'] ?? [], true)
                 )) {
                     $violations[] = ['source' => $source, 'package' => $name];
@@ -484,7 +485,7 @@ function externalNamespaceViolations(array $files): array
             continue;
         }
         $code = file_get_contents($file);
-        if (! preg_match('/\b(Billium|Tariffler|Commerz|Vaulter|SocKit|Chatom|Tenant)\b/i', $code)) {
+        if (! preg_match('/\b(Billium|Tariffler|Commerz|Vaulter|SocKit|Chatom|KnowKit|Tenant)\b/i', $code)) {
             continue;
         }
         $nodes = $resolver->traverse($parser->parse($code));
@@ -499,7 +500,7 @@ function externalNamespaceViolations(array $files): array
             }
         }
         foreach (array_unique($names) as $name) {
-            if (preg_match('~^(Billium|Tariffler|Commerz|Vaulter|SocKit|Chatom|Tenant\\\\Laravel)(?:\\\\|$)~i', $name)) {
+            if (preg_match('~^(Billium|Tariffler|Commerz|Vaulter|SocKit|Chatom|KnowKit|Tenant\\\\Laravel)(?:\\\\|$)~i', $name)) {
                 $violations[] = ['file' => $relative, 'class' => $name];
             }
         }

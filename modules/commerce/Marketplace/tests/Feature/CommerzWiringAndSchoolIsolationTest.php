@@ -284,7 +284,7 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
         $this->withCommerzSchema(function (): void {
             $objects = array_filter(ServiceCatalog::read('data-ownership.json')['objects'], static fn (array $object): bool => $object['owner_module'] === 'Marketplace'
                 && str_ends_with($object['creator']['path'] ?? '', '2026_12_05_000100_install_commerz_schema_and_school_portals.php'));
-            self::assertCount(137, $objects);
+            self::assertCount(140, $objects);
             $actual = DB::select(<<<'SQL'
                 SELECT CASE c.relkind WHEN 'S' THEN 'sequence:' ELSE 'table:' END || c.relname AS id
                 FROM pg_catalog.pg_class c
@@ -307,8 +307,8 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
             $ddl = implode("\n", array_column($constraints, 'ddl'));
             self::assertStringContainsString('UNIQUE (cart_id, mode)', $ddl);
             self::assertSame(2, substr_count($ddl, 'FOREIGN KEY (cart_id, placement_mode) REFERENCES cmz_cart_placements(cart_id, mode)'));
-            self::assertStringContainsString('FOREIGN KEY (order_id, cart_id) REFERENCES cmz_orders(id, cart_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED', $ddl);
-            self::assertStringContainsString('FOREIGN KEY (order_group_id, cart_id) REFERENCES cmz_order_groups(id, cart_id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED', $ddl);
+            self::assertMatchesRegularExpression('/FOREIGN KEY \(order_id, cart_id\) REFERENCES (?:commerce\.)?cmz_orders\(id, cart_id\)(?: ON DELETE NO ACTION)? DEFERRABLE INITIALLY DEFERRED/', $ddl);
+            self::assertMatchesRegularExpression('/FOREIGN KEY \(order_group_id, cart_id\) REFERENCES (?:commerce\.)?cmz_order_groups\(id, cart_id\)(?: ON DELETE NO ACTION)? DEFERRABLE INITIALLY DEFERRED/', $ddl);
 
             $flag = getenv('EDUFY_DB_DISPOSABLE');
             putenv('EDUFY_DB_DISPOSABLE=1');

@@ -10,6 +10,7 @@ use Billing\Contracts\Segments\ActorSegmentResolver;
 use Billing\Contracts\Segments\CanonicalRef;
 use Billing\Contracts\Segments\ResolvedActorSegment;
 use Billing\Contracts\Segments\ServiceContext;
+use Billing\Tests\Support\CommercePgFixture;
 use Commerz\B2b\Approvals\Contracts\ApprovalFlows;
 use Commerz\B2b\Approvals\Data\ApproveFlow;
 use Commerz\B2b\Approvals\Data\InitiateApprovalFlow;
@@ -317,8 +318,15 @@ final class CommerzSellablesAndAssetsTest extends ServiceTestCase
         $world->users[$student] = now()->subYears(12)->toDateString();
         $world->links[] = [$parent, $student];
         $authorUserId = (string) Str::uuid7();
-        if (DB::scalar("SELECT to_regclass('identity.users')") !== null) {
-            OwnerRuntimeFixture::seedIdentityUser(DB::connection(), $authorUserId, 'Listing Author', $authorUserId.'@example.test', onConflictDoNothing: true);
+        $hasK1 = DB::connection('pgsql')->scalar("SELECT to_regprocedure('identity.assert_canonical_reference_v1(uuid)')") !== null;
+        if ($hasK1) {
+            CommercePgFixture::install(schemaInstalled: true);
+            OwnerRuntimeFixture::seedIdentityUser(DB::connection('pgsql'), $authorUserId, 'Listing Author', $authorUserId.'@example.test', onConflictDoNothing: true);
+            DB::setDefaultConnection('commerce');
+            config(['tariffler.connection' => 'commerce']);
+            $this->beforeApplicationDestroyed(static fn () => DB::setDefaultConnection('pgsql'));
+        } elseif (DB::connection('pgsql')->scalar("SELECT to_regclass('identity.users')") !== null) {
+            OwnerRuntimeFixture::seedIdentityUser(DB::connection('pgsql'), $authorUserId, 'Listing Author', $authorUserId.'@example.test', onConflictDoNothing: true);
         }
         $author = MktAuthorProfile::factory()->create(['user_id' => $authorUserId]);
         $listing = MktListing::factory()->create([

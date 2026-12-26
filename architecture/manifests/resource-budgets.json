@@ -533,7 +533,7 @@
     {
       "kind": "relay",
       "included_processes": [
-        "billium:outbox:relay",
+        "billing:billium-spi-worker",
         "commerz:outbox:relay",
         "sockit:relay",
         "vaulter:relay"

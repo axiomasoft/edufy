@@ -126,6 +126,7 @@ return new class extends Migration
         'cmz_cart_placements',
         'cmz_order_groups',
         'cmz_order_group_allocations',
+        'cmz_checkout_offers',
     ];
 
     public function up(): void
@@ -212,7 +213,7 @@ return new class extends Migration
             // ORD-01 has reciprocal foreign keys. A single DROP removes those dependencies without CASCADE.
             $tables = array_map(static fn (string $table): string => 'commerce.'.$table, array_reverse(self::COMMERZ_TABLES));
             $db->unprepared('DROP TABLE '.implode(', ', $tables));
-            $db->unprepared('DROP FUNCTION commerce.cmz_checkout_sync_allocation(), commerce.cmz_stored_value_ledger_immutable_fn()');
+            $db->unprepared('DROP FUNCTION commerce.cmz_checkout_sync_allocation(), commerce.cmz_stored_value_ledger_immutable_fn(), commerce.cmz_products_sync_search_text_fn()');
             $db->unprepared('DROP SEQUENCE commerce.cmz_order_number_seq');
         });
     }
@@ -236,7 +237,7 @@ return new class extends Migration
                 $files[$name] = $file;
             }
         }
-        if (count($paths) !== 10 || count($files) !== 58) {
+        if (count($paths) !== 10 || count($files) !== 64) {
             throw new LogicException('Unexpected P7.1 Commerz migration inventory.');
         }
         ksort($files);

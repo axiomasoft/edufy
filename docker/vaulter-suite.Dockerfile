@@ -21,7 +21,7 @@ FROM node AS docx
 WORKDIR /build
 COPY --from=editor /package.json /package-lock.json ./
 COPY --from=editor /packages/docx/ packages/docx/
-COPY --from=editor /tests/corpus/docx/corpus.ts tests/corpus/docx/corpus.ts
+COPY --from=editor /tests/corpus/docx/ tests/corpus/docx/
 COPY --from=editor /packages/vue/package.json packages/vue/package.json
 RUN npm ci --workspace @vaulter/editor-pro-docx --ignore-scripts && npm run build --workspace @vaulter/editor-pro-docx
 

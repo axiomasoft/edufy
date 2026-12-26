@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Billing\Infrastructure\Tariffler\Alerts;
 
 use Billing\Domain\Models\CreditAccount;
-use Billing\Infrastructure\Billium\Relay\DeliveryStore;
 use Billing\Infrastructure\Tariffler\Evaluators\EdufyAiCreditsPolicyEvaluator;
+use Billing\Infrastructure\Tariffler\Relay\DeliveryStore;
 use DomainException;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;

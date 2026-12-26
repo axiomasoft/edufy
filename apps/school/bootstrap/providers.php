@@ -9,6 +9,9 @@ use Contingent\ContingentServiceProvider;
 use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Outbox\OutboxServiceProvider;
 use Journal\JournalServiceProvider;
+use Packman\Panels\Laravel\PanelsServiceProvider;
+use Packman\Plugins\Laravel\PluginsServiceProvider;
+use Packman\Schema\Laravel\SchemaServiceProvider;
 use SchoolOrg\SchoolOrgServiceProvider;
 use Timetable\TimetableServiceProvider;
 
@@ -17,6 +20,9 @@ use Timetable\TimetableServiceProvider;
 return [
     KernelServiceProvider::class,
     OutboxServiceProvider::class,
+    PluginsServiceProvider::class,
+    SchemaServiceProvider::class,
+    PanelsServiceProvider::class,
     AzGuardServiceProvider::class,
     SchoolOrgServiceProvider::class,
     ContingentServiceProvider::class,

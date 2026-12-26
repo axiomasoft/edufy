@@ -12,12 +12,8 @@ use Illuminate\Contracts\Cache\Repository as Cache;
 use KnowKit\ContextCompilers\Domain\CacheSemantics;
 use PHPUnit\Framework\TestCase;
 
-require_once __DIR__.'/KnowKitSummaryOnlyFiveInvariantsTest.php';
-
 final class PromptCacheHmacAndRevocationTest extends TestCase
 {
-    use LoadsKnowKit;
-
     private const string SECRET = 'tenant-secret';
 
     private const string KEY = '8f23595abd38c4d65212d9946f11ba390ff4f83f4d417a1082a5d464f52a01a9';

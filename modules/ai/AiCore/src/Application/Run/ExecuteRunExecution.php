@@ -9,17 +9,17 @@ use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
 use AiCore\Application\Ports\ControLLM\QuotaDebitWireBody;
 use AiCore\Application\Ports\ControLLM\RateCardSnapshotDecoder;
 use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
+use AiCore\Application\Ports\ControLLM\ReceiptEnvelope;
+use AiCore\Application\Ports\ControLLM\ReceiptStorePort;
+use AiCore\Application\Ports\ControLLM\ReservationCoordinatorPort;
 use AiCore\Contracts\LlmPort;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
-use ControLLM\Contracts\Data\AttemptBinding;
-use ControLLM\Contracts\Data\ModelSpec;
-use ControLLM\Ledger\ReservationCoordinator;
-use ControLLM\Receipts\ReceiptEnvelope;
-use ControLLM\Receipts\ReceiptStore;
+use ControLlm\Domain\Dto\Metering\AttemptBinding;
+use ControLlm\Domain\Dto\Metering\ModelSpec;
+use ControLlm\Domain\Enums\OperationPurpose;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -184,7 +184,7 @@ final readonly class ExecuteRunExecution
         if ($reply['reservation_id'] !== $reservation || $reply['attempt'] !== $attempt || $reply['state'] !== 'dispatching') {
             throw new LogicException('Invalid dispatch authorization.');
         }
-        $coordinator = app(ReservationCoordinator::class);
+        $coordinator = app(ReservationCoordinatorPort::class);
         $coordinator->markDispatching($intent->id, $key, $reply['fence'], 1);
         if (! $fresh) {
             throw new LogicException('Replayed dispatch requires reconciliation.');
@@ -204,7 +204,7 @@ final readonly class ExecuteRunExecution
         return ['max_tokens' => $plan['max_output'] + $plan['max_reasoning'], 'max_reasoning_tokens' => $plan['max_reasoning'],
             'provider_output_cap' => $card->entry->thinkingIncludedInOutput ? $plan['max_output'] + $plan['max_reasoning'] : $plan['max_output'],
             'on_receipt' => function (string $raw) use ($binding, $key, $spec, $execution, $intent, $attempt, $reservation, $reply) {
-                $proof = app(ReceiptStore::class)->put(new ReceiptEnvelope($binding, $key, AgeltoOperationPurpose::Generate, 200, $raw), $spec);
+                $proof = app(ReceiptStorePort::class)->put(new ReceiptEnvelope($binding, $key, OperationPurpose::Generate, 200, $raw), $spec);
                 $usage = $proof->receipt->usage ?? throw new LogicException('Missing confirmed usage.');
                 if (! $proof->receipt->usageVerified || $usage->hasUnknownCounters()) {
                     throw new LogicException('Provider usage could not be verified.');

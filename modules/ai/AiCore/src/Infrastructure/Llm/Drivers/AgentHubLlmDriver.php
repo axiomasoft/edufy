@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Llm\Drivers;
 
-use ControLLM\Contracts\Data\ModelSpec;
-use ControLLM\Contracts\Data\ReceiptOutcome;
-use ControLLM\Contracts\Normalizers\AgentHubReceiptNormalizer;
+use ControLlm\Application\Metering\Normalizers\OpenAiUsageNormalizer;
+use ControLlm\Domain\Dto\Metering\AttemptBinding;
+use ControLlm\Domain\Dto\Metering\ModelSpec;
+use ControLlm\Domain\Enums\ReceiptOutcome;
+use Illuminate\Support\Str;
 
 final class AgentHubLlmDriver extends OpenAiLlmDriver
 {
@@ -15,13 +17,17 @@ final class AgentHubLlmDriver extends OpenAiLlmDriver
     protected function parse(array $data, string $model): array
     {
         if (isset($data['receipt'])) {
-            $assessment = (new AgentHubReceiptNormalizer)->assess(200,
-                json_encode($data, JSON_THROW_ON_ERROR), new ModelSpec('agenthub', $model), 'generate');
-            if (! $assessment->usageVerified || $assessment->outcome !== ReceiptOutcome::Success) {
+            $id = (string) Str::uuid7();
+            $receipt = (new OpenAiUsageNormalizer)->normalizeReceipt(
+                json_encode($data, JSON_THROW_ON_ERROR),
+                new ModelSpec('openai', $model),
+                new AttemptBinding($id, $id),
+            );
+            if (! $receipt->usageVerified || $receipt->outcome !== ReceiptOutcome::Success || $receipt->usage === null) {
                 throw new \LogicException('Missing confirmed AgentHub charge.');
             }
 
-            return [$data['result'], $assessment->usage];
+            return [$data['result'], $receipt->usage];
         }
 
         return parent::parse($data, $model);

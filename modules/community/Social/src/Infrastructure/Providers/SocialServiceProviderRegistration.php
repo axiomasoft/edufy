@@ -154,7 +154,10 @@ abstract class SocialServiceProviderRegistration extends ServiceProvider
 
     private function registerSocKit(): void
     {
-        config(['database.connections.community' => [...config('database.connections.pgsql'), 'search_path' => 'community']]);
+        $pgsql = config('database.connections.pgsql');
+        if (is_array($pgsql)) {
+            config(['database.connections.community' => [...$pgsql, 'search_path' => 'community']]);
+        }
         $this->app->scoped(SocKit\EdufySocKitActorResolver::class);
         $this->app->scoped(SocKit\EdufySocialActorPolicyReader::class, SocKit\SchoolActorPolicyReader::class);
         $this->app->scoped(SocKit\EdufySocKitRoleAuthorizer::class);

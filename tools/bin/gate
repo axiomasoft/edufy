@@ -482,7 +482,7 @@ install_app() {
       2) ;;
       *) echo "install_app $1: unexpected vendor-sync exit $rc" >&2; return "$rc" ;;
     esac
-    rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
+    rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" "apps/$1/vendor/agentools" "apps/$1/vendor/billium" "apps/$1/vendor/knowkit" && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
       && php tools/bin/lib/vendor-sync.php mark "$1" \
       && php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q"
     return
@@ -500,7 +500,7 @@ install_app() {
   fi
   # Delete before any mutation: failure, partial install and interruption cannot leave a reusable record.
   rm -f "$record" || return 1
-  rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" \
+  rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" "apps/$1/vendor/agentools" "apps/$1/vendor/billium" "apps/$1/vendor/knowkit" \
     && tools --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress \
     && php tools/bin/lib/vendor-sync.php mark "$1" \
     && php tools/bin/lib/vendor-sync.php sync "$1" "$(printf '%q ' "${DC[@]}") run --rm --no-deps -T --entrypoint composer tools -d apps/$1 dump-autoload -o -q" || return 1
@@ -514,10 +514,15 @@ isolation_one() {
   install_app "$1" && tools --entrypoint php tools tools/bin/isolation "$1" --out="$OUT/isolation" && php tools/tests/isolation-gate.php "$OUT/isolation/$1.json"
 }
 suites_one() {
-  local o
+  local o dc_suite=("${DC[@]}") runner=test
   install_app "$1" || return 1
   for o in $(php tools/tests/owner-fixture-apps.php "$1"); do install_app "$o" || return 1; done
-  "${DC[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_$1" -e SUITES_OUT="$OUT/suites" --entrypoint bash test tools/tests/service-suites.sh "$1"
+  if [ -d "modules/$1/Files" ] || [ -d "modules/$1/SchoolOrg" ]; then
+    dc_suite+=(-f docker/compose.suite-vaulter.yaml)
+    runner=test-vaulter
+    "${dc_suite[@]}" --profile db build test-vaulter || return 1
+  fi
+  "${dc_suite[@]}" --profile db run --rm --no-deps -T -e TEST_RUN_ID="${RUN}_$1" -e SUITES_OUT="$OUT/suites" --entrypoint bash "$runner" tools/tests/service-suites.sh "$1"
 }
 negatives() {
   install_app school \
@@ -543,7 +548,7 @@ if [ "$full" = 1 ] || grep -qE '^(tools/|\.github/|docker/|contracts/)' "$neg_si
 for s in "${services[@]}"; do step "isolation-$s" isolation_one "$s"; done
 
 if [ "$suites" = 1 ] && [ "${#suite_services[@]}" -gt 0 ]; then
-  step pgsql "${DC[@]}" --profile db up -d --wait pgsql
+  step pgsql "${DC[@]}" --profile db up -d --wait pgsql redis
   for s in "${suite_services[@]}"; do
     [ "$dry" = 1 ] || php tools/bin/doctor disk >/dev/null || { failed+=("disk-before-suites-$s"); echo "gate: disk below minimum before suites $s"; break; }
     step "suites-$s" suites_one "$s"

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Unit;
 
-use Billing\Database\Seeders\BilliumUsageAndRatingSeeder;
-use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
-use Billing\Infrastructure\Billium\Relay\DeliveryStore;
+use Accredify\JsonCanonicalize\JCS;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
+use Billing\Infrastructure\BilliumRust\HostAuthorityCredentials;
 use Billing\Infrastructure\BilliumRust\RustOverageUsageRelay;
-use Billium\Contracts\Contracts\Codec;
+use Billing\Infrastructure\BilliumRust\UsageMetricCatalog;
+use Billing\Infrastructure\Tariffler\Relay\DeliveryStore;
 use Billium\Laravel\UsageClient;
 use Billium\Laravel\Wire\SignatureKeys;
 use Billium\Laravel\Wire\SignedTransport;
@@ -98,13 +98,13 @@ final class OverageSingleFreezeRoundingTest extends TestCase
                     'digest' => 'closed-digest', 'money' => ['currency' => 'RUB', 'minor' => '100'],
                 ]]],
             };
-            $bytes = Codec::forRevision('2027-01')->canonicalize(['seller_ref' => $seller] + $result);
+            $bytes = (new JCS)->canonicalizeValue(['seller_ref' => $seller] + $result);
 
             return Factory::response($bytes, 200, ['Content-Type' => 'application/json', SignatureKeys::HEADER => $keys->sign($bytes)]);
         });
         $usage = new UsageClient(new SignedTransport($http, $config->origin, 'client', bin2hex(random_bytes(32)), 'server',
             $public, $config->transportOptions()));
-        $relay = new RustOverageUsageRelay($usage, $config, new EdufyMerchantCredentials, new BilliumUsageAndRatingSeeder, new DeliveryStore);
+        $relay = new RustOverageUsageRelay($usage, $config, new HostAuthorityCredentials, new UsageMetricCatalog, new DeliveryStore);
         $payload = json_encode(['commercial_mapping' => ['billingAccountRef' => 'account', 'sellerRef' => $seller, 'environment' => 'test'],
             'quantity' => '10000', 'line_key' => 'line', 'meter' => 'meter', 'unit' => 'credit'], JSON_THROW_ON_ERROR);
         $db->table('trf_outbox')->insert($scope + ['id' => 'old', 'out_seq' => 1, 'line_key' => 'line', 'export_revision' => 1,

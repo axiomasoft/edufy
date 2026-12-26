@@ -84,7 +84,7 @@ return new class extends Migration
                     INSERT INTO commerce.trf_movements (space_id,effect_key,kind,source_ref,usage_revision_id,
                         binding_window_id,limit_held_delta,limit_used_delta,effective_at)
                     VALUES (NEW.space_id,'edge:'||NEW.effect_key||':'||window_id,NEW.kind,NEW.source_ref,
-                        NEW.usage_revision_id,window_id,NEW.delta_held,NEW.delta_used,NEW.effective_at);
+                        NULL,window_id,NEW.delta_held,NEW.delta_used,NEW.effective_at);
                 END LOOP;
                 RETURN NEW;
             END $$;

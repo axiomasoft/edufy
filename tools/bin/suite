@@ -19,7 +19,7 @@ batch_result=
 vaulter_tests=0
 test_runner() {
   case "$1:$2" in
-    Files:integration|SchoolOrg:integration) echo test-vaulter ;;
+    Files:application|Files:integration|SchoolOrg:application|SchoolOrg:integration) echo test-vaulter ;;
     *) echo test ;;
   esac
 }
@@ -143,7 +143,7 @@ install_app() {
     2) ;;
     *) echo "install_app $1: unexpected vendor-sync exit $rc" >&2; return "$rc" ;;
   esac
-  rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft"
+  rm -rf "apps/$1/vendor/edufy" "apps/$1/vendor/axiomasoft" "apps/$1/vendor/agentools" "apps/$1/vendor/billium" "apps/$1/vendor/knowkit"
   timed vendor.install "${DC[@]}" run --rm --no-deps -T --entrypoint composer tools -d "apps/$1" install --prefer-dist --no-interaction --no-progress
   php tools/bin/lib/vendor-sync.php mark "$1"
   # Composer mirror modes may differ from the worktree; normalize before the unchanged checksum check.

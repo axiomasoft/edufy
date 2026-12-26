@@ -6,10 +6,10 @@ namespace Files\Tests\Feature;
 
 use Carbon\CarbonImmutable;
 use Closure;
-use ControLLM\Contracts\Data\CreditPolicy;
-use ControLLM\Contracts\Data\RateCardEntry;
-use ControLLM\Contracts\Data\RateCardSnapshot;
-use ControLLM\Contracts\Signing\Ed25519SnapshotSigner;
+use ControLlm\Application\Metering\Signing\Ed25519SnapshotSigner;
+use ControLlm\Domain\Dto\Metering\CreditPolicy;
+use ControLlm\Domain\Dto\Metering\RateCardEntry;
+use ControLlm\Domain\Dto\Metering\RateCardSnapshot;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -203,7 +203,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         app(AiDocumentsSchema::class)->assertSameConnectionAsCore();
         self::assertFalse(config('packman.schema.auto_load_migrations'));
         $expected = array_values(array_filter((new FilesVaulterCarrierRule)->tables(), fn ($t) => str_starts_with($t, 'v_')));
-        self::assertCount(74, array_diff($expected, ['v_ai_run_delegations']));
+        self::assertCount(83, array_diff($expected, ['v_ai_run_delegations']));
         $actual = DB::select("SELECT tablename FROM pg_catalog.pg_tables WHERE schemaname = 'files' AND left(tablename, 2) = 'v_'");
         self::assertEqualsCanonicalizing($expected, array_column($actual, 'tablename'));
         $name = DB::connection()->getName();
@@ -597,8 +597,8 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                 textInputMicrosPerMillion: 1000000, textOutputMicrosPerMillion: 5000000),
             creditPolicy: CreditPolicy::fromArray(['version' => 1, 'conversion_mode' => 'cost_multiplier',
                 'credit_scale' => 6, 'credit_price_micros' => 1, 'markup_bps' => 0]));
-        $signed = (new Ed25519SnapshotSigner)->sign($rate, 'files-test', 'k1', $date,
-            base64_encode(sodium_crypto_sign_secretkey($keypair)))->toArray();
+        $signed = (new Ed25519SnapshotSigner)->sign($rate, 'files-test', 'k1',
+            base64_encode(sodium_crypto_sign_secretkey($keypair)), $date)->toArray();
         $path = $this->fixtureRoot.'/pricing.json';
         config(['vaulter-ai.rate_card' => ['snapshot_file' => $path, 'issuer_id' => 'files-test', 'key_id' => 'k1',
             'issuer_public_key' => base64_encode(sodium_crypto_sign_publickey($keypair)), 'currency' => 'USD', 'credit_scale' => 6]]);

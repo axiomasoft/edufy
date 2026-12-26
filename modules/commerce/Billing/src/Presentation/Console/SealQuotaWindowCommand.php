@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Console;
 
-use Billing\Infrastructure\Billium\Payments\EdufyExecutionReadiness;
-use Billing\Infrastructure\Billium\Relay\PeriodBilling;
-use Billing\Infrastructure\Billium\Relay\WindowPublisher;
+use Billing\Infrastructure\BilliumRust\RustOverageUsageRelay;
+use Billing\Infrastructure\BilliumRust\SellerTenantSelection;
+use Billing\Infrastructure\Tariffler\Relay\WindowPublisher;
 use Illuminate\Console\Command;
 use Tariffler\Quotas\Contracts\BillableFeed;
 use Tariffler\Quotas\Data\BillableWindow;
@@ -47,13 +47,13 @@ final class SealQuotaWindowCommand extends Command
             throw new \DomainException('window_seller_unavailable');
         }
 
-        return app(TenantRuntime::class)->run(EdufyExecutionReadiness::sellerSelection($seller), new Purpose('billing:overage'),
+        return app(TenantRuntime::class)->run(SellerTenantSelection::forSeller($seller), new Purpose('billing:overage'),
             static function () use ($window, $generation) {
                 $manifest = app(WindowPublisher::class)->publish($window, $generation);
                 if ($manifest === null) {
                     return false;
                 }
-                app(PeriodBilling::class)->bill($manifest);
+                app(RustOverageUsageRelay::class)->bill($manifest);
 
                 return true;
             });

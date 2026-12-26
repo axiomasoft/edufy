@@ -11,61 +11,14 @@ use Billing\Contracts\Payments\CheckoutPaymentStatus;
 use Billing\Contracts\Payments\CheckoutRefundRequest;
 use Billing\Contracts\Payments\CheckoutRefundStatus;
 use Billing\Contracts\Segments\CanonicalRef;
-use Billing\Database\Seeders\BilliumDocumentProfilesSeeder;
-use Billing\Infrastructure\Billium\Fiscal\EdufyFiscalPolicySelector;
-use Billing\Infrastructure\Contracts\BilliumPaymentAdapter;
+use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
+use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
+use Billing\Infrastructure\Contracts\BillingCommerceFulfillmentAdapter;
 use Billing\Tests\Feature\BilliumCommerceScenario;
 use Billing\Tests\Feature\TarifflerP61Fixture;
-use Billium\Contracts\Data\Currency as BilliumCurrency;
-use Billium\Contracts\Data\Money as BilliumMoney;
-use Billium\Core\Configuration\BilliumOptions;
-use Billium\Core\Contracts\Runner\OperationRunner;
-use Billium\Core\Contracts\Runner\TransactionContext;
-use Billium\Core\Contracts\Runtime\CallerContext;
-use Billium\Core\Data\Runner\OperationSpec;
-use Billium\Core\Data\Runtime\Caller;
-use Billium\Core\Data\Runtime\FinancialScope;
-use Billium\Core\Enums\Modules\ModuleOperationClass;
-use Billium\Core\Enums\Runtime\FinancialMode;
-use Billium\Documents\Contracts\DocumentProfileRegistry;
-use Billium\Documents\Contracts\DocumentSeriesRegistry;
-use Billium\Documents\Contracts\DocumentStorage;
-use Billium\Documents\Contracts\LegalDocumentQueries;
-use Billium\Documents\Data\DocumentScope;
-use Billium\Documents\Data\StoredBlob;
-use Billium\Documents\Data\TemporaryBlobGrant;
-use Billium\Documents\Enums\DocumentType;
-use Billium\Documents\Enums\LegalDocumentStatus;
-use Billium\Execution\Contracts\ExecutionStore;
-use Billium\Execution\Contracts\Fiscal\FiscalOrchestrator;
-use Billium\Execution\Contracts\RootPaymentCommands;
-use Billium\Execution\Data\CapabilityDetails;
-use Billium\Execution\Data\CapabilitySnapshot;
-use Billium\Execution\Data\DispatchRequest;
-use Billium\Execution\Data\ExecutionScope;
-use Billium\Execution\Data\FrozenBinding;
-use Billium\Execution\Data\MerchantRevision;
-use Billium\Execution\Data\MerchantRevisionPolicy;
-use Billium\Execution\Data\OriginDecision;
-use Billium\Execution\Data\SecretRef;
-use Billium\Execution\Enums\CaptureMode;
-use Billium\Execution\Enums\EffectKind;
-use Billium\Execution\Enums\Fiscal\FiscalIntentState;
-use Billium\Execution\Enums\Fiscal\FiscalOperationKind;
-use Billium\Execution\Enums\NamespaceState;
-use Billium\Execution\Enums\ProviderEvidenceMode;
-use Billium\Execution\Enums\QualificationMode;
-use Billium\Execution\Internal\Authority\AuthorityClaims;
-use Billium\Execution\Internal\Identity\PaymentIdentity;
-use Billium\Execution\Internal\Merchants\DatabaseMerchantRegistry;
-use Billium\Ledger\Contracts\Ledger;
-use Billium\Ledger\Contracts\LedgerQueries;
-use Billium\Ledger\Data\Invoices\CreateInvoice;
-use Billium\Ledger\Data\Invoices\InvoiceLineInput;
-use Billium\Ledger\Data\Invoices\IssueInvoice;
-use Billium\Ledger\Data\Obligations\RecordObligation;
-use Billium\Ledger\Data\Runtime\BillingAccountScope;
-use Billium\Platform\Data\Installation\PlatformReceipt;
+use Billing\Tests\Support\SignedBilliumHttpFake;
+use Billium\Laravel\ReceivablesClient;
+use Billium\Laravel\Wire\SignedTransport;
 use Commerz\B2b\Approvals\Contracts\ApprovalFlows;
 use Commerz\B2b\Approvals\Data\ApproveFlow;
 use Commerz\B2b\Approvals\Data\InitiateApprovalFlow;
@@ -99,7 +52,6 @@ use Commerz\Sales\Carts\Data\CreateCart;
 use Commerz\Sales\Carts\Data\SetCartAddress;
 use Commerz\Sales\Carts\Enums\AddressRole;
 use Commerz\Sales\Checkout\Contracts\Checkout;
-use Commerz\Sales\Checkout\Data\PlacedOrderGroup;
 use Commerz\Sales\Checkout\Data\PlaceOrder;
 use Commerz\Sales\Gateways\Exceptions\PaymentDeclined;
 use Commerz\Sales\Orders\Data\OrderView;
@@ -126,8 +78,6 @@ use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Contracts\SchemaValidator;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Marketplace\Contracts\Purchase\PurchaseAdmissionDecision;
 use Marketplace\Contracts\Purchase\PurchaseAdmissionPort;
@@ -146,7 +96,6 @@ use Tariffler\Quotas\Funding\GrantLedger;
 use Tariffler\Quotas\Storage\QuotaStore;
 
 require_once dirname(__DIR__, 3).'/Billing/tests/Feature/TarifflerCatalogAndAuthorityTest.php';
-
 require_once dirname(__DIR__, 3).'/Billing/tests/Feature/BilliumCutoverProductionBindingTest.php';
 
 final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
@@ -167,6 +116,8 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
 
     private array $captured = [];
 
+    private array $creditedMinor = [];
+
     private int $charges = 0;
 
     private bool $loseChargeResponse = false;
@@ -177,6 +128,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $this->adminConnection = DB::getDefaultConnection();
         $this->world = new TarifflerP61Fixture;
         $this->world->install();
+        (new SignedBilliumHttpFake)->installIntoConfig();
         $this->app->call([new CommerzBaseStoresSeeder, 'run']);
         $this->canonicalUser($this->world->actor);
         $stock = new UnlimitedStock;
@@ -191,7 +143,6 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $admission->method('admit')->willReturn(new PurchaseAdmissionDecision(true));
         $this->app->instance(PurchaseAdmissionPort::class, $admission);
 
-        // These are catalog inputs. Sales still quotes, splits, persists and emits its own integration events.
         $catalog = $this->createStub(Sellables::class);
         $catalog->method('resolve')->willReturnCallback(fn ($ref) => $this->snapshots[(string) $ref]);
         $catalog->method('resolveMany')->willReturnCallback(fn ($refs) => array_intersect_key($this->snapshots, array_flip(array_map(strval(...), $refs))));
@@ -204,19 +155,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
                 ->where('payment_group_ref', $r->paymentReference)->sum('allocated_minor'));
             $this->charges++;
             if ($this->financialSession) {
-                $scope = new BillingAccountScope($this->caller->sellerRef, 'test', 'acct:'.$this->world->actor);
-                $key = $r->paymentReference;
-                $ledger = app(Ledger::class);
-                $lines = [];
-                foreach ($r->lines as $item) {
-                    $debt = 'debt:'.$key.':'.$item['id'];
-                    $ledger->recordObligation(new RecordObligation('record:'.$debt, $scope, $debt, 'checkout:'.$debt,
-                        $r->customerRef, $item['component'], new BilliumMoney($item['total'], BilliumCurrency::of($r->currency)),
-                        'sha256:'.hash('sha256', $debt)))->orThrow();
-                    $lines[] = new InvoiceLineInput($debt, $item['tax'], ['orderLineId' => $item['id']]);
-                }
-                $ledger->createInvoice(new CreateInvoice('draft:'.$key, $scope, 'invoice:'.$key, $r->customerRef, $lines))->orThrow();
-                $ledger->issueInvoice(new IssueInvoice('issue:'.$key, $scope, 'invoice:'.$key))->orThrow();
+                $this->recordSettledCharge('acct:'.$this->world->actor, $r->paymentReference, $r->paymentReference, $r->amountMinor);
             }
             $result = $this->captured[$r->paymentReference] = new CheckoutPaymentStatus('captured', 'psp:'.$r->paymentReference,
                 $r->currency, capturedMinor: $r->amountMinor);
@@ -228,24 +167,6 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
             return $result;
         });
         $this->app->instance(BillingPaymentPort::class, $this->processor);
-    }
-
-    private function useCaller(Caller $caller): void
-    {
-        $this->app->instance(CallerContext::class, new readonly class($caller) implements CallerContext
-        {
-            public function __construct(private Caller $caller) {}
-
-            public function current(): Caller
-            {
-                return $this->caller;
-            }
-
-            public function relayCaller(): Caller
-            {
-                return $this->caller;
-            }
-        });
     }
 
     private function canonicalUser(string $id): void
@@ -323,168 +244,6 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         return $order;
     }
 
-    private function checkoutMerchant(ExecutionScope $scope): array
-    {
-        $driver = 'yookassa';
-        $details = new CapabilityDetails('1', true, false, 'account', 86400, true, 'eventual', 86400,
-            CaptureMode::None, false, true, true, true, true, true, true, false, false, false, false, true,
-            'merchant-api', 'original-reference', 'qualified');
-        $cap = new CapabilitySnapshot('cap-'.$driver, $driver, $driver.'.v1', '1', 'account', [EffectKind::Charge, EffectKind::Refund],
-            ['RUB'], ProviderEvidenceMode::CumulativeSnapshot, false, true, false, false, true, true, true, null,
-            QualificationMode::ProviderVerified, 'qualified', 'sha256:'.hash('sha256', $driver), $details);
-        $m = new MerchantRevision('revision', $scope, 'account', $driver, $driver, $driver.'.v1', $cap->snapshotRef, $cap->digest,
-            new SecretRef('secret://billing/merchant'), 'version', ['RUB'], $cap->digest, new DateTimeImmutable('2020-01-01T00:00:00Z'),
-            new MerchantRevisionPolicy(new DateTimeImmutable('2020-01-01T00:00:00Z'), null, null, 'v1', 'hook', 'proof', '40702810000000000001', 'mandate'));
-        $secret = json_encode(['shopId' => 'shop', 'secretKey' => 'fixture', 'atolGroup' => 'group',
-            'atolLogin' => 'login', 'atolPassword' => 'pass', 'sno' => 'osn', 'companyEmail' => 'shop@example.org',
-            'paymentAddress' => 'example.org'], JSON_THROW_ON_ERROR);
-        $name = 'P73_MERCHANT_CREDENTIAL';
-        foreach (['EDUFY_WIRE_CREDENTIAL_NAMES' => $name, $name => $secret] as $key => $value) {
-            $prior = getenv($key);
-            putenv($key.'='.$value);
-            $this->beforeApplicationDestroyed(static fn () => putenv($prior === false ? $key : $key.'='.$prior));
-        }
-        foreach (['new', 'lookup', 'refund', 'inventory'] as $purpose) {
-            $this->signedClaims('credential', [$m->scope, $m->revisionRef, $m->merchantAccountRef, $m->credentialVersionRef, $m->credentialRef->locator, $purpose],
-                ['continuityProofRef' => 'proof-'.$purpose]);
-            $this->signedClaims('material', [$m->credentialRef->locator, 'account', 'version', $purpose, 'proof-'.$purpose],
-                ['credentialName' => $name, 'credentialDigest' => hash('sha256', $secret)]);
-        }
-        foreach ($cap->supportedEffects as $kind) {
-            $this->signedClaims('qualification', [$m, $cap, $kind]);
-        }
-
-        return [$m, $cap];
-    }
-
-    private function registerDocumentProfiles(DocumentScope $scope, string $year): void
-    {
-        app(BilliumDocumentProfilesSeeder::class)->register(
-            app(DocumentProfileRegistry::class), app(DocumentSeriesRegistry::class),
-            $scope, ['legalName' => 'Checkout merchant', 'taxId' => '7701234567', 'legalAddress' => 'Moscow',
-                'bankName' => 'Settlement bank', 'bik' => '044525225', 'accountNumber' => '40702810000000000001',
-                'corrAccount' => '30101810000000000001', 'taxRegime' => 'usn_6', 'exemptionGround' => 'nk_rf_art_145_usn_threshold'], 1, $year);
-    }
-
-    /** Run the acquiring gateway and the Billium execution and fiscal workers against the provider HTTP boundary. */
-    private function acquire(PlacedOrderGroup $group): void
-    {
-        DB::setDefaultConnection($this->adminConnection);
-        $this->startFinancialSession('seller:school:'.$this->world->school);
-        $scope = new ExecutionScope($this->caller->installationRef, $this->caller->sellerRef, 'test', 'checkout');
-        $profile = 'standalone-billium';
-        $caller = new Caller($scope->sellerRef, 'test', $scope->installationRef, $this->caller->actorRef,
-            [$profile], ['checkout'], ['commerce.payments.reconcile']);
-        $this->useCaller($caller);
-        config(['edufy-billing-host.execution.callback_namespace' => 'checkout',
-            'edufy-billing-host.execution.checkout_merchant_revision' => 'revision',
-            'edufy-billing-host.execution.callback_seller' => $scope->sellerRef,
-            'edufy-billing-host.default_seller_ref' => $scope->sellerRef,
-            'edufy-billing-host.environment' => 'test']);
-        $this->app->instance(BilliumOptions::class, BilliumOptions::fromArray(config('billium')));
-        $entity = (string) Str::uuid7();
-        DB::table('bil_legal_entities')->insert(['id' => $entity, 'owner_type' => 'parent', 'owner_id' => $this->world->actor,
-            'entity_kind' => 'individual', 'legal_name' => 'Buyer', 'tax_regime' => 'individual_none', 'status' => 'active_individual']);
-        DB::table('bil_billing_profiles')->insert(['id' => (string) Str::uuid7(), 'legal_entity_id' => $entity,
-            'billium_account_ref' => 'acct:'.$this->world->actor, 'contact_email' => 'buyer@example.test']);
-        Storage::fake('local');
-        [$merchant, $cap] = $this->checkoutMerchant($scope);
-        $selection = new FinancialScope($scope->installationRef, $scope->sellerRef, 'test', $scope->intentOwnerNamespace, $profile);
-        $store = app(ExecutionStore::class);
-        $runner = app(OperationRunner::class);
-        $runner->run(new OperationSpec('execution.merchant_fixture', $scope->sellerRef, 'test', FinancialMode::Administrative,
-            ModuleOperationClass::HistoricalRead, ['execution', 'platform'], financialScope: $selection),
-            function (TransactionContext $ctx) use ($merchant, $cap, $store, $scope) {
-                $store->appendMerchantRevision($ctx, $merchant, $cap);
-                $registry = app(DatabaseMerchantRegistry::class);
-                foreach (['new', 'lookup', 'refund'] as $purpose) {
-                    $registry->appendLifecycle($ctx, $scope, 'revision', 'enable-'.$purpose, $purpose === 'new' ? 'enable_new' : 'enable_recovery',
-                        $purpose, new DateTimeImmutable('-1 day'), $purpose === 'new' ? null : new DateTimeImmutable('+1 day'), 'approved', 'approval-'.$purpose);
-                    $registry->appendCredential($ctx, $merchant, 'credential-'.$purpose, 'version', $merchant->credentialRef, $purpose,
-                        new DateTimeImmutable('-1 day'), new DateTimeImmutable('+1 day'), 'proof-'.$purpose, null);
-                }
-
-                return new PlatformReceipt('execution.fixture', ['ready' => true]);
-            })->orThrow();
-        $runner->run(new OperationSpec('execution.namespace_fixture', $scope->sellerRef, 'test', FinancialMode::Active,
-            ModuleOperationClass::NewIntent, ['execution', 'platform'], financialScope: $selection), function (TransactionContext $ctx) use ($scope, $store) {
-                $store->transitionNamespace($ctx, $scope, NamespaceState::Open, 0, 'complete-history');
-
-                return new PlatformReceipt('execution.fixture', ['ready' => true]);
-            })->orThrow();
-        $order = $group->orders[0];
-        $key = 'order_group:'.$group->groupId;
-        $intent = 'intent:'.$key;
-        $origin = new OriginDecision($scope, $key, $intent, 'checkout', $profile, 1, null,
-            'sha256:'.hash('sha256', $key), 'policy', null);
-        $this->signedClaims('origin', [$scope, $key, $intent], get_object_vars($origin));
-        $release = config('billium.execution.release_evidence_ref');
-        $retention = config('billium.execution.retention_policy_ref');
-        $this->signedClaims('release', [$scope->installationRef, 'test', $release, $retention]);
-        $this->registerDocumentProfiles(new DocumentScope($scope->sellerRef, 'test'), $order->placedAt->format('Y'));
-        // Supply authority proofs for the exact command and the attempt that Billium itself generates.
-        $real = app(RootPaymentCommands::class);
-        $root = $this->createMock(RootPaymentCommands::class);
-        $root->expects(self::once())->method('admit')->willReturnCallback(function ($route, $command) use (
-            $real, $scope, $key, $intent, $profile, $merchant, $cap, $origin, $release, $retention, $store
-        ) {
-            $binding = new FrozenBinding($scope, $profile, $intent, $key, 'revision', 'account', 'yookassa', 'yookassa.v1',
-                $cap->digest, PaymentIdentity::semantic($scope, $command, $merchant, $origin), PaymentIdentity::VERSION,
-                null, 'checkout', $origin, $command->source->orderRef);
-            $this->signedClaims('readiness', [$release, $retention, $binding, EffectKind::Charge, 'RUB']);
-            $this->signedClaims('payment', [$binding, $key], ['segment' => 'b2c', 'method' => 'card',
-                'returnUrl' => 'https://checkout.example.test/return', 'cashRegister' => 'yookassa',
-                'operation_key' => $key, 'legalDocumentRef' => 'legal:'.$key]);
-            $admission = $real->admit($route, $command)->orThrow();
-            $attempt = $store->attempt($scope, $admission->body['evidenceRefs'][0]);
-            $ticket = new DispatchRequest($scope, $key, $attempt->attemptRef, $attempt->providerReference, EffectKind::Charge,
-                $command->money, AuthorityClaims::bindingDigest($binding), $cap->digest, 'owner-1', 1, 1, 1, 1,
-                $attempt->leaseFence + 1, 'billium.psp_dispatch.v1');
-            $this->signedClaims('writer', [$ticket], ['issuerRef' => 'authority', 'egressFenceRef' => 'fence']);
-
-            return $admission;
-        });
-        $this->app->instance(RootPaymentCommands::class, $root);
-        $fiscal = app(FiscalOrchestrator::class);
-        app(EdufyFiscalPolicySelector::class)->configure($fiscal, $scope, $profile, FiscalOperationKind::Charge, 'b2c', 'card');
-        $this->app->instance(BillingPaymentPort::class, app(BilliumPaymentAdapter::class));
-        $remote = [];
-        $charges = 0;
-        $redirect = 'https://checkout.example.test/confirm';
-        Http::fake(function ($request) use (&$remote, &$charges, $redirect, $key) {
-            if ($request->method() === 'POST') {
-                $charges++;
-                self::assertSame([$key], $request->header('Idempotence-Key'));
-                self::assertSame('buyer@example.test', $request['receipt']['customer']['email']);
-                self::assertSame(['5.00', '5.00'], array_column(array_column($request['receipt']['items'], 'amount'), 'value'));
-                $remote = ['id' => 'yk-07', 'test' => true, 'recipient' => ['account_id' => 'shop'],
-                    'metadata' => $request['metadata'], 'amount' => $request['amount'], 'status' => 'pending',
-                    'confirmation' => ['confirmation_url' => $redirect, 'type' => 'redirect']];
-            }
-            if (str_contains($request->url(), '/receipts')) {
-                return Http::response(['items' => [['id' => 'receipt-07', 'type' => 'payment', 'payment_id' => 'yk-07',
-                    'status' => 'succeeded', 'fiscal_document_number' => '7']]]);
-            }
-
-            return Http::response($remote);
-        });
-        $payments = app(Payments::class);
-        $pending = $payments->initiate(new InitiatePayment($order->id, 'billium_acquiring'));
-        self::assertSame($redirect, $pending->actionUrl);
-        self::assertSame($key.'/'.$order->id->value, $pending->externalId);
-        $remote['status'] = 'succeeded';
-        // The provider changed state before the next scheduled lookup. Make that poll due.
-        self::assertSame(1, DB::connection('commerce_maintenance')->table('commerce.billium_execution_dispatch_work')
-            ->where(['installation_ref' => $scope->installationRef, 'seller_ref' => $scope->sellerRef,
-                'environment' => $scope->environment, 'operation_ref' => $key, 'state' => 'due'])
-            ->update(['due_at' => DB::raw('clock_timestamp()')]));
-        app(BilliumPaymentOutcomeToCommerzBridge::class)->reconcile($key, $payments);
-        self::assertSame(1, $charges);
-        $intents = $fiscal->intentsForRoot($scope, $key);
-        self::assertCount(1, $intents);
-        self::assertSame(FiscalIntentState::Registered, $intents[0]->state);
-    }
-
     public function test_e2e_07_order_allocation_and_two_independent_line_effects(): void
     {
         $listing = $this->listing();
@@ -492,7 +251,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $group = app(Checkout::class)->placeGroup($this->cart([$this->item('edufy.listing', $seller, $listing->id), $this->item('edufy.tutor_pack', $seller)]));
         self::assertCount(1, $group->orders);
         $order = $group->orders[0];
-        $this->acquire($group);
+        $this->pay($order);
         $this->deliver('sales.payment_state_changed', 'order:'.$order->id->value, 2);
         self::assertSame(1, DB::table('mkt_payment_group_allocations')->where('order_group_id', $group->groupId)->count());
         self::assertSame(2, DB::table('mkt_order_line_fulfillments')->where('order_id', $order->id->value)->count());
@@ -576,44 +335,19 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $approved = $flows->approve(new ApproveFlow($flow->id, CustomerRef::fromString(CanonicalRef::commerzUserRef($official))));
         self::assertSame(ApprovalStatus::Approved, $approved->status);
         $placed = $quotes->convertToOrder(new ConvertQuoteToOrder($quote->id, $this->context->customer, $flow->id));
-        DB::setDefaultConnection($this->adminConnection);
-        $this->startFinancialSession('seller:school:'.$school);
-        config(['edufy-billing-host.execution.callback_namespace' => 'checkout']);
-        $caller = new Caller($this->caller->sellerRef, 'test', $this->caller->installationRef,
-            $this->caller->actorRef, ['standalone-billium'], ['checkout']);
-        $this->useCaller($caller);
-        $entity = (string) Str::uuid7();
-        DB::table('bil_legal_entities')->insert(['id' => $entity, 'owner_type' => 'school', 'owner_id' => $school,
-            'entity_kind' => 'nonprofit_edu', 'legal_name' => 'Test School', 'legal_address' => 'Moscow',
-            'inn' => '7701234567', 'kpp' => '770101001', 'tax_regime' => 'usn_6', 'status' => 'verified',
-            'verified_by' => $this->world->actor, 'verified_at' => now()]);
-        DB::table('bil_billing_profiles')->insert(['id' => (string) Str::uuid7(), 'legal_entity_id' => $entity,
-            'billium_account_ref' => 'acct:school:'.$school, 'contact_email' => 'school@example.test',
-            'account_kind' => 'bank_settlement', 'account_number' => '40702810000000000001', 'bik' => '044525225']);
-        $scope = new DocumentScope($caller->sellerRef, 'test');
-        $year = (new DateTimeImmutable(DB::table('cmz_orders')
-            ->where('id', substr($placed->orderRef, 6))->soleValue('placed_at')))->format('Y');
-        $this->registerDocumentProfiles($scope, $year);
-        $vault = $this->createMock(DocumentStorage::class);
-        $vault->expects(self::once())->method('store')->willReturnCallback(static function ($upload) {
-            self::assertStringStartsWith('%PDF-', $upload->bytes);
-
-            return new StoredBlob('blob:invoice', $upload->outputDigest, $upload->contentType, strlen($upload->bytes));
-        });
         $pdf = 'https://billing.example.test/invoice.pdf';
-        $vault->method('issueReadGrant')->willReturn(new TemporaryBlobGrant('blob:invoice', $pdf, new DateTimeImmutable('+5 minutes')));
-        $this->app->instance(DocumentStorage::class, $vault);
-        $this->app->instance(BillingPaymentPort::class, app(BilliumPaymentAdapter::class));
+        $this->processor->expects(self::once())->method('issueB2bInvoice')->willReturnCallback(
+            static function (CheckoutPaymentRequest $request) use ($pdf, $quote): CheckoutPaymentStatus {
+                self::assertSame(0, DB::transactionLevel());
+                self::assertSame($quote->lockedTotal->amountMinor, $request->amountMinor);
+
+                return new CheckoutPaymentStatus('pending', 'inv:'.$request->paymentReference, $request->currency, confirmationUrl: $pdf);
+            },
+        );
         $this->deliver('b2b.quote_converted', 'negotiated_quote:'.$quote->id->value, 2);
         $payment = DB::table('cmz_payments')->where('order_id', substr($placed->orderRef, 6))->sole();
         self::assertSame('billium_b2b_invoice', $payment->gateway);
         self::assertSame($pdf, $payment->action_url);
-        $documents = app(LegalDocumentQueries::class);
-        $invoice = $documents->find($scope, $payment->external_id);
-        self::assertSame(LegalDocumentStatus::Issued, $invoice->status);
-        self::assertSame($quote->lockedTotal->amountMinor, $invoice->totalMinor);
-        self::assertSame(LegalDocumentStatus::Issued,
-            $documents->findByEconomicRef($scope, DocumentType::Act, $payment->external_id)->status);
     }
 
     public function test_e2e_10_renewal_checks_consent_and_publishes_subscription_changes(): void
@@ -700,20 +434,44 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         return $grant;
     }
 
-    /** Exercise the real Billing finalizer and grant ledger with observable financial command boundaries. */
     private function creditNotes(int $expected): void
     {
         DB::setDefaultConnection($this->adminConnection);
         $this->startFinancialSession('seller:school:'.$this->world->school);
         $this->financialSession = true;
-        $namespace = 'checkout';
-        config(['edufy-billing-host.execution.callback_namespace' => $namespace]);
-        $caller = new Caller($this->caller->sellerRef, 'test', $this->caller->installationRef,
-            $this->caller->actorRef, $this->caller->sourceAuthorities, [$namespace]);
-        $this->useCaller($caller);
-        $fiscal = $this->createMock(FiscalOrchestrator::class);
-        $fiscal->expects(self::exactly($expected))->method('syncActualEffectsForRoot')->willReturn([]);
-        $this->app->instance(FiscalOrchestrator::class, $fiscal);
+        $count = 0;
+        $fake = new SignedBilliumHttpFake(
+            defaultSellerRef: 'seller:school:'.$this->world->school,
+            handler: function ($request) use (&$count): array {
+                $input = $request->data()['command']['input'] ?? [];
+                $op = $request->data()['command']['operation'] ?? '';
+                if ($op === 'issueCreditNote') {
+                    $count++;
+                    $minor = (int) ($input['lines'][0]['money']['minor'] ?? 0);
+                    $key = array_key_first($this->captured);
+                    if ($key !== null) {
+                        $this->creditedMinor[$key] = ($this->creditedMinor[$key] ?? 0) + $minor;
+                    }
+                }
+
+                return ['seller_ref' => 'seller:school:'.$this->world->school, 'journal_seq' => '1', 'receipt' => ['operation' => $op]];
+            },
+        );
+        $fake->installIntoConfig(['default_seller_ref' => 'seller:school:'.$this->world->school]);
+        $cfg = $fake->config(['default_seller_ref' => 'seller:school:'.$this->world->school]);
+        $this->app->singleton(SignedTransport::class, static fn () => new SignedTransport(
+            $fake->http, $cfg->origin, $cfg->clientKid, $cfg->clientSeed, $cfg->serverKid, $cfg->serverPublicKey, $cfg->transportOptions(),
+        ));
+        $this->app->forgetInstance(EdufyBilliumRustConfig::class);
+        $this->app->forgetInstance(ReceivablesClient::class);
+        $this->app->forgetInstance(BilliumRustPaymentFacade::class);
+        $this->app->forgetInstance(BillingCommerceFulfillmentAdapter::class);
+        $this->app->forgetInstance(CommerceFulfillmentPort::class);
+        $this->app->forgetInstance(EdufyCommerceOutboxConsumer::class);
+        $this->beforeApplicationDestroyed(fn () => DB::setDefaultConnection($this->adminConnection));
+        $this->beforeApplicationDestroyed(static function () use (&$count, $expected): void {
+            self::assertSame($expected, $count, 'Unexpected issueCreditNote count');
+        });
     }
 
     public function test_e2e_14_a_f_two_return_ids_select_two_grants_and_replay_once(): void
@@ -775,7 +533,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $this->deliver('sales.refund_succeeded', 'order:'.$order->id->value, 2);
         self::assertSame('settled', $this->binding($result->reference)->state);
         $key = array_key_first($this->captured);
-        self::assertSame($refundMinor, BilliumMoney::fromWire(app(LedgerQueries::class)->invoice('invoice:'.$key)['credited'])->minor);
+        self::assertSame($refundMinor, $this->creditedMinor[$key] ?? 0);
         self::assertNotNull($this->grant($order->lines[0]->id->value)->voided_at);
         $replacement = DB::table('trf_grants')->where('replaced_grant_id', $grant->id)->get();
         self::assertCount($remaining === 0 ? 0 : 1, $replacement);
@@ -861,8 +619,6 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $this->processor->expects(self::once())->method('findRefundByReference')->with($ref)
             ->willReturn($outcome === null ? null : new CheckoutRefundStatus($outcome, $ref));
         if ($submitted) {
-            // The provider initially acknowledged submission. Even if Commerz has recorded pending,
-            // a conclusive missing provider refund must release the freeze before returning to the caller.
             self::assertNull(app(BilliumPaymentGateway::class)->findRefund($ref));
             self::assertSame('failed_released', $this->binding($ref)->state);
             self::assertSame('0', $this->grant($order->lines[0]->id->value)->frozen);

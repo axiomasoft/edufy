@@ -8,15 +8,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.7",
-        "larastan_version": "3.15.0",
+        "phpstan_version": "2.4.1",
+        "larastan_version": "3.16.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "4e375feec866cd994d02582f6b10ea33d1a4367f30a694dfbc06b8b60909470b",
+        "sources_sha256": "01cdb9c55333770584aef6da3c17edb0a78d0b02213e92175703523a488f5371",
         "config_sha256": "246f5debf8570a8a666e01ead08ed882fbf2039ac2094b1caa4aea3768e31bc3",
-        "vendor_sha256": "3a25835c1e39817ef8bc399ee077b968d9c6884448dca014485716e55c6f4e37"
+        "vendor_sha256": "cc4e3a8f41d021d2b4612332fd90e3742a286b2be0dad170a1c277a5ac87b2ff"
     },
     "coverage": {
         "status": "complete",
@@ -236,19 +236,19 @@
             },
             {
                 "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-                "line": 172,
+                "line": 175,
                 "section": "container_bindings",
                 "reason": "unresolved container binding"
             },
             {
                 "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-                "line": 184,
+                "line": 187,
                 "section": "capability_uses",
                 "reason": "dynamic capability ID"
             },
             {
                 "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-                "line": 304,
+                "line": 307,
                 "section": "capability_uses",
                 "reason": "dynamic capability ID"
             },
@@ -357,7 +357,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 195,
+            "line": 198,
             "operation_id": "community.public_posts.read",
             "resolution": "resolved",
             "slots": {
@@ -1467,7 +1467,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 158,
+            "line": 161,
             "abstract": "Social\\Infrastructure\\SocKit\\EdufySocKitActorResolver",
             "binding_kind": "live_only",
             "concretes": [
@@ -1483,7 +1483,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 159,
+            "line": 162,
             "abstract": "Social\\Infrastructure\\SocKit\\EdufySocialActorPolicyReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -1499,7 +1499,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 160,
+            "line": 163,
             "abstract": "Social\\Infrastructure\\SocKit\\EdufySocKitRoleAuthorizer",
             "binding_kind": "live_only",
             "concretes": [
@@ -1515,7 +1515,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 161,
+            "line": 164,
             "abstract": "SocKit\\Audience\\Contracts\\ActionAuthorizer",
             "binding_kind": "live_only",
             "concretes": [
@@ -1531,7 +1531,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 162,
+            "line": 165,
             "abstract": "SocKit\\Posts\\Internal\\PostsModule",
             "binding_kind": "live_only",
             "concretes": [
@@ -1547,7 +1547,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 163,
+            "line": 166,
             "abstract": "SocKit\\Operations\\Contracts\\MutationAuthorityFence",
             "binding_kind": "live_only",
             "concretes": [
@@ -1563,7 +1563,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 164,
+            "line": 167,
             "abstract": "SocKit\\Operations\\Contracts\\MissingReceiptPolicy",
             "binding_kind": "live_only",
             "concretes": [
@@ -1579,7 +1579,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 165,
+            "line": 168,
             "abstract": "SocKit\\Groups\\Contracts\\MembershipAdministration",
             "binding_kind": "live_only",
             "concretes": [
@@ -1595,7 +1595,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 166,
+            "line": 169,
             "abstract": "SocKit\\Groups\\Contracts\\MembershipConsent",
             "binding_kind": "live_only",
             "concretes": [
@@ -1611,7 +1611,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 167,
+            "line": 170,
             "abstract": "SocKit\\Posts\\Contracts\\ContentSafety",
             "binding_kind": "live_only",
             "concretes": [
@@ -1627,7 +1627,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 168,
+            "line": 171,
             "abstract": "SocKit\\Posts\\Contracts\\MediaResolver",
             "binding_kind": "live_only",
             "concretes": [
@@ -1643,7 +1643,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 172,
+            "line": 175,
             "abstract": "sockit.relay.handles",
             "binding_kind": "unresolved",
             "concretes": [],
@@ -1655,7 +1655,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 193,
+            "line": 196,
             "abstract": "community.wire.handlers",
             "binding_kind": "live_only",
             "concretes": [
@@ -1671,7 +1671,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 199,
+            "line": 202,
             "abstract": "Edufy\\Wire\\Server\\WireKernel",
             "binding_kind": "live_only",
             "concretes": [
@@ -1687,7 +1687,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 247,
+            "line": 250,
             "abstract": "Social\\Application\\Ports\\Identity\\ConsentService",
             "binding_kind": "live_only",
             "concretes": [
@@ -1703,7 +1703,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 248,
+            "line": 251,
             "abstract": "Social\\Application\\Ports\\Identity\\ConsentHistory",
             "binding_kind": "live_only",
             "concretes": [
@@ -1719,7 +1719,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 249,
+            "line": 252,
             "abstract": "Social\\Application\\Ports\\Identity\\PrivacyReviewAuthority",
             "binding_kind": "live_only",
             "concretes": [
@@ -1735,7 +1735,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 250,
+            "line": 253,
             "abstract": "Social\\Application\\Ports\\Platform\\SettingsPort",
             "binding_kind": "live_only",
             "concretes": [
@@ -1751,7 +1751,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 251,
+            "line": 254,
             "abstract": "Social\\Application\\Ports\\School\\SchoolMembershipReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -1767,7 +1767,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 252,
+            "line": 255,
             "abstract": "Social\\Application\\Ports\\Identity\\StudentAgeReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -1783,7 +1783,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 253,
+            "line": 256,
             "abstract": "Social\\Application\\Ports\\Identity\\ParentRelationshipReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -1799,7 +1799,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 254,
+            "line": 257,
             "abstract": "Social\\Infrastructure\\Clients\\Identity\\IdentityPrincipals",
             "binding_kind": "live_only",
             "concretes": [
@@ -1815,7 +1815,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 255,
+            "line": 258,
             "abstract": "Social\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
             "binding_kind": "live_only",
             "concretes": [
@@ -1831,7 +1831,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 256,
+            "line": 259,
             "abstract": "Social\\Application\\Ports\\Platform\\TombstoneRetention",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -1847,7 +1847,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 257,
+            "line": 260,
             "abstract": "Social\\Application\\Ports\\School\\SchoolAudience",
             "binding_kind": "live_only",
             "concretes": [
@@ -1863,7 +1863,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 258,
+            "line": 261,
             "abstract": "Social\\Application\\Ports\\Identity\\AccountFacts",
             "binding_kind": "live_only",
             "concretes": [
@@ -1879,7 +1879,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 259,
+            "line": 262,
             "abstract": "Social\\Contracts\\Qualification\\SocKitFoundationQualificationPort",
             "binding_kind": "live_only",
             "concretes": [
@@ -1895,7 +1895,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 260,
+            "line": 263,
             "abstract": "Social\\Contracts\\Qualification\\SocialPrivacyCascadePort",
             "binding_kind": "live_only",
             "concretes": [
@@ -1911,7 +1911,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 261,
+            "line": 264,
             "abstract": "Social\\Application\\Qualification\\QualifySocialFoundationConformance",
             "binding_kind": "live_only",
             "concretes": [
@@ -1927,7 +1927,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 262,
+            "line": 265,
             "abstract": "Social\\Application\\Qualification\\ExecuteSocialPrivacyCascade",
             "binding_kind": "live_only",
             "concretes": [
@@ -10522,7 +10522,7 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/HideMessageStage.php",
             "line": 44,
             "from": "Messenger\\Infrastructure\\Chatom\\HideMessageStage::handle",
-            "to": "Chatom\\Messages\\Contracts\\MessageTransitionsV2::lock",
+            "to": "Chatom\\Messages\\Contracts\\MessageTransitions::lock",
             "kind": "method",
             "commit_boundary": false
         },
@@ -10626,7 +10626,7 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/HideMessageStage.php",
             "line": 61,
             "from": "Messenger\\Infrastructure\\Chatom\\HideMessageStage::handle",
-            "to": "Chatom\\Messages\\Contracts\\MessageTransitionsV2::transition",
+            "to": "Chatom\\Messages\\Contracts\\MessageTransitions::transition",
             "kind": "method",
             "commit_boundary": false
         },
@@ -11138,7 +11138,7 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/MessengerChatomPlugin.php",
             "line": 49,
             "from": "Messenger\\Infrastructure\\Chatom\\MessengerChatomPlugin::contribute",
-            "to": "Chatom\\Plugins\\PluginRegistrar::outboxConsumerDefinition",
+            "to": "Chatom\\Plugins\\PluginRegistrar::outboxConsumer",
             "kind": "method",
             "commit_boundary": false
         },
@@ -11154,7 +11154,7 @@
             "file": "modules/community/Messenger/src/Infrastructure/Chatom/MessengerChatomPlugin.php",
             "line": 50,
             "from": "Messenger\\Infrastructure\\Chatom\\MessengerChatomPlugin::contribute",
-            "to": "Chatom\\Plugins\\PluginRegistrar::purgeMemberDefinition",
+            "to": "Chatom\\Plugins\\PluginRegistrar::purgeMember",
             "kind": "method",
             "commit_boundary": false
         },
@@ -17129,15 +17129,15 @@
         {
             "file": "modules/community/Messenger/src/Infrastructure/Providers/MessengerServiceProviderRegistration.php",
             "line": 279,
-            "from": "AnonymousClass947600bf361413dc38288c14057099bf::broadcast",
-            "to": "AnonymousClass947600bf361413dc38288c14057099bf::formatChannels",
+            "from": "AnonymousClass837eeec236b005653f9367105f9620d8::broadcast",
+            "to": "AnonymousClass837eeec236b005653f9367105f9620d8::formatChannels",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Messenger/src/Infrastructure/Providers/MessengerServiceProviderRegistration.php",
             "line": 285,
-            "from": "AnonymousClass947600bf361413dc38288c14057099bf::broadcast",
+            "from": "AnonymousClass837eeec236b005653f9367105f9620d8::broadcast",
             "to": "Illuminate\\Broadcasting\\Broadcasters\\PusherBroadcaster::broadcast",
             "kind": "static",
             "commit_boundary": false
@@ -17145,7 +17145,7 @@
         {
             "file": "modules/community/Messenger/src/Infrastructure/Providers/MessengerServiceProviderRegistration.php",
             "line": 297,
-            "from": "AnonymousClass947600bf361413dc38288c14057099bf::broadcast",
+            "from": "AnonymousClass837eeec236b005653f9367105f9620d8::broadcast",
             "to": "Pusher\\Pusher::post",
             "kind": "method",
             "commit_boundary": false
@@ -23577,15 +23577,15 @@
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 104,
-            "from": "AnonymousClassb325d586e9f36833cb501f99b9822c26::broadcast",
-            "to": "AnonymousClassb325d586e9f36833cb501f99b9822c26::formatChannels",
+            "from": "AnonymousClassd05ba57c86f8b27546fb571b58fabbe5::broadcast",
+            "to": "AnonymousClassd05ba57c86f8b27546fb571b58fabbe5::formatChannels",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 106,
-            "from": "AnonymousClassb325d586e9f36833cb501f99b9822c26::broadcast",
+            "from": "AnonymousClassd05ba57c86f8b27546fb571b58fabbe5::broadcast",
             "to": "Illuminate\\Broadcasting\\Broadcasters\\PusherBroadcaster::broadcast",
             "kind": "static",
             "commit_boundary": false
@@ -23593,15 +23593,15 @@
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 117,
-            "from": "AnonymousClassb325d586e9f36833cb501f99b9822c26::broadcast",
-            "to": "AnonymousClassb325d586e9f36833cb501f99b9822c26::getPusher",
+            "from": "AnonymousClassd05ba57c86f8b27546fb571b58fabbe5::broadcast",
+            "to": "AnonymousClassd05ba57c86f8b27546fb571b58fabbe5::getPusher",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 117,
-            "from": "AnonymousClassb325d586e9f36833cb501f99b9822c26::broadcast",
+            "from": "AnonymousClassd05ba57c86f8b27546fb571b58fabbe5::broadcast",
             "to": "Pusher\\Pusher::post",
             "kind": "method",
             "commit_boundary": false
@@ -23720,30 +23720,6 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 158,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 159,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 160,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 161,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
             "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
@@ -23754,7 +23730,7 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 162,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
@@ -23778,7 +23754,7 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 165,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -23810,31 +23786,7 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 169,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::give",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 169,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::needs",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 169,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::when",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 169,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
@@ -23842,31 +23794,7 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 170,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::give",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 170,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::needs",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 170,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::when",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 170,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
@@ -23874,31 +23802,7 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 171,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::give",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 171,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::needs",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 171,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::when",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 171,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
@@ -23906,7 +23810,7 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 172,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::give",
             "kind": "method",
             "commit_boundary": false
         },
@@ -23914,7 +23818,23 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 172,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
-            "to": "Social\\Infrastructure\\SocKit\\EdufyRelayHandles::forPanel",
+            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::needs",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 172,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::when",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 172,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
             "kind": "method",
             "commit_boundary": false
         },
@@ -23922,13 +23842,93 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 173,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::give",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 173,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::needs",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 173,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::when",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 173,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 174,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::give",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 174,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::needs",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 174,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::when",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 174,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 175,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 175,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
+            "to": "Social\\Infrastructure\\SocKit\\EdufyRelayHandles::forPanel",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 176,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerSocKit",
             "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::callAfterResolving",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 184,
+            "line": 187,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -23936,7 +23936,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 187,
+            "line": 190,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -23944,7 +23944,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 187,
+            "line": 190,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
             "to": "Edufy\\Wire\\Client\\WireClient::__construct",
             "kind": "new",
@@ -23952,7 +23952,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 187,
+            "line": 190,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -23960,7 +23960,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 187,
+            "line": 190,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
             "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
@@ -23968,7 +23968,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 187,
+            "line": 190,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient",
             "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::contractsDir",
             "kind": "method",
@@ -23976,7 +23976,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 192,
+            "line": 195,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::mergeConfigFrom",
             "kind": "method",
@@ -23984,7 +23984,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 193,
+            "line": 196,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -23992,7 +23992,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 194,
+            "line": 197,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -24000,7 +24000,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 194,
+            "line": 197,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::__construct",
             "kind": "new",
@@ -24008,7 +24008,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 194,
+            "line": 197,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::contractsDir",
             "kind": "method",
@@ -24016,7 +24016,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 195,
+            "line": 198,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -24024,7 +24024,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 195,
+            "line": 198,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -24032,7 +24032,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 195,
+            "line": 198,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Social\\Presentation\\Internal\\PublicPostsHandlers::read",
             "kind": "method",
@@ -24040,7 +24040,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 199,
+            "line": 202,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -24048,7 +24048,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 202,
+            "line": 205,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\WireKernel::__construct",
             "kind": "new",
@@ -24056,7 +24056,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 203,
+            "line": 206,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -24064,33 +24064,9 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 203,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::contractsDir",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 205,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
-            "to": "Edufy\\Wire\\Server\\CredentialStore::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 205,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 206,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::contractsDir",
             "kind": "method",
             "commit_boundary": false
         },
@@ -24098,13 +24074,37 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 208,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
+            "to": "Edufy\\Wire\\Server\\CredentialStore::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 208,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 209,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 211,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\InMemoryIdempotencyRegistry::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 230,
+            "line": 233,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -24112,7 +24112,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 232,
+            "line": 235,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Edufy\\Runtime\\ServiceCatalog::requireCapability",
             "kind": "static",
@@ -24120,7 +24120,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 233,
+            "line": 236,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Edufy\\Runtime\\ServiceCatalog::read",
             "kind": "static",
@@ -24128,7 +24128,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 234,
+            "line": 237,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -24136,7 +24136,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 237,
+            "line": 240,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Illuminate\\Contracts\\Foundation\\Application::makeWith",
             "kind": "method",
@@ -24144,7 +24144,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 237,
+            "line": 240,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Social\\Infrastructure\\Clients\\Platform\\HttpAcknowledgedLifecycleSchoolDirectory::__construct",
             "kind": "new",
@@ -24152,7 +24152,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 238,
+            "line": 241,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -24160,7 +24160,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 238,
+            "line": 241,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::contractsDir",
             "kind": "method",
@@ -24168,7 +24168,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 239,
+            "line": 242,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -24176,7 +24176,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 239,
+            "line": 242,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
@@ -24184,7 +24184,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 240,
+            "line": 243,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Edufy\\Wire\\Client\\CallContext::__construct",
             "kind": "new",
@@ -24192,7 +24192,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 240,
+            "line": 243,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -24200,34 +24200,10 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 240,
+            "line": 243,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 247,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 248,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 249,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
             "commit_boundary": false
         },
         {
@@ -24248,30 +24224,6 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 251,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Clients\\School\\HttpSchoolMembershipReader::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 251,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 251,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 252,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
@@ -24282,13 +24234,61 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 253,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 254,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 254,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Social\\Infrastructure\\Clients\\School\\HttpSchoolMembershipReader::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 254,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 254,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 255,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 256,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Edufy\\Wire\\Client\\CallContext::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 253,
+            "line": 256,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -24296,74 +24296,10 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 253,
+            "line": 256,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 253,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 253,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 253,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 254,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 254,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Clients\\Identity\\IdentityPrincipals::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 254,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 255,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 255,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
-            "kind": "method",
             "commit_boundary": false
         },
         {
@@ -24376,9 +24312,17 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 257,
+            "line": 256,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Social\\Infrastructure\\Clients\\Identity\\HttpParentRelationshipReader::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 256,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
             "kind": "method",
             "commit_boundary": false
         },
@@ -24386,7 +24330,15 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 257,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience::__construct",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 257,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Social\\Infrastructure\\Clients\\Identity\\IdentityPrincipals::__construct",
             "kind": "new",
             "commit_boundary": false
         },
@@ -24394,15 +24346,7 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 257,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 257,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
             "kind": "method",
             "commit_boundary": false
         },
@@ -24416,9 +24360,17 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 258,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 259,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -24426,7 +24378,31 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 260,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 260,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Social\\Infrastructure\\Clients\\School\\HttpSchoolAudience::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 260,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 260,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
             "kind": "method",
             "commit_boundary": false
         },
@@ -24434,7 +24410,7 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 261,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -24442,15 +24418,31 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 262,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 263,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 264,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 270,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
+            "line": 265,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
@@ -24458,13 +24450,21 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 273,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 276,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 279,
+            "line": 282,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -24472,7 +24472,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 279,
+            "line": 282,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
             "to": "Edufy\\Wire\\Client\\WireClient::__construct",
             "kind": "new",
@@ -24480,7 +24480,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 279,
+            "line": 282,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -24488,17 +24488,9 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 279,
+            "line": 282,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient",
             "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::contractsDir",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 286,
-            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
             "commit_boundary": false
         },
@@ -24506,13 +24498,21 @@
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
             "line": 289,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
+            "line": 292,
+            "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 295,
+            "line": 298,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -24520,7 +24520,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 295,
+            "line": 298,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
             "to": "Edufy\\Wire\\Client\\WireClient::__construct",
             "kind": "new",
@@ -24528,7 +24528,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 295,
+            "line": 298,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -24536,7 +24536,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 295,
+            "line": 298,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient",
             "to": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::contractsDir",
             "kind": "method",
@@ -24544,7 +24544,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 302,
+            "line": 305,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
             "to": "Edufy\\Kernel\\Tenancy\\TenantContext::key",
             "kind": "method",
@@ -24552,7 +24552,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 302,
+            "line": 305,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
             "to": "Edufy\\Kernel\\Tenancy\\TenantKey::storedId",
             "kind": "method",
@@ -24560,7 +24560,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 302,
+            "line": 305,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -24568,7 +24568,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 304,
+            "line": 307,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -24576,7 +24576,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 307,
+            "line": 310,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
             "to": "Edufy\\Wire\\Client\\CallContext::__construct",
             "kind": "new",
@@ -24584,7 +24584,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 307,
+            "line": 310,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -24592,7 +24592,7 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 307,
+            "line": 310,
             "from": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -30049,49 +30049,49 @@
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 184,
+            "line": 187,
             "kind": "unavailable_throw",
             "capability_id": null,
             "caller": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::ownerClient"
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 230,
+            "line": 233,
             "kind": "unavailable_throw",
             "capability_id": "community.platform.lifecycle_school_directory.read",
             "caller": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory"
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 232,
+            "line": 235,
             "kind": "owner_require",
             "capability_id": "community.platform.lifecycle_school_directory.read",
             "caller": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory"
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 234,
+            "line": 237,
             "kind": "unavailable_throw",
             "capability_id": "community.platform.lifecycle_school_directory.read",
             "caller": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::acknowledgedSchoolDirectory"
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 273,
+            "line": 276,
             "kind": "unavailable_throw",
             "capability_id": "community.school",
             "caller": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolClient"
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 289,
+            "line": 292,
             "kind": "unavailable_throw",
             "capability_id": "community.identity",
             "caller": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::identityClient"
         },
         {
             "file": "modules/community/Social/src/Infrastructure/Providers/SocialServiceProviderRegistration.php",
-            "line": 304,
+            "line": 307,
             "kind": "unavailable_throw",
             "capability_id": null,
             "caller": "Social\\Infrastructure\\Providers\\SocialServiceProviderRegistration::schoolContext"

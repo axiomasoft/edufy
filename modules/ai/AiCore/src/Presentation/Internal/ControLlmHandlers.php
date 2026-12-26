@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace AiCore\Presentation\Internal;
 
+use AiCore\Application\Ports\ControLLM\ReservationCoordinatorPort;
 use AiCore\Application\Run\SettleRunExecution;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Infrastructure\ControLLM\RateCardAdminService;
-use ControLLM\Ledger\ReservationCoordinator;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Wire\Client\CallContext;
@@ -161,7 +161,7 @@ final readonly class ControLlmHandlers
     {
         $p = $r->payload;
         $row = DB::table('cllm_metering_records')->where('call_id', $p['record_id'])->first() ?? throw new WireException(ErrorCode::NotFound);
-        $coordinator = app(ReservationCoordinator::class);
+        $coordinator = app(ReservationCoordinatorPort::class);
         if ($p['action'] === 'absorb_platform') {
             $coordinator->markPlatformAbsorbed($row->call_id, $actor, $p['resolution_note'],
                 $p['provider_receipt_sha256'] ?? throw new WireException(ErrorCode::Invalid));

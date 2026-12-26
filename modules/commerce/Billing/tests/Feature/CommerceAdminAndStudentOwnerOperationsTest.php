@@ -6,7 +6,6 @@ namespace Billing\Tests\Feature;
 
 use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
-use Billium\Core\Database\RlsSessionContext;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -303,16 +302,16 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
                 'currency' => 'RUB', 'contact_email' => 'billing@example.test',
             ]);
         });
-        $db = DB::connection('commerce_maintenance');
+        $db = DB::connection('commerce');
         $db->transaction(function () use ($db, $fixture, $account, $invoice): void {
-            $installation = config('billium.installation_ref');
-            $environment = config('edufy-billing-host.environment');
             $seller = 'seller:school:'.$fixture->school;
-            RlsSessionContext::applyForValues($db, $installation, $seller, $environment);
-            $db->table('commerce.billium_invoice')->insert([
-                'installation_ref' => $installation, 'seller_ref' => $seller, 'environment' => $environment,
-                'billing_account_ref' => $account, 'currency' => 'RUB', 'invoice_ref' => $invoice, 'customer_ref' => $account,
-                'status' => 'issued', 'issued_at' => now(), 'subtotal_minor' => 10000, 'total_minor' => 10000,
+            $db->table('commerce.bil_projection_cursors')->insertOrIgnore([
+                'seller_ref' => $seller, 'applied_seq' => 1, 'halted_gap' => false,
+            ]);
+            $db->table('commerce.bil_payment_reconcile_projections')->insert([
+                'seller_ref' => $seller, 'operation_ref' => 'op-'.$invoice, 'invoice_ref' => $invoice,
+                'billing_account_ref' => $account, 'currency' => 'RUB', 'observed_state' => 'pending',
+                'execution_state' => 'pending', 'source_seq' => 1,
             ]);
         });
 

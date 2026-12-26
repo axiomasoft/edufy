@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\ControLLM;
 
 use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
-use ControLLM\Contracts\Math\CanonicalJson;
+use ControLlm\Application\Schema\CanonicalJson;
 use LogicException;
 
 final class ProviderReceiptAttestor implements ReceiptAttestorPort
@@ -13,7 +13,7 @@ final class ProviderReceiptAttestor implements ReceiptAttestorPort
     public function attest(string $ref, string $rawReceipt, string $attempt, string $reservationId, int $fence, array $breakdown): array
     {
         $hash = hash('sha256', $rawReceipt);
-        $usage = CanonicalJson::sha256($breakdown);
+        $usage = CanonicalJson::hash($breakdown);
         $key = base64_decode((string) config('aicore.receipt_signing_secret'), true);
         if (strlen($key ?: '') !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
             throw new LogicException('Missing provider receipt attestation key.');

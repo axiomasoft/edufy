@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\BilliumRust;
 
+use Billing\Contracts\Fulfillment\RefundFinalizeRequest;
 use Billing\Contracts\Payments\BillingPaymentPort;
 use Billing\Contracts\Payments\CheckoutPaymentRequest;
 use Billing\Contracts\Payments\CheckoutPaymentStatus;
@@ -13,10 +14,6 @@ use Billing\Contracts\Segments\CanonicalRef;
 use Billing\Domain\Tax\RussianTaxCalculator;
 use Billing\Domain\Tax\TaxComputationInput;
 use Billing\Domain\Tax\TaxPolicyVersion;
-use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
-use Billing\Infrastructure\Billium\Tax\EdufyRatingTaxSnapshotAdapter;
-use Billium\Execution\Contracts\MerchantRegistry;
-use Billium\Execution\Data\ExecutionScope;
 use Billium\Laravel\EventFeedClient;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\ProblemException;
@@ -35,6 +32,7 @@ use LogicException;
 use Ramsey\Uuid\Uuid;
 use Tariffler\Core\Data\Ref as TarifflerRef;
 use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Enums\ContextKind;
 use Tenant\Exceptions\Context\ScopeRequired;
 use Throwable;
 use UnexpectedValueException;
@@ -122,8 +120,6 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         private ?Closure $findSaga = null,
         private ?ConnectionInterface $db = null,
         private ?Closure $refundFreezeVerifier = null,
-        private ?MerchantRegistry $merchants = null,
-        private ?CheckoutFinancialCaller $financialCaller = null,
     ) {}
 
     public static function commandKey(string $acquisitionId, string $step): string
@@ -1453,7 +1449,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
                 ? $line['operation_category']
                 : TaxComputationInput::categoryForComponent($component);
 
-            $input = EdufyRatingTaxSnapshotAdapter::sellerInput($sellerRef, $taxPoint, $category, $taxProfile);
+            $input = SellerTaxInputResolver::sellerInput($sellerRef, $taxPoint, $category, $taxProfile);
             $rule = $calculator->resolveRule($input);
 
             $explicitCode = $line['tax_code'] ?? $line['taxCode'] ?? null;
@@ -1539,10 +1535,6 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
             return $binding;
         }
 
-        if ($this->merchants === null) {
-            return [];
-        }
-
         $configuredRev = $rev;
         if ($configuredRev === '' && function_exists('app') && app()->bound('config')) {
             $configuredRev = trim((string) (
@@ -1554,28 +1546,14 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
             return [];
         }
 
-        // B2: Prepare seller-specific authenticated Caller at Tx0 BEFORE DatabaseMerchantRegistry opens Tx1!
-        $this->assertOutsideDbTransaction();
-        $namespace = function_exists('app') && app()->bound('config')
-            ? (string) app('config')->get('edufy-billing-host.execution.callback_namespace', 'checkout')
-            : 'checkout';
-        $env = in_array($this->config->environment, ['live', 'production'], true) ? 'live' : 'test';
-        $execScope = new ExecutionScope($this->config->installationRef, $sellerRef, $env, $namespace);
-        $revision = $this->financialCaller !== null
-            ? $this->financialCaller->runOrVerifyForSeller(
-                $sellerRef,
-                fn () => $this->merchants->forAdmission($execScope, $configuredRev),
-                'billing:checkout',
-            )
-            : $this->merchants->forAdmission($execScope, $configuredRev);
+        $binding = ['merchant_revision_ref' => $configuredRev];
+        foreach (['merchant_account_ref', 'capability_digest', 'driver_id', 'driver_contract_version'] as $field) {
+            if (is_string($scope[$field] ?? null) && trim($scope[$field]) !== '') {
+                $binding[$field] = trim($scope[$field]);
+            }
+        }
 
-        return [
-            'merchant_revision_ref' => $revision->revisionRef,
-            'merchant_account_ref' => $revision->merchantAccountRef,
-            'capability_digest' => $revision->capabilityDigest,
-            'driver_id' => $revision->driverId,
-            'driver_contract_version' => $revision->driverContractVersion,
-        ];
+        return $binding;
     }
 
     private function loadCanonicalBillingProfile(string $customer): object
@@ -1806,7 +1784,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
 
     private function isShadowOnly(): bool
     {
-        return $this->config->shadowOnly || $this->config->engine === EdufyBilliumRustConfig::ENGINE_RUST_SHADOW;
+        return $this->config->shadowOnly;
     }
 
     /**
@@ -1835,8 +1813,8 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
 
         $state = $this->tenant->current();
         $sellerRef = match ($state->kind) {
-            'active' => $this->activeTenantSeller($state),
-            'central' => $this->explicitCentralSeller(),
+            ContextKind::Active => $this->activeTenantSeller($state),
+            ContextKind::Central => $this->explicitCentralSeller(),
             default => throw new ScopeRequired,
         };
 
@@ -2488,6 +2466,55 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         }
 
         return [];
+    }
+
+    public function issueRefundCreditNote(RefundFinalizeRequest $request): void
+    {
+        $this->assertOutsideDbTransaction();
+        $sellerRef = $this->config->defaultSellerRef;
+        $authorityEpoch = $this->config->authorityEpochFor($sellerRef);
+        $acquisitionId = self::acquisitionIdFor($sellerRef, $request->paymentReference);
+        $saga = $this->loadSaga($sellerRef, $request->paymentReference);
+        $replay = $saga !== null ? self::decodeReplayPayload($saga['replay_payload'] ?? []) : [];
+        $billingAccountRef = (string) ($replay['billing_account_ref'] ?? '');
+        $invoiceRef = (string) ($saga['invoice_ref'] ?? ($replay['invoice_ref'] ?? self::invoiceRefFor($request->paymentReference)));
+        $obligationRef = (string) ($replay['obligation_ref'] ?? self::obligationRefFor($request->paymentReference));
+        if ($billingAccountRef === '') {
+            $projection = $this->loadPaymentProjection($sellerRef, $request->paymentReference);
+            if ($projection !== null) {
+                $billingAccountRef = (string) ($projection['billing_account_ref'] ?? '');
+                if (isset($projection['invoice_ref']) && is_string($projection['invoice_ref']) && $projection['invoice_ref'] !== '') {
+                    $invoiceRef = $projection['invoice_ref'];
+                }
+            }
+        }
+        if ($billingAccountRef === '') {
+            throw new DomainException('Original payment billing_account_ref is required to issue a refund credit note.');
+        }
+
+        $this->receivables->issueCreditNote(
+            $sellerRef,
+            $authorityEpoch,
+            self::commandKey($acquisitionId, 'refund_credit_note:'.$request->refundReference),
+            $acquisitionId,
+            [
+                'billingAccountRef' => $billingAccountRef,
+                'creditNoteRef' => 'cn:'.$request->refundReference,
+                'invoiceRef' => $invoiceRef,
+                'mode' => 'reverse_allocations',
+                'lines' => [
+                    [
+                        'obligationRef' => $obligationRef,
+                        'money' => [
+                            'currency' => 'RUB',
+                            'minor' => (string) $request->refundAmountMinor,
+                        ],
+                    ],
+                ],
+                'reason' => 'refund_settled',
+                'legalDocumentRef' => null,
+            ],
+        );
     }
 
     /** @param array<string, mixed> $response */

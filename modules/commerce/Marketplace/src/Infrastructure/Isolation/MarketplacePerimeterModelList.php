@@ -44,7 +44,10 @@ final class MarketplacePerimeterModelList
     }
 
     /**
-     * @return list<string> migration-relative paths that mention school_id
+     * Allow school_id exclusively inside the multi-school storefront portal table (mkt_school_portals);
+     * every Inv-97 marketplace perimeter table and other migration must remain free of school_id.
+     *
+     * @return list<string> migration-relative paths that mention school_id outside mkt_school_portals
      */
     public static function migrationSchoolIdViolations(): array
     {
@@ -54,10 +57,16 @@ final class MarketplacePerimeterModelList
                 continue;
             }
             $source = file_get_contents($file->getPathname());
-            if (! is_string($source)) {
+            if (! is_string($source) || preg_match('/\bschool_id\b/', $source) !== 1) {
                 continue;
             }
-            if (preg_match('/\bschool_id\b/', $source) === 1) {
+            // Strip only CREATE TABLE [commerce.]mkt_school_portals (...) blocks before scanning.
+            $stripped = (string) preg_replace(
+                '/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:commerce\.)?mkt_school_portals\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*;/is',
+                '',
+                $source,
+            );
+            if (preg_match('/\bschool_id\b/', $stripped) === 1) {
                 $violations[] = $file->getRelativePathname();
             }
         }

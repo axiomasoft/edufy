@@ -10,6 +10,7 @@ use Marketplace\Application\Ports\Identity\AccountReader;
 use Packman\Panels\Data\Panel\PanelContext;
 use Packman\Panels\Data\Panel\PanelReference;
 use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Enums\ContextKind;
 
 final readonly class EdufyPanelPermissions implements PanelPermissions
 {
@@ -22,7 +23,7 @@ final readonly class EdufyPanelPermissions implements PanelPermissions
     public function allows(PanelContext $context, PanelReference $panel, string $action): bool
     {
         // Commerz package panels read across channels. School operations enter through SchoolChannelIsolationGuard.
-        if ($this->runtime->current()->kind !== 'central' || $context->tenant->id() !== 'platform'
+        if ($this->runtime->current()->kind !== ContextKind::Central || $context->tenant->id() !== 'platform'
             || $context->actorKind !== 'user' || $context->actorId === null) {
             return false;
         }

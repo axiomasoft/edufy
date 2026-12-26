@@ -16,12 +16,12 @@ use Billing\Infrastructure\Tariffler\CommerceWireReserveHandler;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\PreparedTarifflerReservePort;
 use Billing\Infrastructure\Tariffler\Quotas\SchoolInternalSublimitService;
-use ControLLM\Contracts\Data\CreditPolicy;
-use ControLLM\Contracts\Data\NormalizedUsage;
-use ControLLM\Contracts\Data\RateCardEntry;
-use ControLLM\Contracts\Data\RateCardSnapshot;
-use ControLLM\Contracts\Math\CanonicalJson;
-use ControLLM\Contracts\Math\DualValuationCalculator;
+use ControLlm\Application\Metering\DualValuationCalculator;
+use ControLlm\Application\Schema\CanonicalJson;
+use ControLlm\Domain\Dto\Metering\CreditPolicy;
+use ControLlm\Domain\Dto\Metering\NormalizedUsage;
+use ControLlm\Domain\Dto\Metering\RateCardEntry;
+use ControLlm\Domain\Dto\Metering\RateCardSnapshot;
 use DateTimeImmutable;
 use DomainException;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -93,7 +93,7 @@ final readonly class ReservationHandlers
                 $query = $this->query($p);
                 $preview = $this->preview($query);
                 $card = app(Ed25519SnapshotVerifier::class)->verify($p['rate_card_snapshot_signed'], $preview['allowed_models']);
-                if ($card['slug'] !== $preview['rate_card_slug'] || $p['credit_policy_digest'] !== CanonicalJson::sha256($card['credit_policy'])
+                if ($card['slug'] !== $preview['rate_card_slug'] || $p['credit_policy_digest'] !== CanonicalJson::hash($card['credit_policy'])
                     || bccomp($p['amount']['minor_units'], $preview['max_allowed_credits_minor'], 0) > 0) {
                     throw new WireException(ErrorCode::Conflict);
                 }
@@ -243,7 +243,7 @@ final readonly class ReservationHandlers
         }
         $p = $r->payload;
         $amount = $p['amount']['minor_units'];
-        $hash = CanonicalJson::sha256($p);
+        $hash = hash('sha256', CanonicalJson::encode($p));
         $table = DB::table('bil_reservation_routing');
         $existing = (clone $table)->where(['caller_service' => 'ai', 'external_reserve_key' => $key])->lockForUpdate()->first();
         if ($existing !== null && $existing->canonical_request_hash !== $hash) {
@@ -405,8 +405,8 @@ final readonly class ReservationHandlers
             foreach ($p['confirmed_breakdown'] as $name => $count) {
                 $usage[Str::camel($name)] = $count;
             }
-            $actual = (new DualValuationCalculator)->evaluate($snapshot, $policy,
-                new NormalizedUsage(...$usage))->billableCreditsMinor;
+            $actual = (new DualValuationCalculator)->evaluate($snapshot,
+                new NormalizedUsage(...$usage), $policy)->billableCreditsMinor;
             $expected = $kind === 'overdraft' ? $p['actual_total_credits_minor'] : $amount;
             if ($actual === null || (($p['overdraft_follows'] ?? false) ? bccomp($actual, $reserve, 0) <= 0 : $actual !== $expected)) {
                 throw new WireException(ErrorCode::Invalid);
@@ -497,7 +497,7 @@ final readonly class ReservationHandlers
                 $join->on('w.space_id', 's.space_id')->on('w.stream_window_id', 's.window_id');
             })->where(['w.space_id' => $space, 'w.reservation_id' => $reservation, 's.source_ref' => $source->key()])
             ->get(['s.window_id', 's.input_partition']);
-        $digest = CanonicalJson::sha256($payload);
+        $digest = CanonicalJson::hash($payload);
         $positions = [];
         foreach ($partitions as $partition) {
             $last = DB::table('trf_source_inputs')

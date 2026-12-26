@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use TypeError;
 
-/** The isolated AI test harness does not install ContentStudio or the optional KnowKit packages. */
+/** The isolated AI test harness does not install ContentStudio. */
 trait LoadsKnowKit
 {
     private static ClassLoader $packages;
@@ -24,11 +24,8 @@ trait LoadsKnowKit
     public static function setUpBeforeClass(): void
     {
         $root = dirname(__DIR__, 5);
-        $knowkit = getenv('KNOWKIT_ROOT') ?: $root.'/.private/knowkit';
         self::$packages = new ClassLoader;
         self::$packages->addPsr4('ContentStudio\\', $root.'/modules/content/ContentStudio/src');
-        self::$packages->addPsr4('KnowKit\\', $knowkit.'/packages/core/src');
-        self::$packages->addPsr4('KnowKit\\ContextCompilers\\', $knowkit.'/packages/context-compilers/src');
         self::$packages->register();
     }
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Ports\ControLLM;
 
-use ControLLM\Contracts\Data\RateCardSnapshot;
-use ControLLM\Contracts\Data\SignedRateCardSnapshot;
+use ControLlm\Domain\Dto\Metering\RateCardSnapshot;
+use ControLlm\Domain\Dto\Metering\SignedRateCardSnapshot;
 
-/** Application port for decoding and signing ControLLM rate card snapshots. */
+/** Application port for decoding and signing ControLlm rate card snapshots. */
 interface RateCardSnapshotPort
 {
     public static function decodeSnapshot(array $signed): RateCardSnapshot;

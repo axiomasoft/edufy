@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Voice\Drivers;
 
 use AgenTools\Ports\VoicePluginPort;
+use AiCore\Application\Ports\ControLLM\ReceiptStorePort;
+use AiCore\Application\Ports\ControLLM\ReservationCoordinatorPort;
+use AiCore\Application\Ports\ControLLM\SettleCallCommand;
 use AiCore\Application\Ports\Voice\VoiceSessionReconciler;
 use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
@@ -12,13 +15,10 @@ use AiCore\Contracts\VoiceSessionRequest;
 use AiCore\Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter;
 use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
 use AiCore\Infrastructure\Voice\EdufyLoqumVoicePluginAdapter;
-use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
-use ControLLM\Contracts\Data\AttemptBinding;
-use ControLLM\Contracts\Data\BillingMode;
-use ControLLM\Contracts\Data\ModelSpec;
-use ControLLM\Ledger\ReservationCoordinator;
-use ControLLM\Ledger\SettleCallCommand;
-use ControLLM\Receipts\ReceiptStore;
+use ControLlm\Domain\Dto\Metering\AttemptBinding;
+use ControLlm\Domain\Dto\Metering\ModelSpec;
+use ControLlm\Domain\Enums\BillingMode;
+use ControLlm\Domain\Enums\OperationPurpose;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use RuntimeException;
@@ -189,7 +189,7 @@ final class LoqumVoiceSessionDriver implements VoiceSessionPort, VoiceSessionRec
         $rows = DB::table('cllm_metering_records')->where(['tenant_ref' => $school, 'provider' => 'loqum'])
             ->whereNotNull('voice_dispatch_request')->whereIn('state', ['reserved', 'dispatching', 'unknown', 'settle_pending'])
             ->where('updated_at', '<', now()->subSeconds(900))->orderBy('updated_at')->limit(100)->get();
-        $coordinator = app(ReservationCoordinator::class);
+        $coordinator = app(ReservationCoordinatorPort::class);
         foreach ($rows as $call) {
             $reservation = $call->external_reservation_ref;
             $status = CommerceWireQuotaDebitAdapter::body(app(EdufyTarifflerQuotaDebitAdapter::class)->statusV2($reservation, ['reservation_id' => $reservation]));
@@ -205,7 +205,7 @@ final class LoqumVoiceSessionDriver implements VoiceSessionPort, VoiceSessionRec
             $binding = new AttemptBinding(physicalCallId: $call->physical_call_id, logicalRequestId: $call->logical_request_id,
                 reservationId: $reservation, dispatchFence: $status['fence']);
             $spec = new ModelSpec('loqum', $call->model, billingMode: BillingMode::from($call->billing_mode));
-            $proof = app(ReceiptStore::class)->inspect($binding, null, 'dispatch:'.$call->physical_call_id, AgeltoOperationPurpose::Generate, $spec);
+            $proof = app(ReceiptStorePort::class)->inspect($binding, null, 'dispatch:'.$call->physical_call_id, OperationPurpose::Generate, $spec);
             if ($proof === null) {
                 $coordinator->settleConservatively($call->call_id, 'timeout_conservative_capture');
             } elseif ($proof->receipt->usage === null || ! $proof->receipt->usageVerified || $proof->receipt->usage->hasUnknownCounters()) {

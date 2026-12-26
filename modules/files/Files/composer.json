@@ -5,7 +5,7 @@
     "license": "proprietary",
     "require": {
         "aws/aws-sdk-php": "^3.371.5",
-        "axiomasoft/controllm-contracts": "0.1.0",
+        "axiomasoft/controllm-core": "1.1.0",
         "axiomasoft/packman-plugins": "0.1.2",
         "axiomasoft/tenant": "^1.0",
         "axiomasoft/vaulter-ai-core": "dev-main",

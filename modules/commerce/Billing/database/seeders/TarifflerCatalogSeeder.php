@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Billing\Database\Seeders;
 
 use Billing\Infrastructure\Tariffler\TutorSecondsMeterDefinition;
-use ControLLM\Tariffler\AiCreditsMeterDefinition;
+use ControLlm\TarifflerBridge\Meters\AiCreditsMeterDefinition;
 use DateTimeImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;

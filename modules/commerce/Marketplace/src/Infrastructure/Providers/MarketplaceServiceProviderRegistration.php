@@ -27,12 +27,9 @@ use Commerz\Links\Enums\CascadeUnlinkPolicy;
 use Commerz\Links\Enums\LinkCardinality;
 use Commerz\Operations\Contracts\OperationReceipts;
 use Commerz\Operations\Fingerprint;
-use Commerz\Outbox\Contracts\OutboxConsumer;
 use Commerz\Panels\Contracts\PanelPermissions;
-use Commerz\Plugins\CorePlugin;
 use Commerz\Ports\Assets\Contracts\AssetResolverPort;
 use Commerz\Ports\Privacy\Contracts\PiiCipherPort;
-use Commerz\Ports\Sellables\Contracts\SellableProvider;
 use Commerz\Ports\Sellables\Contracts\Sellables;
 use Commerz\Quotes\Data\QuotedLine;
 use Commerz\Quotes\Data\TaxLine;
@@ -43,7 +40,6 @@ use Commerz\Sales\Checkout\Contracts\OrderSplitterPort;
 use Commerz\Sales\Common\Data\LineQuantity;
 use Commerz\Sales\Fulfillments\Contracts\FulfillmentOrders;
 use Commerz\Sales\Fulfillments\Data\CreateFulfillmentOrder;
-use Commerz\Sales\Gateways\Contracts\PaymentGateway;
 use Commerz\Sales\Orders\Contracts\Orders;
 use Commerz\Sales\Orders\Data\DraftLine;
 use Commerz\Sales\Orders\Data\DraftOrder;
@@ -150,9 +146,7 @@ use Marketplace\Infrastructure\Commerz\SchoolChannelIsolationGuard;
 use Marketplace\Infrastructure\Commerz\SchoolPortalChannelOwner;
 use Marketplace\Infrastructure\Commerz\SchoolPortalProvisioner;
 use Marketplace\Infrastructure\Commerz\Sellables\AiCreditPackSellableProvider;
-use Marketplace\Infrastructure\Commerz\Sellables\EdufyMarketplaceSellableProvider;
 use Marketplace\Infrastructure\Commerz\Sellables\TariffPlanSellableProvider;
-use Marketplace\Infrastructure\Commerz\Sellables\TutorPackageSellableProvider;
 use Marketplace\Infrastructure\Commerz\Subscriptions\EdufyRenewalOrderCreator;
 use Marketplace\Infrastructure\Commerz\Subscriptions\RenewalConsent;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
@@ -169,10 +163,7 @@ use Marketplace\Infrastructure\Unavailable\IdentityErasureTombstones;
 use Marketplace\Infrastructure\Unavailable\LearningCourseReader;
 use Marketplace\Presentation\Internal\B2bQuotesHandlers;
 use Marketplace\Presentation\Internal\StorefrontHandlers;
-use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
-use Packman\Plugins\Data\Plugin\PluginManifest;
 use Packman\Plugins\Laravel\ExtensionRegistrar;
-use Packman\Plugins\Laravel\PluginRegistrar;
 
 // Contracts is the only public module surface. Neighbor modules depend on Contracts,
 // not this module's Application. Operations are verb+object without an Action suffix; Services stay internal.
@@ -370,7 +361,9 @@ abstract class MarketplaceServiceProviderRegistration extends ServiceProvider
                     return new PhysicalShipmentDispatchReceipt($dispatch->id->value);
                 }
             });
-        ExtensionRegistrar::builtInFor($this->app, EdufySellablesPlugin::class);
+        if (class_exists(ExtensionRegistrar::class)) {
+            ExtensionRegistrar::builtInFor($this->app, EdufySellablesPlugin::class);
+        }
         $this->app->bind(AiCreditPackSellableProvider::class, static fn ($app): AiCreditPackSellableProvider => new AiCreditPackSellableProvider(
             $app->make(PurchaseAdmissionPort::class),
             static function (CommerceContext $context) use ($app): ?string {
@@ -620,29 +613,5 @@ abstract class MarketplaceServiceProviderRegistration extends ServiceProvider
         }
 
         return dirname(__DIR__, 6).'/contracts';
-    }
-}
-
-// Packman discovers this host contribution through the Marketplace service provider.
-final class EdufySellablesPlugin implements ExtensionPlugin
-{
-    public function manifest(): PluginManifest
-    {
-        return new PluginManifest(id: 'edufy.marketplace', version: '0.1.0', requires: [CorePlugin::ID, 'commerz.sales']);
-    }
-
-    public function register(PluginRegistrar $registrar): void
-    {
-        $registrar->contribute(PaymentGateway::KIND, BilliumPaymentGateway::class);
-        $registrar->contribute(PaymentGateway::KIND, BilliumB2bInvoiceGateway::class);
-        $registrar->contribute(OutboxConsumer::KIND, EdufyCommerceOutboxConsumer::class);
-        foreach ([
-            AiCreditPackSellableProvider::class,
-            EdufyMarketplaceSellableProvider::class,
-            TariffPlanSellableProvider::class,
-            TutorPackageSellableProvider::class,
-        ] as $provider) {
-            $registrar->contribute(SellableProvider::KIND, $provider);
-        }
     }
 }

@@ -7,15 +7,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.7",
-        "larastan_version": "3.15.0",
+        "phpstan_version": "2.4.1",
+        "larastan_version": "3.16.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "65735b7d8dc60def5e57dafdac9c87c6adaf5583ca339744f282dd1dbaf0a29d",
+        "sources_sha256": "e6e0bc66bda206d9df82dcb0398430c6fae9f59f35b94cd93eeaab5e2eb73f17",
         "config_sha256": "9e5c8f207bad42001b5e592eb63532cf3dfcc1fa6c81bac533d7c1fbdbe7cc7d",
-        "vendor_sha256": "874868726a75e9f06a5b18f1e312b94a052ef75cd091e68d933f922e3b45ada9"
+        "vendor_sha256": "8ee48277fdb26b0c7bc9e39af976d5446b5262b4368fdf29a5fc4da3f045c5e7"
     },
     "coverage": {
         "status": "complete",
@@ -5880,7 +5880,15 @@
             "file": "modules/moderation/Moderation/src/Application/Prescreen/PrescreenVerdictExtractor.php",
             "line": 20,
             "from": "Moderation\\Application\\Prescreen\\PrescreenVerdictExtractor::extract",
-            "to": "Illuminate\\Support\\Facades\\Cache::get",
+            "to": "Illuminate\\Contracts\\Cache\\Repository::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/moderation/Moderation/src/Application/Prescreen/PrescreenVerdictExtractor.php",
+            "line": 20,
+            "from": "Moderation\\Application\\Prescreen\\PrescreenVerdictExtractor::extract",
+            "to": "Illuminate\\Support\\Facades\\Cache::store",
             "kind": "static",
             "commit_boundary": false
         },
@@ -5904,6 +5912,14 @@
             "file": "modules/moderation/Moderation/src/Application/Prescreen/PrescreenVerdictExtractor.php",
             "line": 44,
             "from": "Moderation\\Application\\Prescreen\\PrescreenVerdictExtractor::remember",
+            "to": "Illuminate\\Contracts\\Cache\\Repository::put",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/moderation/Moderation/src/Application/Prescreen/PrescreenVerdictExtractor.php",
+            "line": 44,
+            "from": "Moderation\\Application\\Prescreen\\PrescreenVerdictExtractor::remember",
             "to": "Illuminate\\Support\\Carbon::addHour",
             "kind": "method",
             "commit_boundary": false
@@ -5912,7 +5928,7 @@
             "file": "modules/moderation/Moderation/src/Application/Prescreen/PrescreenVerdictExtractor.php",
             "line": 44,
             "from": "Moderation\\Application\\Prescreen\\PrescreenVerdictExtractor::remember",
-            "to": "Illuminate\\Support\\Facades\\Cache::put",
+            "to": "Illuminate\\Support\\Facades\\Cache::store",
             "kind": "static",
             "commit_boundary": false
         },

@@ -10,21 +10,21 @@ use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
 use AiCore\Application\Ports\ControLLM\QuotaDebitWireBody;
 use AiCore\Application\Ports\ControLLM\RateCardSnapshotDecoder;
 use AiCore\Application\Ports\ControLLM\RateCardSnapshotPort;
+use AiCore\Application\Ports\ControLLM\ReservationCoordinatorPort;
+use AiCore\Application\Ports\ControLLM\ReserveCallCommand;
+use AiCore\Application\Ports\ControLLM\ReserveDeniedException;
 use AiCore\Contracts\AgentRunRequest;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use ControLLM\Contracts\Data\AttributionContext;
-use ControLLM\Contracts\Data\Modality;
-use ControLLM\Contracts\Data\ModelCapabilities;
-use ControLLM\Contracts\Data\ModelSpec;
-use ControLLM\Contracts\Data\UpperBoundRequest;
-use ControLLM\Contracts\Data\UsageUpperBounds;
-use ControLLM\Contracts\Math\OutputClampingCalculator;
-use ControLLM\Ledger\ReservationCoordinator;
-use ControLLM\Ledger\ReserveCallCommand;
-use ControLLM\Ledger\ReserveDeniedException;
+use ControLlm\Application\Metering\OutputClampingCalculator;
+use ControLlm\Domain\Dto\Metering\AttributionContext;
+use ControLlm\Domain\Dto\Metering\ModelCapabilities;
+use ControLlm\Domain\Dto\Metering\ModelSpec;
+use ControLlm\Domain\Dto\Metering\UpperBoundRequest;
+use ControLlm\Domain\Dto\Metering\UsageUpperBounds;
+use ControLlm\Domain\Enums\Modality;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
@@ -183,7 +183,7 @@ final readonly class ReserveRunIntent
         }
         $native = app(RateCardSnapshotPort::class)->nativeSignature($card, $plan['signed']['issued_at']);
         try {
-            $record = app(ReservationCoordinator::class)->reserve(new ReserveCallCommand(
+            $record = app(ReservationCoordinatorPort::class)->reserve(new ReserveCallCommand(
                 $intent->id, $plan['physical_call_id'], $intent->operation_id, 1, $intent->operation_id, $intent->school_id, $native,
                 new ModelSpec($card->entry->provider, $card->entry->model, billingMode: $card->entry->billingMode), $card->entry->providerCurrency,
                 $card->creditPolicy->creditScale, new UsageUpperBounds(...$bounds, provenModalities: array_map(Modality::from(...), $plan['modalities'])),

@@ -7,19 +7,19 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.7",
-        "larastan_version": "3.15.0",
+        "phpstan_version": "2.4.1",
+        "larastan_version": "3.16.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "ce5364dff9d4adb789c8b38fb8485ac6777fe5a1309037a2c2e229722f0e7996",
+        "sources_sha256": "2cafd9632fa97a695619fd172d687117262185080738e875395ea795302307ad",
         "config_sha256": "e11c02faabae0327ce333102383b0bd9b17cdabccd3d75f28c679767c95e6b5a",
-        "vendor_sha256": "98a84b520ef3d8ccb811f115f4fe7de13df2742e66e35f0888f19c34258c3cba"
+        "vendor_sha256": "ab5d0643d3f01b0d380e96a227b02d7ca45ee42a6fb390c14434cd618b998ae2"
     },
     "coverage": {
         "status": "complete",
-        "scanned_php_files": 170,
+        "scanned_php_files": 171,
         "phpstan_exit": 0,
         "general_errors": [],
         "gaps": [
@@ -17527,7 +17527,7 @@
             "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
             "line": 31,
             "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::grants",
-            "to": "AzGuard\\AzGuardManager::check",
+            "to": "AzGuard\\AzGuard::check",
             "kind": "method",
             "commit_boundary": false
         },
@@ -17551,37 +17551,13 @@
             "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
             "line": 46,
             "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
-            "to": "AzGuard\\AzGuardManager::panels",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
-            "line": 47,
-            "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
-            "to": "AzGuard\\Panels\\CurrentPanel::get",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
-            "line": 49,
-            "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
-            "to": "AzGuard\\Panels\\CurrentPanel::set",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
-            "line": 51,
-            "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
             "to": "Government\\Domain\\Models\\Ministry::query",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
-            "line": 51,
+            "line": 46,
             "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
             "to": "Illuminate\\Database\\Eloquent\\Builder::find",
             "kind": "method",
@@ -17589,7 +17565,7 @@
         },
         {
             "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
-            "line": 55,
+            "line": 50,
             "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
             "to": "InvalidArgumentException::__construct",
             "kind": "new",
@@ -17597,25 +17573,25 @@
         },
         {
             "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
-            "line": 58,
+            "line": 53,
             "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
-            "to": "AzGuard\\AzGuardManager::withinScope",
+            "to": "AzGuard\\AzGuard::withinScope",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
-            "line": 60,
+            "line": 53,
+            "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
+            "to": "Closure::fromCallable",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
+            "line": 55,
             "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
             "to": "Throwable::getMessage",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/government/Government/src/Infrastructure/Authorization/LocalMinistryAuthorization.php",
-            "line": 64,
-            "from": "Government\\Infrastructure\\Authorization\\LocalMinistryAuthorization::withinContext",
-            "to": "AzGuard\\Panels\\CurrentPanel::set",
             "kind": "method",
             "commit_boundary": false
         },
@@ -17775,6 +17751,14 @@
             "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryPanelProvider.php",
             "line": 24,
             "from": "Government\\Infrastructure\\Authorization\\MinistryPanelProvider::panel",
+            "to": "AzGuard\\Panels\\PanelBuilder::assignmentScopes",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryPanelProvider.php",
+            "line": 24,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryPanelProvider::panel",
             "to": "AzGuard\\Panels\\PanelBuilder::default",
             "kind": "method",
             "commit_boundary": false
@@ -17805,17 +17789,89 @@
         },
         {
             "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryPanelProvider.php",
-            "line": 24,
+            "line": 29,
             "from": "Government\\Infrastructure\\Authorization\\MinistryPanelProvider::panel",
-            "to": "AzGuard\\Panels\\PanelBuilder::scopes",
-            "kind": "method",
+            "to": "AzGuard\\Context\\AssignmentScopeDeclaration::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryPanelProvider.php",
             "line": 29,
             "from": "Government\\Infrastructure\\Authorization\\MinistryPanelProvider::panel",
-            "to": "AzGuard\\Scopes\\AssignmentScopePolicy::inherit",
+            "to": "Government\\Infrastructure\\Authorization\\MinistryScope::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryScope.php",
+            "line": 29,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryScope::resolve",
+            "to": "AzGuard\\Kernel\\Identity\\AssignmentScopeRef::id",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryScope.php",
+            "line": 29,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryScope::resolve",
+            "to": "AzGuard\\Kernel\\Identity\\AssignmentScopeRef::type",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryScope.php",
+            "line": 29,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryScope::resolve",
+            "to": "Government\\Infrastructure\\Authorization\\MinistryScope::type",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryScope.php",
+            "line": 29,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryScope::resolve",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryScope.php",
+            "line": 32,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryScope::resolve",
+            "to": "AzGuard\\Kernel\\Identity\\AssignmentScopeRef::id",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryScope.php",
+            "line": 32,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryScope::resolve",
+            "to": "Government\\Domain\\Models\\Ministry::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryScope.php",
+            "line": 32,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryScope::resolve",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::find",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryScope.php",
+            "line": 35,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryScope::resolve",
+            "to": "AzGuard\\Contracts\\Scopes\\ResolvedAssignmentScope::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Infrastructure/Authorization/MinistryScope.php",
+            "line": 35,
+            "from": "Government\\Infrastructure\\Authorization\\MinistryScope::resolve",
+            "to": "AzGuard\\Kernel\\Identity\\TenantRef::global",
             "kind": "static",
             "commit_boundary": false
         },
@@ -21575,6 +21631,14 @@
             "file": "modules/government/Government/src/Presentation/Console/BackfillSchoolFactsCommand.php",
             "line": 87,
             "from": "Government\\Presentation\\Console\\BackfillSchoolFactsCommand::handle",
+            "to": "Edufy\\Wire\\Contracts\\ContractCatalog::validator",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Presentation/Console/BackfillSchoolFactsCommand.php",
+            "line": 87,
+            "from": "Government\\Presentation\\Console\\BackfillSchoolFactsCommand::handle",
             "to": "Edufy\\Wire\\Contracts\\SchemaValidator::validate",
             "kind": "method",
             "commit_boundary": false
@@ -21592,6 +21656,14 @@
             "line": 90,
             "from": "Government\\Presentation\\Console\\BackfillSchoolFactsCommand::handle",
             "to": "Government\\Presentation\\Console\\BackfillSchoolFactsCommand::line",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/government/Government/src/Presentation/Console/BackfillSchoolFactsCommand.php",
+            "line": 94,
+            "from": "Government\\Presentation\\Console\\BackfillSchoolFactsCommand::handle",
+            "to": "Government\\Application\\Reporting\\SchoolFactsBackfill::run",
             "kind": "method",
             "commit_boundary": false
         },

@@ -1,713 +1,731 @@
 {
-  "schema_version": 1,
-  "verified_at": "2026-10-09",
-  "checkout_root": ".private",
-  "policy": "Exact commit per repository, tracking the default-branch HEAD (AzGuard and Chatom are under active development): re-pin with php tools/bin/fetch-private --bump, which fetches and verifies before rewriting the pin. Floating branches are never an input. Tokens only from env; public repositories are fetched anonymously when the token is unset.",
-  "lock_references": {
-    "kind": "composer_path_dist_reference_not_a_commit",
-    "evidence": "Full fetch of all refs of axiomasoft/azguard-private (762 commits, 11 branches) and axiomasoft/chatom (533 commits, 11 branches): git cat-file -t on bc51b4dd…, 541444cc…, 73fac310… -> 'could not get object info' in both repositories; sha1(composer.json . serialize(options)) of every revision of each package composer.json does not match either.",
-    "selection_rule": "Newest commit on the default branch whose package composer.json (name, require, autoload, extra) is identical to the entry in the root composer.lock; compatibility confirmed by the P0 legacy baseline.",
-    "regenerate_in": "A2.3",
-    "note": "Historical (P0): the root composer.lock still records axioma-studio/azguard-core|-context and axioma-studio/chatom path-dists at /opt/<repo>; the A2.1 pins below renamed these packages (axiomasoft/azguard without -context, axiomasoft/chatom), so the legacy root lock no longer matches the checkouts. Per-app locks are generated against the new pins in A2.3; the legacy root is removed in A2.5.",
-    "status": "superseded_A2.1"
-  },
-  "repositories": [
-    {
-      "id": "azguard-private",
-      "local_dir": "azguard",
-      "url": "https://github.com/axiomasoft/azguard.git",
-      "aliases": [
-        "https://github.com/axioma-studio/azguard-private.git"
-      ],
-      "commit": "fb89b1b3b7c778f9156ceccb877b4896fff3d1e8",
-      "commit_date": "2026-10-09T10:43:21+04:00",
-      "commit_note": "default-branch HEAD (main) on 2026-10-09; public repository, AZGUARD_TOKEN optional",
-      "token_env": "AZGUARD_TOKEN",
-      "consumers": [
-        "identity",
-        "school",
-        "government"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/azguard",
-          "subdir": "packages/core",
-          "branch_alias": "1.0.x-dev"
-        }
-      ],
-      "public": true,
-      "track": "default_branch",
-      "api_changes": "Package renamed axioma-studio/azguard-core -> axiomasoft/azguard; azguard-context removed (AzGuard\\Context\\* no longer exists, used by 8 edufy files). The identity-owning service adapts when its app lock is generated."
+    "schema_version": 1,
+    "verified_at": "2026-12-26",
+    "checkout_root": ".private",
+    "policy": "Exact commit per repository, tracking the default-branch HEAD (AzGuard and Chatom are under active development): re-pin with php tools/bin/fetch-private --bump, which fetches and verifies before rewriting the pin. Floating branches are never an input. Tokens only from env; public repositories are fetched anonymously when the token is unset.",
+    "lock_references": {
+        "kind": "composer_path_dist_reference_not_a_commit",
+        "evidence": "Full fetch of all refs of axiomasoft/azguard-private (762 commits, 11 branches) and axiomasoft/chatom (533 commits, 11 branches): git cat-file -t on bc51b4dd…, 541444cc…, 73fac310… -> 'could not get object info' in both repositories; sha1(composer.json . serialize(options)) of every revision of each package composer.json does not match either.",
+        "selection_rule": "Newest commit on the default branch whose package composer.json (name, require, autoload, extra) is identical to the entry in the root composer.lock; compatibility confirmed by the P0 legacy baseline.",
+        "regenerate_in": "A2.3",
+        "note": "Historical (P0): the root composer.lock still records axioma-studio/azguard-core|-context and axioma-studio/chatom path-dists at /opt/<repo>; the A2.1 pins below renamed these packages (axiomasoft/azguard without -context, axiomasoft/chatom), so the legacy root lock no longer matches the checkouts. Per-app locks are generated against the new pins in A2.3; the legacy root is removed in A2.5.",
+        "status": "superseded_A2.1"
     },
-    {
-      "id": "chatom",
-      "url": "https://github.com/axiomasoft/chatom.git",
-      "aliases": [
-        "https://github.com/axioma-studio/chatom.git"
-      ],
-      "commit": "4476b83760c5c369526d53b1c00c429675eee550",
-      "commit_date": "2026-12-14T19:38:14+04:00",
-      "commit_note": "P2.1 direct Chatom history, routing and response adapters.",
-      "token_env": "CHATOM_TOKEN",
-      "consumers": [
-        "community"
-      ],
-      "packages": [
+    "repositories": [
         {
-          "name": "agentools/chatom",
-          "subdir": "integrations/agentools-chatom",
-          "branch_alias": null,
-          "providers_deferred": {
-            "community": "Messenger registers TranscriptServiceProvider only when the Chatom bridge is enabled."
-          }
+            "id": "azguard-private",
+            "local_dir": "azguard",
+            "url": "https://github.com/axiomasoft/azguard.git",
+            "aliases": [
+                "https://github.com/axioma-studio/azguard-private.git"
+            ],
+            "commit": "098d2fc66831b326a1dc481503beb439d559a060",
+            "commit_date": "2026-12-16T07:26:40+04:00",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin fb89b1b3b7c778f9156ceccb877b4896fff3d1e8",
+            "token_env": "AZGUARD_TOKEN",
+            "consumers": [
+                "identity",
+                "school",
+                "government"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/azguard",
+                    "subdir": "packages/core",
+                    "branch_alias": "2.0.x-dev"
+                }
+            ],
+            "public": true,
+            "track": "default_branch",
+            "api_changes": "Package renamed axioma-studio/azguard-core -> axiomasoft/azguard; azguard-context removed (AzGuard\\Context\\* no longer exists, used by 8 edufy files). The identity-owning service adapts when its app lock is generated."
         },
         {
-          "name": "axiomasoft/chatom",
-          "subdir": "packages/core",
-          "version": "1.0.0",
-          "branch_alias": null
+            "id": "chatom",
+            "url": "https://github.com/axiomasoft/chatom.git",
+            "aliases": [
+                "https://github.com/axioma-studio/chatom.git"
+            ],
+            "commit": "569323ba78e75b9a2b89dfab624d830659fa6c5b",
+            "commit_date": "2026-12-16T07:27:24+04:00",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 4476b83760c5c369526d53b1c00c429675eee550",
+            "token_env": "CHATOM_TOKEN",
+            "consumers": [
+                "community"
+            ],
+            "packages": [
+                {
+                    "name": "agentools/chatom",
+                    "subdir": "integrations/agentools-chatom",
+                    "branch_alias": null,
+                    "providers_deferred": {
+                        "community": "Messenger registers TranscriptServiceProvider only when the Chatom bridge is enabled."
+                    }
+                },
+                {
+                    "name": "axiomasoft/chatom",
+                    "subdir": "packages/core",
+                    "version": "1.0.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "axiomasoft/chatom-forum",
+                    "subdir": "packages/forum",
+                    "version": "1.0.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "axiomasoft/chatom-poll",
+                    "subdir": "packages/poll",
+                    "version": "1.0.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "axiomasoft/chatom-voice-message",
+                    "subdir": "packages/voice-message",
+                    "version": "1.0.0",
+                    "branch_alias": null
+                }
+            ],
+            "public": false,
+            "track": "default_branch",
+            "api_changes": "Packman 0.1.2 extensions, configured forum space, private message hides and managed core and companion schema."
         },
         {
-          "name": "axiomasoft/chatom-forum",
-          "subdir": "packages/forum",
-          "version": "1.0.0",
-          "branch_alias": null
+            "id": "agentools-platform",
+            "url": "https://github.com/axiomasoft/agentools.git",
+            "local_dir": "agentools",
+            "commit": "7e919e20fe8bffd8051500b1f10eb0fd3df5f86d",
+            "commit_date": "2026-12-15T09:02:09+04:00",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin d970b02c5703fe42def12a4610d2937e38ad96bc",
+            "token_env": "AGENTOOLS_TOKEN",
+            "consumers": [
+                "ai",
+                "community"
+            ],
+            "packages": [
+                {
+                    "name": "agentools/platform-core",
+                    "subdir": "packages/agentools-core",
+                    "branch_alias": null
+                },
+                {
+                    "name": "agentools/sdk",
+                    "subdir": "php",
+                    "branch_alias": null
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision"
         },
         {
-          "name": "axiomasoft/chatom-poll",
-          "subdir": "packages/poll",
-          "version": "1.0.0",
-          "branch_alias": null
+            "id": "vaulter",
+            "url": "https://github.com/axiomasoft/vaulter.git",
+            "commit": "ea998de6fdc3702ca3bfe3358866e33068857843",
+            "commit_date": "2026-12-23T19:13:01+04:00",
+            "token_env": "VAULTER_TOKEN",
+            "consumers": [
+                "files"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/vaulter-core",
+                    "subdir": "packages/core",
+                    "branch_alias": "2.0.x-dev"
+                },
+                {
+                    "name": "axiomasoft/vaulter-media",
+                    "subdir": "packages/media",
+                    "branch_alias": "2.0.x-dev"
+                },
+                {
+                    "name": "axiomasoft/vaulter-drive",
+                    "subdir": "packages/drive",
+                    "branch_alias": "2.0.x-dev"
+                },
+                {
+                    "name": "axiomasoft/vaulter-documents",
+                    "subdir": "packages/documents",
+                    "branch_alias": "2.0.x-dev"
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 0b065ea0981b5e3812f0b7894b443702ad816ecb"
         },
         {
-          "name": "axiomasoft/chatom-voice-message",
-          "subdir": "packages/voice-message",
-          "version": "1.0.0",
-          "branch_alias": null
+            "id": "vaulter-ai",
+            "url": "https://github.com/axiomasoft/vaulter-ai.git",
+            "commit": "3e0290a7c99e87f08f0224f4fc01fbeb6f83c15b",
+            "commit_date": "2026-12-23T20:54:29+03:00",
+            "token_env": "VAULTER_TOKEN",
+            "consumers": [
+                "files"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/vaulter-ai-core",
+                    "subdir": "packages/core",
+                    "branch_alias": "2.0.x-dev"
+                },
+                {
+                    "name": "axiomasoft/vaulter-ai-documents",
+                    "subdir": "packages/documents",
+                    "branch_alias": "2.0.x-dev"
+                },
+                {
+                    "name": "axiomasoft/vaulter-ai-sheets",
+                    "subdir": "packages/sheets",
+                    "branch_alias": "2.0.x-dev"
+                },
+                {
+                    "name": "axiomasoft/vaulter-ai-collaboration",
+                    "subdir": "packages/collaboration",
+                    "branch_alias": "2.0.x-dev"
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin ca5e41a467ab1820c532ecf8d54544ab37110ad1"
+        },
+        {
+            "id": "vaulter-collaboration",
+            "url": "https://github.com/axiomasoft/vaulter-collaboration.git",
+            "commit": "0e27a9842ed606bc765a06051f72e172b6a6cf41",
+            "commit_date": "2026-12-23T19:25:04+03:00",
+            "token_env": "VAULTER_TOKEN",
+            "consumers": [
+                "files"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/vaulter-collaboration",
+                    "subdir": "packages/collaboration",
+                    "branch_alias": "2.0.x-dev"
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin c84f8289033532b18d6d1d4146744971db5a702c"
+        },
+        {
+            "id": "vaulter-editor-pro",
+            "url": "https://github.com/axiomasoft/vaulter-editor-pro.git",
+            "commit": "f21b7fc6132bb995a8b7a40b4ae961d994e1aee4",
+            "commit_date": "2026-12-23T19:34:20+04:00",
+            "token_env": "VAULTER_TOKEN",
+            "consumers": [
+                "files"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/vaulter-editor-pro-exchange",
+                    "subdir": "packages/exchange",
+                    "branch_alias": "2.0.x-dev"
+                },
+                {
+                    "name": "axiomasoft/vaulter-editor-pro-review",
+                    "subdir": "packages/review",
+                    "branch_alias": "2.0.x-dev"
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin dc273c0b23ede736409737c3ba6f5a32d3daa0b4"
+        },
+        {
+            "id": "vaulter-sheets",
+            "url": "https://github.com/axiomasoft/vaulter-sheets.git",
+            "commit": "6968418b918b2f3b7eb42dca26571ba8e8b3b364",
+            "commit_date": "2026-12-23T14:49:16+04:00",
+            "token_env": "VAULTER_TOKEN",
+            "consumers": [
+                "files"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/vaulter-sheets",
+                    "subdir": "packages/sheets",
+                    "branch_alias": "2.0.x-dev"
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin c10adbd4898f211d2510da62d5d83deb4ac3e34a"
+        },
+        {
+            "id": "packman",
+            "url": "https://github.com/axiomasoft/packman.git",
+            "commit": "909b7472e57af20eb65e85bbc7434a2c912655bb",
+            "commit_date": "2026-12-15T22:50:55+04:00",
+            "token_env": "PACKMAN_TOKEN",
+            "consumers": [
+                "admin",
+                "ai",
+                "commerce",
+                "community",
+                "content",
+                "files",
+                "government",
+                "identity",
+                "moderation",
+                "notifications",
+                "platform",
+                "public",
+                "school",
+                "student"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/packman",
+                    "subdir": "packages/core",
+                    "version": "0.1.2",
+                    "branch_alias": "0.1.x-dev",
+                    "consumers": [
+                        "admin",
+                        "ai",
+                        "commerce",
+                        "community",
+                        "content",
+                        "files",
+                        "government",
+                        "identity",
+                        "moderation",
+                        "notifications",
+                        "platform",
+                        "public",
+                        "school",
+                        "student"
+                    ],
+                    "providers_deferred": {
+                        "admin": "Registered by the runtime chassis before tenant runtime validation.",
+                        "ai": "Registered by the runtime chassis before tenant runtime validation.",
+                        "commerce": "Registered by the runtime chassis before tenant runtime validation.",
+                        "community": "Registered by the runtime chassis before tenant runtime validation.",
+                        "content": "Registered by the runtime chassis before tenant runtime validation.",
+                        "files": "Registered by the runtime chassis before tenant runtime validation.",
+                        "government": "Registered by the runtime chassis before tenant runtime validation.",
+                        "identity": "Registered by the runtime chassis before tenant runtime validation.",
+                        "moderation": "Registered by the runtime chassis before tenant runtime validation.",
+                        "notifications": "Registered by the runtime chassis before tenant runtime validation.",
+                        "platform": "Registered by the runtime chassis before tenant runtime validation.",
+                        "public": "Registered by the runtime chassis before tenant runtime validation.",
+                        "school": "Registered by the runtime chassis before tenant runtime validation.",
+                        "student": "Registered by the runtime chassis before tenant runtime validation."
+                    }
+                },
+                {
+                    "name": "axiomasoft/packman-plugins",
+                    "subdir": "packages/plugins",
+                    "version": "0.1.2",
+                    "branch_alias": "0.1.x-dev",
+                    "consumers": [
+                        "admin",
+                        "ai",
+                        "commerce",
+                        "community",
+                        "files",
+                        "government",
+                        "identity",
+                        "platform",
+                        "school"
+                    ]
+                },
+                {
+                    "name": "axiomasoft/packman-schema",
+                    "subdir": "packages/schema",
+                    "version": "0.1.2",
+                    "branch_alias": "0.1.x-dev",
+                    "consumers": [
+                        "admin",
+                        "ai",
+                        "commerce",
+                        "community",
+                        "files",
+                        "government",
+                        "identity",
+                        "platform",
+                        "school"
+                    ]
+                },
+                {
+                    "name": "axiomasoft/packman-panels",
+                    "subdir": "packages/panels",
+                    "version": "0.1.2",
+                    "branch_alias": "0.1.x-dev",
+                    "consumers": [
+                        "admin",
+                        "ai",
+                        "commerce",
+                        "community",
+                        "files",
+                        "government",
+                        "identity",
+                        "school"
+                    ]
+                }
+            ],
+            "track": "qualified_revision",
+            "public": false
+        },
+        {
+            "id": "tenant",
+            "url": "https://github.com/axiomasoft/tenant.git",
+            "commit": "2c3948bb2a3ed3afc10148cbc2bbc8fa24250a45",
+            "token_env": "TENANT_TOKEN",
+            "consumers": [
+                "admin",
+                "ai",
+                "commerce",
+                "community",
+                "content",
+                "files",
+                "government",
+                "identity",
+                "moderation",
+                "notifications",
+                "platform",
+                "public",
+                "school",
+                "student"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/tenant",
+                    "subdir": "packages/core",
+                    "version": "1.0.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "axiomasoft/tenant-laravel",
+                    "subdir": "packages/laravel",
+                    "version": "1.0.0",
+                    "branch_alias": null,
+                    "providers_deferred": {
+                        "admin": "Registered by the runtime chassis before tenant runtime validation.",
+                        "ai": "Registered by the runtime chassis before tenant runtime validation.",
+                        "commerce": "Registered by the runtime chassis before tenant runtime validation.",
+                        "community": "Registered by the runtime chassis before tenant runtime validation.",
+                        "content": "Registered by the runtime chassis before tenant runtime validation.",
+                        "files": "Registered by the runtime chassis before tenant runtime validation.",
+                        "government": "Registered by the runtime chassis before tenant runtime validation.",
+                        "identity": "Registered by the runtime chassis before tenant runtime validation.",
+                        "moderation": "Registered by the runtime chassis before tenant runtime validation.",
+                        "notifications": "Registered by the runtime chassis before tenant runtime validation.",
+                        "platform": "Registered by the runtime chassis before tenant runtime validation.",
+                        "public": "Registered by the runtime chassis before tenant runtime validation.",
+                        "school": "Registered by the runtime chassis before tenant runtime validation.",
+                        "student": "Registered by the runtime chassis before tenant runtime validation."
+                    }
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_date": "2026-12-16T07:33:42+04:00",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 42e887e6226514e9867e9e9a7663f5bd3b8d8060"
+        },
+        {
+            "id": "billium",
+            "url": "https://github.com/axiomasoft/billium.git",
+            "aliases": [
+                "https://github.com/axiomasoft/billium-rust.git"
+            ],
+            "commit": "5b7b02c461099016814c4436a328242fd5d83e7f",
+            "commit_date": "2026-12-22T15:17:47+03:00",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 75d5c8a7ef3d736875b5da4fb81c5b9f0b7676f1",
+            "token_env": "BILLIUM_TOKEN",
+            "consumers": [
+                "commerce"
+            ],
+            "packages": [
+                {
+                    "name": "billium/laravel",
+                    "subdir": "bridges/billium-laravel",
+                    "version": "2.0.0",
+                    "branch_alias": null,
+                    "providers_deferred": {
+                        "commerce": "Wired by BillingServiceProvider under the dedicated billium_rust config key."
+                    }
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision"
+        },
+        {
+            "id": "controllm",
+            "url": "https://github.com/axiomasoft/controllm.git",
+            "commit": "bc11d7f70ad5650f34d039c1739ca816f6e3a28a",
+            "commit_date": "2026-12-16T14:24:21+04:00",
+            "token_env": "CONTROLLM_TOKEN",
+            "consumers": [
+                "ai",
+                "commerce",
+                "files"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/controllm-core",
+                    "subdir": "packages/core",
+                    "version": "1.1.0",
+                    "branch_alias": "1.1.x-dev",
+                    "consumers": [
+                        "ai",
+                        "commerce",
+                        "files"
+                    ],
+                    "providers_deferred": {
+                        "files": "ControLlm core supplies metering DTOs and Ed25519 rate-card verification for Files host policy. Its Laravel runtime is owned by the AI service."
+                    }
+                },
+                {
+                    "name": "axiomasoft/controllm-tariffler-bridge",
+                    "subdir": "packages/tariffler-bridge",
+                    "version": "1.1.0",
+                    "branch_alias": "1.1.x-dev",
+                    "consumers": [
+                        "commerce"
+                    ]
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 763765ce69d436b7316ad846bbf2dfef12ce0b04"
+        },
+        {
+            "id": "tariffler",
+            "url": "https://github.com/axiomasoft/tariffler.git",
+            "commit": "00b8dd755e019a83d67007c42a0f1bb8dcd507f3",
+            "commit_date": "2026-12-26T16:22:07+04:00",
+            "token_env": "TARIFFLER_TOKEN",
+            "consumers": [
+                "commerce"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/tariffler",
+                    "subdir": "packages/core",
+                    "version": "0.1.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "axiomasoft/tariffler-sponsorship",
+                    "subdir": "packages/sponsorship",
+                    "version": "0.1.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "axiomasoft/tariffler-quotas",
+                    "subdir": "packages/quotas",
+                    "version": "0.1.0",
+                    "branch_alias": null
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 6c8d421f37fd32128a657a9072f7691e84c278b5"
+        },
+        {
+            "id": "commerz",
+            "url": "https://github.com/axiomasoft/commerz.git",
+            "commit": "dea33caadd02f1324c700eda1299d8d0c80d99ee",
+            "token_env": "COMMERZ_TOKEN",
+            "consumers": [
+                "commerce"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/commerz",
+                    "subdir": "packages/core",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                },
+                {
+                    "name": "axiomasoft/commerz-b2b",
+                    "subdir": "packages/b2b",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                },
+                {
+                    "name": "axiomasoft/commerz-catalog",
+                    "subdir": "packages/catalog",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                },
+                {
+                    "name": "axiomasoft/commerz-inventory",
+                    "subdir": "packages/inventory",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                },
+                {
+                    "name": "axiomasoft/commerz-pricing",
+                    "subdir": "packages/pricing",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                },
+                {
+                    "name": "axiomasoft/commerz-promotions",
+                    "subdir": "packages/promotions",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                },
+                {
+                    "name": "axiomasoft/commerz-sales",
+                    "subdir": "packages/sales",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                },
+                {
+                    "name": "axiomasoft/commerz-shipping",
+                    "subdir": "packages/shipping",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                },
+                {
+                    "name": "axiomasoft/commerz-stored-value",
+                    "subdir": "packages/stored-value",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                },
+                {
+                    "name": "axiomasoft/commerz-subscriptions",
+                    "subdir": "packages/subscriptions",
+                    "version": "0.1.0",
+                    "branch_alias": "0.1.x-dev"
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_date": "2026-12-26T16:16:05+04:00",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin d8bd9409f29ae8834b01b40c7345c638744b43f9"
+        },
+        {
+            "id": "sockit",
+            "url": "https://github.com/axiomasoft/sockit.git",
+            "commit": "b56d9b571734b2f11c2086fb352b7a04a30f6926",
+            "commit_date": "2026-12-20T17:35:14+04:00",
+            "token_env": "SOCKIT_TOKEN",
+            "consumers": [
+                "community"
+            ],
+            "packages": [
+                {
+                    "name": "axiomasoft/sockit",
+                    "subdir": "packages/core",
+                    "version": "0.1.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "axiomasoft/sockit-posts",
+                    "subdir": "packages/posts",
+                    "version": "0.1.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "axiomasoft/sockit-groups",
+                    "subdir": "packages/groups",
+                    "version": "0.1.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "axiomasoft/sockit-reactions",
+                    "subdir": "packages/reactions",
+                    "version": "0.1.0",
+                    "branch_alias": null,
+                    "providers_deferred": {
+                        "community": "Reactions is pinned for the subsequent phase. The EdufySocial panel enables Posts and Groups."
+                    }
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision",
+            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 8b68b8eddd56043fd61c8f13bf691b02aedae62e"
+        },
+        {
+            "id": "knowkit",
+            "url": "https://github.com/axiomasoft/knowkit.git",
+            "commit": "adc97643fa18c067f74a0409b99cbf50dd0312c2",
+            "commit_date": "2026-12-13T21:30:28+04:00",
+            "token_env": "KNOWKIT_TOKEN",
+            "consumers": [
+                "ai",
+                "content"
+            ],
+            "packages": [
+                {
+                    "name": "knowkit/core",
+                    "subdir": "packages/core",
+                    "version": "0.1.0",
+                    "branch_alias": null
+                },
+                {
+                    "name": "knowkit/context-compilers",
+                    "subdir": "packages/context-compilers",
+                    "version": "0.1.0",
+                    "branch_alias": null,
+                    "consumers": [
+                        "ai"
+                    ]
+                }
+            ],
+            "public": false,
+            "track": "qualified_revision"
         }
-      ],
-      "public": false,
-      "track": "default_branch",
-      "api_changes": "Packman 0.1.2 extensions, configured forum space, private message hides and managed core and companion schema."
-    },
-    {
-      "id": "agentools-platform",
-      "url": "https://github.com/axiomasoft/agentools.git",
-      "local_dir": "agentools",
-      "commit": "d970b02c5703fe42def12a4610d2937e38ad96bc",
-      "commit_date": "2026-12-14T19:02:21+04:00",
-      "commit_note": "P2.1 shared SDK and platform core for AI and the direct Messenger bridge.",
-      "token_env": "AGENTOOLS_TOKEN",
-      "consumers": [
-        "ai",
-        "community"
-      ],
-      "packages": [
+    ],
+    "not_yet_required": [],
+    "superseded_pins": [
         {
-          "name": "agentools/platform-core",
-          "subdir": "packages/agentools-core",
-          "branch_alias": null
+            "id": "azguard-private",
+            "commit": "de09959e238c92c1f5fdf974cfbc3202a69fbd8e",
+            "commit_date": "2026-10-01T22:14:51+03:00",
+            "packages": [
+                {
+                    "name": "axioma-studio/azguard-core",
+                    "subdir": "packages/core",
+                    "lock_reference": "bc51b4ddf136847b9f585e6bbc368e6abcc273ce",
+                    "branch_alias": "0.3.x-dev"
+                },
+                {
+                    "name": "axioma-studio/azguard-context",
+                    "subdir": "packages/context",
+                    "lock_reference": "541444cc9d130f0851247d76a55c8eb08c00f25e",
+                    "branch_alias": "0.3.x-dev"
+                }
+            ],
+            "used_by": "P0 legacy baseline (root composer.lock at 94bae3c5)",
+            "commit_note": "last commit of the 0.3 line on main before f5f369d6 froze it into legacy/0.3 and removed packages/context; azguard lock entries were written by edufy d07bfaa8 (2026-09-13) from the unpublished branch feat/core-morph-type (absent on the remote)"
         },
         {
-          "name": "agentools/sdk",
-          "subdir": "php",
-          "branch_alias": null
+            "id": "chatom",
+            "commit": "2c453552eee95b1d01cf5a3f509f4e13cc68f02f",
+            "commit_date": "2026-09-19T08:54:02+03:00",
+            "packages": [
+                {
+                    "name": "axioma-studio/chatom",
+                    "subdir": "packages/core",
+                    "lock_reference": "73fac310af7721f39cf51b65bde91671375075b8",
+                    "branch_alias": null
+                }
+            ],
+            "used_by": "P0 legacy baseline (root composer.lock at 94bae3c5)",
+            "commit_note": "newest chatom commit before edufy 69e8ef5e (2026-09-19T09:21, wrote the chatom lock entry) whose packages/core/composer.json equals the lock entry; newer metadata-identical commits from 1281b975 (2026-09-24) add the ConfigurationCompiler check 'Panel [school_messenger] shares storage with [default]' that rejects edufy's current panel config (P0 baseline preflight at 5975bf4d)"
+        },
+        {
+            "id": "chatom",
+            "commit": "a55111c6eccabf3eeb180e8bfa058ce65a5b1918",
+            "commit_date": "2026-11-02T15:24:21+03:00",
+            "packages": [
+                {
+                    "name": "axiomasoft/chatom",
+                    "subdir": "packages/core",
+                    "branch_alias": null,
+                    "providers_deferred": {
+                        "community": "The Chatom provider is not registered while the community realtime role (SocKit) is unavailable; historical removal commit f280a3ed."
+                    }
+                }
+            ],
+            "used_by": "Community before F04 pin sync",
+            "commit_note": "Package9 targeted immutable core pin for existing native host APIs; only packages/core is ordinary. No transcript package, version alias or runtime activation is promoted."
         }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "vaulter",
-      "url": "https://github.com/axiomasoft/vaulter.git",
-      "commit": "0b065ea0981b5e3812f0b7894b443702ad816ecb",
-      "commit_date": "2026-12-01T22:34:27+04:00",
-      "token_env": "VAULTER_TOKEN",
-      "consumers": [
-        "files"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/vaulter-core",
-          "subdir": "packages/core",
-          "branch_alias": "1.0.x-dev"
-        },
-        {
-          "name": "axiomasoft/vaulter-media",
-          "subdir": "packages/media",
-          "branch_alias": "1.0.x-dev"
-        },
-        {
-          "name": "axiomasoft/vaulter-drive",
-          "subdir": "packages/drive",
-          "branch_alias": "1.0.x-dev"
-        },
-        {
-          "name": "axiomasoft/vaulter-documents",
-          "subdir": "packages/documents",
-          "branch_alias": "1.0.x-dev"
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "vaulter-ai",
-      "url": "https://github.com/axiomasoft/vaulter-ai.git",
-      "commit": "ca5e41a467ab1820c532ecf8d54544ab37110ad1",
-      "commit_date": "2026-12-08T19:13:10+03:00",
-      "token_env": "VAULTER_TOKEN",
-      "consumers": [
-        "files"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/vaulter-ai-core",
-          "subdir": "packages/core",
-          "branch_alias": "1.0.x-dev"
-        },
-        {
-          "name": "axiomasoft/vaulter-ai-documents",
-          "subdir": "packages/documents",
-          "branch_alias": "1.0.x-dev"
-        },
-        {
-          "name": "axiomasoft/vaulter-ai-sheets",
-          "subdir": "packages/sheets",
-          "branch_alias": "1.0.x-dev"
-        },
-        {
-          "name": "axiomasoft/vaulter-ai-collaboration",
-          "subdir": "packages/collaboration",
-          "branch_alias": "1.0.x-dev"
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "vaulter-collaboration",
-      "url": "https://github.com/axiomasoft/vaulter-collaboration.git",
-      "commit": "c84f8289033532b18d6d1d4146744971db5a702c",
-      "commit_date": "2026-12-08T18:21:56+03:00",
-      "token_env": "VAULTER_TOKEN",
-      "consumers": [
-        "files"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/vaulter-collaboration",
-          "subdir": "packages/collaboration",
-          "branch_alias": "1.0.x-dev"
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "vaulter-editor-pro",
-      "url": "https://github.com/axiomasoft/vaulter-editor-pro.git",
-      "commit": "dc273c0b23ede736409737c3ba6f5a32d3daa0b4",
-      "commit_date": "2026-12-08T22:02:21+03:00",
-      "token_env": "VAULTER_TOKEN",
-      "consumers": [
-        "files"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/vaulter-editor-pro-exchange",
-          "subdir": "packages/exchange",
-          "branch_alias": "1.0.x-dev"
-        },
-        {
-          "name": "axiomasoft/vaulter-editor-pro-review",
-          "subdir": "packages/review",
-          "branch_alias": "1.0.x-dev"
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "vaulter-sheets",
-      "url": "https://github.com/axiomasoft/vaulter-sheets.git",
-      "commit": "c10adbd4898f211d2510da62d5d83deb4ac3e34a",
-      "commit_date": "2026-12-12T09:14:24+04:00",
-      "token_env": "VAULTER_TOKEN",
-      "consumers": [
-        "files"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/vaulter-sheets",
-          "subdir": "packages/sheets",
-          "branch_alias": "1.0.x-dev"
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "packman",
-      "url": "https://github.com/axiomasoft/packman.git",
-      "commit": "909b7472e57af20eb65e85bbc7434a2c912655bb",
-      "commit_date": "2026-12-15T22:50:55+04:00",
-      "token_env": "PACKMAN_TOKEN",
-      "consumers": [
-        "admin",
-        "ai",
-        "commerce",
-        "community",
-        "content",
-        "files",
-        "government",
-        "identity",
-        "moderation",
-        "notifications",
-        "platform",
-        "public",
-        "school",
-        "student"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/packman",
-          "subdir": "packages/core",
-          "version": "0.1.2",
-          "branch_alias": "0.1.x-dev",
-          "consumers": [
-            "admin",
-            "ai",
-            "commerce",
-            "community",
-            "content",
-            "files",
-            "government",
-            "identity",
-            "moderation",
-            "notifications",
-            "platform",
-            "public",
-            "school",
-            "student"
-          ],
-          "providers_deferred": {
-            "admin": "Registered by the runtime chassis before tenant runtime validation.",
-            "ai": "Registered by the runtime chassis before tenant runtime validation.",
-            "commerce": "Registered by the runtime chassis before tenant runtime validation.",
-            "community": "Registered by the runtime chassis before tenant runtime validation.",
-            "content": "Registered by the runtime chassis before tenant runtime validation.",
-            "files": "Registered by the runtime chassis before tenant runtime validation.",
-            "government": "Registered by the runtime chassis before tenant runtime validation.",
-            "identity": "Registered by the runtime chassis before tenant runtime validation.",
-            "moderation": "Registered by the runtime chassis before tenant runtime validation.",
-            "notifications": "Registered by the runtime chassis before tenant runtime validation.",
-            "platform": "Registered by the runtime chassis before tenant runtime validation.",
-            "public": "Registered by the runtime chassis before tenant runtime validation.",
-            "school": "Registered by the runtime chassis before tenant runtime validation.",
-            "student": "Registered by the runtime chassis before tenant runtime validation."
-          }
-        },
-        {
-          "name": "axiomasoft/packman-plugins",
-          "subdir": "packages/plugins",
-          "version": "0.1.2",
-          "branch_alias": "0.1.x-dev",
-          "consumers": [
-            "admin",
-            "ai",
-            "commerce",
-            "community",
-            "files",
-            "government",
-            "identity",
-            "platform",
-            "school"
-          ]
-        },
-        {
-          "name": "axiomasoft/packman-schema",
-          "subdir": "packages/schema",
-          "version": "0.1.2",
-          "branch_alias": "0.1.x-dev",
-          "consumers": [
-            "admin",
-            "ai",
-            "commerce",
-            "community",
-            "files",
-            "government",
-            "identity",
-            "platform",
-            "school"
-          ]
-        },
-        {
-          "name": "axiomasoft/packman-panels",
-          "subdir": "packages/panels",
-          "version": "0.1.2",
-          "branch_alias": "0.1.x-dev",
-          "consumers": [
-            "admin",
-            "commerce",
-            "community",
-            "files",
-            "school"
-          ]
-        }
-      ],
-      "track": "qualified_revision",
-      "public": false
-    },
-    {
-      "id": "tenant",
-      "url": "https://github.com/axiomasoft/tenant.git",
-      "commit": "42e887e6226514e9867e9e9a7663f5bd3b8d8060",
-      "token_env": "TENANT_TOKEN",
-      "consumers": [
-        "admin",
-        "ai",
-        "commerce",
-        "community",
-        "content",
-        "files",
-        "government",
-        "identity",
-        "moderation",
-        "notifications",
-        "platform",
-        "public",
-        "school",
-        "student"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/tenant",
-          "subdir": "packages/core",
-          "version": "1.0.0",
-          "branch_alias": null
-        },
-        {
-          "name": "axiomasoft/tenant-laravel",
-          "subdir": "packages/laravel",
-          "version": "1.0.0",
-          "branch_alias": null,
-          "providers_deferred": {
-            "admin": "Registered by the runtime chassis before tenant runtime validation.",
-            "ai": "Registered by the runtime chassis before tenant runtime validation.",
-            "commerce": "Registered by the runtime chassis before tenant runtime validation.",
-            "community": "Registered by the runtime chassis before tenant runtime validation.",
-            "content": "Registered by the runtime chassis before tenant runtime validation.",
-            "files": "Registered by the runtime chassis before tenant runtime validation.",
-            "government": "Registered by the runtime chassis before tenant runtime validation.",
-            "identity": "Registered by the runtime chassis before tenant runtime validation.",
-            "moderation": "Registered by the runtime chassis before tenant runtime validation.",
-            "notifications": "Registered by the runtime chassis before tenant runtime validation.",
-            "platform": "Registered by the runtime chassis before tenant runtime validation.",
-            "public": "Registered by the runtime chassis before tenant runtime validation.",
-            "school": "Registered by the runtime chassis before tenant runtime validation.",
-            "student": "Registered by the runtime chassis before tenant runtime validation."
-          }
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "billium",
-      "url": "https://github.com/axiomasoft/billium.git",
-      "commit": "39cf0ef4ef564e80561c64ed8672a4d4ce89efd5",
-      "token_env": "BILLIUM_TOKEN",
-      "consumers": [
-        "commerce"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/billium-contracts",
-          "subdir": "packages/contracts",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/billium-core",
-          "subdir": "packages/core",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "billium-rust",
-      "url": "https://github.com/axiomasoft/billium-rust.git",
-      "commit": "75d5c8a7ef3d736875b5da4fb81c5b9f0b7676f1",
-      "commit_date": "2026-12-14T20:44:46+04:00",
-      "commit_note": "P3.1 promoted billium-rust bridge (billium/laravel v2) from upstreams.lock.json.",
-      "token_env": "BILLIUM_RUST_TOKEN",
-      "consumers": [
-        "commerce"
-      ],
-      "packages": [
-        {
-          "name": "billium/laravel",
-          "subdir": "bridges/billium-laravel",
-          "version": "2.0.0",
-          "branch_alias": null,
-          "providers_deferred": {
-            "commerce": "Wired by BillingServiceProvider under the dedicated billium_rust config key to avoid colliding with PHP billium-core config."
-          }
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "controllm",
-      "url": "https://github.com/axiomasoft/controllm.git",
-      "commit": "763765ce69d436b7316ad846bbf2dfef12ce0b04",
-      "commit_date": "2026-12-15T09:56:46+04:00",
-      "token_env": "CONTROLLM_TOKEN",
-      "consumers": [
-        "ai",
-        "commerce",
-        "files"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/controllm",
-          "subdir": "packages/core",
-          "version": "0.1.0",
-          "branch_alias": null,
-          "consumers": [
-            "ai",
-            "commerce"
-          ],
-          "providers_deferred": {
-            "commerce": "ControLLM core is a library dependency of the Tariffler bridge in commerce. Its Laravel runtime is owned by the AI service."
-          }
-        },
-        {
-          "name": "axiomasoft/controllm-contracts",
-          "subdir": "packages/contracts",
-          "version": "0.1.0",
-          "branch_alias": null
-        },
-        {
-          "name": "axiomasoft/controllm-tariffler",
-          "subdir": "packages/tariffler",
-          "version": "0.1.0",
-          "branch_alias": null,
-          "consumers": [
-            "commerce"
-          ]
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "tariffler",
-      "url": "https://github.com/axiomasoft/tariffler.git",
-      "commit": "6c8d421f37fd32128a657a9072f7691e84c278b5",
-      "commit_date": "2026-12-15T09:53:14+04:00",
-      "token_env": "TARIFFLER_TOKEN",
-      "consumers": [
-        "commerce"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/tariffler",
-          "subdir": "packages/core",
-          "version": "0.1.0",
-          "branch_alias": null
-        },
-        {
-          "name": "axiomasoft/tariffler-sponsorship",
-          "subdir": "packages/sponsorship",
-          "version": "0.1.0",
-          "branch_alias": null
-        },
-        {
-          "name": "axiomasoft/tariffler-quotas",
-          "subdir": "packages/quotas",
-          "version": "0.1.0",
-          "branch_alias": null
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "commerz",
-      "url": "https://github.com/axiomasoft/commerz.git",
-      "commit": "d8bd9409f29ae8834b01b40c7345c638744b43f9",
-      "token_env": "COMMERZ_TOKEN",
-      "consumers": [
-        "commerce"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/commerz",
-          "subdir": "packages/core",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/commerz-b2b",
-          "subdir": "packages/b2b",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/commerz-catalog",
-          "subdir": "packages/catalog",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/commerz-inventory",
-          "subdir": "packages/inventory",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/commerz-pricing",
-          "subdir": "packages/pricing",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/commerz-promotions",
-          "subdir": "packages/promotions",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/commerz-sales",
-          "subdir": "packages/sales",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/commerz-shipping",
-          "subdir": "packages/shipping",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/commerz-stored-value",
-          "subdir": "packages/stored-value",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        },
-        {
-          "name": "axiomasoft/commerz-subscriptions",
-          "subdir": "packages/subscriptions",
-          "version": "0.1.0",
-          "branch_alias": "0.1.x-dev"
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    },
-    {
-      "id": "sockit",
-      "url": "https://github.com/axiomasoft/sockit.git",
-      "commit": "8b68b8eddd56043fd61c8f13bf691b02aedae62e",
-      "commit_date": "2026-11-19T14:29:26+04:00",
-      "token_env": "SOCKIT_TOKEN",
-      "consumers": [
-        "community"
-      ],
-      "packages": [
-        {
-          "name": "axiomasoft/sockit",
-          "subdir": "packages/core",
-          "version": "0.1.0",
-          "branch_alias": null
-        },
-        {
-          "name": "axiomasoft/sockit-posts",
-          "subdir": "packages/posts",
-          "version": "0.1.0",
-          "branch_alias": null
-        },
-        {
-          "name": "axiomasoft/sockit-groups",
-          "subdir": "packages/groups",
-          "version": "0.1.0",
-          "branch_alias": null
-        },
-        {
-          "name": "axiomasoft/sockit-reactions",
-          "subdir": "packages/reactions",
-          "version": "0.1.0",
-          "branch_alias": null,
-          "providers_deferred": {
-            "community": "Reactions is pinned for the subsequent phase. The EdufySocial panel enables Posts and Groups."
-          }
-        }
-      ],
-      "public": false,
-      "track": "qualified_revision"
-    }
-  ],
-  "not_yet_required": [],
-  "superseded_pins": [
-    {
-      "id": "azguard-private",
-      "commit": "de09959e238c92c1f5fdf974cfbc3202a69fbd8e",
-      "commit_date": "2026-10-01T22:14:51+03:00",
-      "packages": [
-        {
-          "name": "axioma-studio/azguard-core",
-          "subdir": "packages/core",
-          "lock_reference": "bc51b4ddf136847b9f585e6bbc368e6abcc273ce",
-          "branch_alias": "0.3.x-dev"
-        },
-        {
-          "name": "axioma-studio/azguard-context",
-          "subdir": "packages/context",
-          "lock_reference": "541444cc9d130f0851247d76a55c8eb08c00f25e",
-          "branch_alias": "0.3.x-dev"
-        }
-      ],
-      "used_by": "P0 legacy baseline (root composer.lock at 94bae3c5)",
-      "commit_note": "last commit of the 0.3 line on main before f5f369d6 froze it into legacy/0.3 and removed packages/context; azguard lock entries were written by edufy d07bfaa8 (2026-09-13) from the unpublished branch feat/core-morph-type (absent on the remote)"
-    },
-    {
-      "id": "chatom",
-      "commit": "2c453552eee95b1d01cf5a3f509f4e13cc68f02f",
-      "commit_date": "2026-09-19T08:54:02+03:00",
-      "packages": [
-        {
-          "name": "axioma-studio/chatom",
-          "subdir": "packages/core",
-          "lock_reference": "73fac310af7721f39cf51b65bde91671375075b8",
-          "branch_alias": null
-        }
-      ],
-      "used_by": "P0 legacy baseline (root composer.lock at 94bae3c5)",
-      "commit_note": "newest chatom commit before edufy 69e8ef5e (2026-09-19T09:21, wrote the chatom lock entry) whose packages/core/composer.json equals the lock entry; newer metadata-identical commits from 1281b975 (2026-09-24) add the ConfigurationCompiler check 'Panel [school_messenger] shares storage with [default]' that rejects edufy's current panel config (P0 baseline preflight at 5975bf4d)"
-    },
-    {
-      "id": "chatom",
-      "commit": "a55111c6eccabf3eeb180e8bfa058ce65a5b1918",
-      "commit_date": "2026-11-02T15:24:21+03:00",
-      "packages": [
-        {
-          "name": "axiomasoft/chatom",
-          "subdir": "packages/core",
-          "branch_alias": null,
-          "providers_deferred": {
-            "community": "The Chatom provider is not registered while the community realtime role (SocKit) is unavailable; historical removal commit f280a3ed."
-          }
-        }
-      ],
-      "used_by": "Community before F04 pin sync",
-      "commit_note": "Package9 targeted immutable core pin for existing native host APIs; only packages/core is ordinary. No transcript package, version alias or runtime activation is promoted."
-    }
-  ],
-  "provenance": "verified_private_package_pins"
+    ],
+    "provenance": "verified_private_package_pins"
 }

@@ -42,8 +42,11 @@ use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use AiCore\Application\Ports\Commerce\EntitlementPort;
 use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
+use AiCore\Application\Ports\ControLLM\QuotaDebitPort;
 use AiCore\Application\Ports\ControLLM\RateCardSnapshotPort;
 use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
+use AiCore\Application\Ports\ControLLM\ReceiptStorePort;
+use AiCore\Application\Ports\ControLLM\ReservationCoordinatorPort;
 use AiCore\Application\Ports\Identity\ActorPrincipal;
 use AiCore\Application\Ports\Identity\ConsentHistory;
 use AiCore\Application\Ports\Identity\ConsentService;
@@ -176,6 +179,9 @@ use AiCore\Infrastructure\ControLLM\ControLlmMultiDeploymentRouter;
 use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
 use AiCore\Infrastructure\ControLLM\ProviderReceiptAttestor;
 use AiCore\Infrastructure\ControLLM\RateCardAdminService;
+use AiCore\Infrastructure\ControLLM\RateCardManager;
+use AiCore\Infrastructure\ControLLM\ReceiptStore;
+use AiCore\Infrastructure\ControLLM\ReservationCoordinator;
 use AiCore\Infrastructure\ControLLM\RunLeaseReservations;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
 use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
@@ -293,7 +299,6 @@ use AiCore\Presentation\Internal\RunRequestsHandlers;
 use AiCore\Presentation\Internal\RunsHandlers;
 use AiCore\Presentation\Internal\TranscriptAuthorityHandler;
 use BackedEnum;
-use ControLLM\Receipts\ReceiptStore;
 use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
@@ -324,6 +329,7 @@ use Illuminate\Queue\QueueManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use KnowKit\ContextCompilers\Domain\CacheSemantics;
 use LogicException;
 use Symfony\Component\Console\Input\ArgvInput;
 
@@ -369,10 +375,19 @@ abstract class AiCoreServiceProviderRegistration extends ServiceProvider
         config(['packman.schema.auto_load_migrations' => false]);
         $this->app->singleton(EdufyTarifflerQuotaDebitAdapter::class, fn ($app) => new CommerceWireQuotaDebitAdapter($this->commerceClient($app)));
         $this->app->bind(MeteredQuotaDebitPort::class, static fn ($app) => $app->make(EdufyTarifflerQuotaDebitAdapter::class));
+        $this->app->bind(QuotaDebitPort::class, static fn ($app) => $app->make(EdufyTarifflerQuotaDebitAdapter::class));
         $this->app->bind(RateCardSnapshotPort::class, static fn ($app) => $app->make(RateCardAdminService::class));
         $this->app->bind(ReceiptAttestorPort::class, static fn ($app) => $app->make(ProviderReceiptAttestor::class));
         $this->app->bind(VoiceSessionReconciler::class, static fn ($app) => $app->make(LoqumVoiceSessionDriver::class));
-        $this->app->singleton(ReceiptStore::class, fn () => new ReceiptStore(config('controllm.receipts_path'), DB::connection()));
+        $this->app->singleton(RateCardManager::class, static fn () => new RateCardManager(DB::connection()));
+        $this->app->singleton(ReservationCoordinator::class, static fn ($app) => new ReservationCoordinator(
+            DB::connection(),
+            $app->make(QuotaDebitPort::class),
+            $app->make(RateCardManager::class),
+        ));
+        $this->app->bind(ReservationCoordinatorPort::class, static fn ($app) => $app->make(ReservationCoordinator::class));
+        $this->app->singleton(ReceiptStore::class, static fn () => new ReceiptStore((string) config('aicore.controllm.receipts_path'), DB::connection()));
+        $this->app->bind(ReceiptStorePort::class, static fn ($app) => $app->make(ReceiptStore::class));
         $this->app->bind(PersonalArtifactLock::class, SerializePersonalArtifacts::class);
         $this->app->scoped(PersonalArtifactWriter::class, AuthorizedPersonalArtifactWriter::class);
         $this->registerUnavailableAdapters();
@@ -847,22 +862,11 @@ abstract class AiCoreServiceProviderRegistration extends ServiceProvider
             DatabaseTextPilotAdmission::class, UnavailableTextPilotAdmission::class);
         $this->app->bindIf(MultiDeploymentRoutingPort::class, ControLlmMultiDeploymentRouter::class);
         if (config('aicore.prompt_cache_enabled', filter_var(getenv('AICORE_PROMPT_CACHE_ENABLED') ?: false, FILTER_VALIDATE_BOOL)) === true) {
-            $this->app->scoped(HmacPromptPrefixCache::class, static function (Application $app) {
-                $semanticsClass = 'KnowKit\\ContextCompilers\\Domain\\CacheSemantics';
-                if (! enum_exists($semanticsClass)) {
-                    $root = getenv('KNOWKIT_ROOT') ?: base_path('../../.private/knowkit');
-                    if (! is_string($root) || ! is_file($root.'/packages/context-compilers/src/Domain/CacheSemantics.php')) {
-                        throw new LogicException('Prompt caching requires KnowKit context-compilers.');
-                    }
-                    require_once $root.'/packages/context-compilers/src/Domain/CacheSemantics.php';
-                }
-
-                return new HmacPromptPrefixCache(
-                    constant($semanticsClass.'::LocalRadixPrefix'),
-                    $app->make(Repository::class),
-                    $app->make(Canonicalizer::class),
-                );
-            });
+            $this->app->scoped(HmacPromptPrefixCache::class, static fn (Application $app): HmacPromptPrefixCache => new HmacPromptPrefixCache(
+                CacheSemantics::LocalRadixPrefix,
+                $app->make(Repository::class),
+                $app->make(Canonicalizer::class),
+            ));
         }
         $this->app->bindIf(CorpusRetrievalInvalidationPort::class, UnavailableCorpusRetrievalInvalidation::class);
         $this->app->scoped(AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class, AiCoreApplication\Corpus\RetrieveAndInvalidateCorpus::class);

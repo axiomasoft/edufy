@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Government\Infrastructure\Authorization;
 
+use AzGuard\Context\AssignmentScopeDeclaration;
+use AzGuard\Context\AssignmentScopeMode;
 use AzGuard\Panels\PanelBuilder;
 use AzGuard\Panels\PanelProvider;
-use AzGuard\Scopes\AssignmentScopePolicy;
 use Government\Domain\Authorization\AccountSubject;
 use Government\Domain\Authorization\MinistryOfficialRole;
-use Government\Domain\Models\Ministry;
 
 /** Gov panel. Grants are the local ministry membership rule, not an Identity role. */
 final class MinistryPanelProvider extends PanelProvider
@@ -26,6 +26,6 @@ final class MinistryPanelProvider extends PanelProvider
             ->default()
             ->permissions([app(MinistryGrantSource::class)])
             ->roles([MinistryOfficialRole::class])
-            ->scopes(AssignmentScopePolicy::inherit(Ministry::class));
+            ->assignmentScopes(new AssignmentScopeDeclaration(AssignmentScopeMode::Inherit, [new MinistryScope]));
     }
 }

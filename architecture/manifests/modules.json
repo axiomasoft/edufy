@@ -6,7 +6,7 @@
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "dd4055eef5c807ac8681146f3f88e783e3dd791daac6bb33260017765ba0dad9",
+    "sha256": "37e4dc9b187db0d051cd6e4863a8cdb2088596bfec03bc97502d718c85386aed",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -286,7 +286,8 @@
       "packages": [
         "AgenTools",
         "Loqum",
-        "ControLLM"
+        "ControLLM",
+        "KnowKit"
       ],
       "service": "ai",
       "schema": "ai",
@@ -821,7 +822,9 @@
         "kb_material_processing_attempts"
       ],
       "not_owned": [],
-      "packages": [],
+      "packages": [
+        "KnowKit"
+      ],
       "service": "content",
       "schema": "content",
       "process_roles": [

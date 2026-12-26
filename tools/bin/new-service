@@ -376,8 +376,9 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     }
     // Load host registries before the packages that contribute to them.
     $first = match ($id) {
-        'ai' => ['packman-plugins', 'packman-schema'],
-        'commerce' => ['billium-core', 'controllm-tariffler', 'packman-plugins', 'packman-schema', 'packman-panels'],
+        'ai' => ['packman-plugins', 'packman-schema', 'packman-panels'],
+        'commerce' => ['controllm-core', 'controllm-tariffler-bridge', 'packman-plugins', 'packman-schema', 'packman-panels'],
+        'government', 'identity', 'school' => ['packman-plugins', 'packman-schema', 'packman-panels'],
         default => [],
     };
     $ordered = [];

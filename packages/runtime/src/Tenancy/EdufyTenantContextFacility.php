@@ -13,6 +13,8 @@ use Tenant\Contracts\Runtime\Facility;
 use Tenant\Contracts\Runtime\FrameState;
 use Tenant\Contracts\Runtime\PhaseContext;
 use Tenant\Contracts\Runtime\RestoreContext;
+use Tenant\Enums\ContextKind;
+use Tenant\Enums\IsolationMode;
 
 final readonly class EdufyTenantContextFacility implements Facility
 {
@@ -33,11 +35,11 @@ final readonly class EdufyTenantContextFacility implements Facility
 
         $candidate = $context->candidate();
         $hierarchy = null;
-        if ($candidate->kind === 'central') {
+        if ($candidate->kind === ContextKind::Central) {
             $key = TenantKey::platform();
         } else {
             $isolation = $candidate->context;
-            if ($isolation === null || ! in_array($isolation->mode, ['tenant', 'single'], true)) {
+            if ($isolation === null || ! in_array($isolation->mode, [IsolationMode::Tenant, IsolationMode::Single], true)) {
                 throw new RuntimeException('edufy_tenant_missing_candidate');
             }
             $key = EdufyScopedContextResolver::tenantKey($isolation->identity);
@@ -70,7 +72,7 @@ final readonly class EdufyTenantContextFacility implements Facility
             }
         }
 
-        if ($this->workerBoundary || $this->resolver->depth() === 0 || $context->previous()->kind === 'missing') {
+        if ($this->workerBoundary || $this->resolver->depth() === 0 || $context->previous()->kind === ContextKind::Missing) {
             foreach ($this->db->getConnections() as $connection) {
                 if ($connection->getDriverName() === 'pgsql' && $connection->transactionLevel() > 0) {
                     throw new RuntimeException('edufy_open_transaction_on_tenant_restore');
@@ -88,9 +90,9 @@ final readonly class EdufyTenantContextFacility implements Facility
         $matchesPrevious = match ($previous->kind) {
             // A legacy runFor() may surround the outermost TenantRuntime frame.
             // Its saved key and depth are verified below even when the SDK had no frame.
-            'missing' => true,
-            'central' => $actual?->isPlatform() === true,
-            'active' => $actual !== null && $actual->type === $identity->namespace && $actual->id === $identity->id,
+            ContextKind::Missing => true,
+            ContextKind::Central => $actual?->isPlatform() === true,
+            ContextKind::Active => $actual !== null && $actual->type === $identity->namespace && $actual->id === $identity->id,
         };
         $savedKey = $state->get('prevKey');
         $savedHierarchy = $state->get('prevHierarchy')['value'];

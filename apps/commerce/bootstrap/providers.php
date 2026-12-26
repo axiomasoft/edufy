@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Billing\BillingServiceProvider;
-use Billium\Core\BilliumCoreServiceProvider;
 use Commerz\B2b\B2bServiceProvider;
 use Commerz\Catalog\CatalogServiceProvider;
 use Commerz\CommerzServiceProvider;
@@ -14,7 +13,8 @@ use Commerz\Sales\SalesServiceProvider;
 use Commerz\Shipping\ShippingServiceProvider;
 use Commerz\StoredValue\StoredValueServiceProvider;
 use Commerz\Subscriptions\SubscriptionsServiceProvider;
-use ControLLM\Tariffler\ControLLMTarifflerServiceProvider;
+use ControLlm\Laravel\ControLlmServiceProvider;
+use ControLlm\TarifflerBridge\Laravel\ControLlmTarifflerBridgeServiceProvider;
 use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Outbox\OutboxServiceProvider;
 use Marketplace\MarketplaceServiceProvider;
@@ -30,8 +30,8 @@ use Tariffler\Sponsorship\SponsorshipServiceProvider;
 return [
     KernelServiceProvider::class,
     OutboxServiceProvider::class,
-    BilliumCoreServiceProvider::class,
-    ControLLMTarifflerServiceProvider::class,
+    ControLlmServiceProvider::class,
+    ControLlmTarifflerBridgeServiceProvider::class,
     PluginsServiceProvider::class,
     SchemaServiceProvider::class,
     PanelsServiceProvider::class,

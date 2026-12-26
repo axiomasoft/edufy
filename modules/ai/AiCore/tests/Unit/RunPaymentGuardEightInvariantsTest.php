@@ -10,6 +10,7 @@ use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
 use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
+use AiCore\Application\Ports\ControLLM\ReservationCoordinatorPort;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Application\Run\ReconcileRunPayments;
 use AiCore\Application\Run\ReserveRunIntent;
@@ -22,7 +23,6 @@ use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
 use AiCore\Infrastructure\ControLLM\ProviderReceiptAttestor;
 use AiCore\Infrastructure\Run\UnmeteredPaymentGuard;
-use ControLLM\Ledger\ReservationCoordinator;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -119,7 +119,7 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
         $this->execution = AiRunExecution::query()->firstOrFail();
         $this->guard = new RunPaymentGuard;
         DB::table('cllm_metering_records')->insert(['call_id' => 'intent', 'external_reservation_ref' => 'hold', 'state' => 'unknown']);
-        $app->instance(ReservationCoordinator::class, new class
+        $app->instance(ReservationCoordinatorPort::class, new class
         {
             public function settleConservatively(string $id, string $reason): void
             {
@@ -346,8 +346,8 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
     {
         $this->reserve(true);
         $this->execution->update(['state' => AiRunExecution::UNCERTAIN, 'started_at' => now()->subHour()]);
-        $coordinator = app(ReservationCoordinator::class);
-        app()->instance(ReservationCoordinator::class, new class
+        $coordinator = app(ReservationCoordinatorPort::class);
+        app()->instance(ReservationCoordinatorPort::class, new class
         {
             public function settleConservatively(string $id, string $reason): void
             {
@@ -363,7 +363,7 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
         self::assertSame('authorized', $this->intent->refresh()->state);
         self::assertNull($this->intent->settlement_basis);
         self::assertNull($this->intent->true_up_due_at);
-        app()->instance(ReservationCoordinator::class, $coordinator);
+        app()->instance(ReservationCoordinatorPort::class, $coordinator);
         $this->settle->settleConservatively($this->intent, $this->execution);
         self::assertSame('provisional_timeout', $this->intent->refresh()->settlement_outcome);
         self::assertSame(4, $this->intent->intent_version);
@@ -388,7 +388,7 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
         $this->execution->update(['started_at' => now()->subHour()]);
         $this->intent->update(['state' => 'authorized', 'settlement_action' => 'capture', 'settlement_operation_id' => 'run',
             'settlement_outcome' => 'pending']);
-        app()->instance(ReservationCoordinator::class, new class($this->settle)
+        app()->instance(ReservationCoordinatorPort::class, new class($this->settle)
         {
             public function __construct(private SettleRunExecution $settle) {}
 

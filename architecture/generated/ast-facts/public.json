@@ -7,15 +7,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.7",
-        "larastan_version": "3.15.0",
+        "phpstan_version": "2.4.1",
+        "larastan_version": "3.16.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "dd0f6d500add87c6d642f00f90e5b7dbc3bd71fdc90c3ae3a84794557f449184",
+        "sources_sha256": "387eceaa75dab9b4759344e03a1a699d670b5dc693d41cd737186577f93bd1df",
         "config_sha256": "f5bf2cf0a51f408e59074bef270ab0559ef491a5af26d8e28a9845ad712e9380",
-        "vendor_sha256": "dbf626f8aea4110930fb8ad45b52a2325c30444e4ec222614a4e184f3e229396"
+        "vendor_sha256": "f60fd99d2d77409a22ef847fb9a4c0840dc4dacf25bc561afc4f34fbf8f221d2"
     },
     "coverage": {
         "status": "complete",
@@ -6015,7 +6015,7 @@
         {
             "file": "modules/public/Showcase/src/Infrastructure/Providers/ShowcaseServiceProviderRegistration.php",
             "line": 211,
-            "from": "AnonymousClassf0e717b905b17c1f6f3c34929b7e544f::all",
+            "from": "AnonymousClass0623c7223cc322662ce44f3725697ede::all",
             "to": "Edufy\\Kernel\\Events\\EventRegistry::all",
             "kind": "method",
             "commit_boundary": false
@@ -6023,7 +6023,7 @@
         {
             "file": "modules/public/Showcase/src/Infrastructure/Providers/ShowcaseServiceProviderRegistration.php",
             "line": 218,
-            "from": "AnonymousClassf0e717b905b17c1f6f3c34929b7e544f::definition",
+            "from": "AnonymousClass0623c7223cc322662ce44f3725697ede::definition",
             "to": "Edufy\\Kernel\\Events\\EventRegistry::definition",
             "kind": "method",
             "commit_boundary": false
@@ -6031,7 +6031,7 @@
         {
             "file": "modules/public/Showcase/src/Infrastructure/Providers/ShowcaseServiceProviderRegistration.php",
             "line": 223,
-            "from": "AnonymousClassf0e717b905b17c1f6f3c34929b7e544f::validate",
+            "from": "AnonymousClass0623c7223cc322662ce44f3725697ede::validate",
             "to": "Edufy\\Kernel\\Events\\EventRegistry::validate",
             "kind": "method",
             "commit_boundary": false
@@ -6039,7 +6039,7 @@
         {
             "file": "modules/public/Showcase/src/Infrastructure/Providers/ShowcaseServiceProviderRegistration.php",
             "line": 228,
-            "from": "AnonymousClassf0e717b905b17c1f6f3c34929b7e544f::subscriber",
+            "from": "AnonymousClass0623c7223cc322662ce44f3725697ede::subscriber",
             "to": "Edufy\\Kernel\\Events\\EventRegistry::subscriber",
             "kind": "method",
             "commit_boundary": false

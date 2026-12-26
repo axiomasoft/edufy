@@ -7,14 +7,14 @@ namespace AiCore\Infrastructure\ControLLM;
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
+use AiCore\Application\Ports\ControLLM\QuotaDebitPort;
 use AiCore\Application\Ports\ControLLM\QuotaDebitWireBody;
+use AiCore\Application\Ports\ControLLM\QuotaEffectResult;
+use AiCore\Application\Ports\ControLLM\ReserveDeniedException;
 use AiCore\Application\Run\ReserveRunIntent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
-use ControLLM\Contracts\Math\CanonicalJson;
-use ControLLM\Ledger\QuotaDebitPort;
-use ControLLM\Ledger\QuotaEffectResult;
-use ControLLM\Ledger\ReserveDeniedException;
+use ControLlm\Application\Schema\CanonicalJson;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
@@ -128,7 +128,7 @@ final readonly class CommerceWireQuotaDebitAdapter implements EdufyTarifflerQuot
             'external_reserve_key' => $key, 'account_ref' => $scope['account_ref'], 'actor_ref' => $scope['actor_ref'],
             'beneficiary_ref' => $scope['beneficiary_ref'], 'service_context' => $scope['service_context'], 'feature_key' => 'ai.credits',
             'purpose' => 'ai.run.execution', 'lease_seconds' => 900, 'amount' => ['minor_units' => $request['reserved_credits_minor'], 'unit' => 'credit'],
-            'credit_policy_digest' => CanonicalJson::sha256($card['credit_policy']), 'rate_card_snapshot_signed' => $signed,
+            'credit_policy_digest' => CanonicalJson::hash($card['credit_policy']), 'rate_card_snapshot_signed' => $signed,
             'upper_bounds' => $upper,
         ]);
         if ($result->error === ErrorCode::Forbidden && ! $result->mustReconcile()) {

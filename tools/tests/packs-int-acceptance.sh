@@ -346,38 +346,16 @@ block_3() {
       UNION ALL SELECT tgname FROM pg_trigger JOIN pg_class ON tgrelid=pg_class.oid WHERE
         relnamespace=\x27public\x27::regnamespace AND starts_with(tgname,\x27billium_\x27)
       ) leaks")->fetchColumn();
-    $rls = $admin->query("SELECT count(*) AS tables, count(*) FILTER (WHERE relrowsecurity AND EXISTS
-      (SELECT FROM pg_policy WHERE polrelid = c.oid)) AS protected
-      FROM pg_class c WHERE c.relnamespace = \x27commerce\x27::regnamespace AND starts_with(relname,\x27billium_\x27)
-      AND relkind IN (\x27r\x27,\x27p\x27)")->fetch(PDO::FETCH_ASSOC);
-    if ($public !== 0 || $rls["tables"] !== 152 || $rls["protected"] !== $rls["tables"]
+    $legacy = (int) $admin->query("SELECT count(*) FROM (
+      SELECT relname FROM pg_class WHERE relnamespace=\x27commerce\x27::regnamespace AND starts_with(relname,\x27billium_\x27)
+      UNION ALL SELECT proname FROM pg_proc WHERE pronamespace=\x27commerce\x27::regnamespace AND starts_with(proname,\x27billium_\x27)
+      ) leaks")->fetchColumn();
+    if ($public !== 0 || $legacy !== 0
         || $runtime->query("SELECT current_user")->fetchColumn() !== "commerce_runtime") {
-      throw new RuntimeException("Billium PostgreSQL 19 catalog/RLS or login check failed");
-    }
-    $denials = [];
-    foreach ([
-      "SELECT * FROM commerce.billium_feed_bootstrap_pin_auth WHERE false",
-      "INSERT INTO commerce.billium_feed_bootstrap_pin_auth DEFAULT VALUES",
-      "UPDATE commerce.billium_feed_bootstrap_pin_auth SET lease_ref=lease_ref WHERE false",
-      "DELETE FROM commerce.billium_feed_bootstrap_pin_auth WHERE false",
-      "UPDATE commerce.billium_invoice SET seller_ref=seller_ref WHERE false",
-      "DELETE FROM commerce.billium_execution_operation WHERE false",
-    ] as $sql) {
-      $runtime->beginTransaction();
-      try {
-        $runtime->exec($sql);
-        throw new RuntimeException("commerce_runtime allowed {$sql}");
-      } catch (PDOException $error) {
-        if ($error->getCode() !== "42501") {
-          throw $error;
-        }
-        $denials[$sql] = $error->getCode();
-      } finally {
-        $runtime->rollBack();
-      }
+      throw new RuntimeException("Legacy PHP Billium objects must be absent (public={$public}, commerce={$legacy})");
     }
     echo json_encode(["database" => $admin->query("SELECT current_database()")->fetchColumn(),
-      "public_billium_objects" => $public, "rls" => $rls, "commerce_runtime_denials" => $denials],
+      "public_billium_objects" => $public, "commerce_legacy_billium_objects" => $legacy],
       JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR), "\n";
   ' > "${OUT_DIR}/db/pg19-rls-probe.json"
 
@@ -541,7 +519,7 @@ block_6() {
       and .unallocated_connections == (.postgres_max_connections - $total)
       and any(.process_allocations[]; .runtime == "community" and .process == "realtime" and .connection_cap >= 1)
       and any(.additional_allocations[]; .kind == "relay"
-        and (.included_processes | sort) == ["billium:outbox:relay","commerz:outbox:relay","sockit:relay","vaulter:relay"]
+        and (.included_processes | sort) == ["billing:billium-spi-worker","commerz:outbox:relay","sockit:relay","vaulter:relay"]
         and .instances >= (.included_processes | length))
   ' architecture/manifests/resource-budgets.json
   configure_tools_user

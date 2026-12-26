@@ -26,6 +26,7 @@ use Tenant\Data\Context\IsolationIdentity;
 use Tenant\Data\Context\ProfileRef;
 use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
+use Tenant\Enums\ContextKind;
 use Tenant\Exceptions\TenantFailure;
 use Tenant\Laravel\Queue\ContextDispatcher;
 use Tenant\Laravel\Queue\ScalarJob;
@@ -40,7 +41,7 @@ final class TenantHttpAndQueueBoundaryTest extends TestCase
 
     private function assertClean(Application $app): void
     {
-        self::assertSame('missing', $app->make(TenantRuntime::class)->current()->kind);
+        self::assertSame(ContextKind::Missing, $app->make(TenantRuntime::class)->current()->kind);
         self::assertSame(0, $app->make(TenantContextResolver::class)->depth());
         self::assertNull($app->make(EdufyHierarchyContext::class)->currentOrNull());
     }
@@ -193,7 +194,7 @@ final class TenantHttpAndQueueBoundaryTest extends TestCase
             if ($connection === 'sync') {
                 $this->assertClean($app);
             } else {
-                self::assertSame('central', $app->make(TenantRuntime::class)->current()->kind);
+                self::assertSame(ContextKind::Central, $app->make(TenantRuntime::class)->current()->kind);
                 self::assertTrue($app->make(TenantContextResolver::class)->isPlatform());
                 self::assertNull($app->make(EdufyHierarchyContext::class)->currentOrNull());
             }

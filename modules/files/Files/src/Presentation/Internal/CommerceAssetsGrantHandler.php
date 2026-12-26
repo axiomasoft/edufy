@@ -24,6 +24,7 @@ use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Context\ProfileRef;
 use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
+use Tenant\Enums\ContextKind;
 use Vaulter\Database\VaulterDatabase;
 use Vaulter\Drive\Access\OperationGuard;
 use Vaulter\Drive\Content\DownloadGuards;
@@ -204,7 +205,7 @@ final readonly class CommerceAssetsGrantHandler
         }, attempts: 1));
 
         try {
-            return $tenant->isPlatform() && $this->runtime->current()->kind !== 'central'
+            return $tenant->isPlatform() && $this->runtime->current()->kind !== ContextKind::Central
                 ? $this->runtime->run(Selection::central(new ProfileRef('laravel-scoped', 1)), new Purpose('files:commerce-assets'), $scoped)
                 : $scoped();
         } catch (ProblemException $error) {

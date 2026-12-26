@@ -111,6 +111,13 @@ jobs:
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
           PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
           VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
+          TENANT_TOKEN: ${{ secrets.TENANT_TOKEN }}
+          BILLIUM_TOKEN: ${{ secrets.BILLIUM_TOKEN }}
+          CONTROLLM_TOKEN: ${{ secrets.CONTROLLM_TOKEN }}
+          TARIFFLER_TOKEN: ${{ secrets.TARIFFLER_TOKEN }}
+          COMMERZ_TOKEN: ${{ secrets.COMMERZ_TOKEN }}
+          SOCKIT_TOKEN: ${{ secrets.SOCKIT_TOKEN }}
+          KNOWKIT_TOKEN: ${{ secrets.KNOWKIT_TOKEN }}
         run: |
           php tools/bin/fetch-private
           php tools/bin/fetch-private --check
@@ -194,6 +201,13 @@ jobs:
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
           PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
           VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
+          TENANT_TOKEN: ${{ secrets.TENANT_TOKEN }}
+          BILLIUM_TOKEN: ${{ secrets.BILLIUM_TOKEN }}
+          CONTROLLM_TOKEN: ${{ secrets.CONTROLLM_TOKEN }}
+          TARIFFLER_TOKEN: ${{ secrets.TARIFFLER_TOKEN }}
+          COMMERZ_TOKEN: ${{ secrets.COMMERZ_TOKEN }}
+          SOCKIT_TOKEN: ${{ secrets.SOCKIT_TOKEN }}
+          KNOWKIT_TOKEN: ${{ secrets.KNOWKIT_TOKEN }}
         run: php tools/bin/fetch-private --services="${{ matrix.service }}"
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
@@ -267,6 +281,13 @@ jobs:
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
           PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
           VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
+          TENANT_TOKEN: ${{ secrets.TENANT_TOKEN }}
+          BILLIUM_TOKEN: ${{ secrets.BILLIUM_TOKEN }}
+          CONTROLLM_TOKEN: ${{ secrets.CONTROLLM_TOKEN }}
+          TARIFFLER_TOKEN: ${{ secrets.TARIFFLER_TOKEN }}
+          COMMERZ_TOKEN: ${{ secrets.COMMERZ_TOKEN }}
+          SOCKIT_TOKEN: ${{ secrets.SOCKIT_TOKEN }}
+          KNOWKIT_TOKEN: ${{ secrets.KNOWKIT_TOKEN }}
         run: php tools/bin/fetch-private
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
@@ -354,6 +375,13 @@ jobs:
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
           PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
           VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
+          TENANT_TOKEN: ${{ secrets.TENANT_TOKEN }}
+          BILLIUM_TOKEN: ${{ secrets.BILLIUM_TOKEN }}
+          CONTROLLM_TOKEN: ${{ secrets.CONTROLLM_TOKEN }}
+          TARIFFLER_TOKEN: ${{ secrets.TARIFFLER_TOKEN }}
+          COMMERZ_TOKEN: ${{ secrets.COMMERZ_TOKEN }}
+          SOCKIT_TOKEN: ${{ secrets.SOCKIT_TOKEN }}
+          KNOWKIT_TOKEN: ${{ secrets.KNOWKIT_TOKEN }}
         run: php tools/bin/fetch-private
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
@@ -535,6 +563,13 @@ jobs:
           AGENTOOLS_TOKEN: ${{ secrets.AGENTOOLS_TOKEN }}
           PACKMAN_TOKEN: ${{ secrets.PACKMAN_TOKEN }}
           VAULTER_TOKEN: ${{ secrets.VAULTER_TOKEN }}
+          TENANT_TOKEN: ${{ secrets.TENANT_TOKEN }}
+          BILLIUM_TOKEN: ${{ secrets.BILLIUM_TOKEN }}
+          CONTROLLM_TOKEN: ${{ secrets.CONTROLLM_TOKEN }}
+          TARIFFLER_TOKEN: ${{ secrets.TARIFFLER_TOKEN }}
+          COMMERZ_TOKEN: ${{ secrets.COMMERZ_TOKEN }}
+          SOCKIT_TOKEN: ${{ secrets.SOCKIT_TOKEN }}
+          KNOWKIT_TOKEN: ${{ secrets.KNOWKIT_TOKEN }}
         run: |
           owners=$(php tools/tests/owner-fixture-apps.php "${{ matrix.service }}")
           services="${{ matrix.service }}${owners:+ ${owners}}"
@@ -568,11 +603,20 @@ jobs:
             docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint composer tools -d apps/$owner install --prefer-dist --no-interaction --no-progress
           done
 
-      - name: Disposable PostgreSQL 19
-        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-suites --profile db up -d --wait pgsql
+      - name: Build the Vaulter satellite suite image (files, school)
+        if: matrix.service == 'files' || matrix.service == 'school'
+        run: BUILDX_BUILDER=default docker compose -f docker/compose.tools.yaml -f docker/compose.suite-vaulter.yaml --profile db build test-vaulter
+
+      - name: Disposable PostgreSQL 19 and Redis
+        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-suites --profile db up -d --wait pgsql redis
 
       - name: Service and module suites
-        run: docker compose -f docker/compose.tools.yaml -p edufy-ci-suites --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_${{ matrix.service }} --entrypoint bash test tools/tests/service-suites.sh ${{ matrix.service }}
+        run: |
+          if [[ "${{ matrix.service }}" == "files" || "${{ matrix.service }}" == "school" ]]; then
+            docker compose -f docker/compose.tools.yaml -f docker/compose.suite-vaulter.yaml -p edufy-ci-suites --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_${{ matrix.service }} --entrypoint bash test-vaulter tools/tests/service-suites.sh ${{ matrix.service }}
+          else
+            docker compose -f docker/compose.tools.yaml -p edufy-ci-suites --profile db run --rm --no-deps -T -e TEST_RUN_ID=ci_${{ matrix.service }} --entrypoint bash test tools/tests/service-suites.sh ${{ matrix.service }}
+          fi
 
       - name: Upload suite reports
         if: always()

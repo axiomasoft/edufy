@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\BilliumRust;
 
-use Billium\Contracts\Contracts\Codec;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -155,8 +154,7 @@ final readonly class BilliumProjectionConsumer
             'created_at' => $now, 'updated_at' => $now, 'next_attempt_at' => $now,
         ])) {
             $existing = $outbox->where($scope)->where(['id' => $eventId, 'name' => $name, 'owner_module' => 'billing'])->soleValue('payload');
-            $codec = Codec::forRevision('2027-01');
-            if ($codec->canonicalize($existing) !== $codec->canonicalize($json)) {
+            if (CanonicalDigest::canonicalize($existing) !== CanonicalDigest::canonicalize($json)) {
                 throw new DomainException('billium_event_conflict');
             }
         }
@@ -174,7 +172,7 @@ final readonly class BilliumProjectionConsumer
                 'legal_document_ref' => $data['legal_document_ref'],
             ],
         ];
-        $message['digest'] = Codec::forRevision('2027-01')->digest($message);
+        $message['digest'] = CanonicalDigest::digest($message);
 
         return $message;
     }

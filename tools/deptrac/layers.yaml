@@ -32,7 +32,7 @@ deptrac:
     - { name: Presentation,     collectors: [{ type: directory, value: 'modules/[^/]+/[^/]+/src/(Presentation|Http|Console|Filament)/.*' }] }
     - name: ExternalBusinessPackages
       collectors:
-        - { type: classNameRegex, value: '#^(Billium|Tariffler|Commerz|Vaulter|SocKit|Chatom|Tenant\\Laravel)\\#i' }
+        - { type: classNameRegex, value: '#^(Billium|Tariffler|Commerz|Vaulter|SocKit|Chatom|KnowKit|Tenant\\Laravel)\\#i' }
   ruleset:
     ServiceProviders: [ServiceProviders, Domain, Application, Contracts, Infrastructure, Presentation, ExternalBusinessPackages]
     Domain:           [Contracts]

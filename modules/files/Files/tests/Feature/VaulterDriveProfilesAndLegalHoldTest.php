@@ -259,7 +259,7 @@ final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCas
             AND (starts_with(tablename, 'v_') OR tablename IN ('att_legal_holds', 'att_document_stream_grants', 'att_retiring_permission_scopes'))
             SQL), 'tablename');
         $policies = array_keys(app(TenantSqlCarrierPolicies::class)->snapshot()['rules']);
-        self::assertCount(78, $tracked);
+        self::assertCount(87, $tracked);
         self::assertEqualsCanonicalizing($tracked, $actual);
         self::assertEqualsCanonicalizing($tracked, array_intersect($policies, $tracked));
         self::assertNotContains('v_webhook_endpoints', $actual);

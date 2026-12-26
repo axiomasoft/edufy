@@ -7,7 +7,6 @@ namespace Billing\Presentation\Internal;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\RustDocumentListQuery;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
-use Billium\Core\Database\RlsSessionContext;
 use DateTimeImmutable;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
@@ -32,30 +31,12 @@ final readonly class DocumentListHandlers
             throw new WireException(ErrorCode::Invalid);
         }
 
-        $rust = config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST;
-        $db = $rust ? DB::connection() : DB::connection(config('billium.connection'));
+        $db = DB::connection();
 
-        return $db->transaction(function () use ($db, $request, $payload, $from, $until, $cursor, $rust): HandlerResult {
-            [$seller, $environment, $installation, $profile] = self::account($db, $request, $payload['billing_account_ref']);
-            if ($rust) {
-                $rows = app(RustDocumentListQuery::class)->rows($db, $seller, $profile->billium_account_ref,
-                    $environment, $payload, $from, $until);
-            } else {
-                RlsSessionContext::applyForValues($db, $installation, $seller, $environment);
-                $base = static fn () => $db->table('commerce.billium_document_legal as d')
-                    ->where(['d.seller_ref' => $seller, 'd.environment' => $environment])
-                    ->whereIn('d.document_type', $payload['document_types'])
-                    ->where('d.issued_at', '>=', $from)->where('d.issued_at', '<', $until)
-                    ->when($cursor !== null, static fn ($query) => $query->where('d.id', '<', $cursor))
-                    ->orderByDesc('d.id')->limit($payload['limit'] + 1);
-                $direct = $base()->where('d.terms_snapshot->billingAccountRef', $profile->billium_account_ref)->get();
-                $directSnake = $base()->where('d.terms_snapshot->billing_account_ref', $profile->billium_account_ref)->get();
-                $boundRefs = $db->table('commerce.bil_document_render_bindings')
-                    ->where(['seller_ref' => $seller, 'environment' => $environment, 'billing_account_ref' => $profile->billium_account_ref])
-                    ->pluck('legal_document_ref')->all();
-                $bound = $boundRefs === [] ? collect() : $base()->whereIn('d.legal_document_ref', $boundRefs)->get();
-                $rows = $direct->concat($directSnake)->concat($bound)->unique('id')->sortByDesc('id')->take($payload['limit'] + 1)->values();
-            }
+        return $db->transaction(function () use ($db, $request, $payload, $from, $until): HandlerResult {
+            [$seller, $environment, , $profile] = self::account($db, $request, $payload['billing_account_ref']);
+            $rows = app(RustDocumentListQuery::class)->rows($db, $seller, $profile->billium_account_ref,
+                $environment, $payload, $from, $until);
             $page = $rows->take($payload['limit']);
             $refs = $page->pluck('legal_document_ref');
             $bindings = $db->table('commerce.bil_document_render_bindings')
@@ -101,17 +82,8 @@ final readonly class DocumentListHandlers
         if ($requestedAccount !== null && ! in_array($requestedAccount, [$profile->billium_account_ref, $owner.':'.$id], true)) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        if (config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST) {
-            $rust = app(EdufyBilliumRustConfig::class);
+        $rust = app(EdufyBilliumRustConfig::class);
 
-            return ['seller:'.$owner.':'.$id, $rust->environment, $rust->installationRef, $profile];
-        }
-        $installation = config('billium.installation_ref');
-        $environment = config('edufy-billing-host.environment');
-        if (! is_string($installation) || $installation === '' || ! in_array($environment, ['test', 'live'], true)) {
-            throw new WireException(ErrorCode::Unavailable);
-        }
-
-        return ['seller:'.$owner.':'.$id, $environment, $installation, $profile];
+        return ['seller:'.$owner.':'.$id, $rust->environment, $rust->installationRef, $profile];
     }
 }

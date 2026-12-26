@@ -53,7 +53,8 @@ abstract class DocumentVaultWireCase extends ServiceTestCase
     {
         parent::setUp();
         if (DB::scalar('SELECT session_user') !== 'files_runtime') {
-            if (DB::scalar("SELECT to_regclass('files.att_legal_holds')") === null) {
+            if (DB::scalar("SELECT to_regclass('files.att_legal_holds')") === null
+                || DB::scalar("SELECT to_regclass('files.v_ai_run_delegations')") === null) {
                 $this->artisan('migrate', ['--force' => true])->assertSuccessful();
             }
             OwnerRuntimeFixture::connect();

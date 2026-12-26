@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Llm\Drivers;
 
-use ControLLM\Contracts\Normalizers\AnthropicNormalizer;
+use ControLlm\Application\Metering\Normalizers\AnthropicUsageNormalizer;
 
 final class AnthropicLlmDriver extends OpenAiLlmDriver
 {
@@ -20,6 +20,6 @@ final class AnthropicLlmDriver extends OpenAiLlmDriver
     {
         $text = array_column(array_filter($data['content'], static fn ($part) => $part['type'] === 'text'), 'text');
 
-        return [implode('', $text), (new AnthropicNormalizer)->normalize($model, $data['usage'])];
+        return [implode('', $text), (new AnthropicUsageNormalizer)->normalize($model, $data['usage'])];
     }
 }

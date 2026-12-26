@@ -7,6 +7,9 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Social\Application\Ports\Identity\AccountFacts;
+use Social\Application\Ports\Identity\AgeBand as IdentityAgeBand;
+use Social\Application\Ports\Identity\StudentAgeReader;
 use Social\Application\Posts\PromotePost;
 use Social\Application\Posts\PublishPost;
 use Social\Application\Privacy\ScopeProjector;
@@ -48,6 +51,12 @@ it('refuses draft publication and promotion before the driver and writes no soci
     $schoolId = (string) Str::uuid7();
     $authorId = (string) Str::uuid7();
     $sourceRef = (string) Str::uuid7();
+    $accounts = Mockery::mock(AccountFacts::class);
+    $accounts->shouldReceive('exists')->andReturn(true);
+    app()->instance(AccountFacts::class, $accounts);
+    $ages = Mockery::mock(StudentAgeReader::class);
+    $ages->shouldReceive('ageBand')->andReturn(IdentityAgeBand::Adult);
+    app()->instance(StudentAgeReader::class, $ages);
 
     socialRunForSchool(schoolId: $schoolId, operation: function () use ($schoolId, $authorId, $sourceRef): void {
         expect(fn () => app(PublishPost::class)->handle(
@@ -56,14 +65,14 @@ it('refuses draft publication and promotion before the driver and writes no soci
             schoolId: $schoolId,
             body: 'human-reviewed AI draft',
             aiTaskId: (string) Str::uuid7(),
-        ))->toThrow(CapabilityUnavailable::class, 'community.application.resolvers.actorresolver.resolve');
+        ))->toThrow(CapabilityUnavailable::class, 'community.application.posts.publishpost.handle');
 
         expect(fn () => app(PromotePost::class)->handle(
             authorUserId: $authorId,
             sourcePostRef: $sourceRef,
             schoolId: $schoolId,
             body: 'public copy',
-        ))->toThrow(CapabilityUnavailable::class, 'community.application.resolvers.actorresolver.resolve');
+        ))->toThrow(CapabilityUnavailable::class, 'community.application.resolvers.actorresolver.assertServiceActorGrant');
 
         expect(fn () => app(PromotePost::class)->confirm(
             promotionId: (string) Str::uuid7(),

@@ -6,11 +6,10 @@ namespace Billing\Tests\Unit;
 
 use Billing\Infrastructure\BilliumRust\BilliumProjectionConsumer;
 use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
+use Billing\Infrastructure\BilliumRust\CanonicalDigest;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\RustDocumentListQuery;
 use Billing\Infrastructure\BilliumRust\RustPaymentReconcileAdapter;
-use Billium\Contracts\Contracts\Codec;
-use Billium\Contracts\Data\Envelopes\EventEnvelope;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\Wire\SignatureKeys;
 use Billium\Laravel\Wire\SignedTransport;
@@ -191,7 +190,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
             $transport = new SignedTransport($http, $this->config->origin, 'client', bin2hex(random_bytes(32)), 'server',
                 $public, $this->config->transportOptions());
             $client = new ExecutionTaskClient($transport);
-            $decision = $this->reconcile($client->paymentStatusLive(...));
+            $decision = $this->reconcile(static fn (string $seller, string $payment): array => $client->paymentStatusLive($seller, $payment, 1));
             $http->assertSentCount(1);
         } finally {
             DB::swap($previous);
@@ -272,11 +271,11 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
             flags: JSON_THROW_ON_ERROR);
         $message = json_decode($outbox->payload, flags: JSON_THROW_ON_ERROR);
         self::assertTrue((new Validator)->validate($message, $schema->properties->payload)->isValid());
-        $codec = Codec::forRevision('2027-01');
-        self::assertSame($codec->digest($message), $message->digest);
-        $decoded = $codec->decode($outbox->payload);
-        self::assertInstanceOf(EventEnvelope::class, $decoded);
-        self::assertSame('2026-12-01T10:00:00.000000Z', $decoded->occurredAt);
+        $asArray = json_decode($outbox->payload, true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(CanonicalDigest::digest($asArray), $message->digest);
+        self::assertSame('billium.event.v1', $message->schema);
+        self::assertSame('invoice.issued.v1', $message->eventType);
+        self::assertSame('2026-12-01T10:00:00.000000Z', $message->occurredAt);
         self::assertSame([self::SELLER, 'inv', 4, 'account', 'inv', 'doc', 'RUB', 10000],
             [$message->sellerRef, $message->aggregateRef, $message->revision, $message->payload->billing_account_ref,
                 $message->payload->invoice_ref, $message->payload->legal_document_ref, $message->payload->currency, $message->payload->total_minor]);

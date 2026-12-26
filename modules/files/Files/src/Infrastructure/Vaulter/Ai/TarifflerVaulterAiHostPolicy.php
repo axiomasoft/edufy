@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Vaulter\Ai;
 
-use ControLLM\Contracts\Data\ModelSpec;
-use ControLLM\Contracts\Data\SignedRateCardSnapshot;
-use ControLLM\Contracts\Signing\Ed25519SnapshotVerifier;
+use ControLlm\Application\Metering\Signing\Ed25519SnapshotVerifier;
+use ControLlm\Domain\Dto\Metering\ModelSpec;
+use ControLlm\Domain\Dto\Metering\SignedRateCardSnapshot;
 use Files\Infrastructure\Vaulter\Gating\TenantFeatureEntitlementPort;
 use Vaulter\Ai\Core\Contracts\HostPolicy;
 use Vaulter\Ai\Core\Data\CallContext as AiCallContext;
@@ -170,7 +170,7 @@ final readonly class FileRateCardPricingReader implements SignedRateCardPricingR
             [$provider, $name] = explode('/', $model, 2) + [1 => ''];
             $snapshot = $verifier->verify($signed, new ModelSpec($provider, $name),
                 config('vaulter-ai.rate_card.currency'), config('vaulter-ai.rate_card.credit_scale'), new \DateTimeImmutable);
-            if ($snapshot->cardId !== $rateCardSlug || $snapshot->entry === null) {
+            if ($snapshot->cardId !== $rateCardSlug) {
                 throw new \RuntimeException('Rate card or model not found.');
             }
             $entry = $snapshot->entry;

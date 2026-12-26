@@ -9,7 +9,7 @@ use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\ControLLM\Ed25519SnapshotVerifier;
 use Billing\Infrastructure\ControLLM\ProviderReceiptProofVerifier;
 use Billing\Tests\Support\BillingPolicy;
-use ControLLM\Contracts\Math\CanonicalJson;
+use ControLlm\Application\Schema\CanonicalJson;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -70,7 +70,7 @@ final class ReservationWireV1CompatAndDispatchFenceTest extends ServiceTestCase
         $attempt = $proof['provider_attempt_id'];
         $id = $vector['reservation_id'];
         $breakdown = $vector['confirmed_breakdown'];
-        $proof['usage_digest'] = CanonicalJson::sha256($breakdown);
+        $proof['usage_digest'] = CanonicalJson::hash($breakdown);
         $proof['attestation_signature'] = base64_encode(sodium_crypto_sign_detached(CanonicalJson::encode([
             'controllm.provider_receipt.v1', $proof['provider_receipt_ref'], $proof['raw_receipt_sha256'],
             $proof['usage_digest'], $attempt, $id, 2,
@@ -191,7 +191,7 @@ final class ReservationWireV1CompatAndDispatchFenceTest extends ServiceTestCase
         $this->setPublicKey(sodium_crypto_sign_publickey($key));
         $proof = &$payload['provider_receipt_proof'];
         $proof['provider_attempt_id'] = $request['payload']['attempt'];
-        $proof['usage_digest'] = CanonicalJson::sha256($payload['confirmed_breakdown']);
+        $proof['usage_digest'] = CanonicalJson::hash($payload['confirmed_breakdown']);
         $proof['raw_receipt_sha256'] = hash('sha256', CanonicalJson::encode($payload['confirmed_breakdown']));
         $proof['attestation_signature'] = base64_encode(sodium_crypto_sign_detached(CanonicalJson::encode([
             'controllm.provider_receipt.v1', $proof['provider_receipt_ref'], $proof['raw_receipt_sha256'],

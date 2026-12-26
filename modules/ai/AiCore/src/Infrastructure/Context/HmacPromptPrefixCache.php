@@ -6,6 +6,7 @@ namespace AiCore\Infrastructure\Context;
 
 use AgenTools\Schema\Canonicalizer;
 use Illuminate\Contracts\Cache\Repository;
+use KnowKit\ContextCompilers\Domain\CacheSemantics;
 use SensitiveParameter;
 
 /**
@@ -21,10 +22,8 @@ final readonly class HmacPromptPrefixCache
 
     private const string DIGEST = 'sha256:[0-9a-f]{64}';
 
-    private const string CACHE_SEMANTICS_CLASS = 'KnowKit\\ContextCompilers\\Domain\\CacheSemantics';
-
     public function __construct(
-        private \BackedEnum|\UnitEnum $semantics,
+        private CacheSemantics $semantics,
         private Repository $cache,
         private Canonicalizer $jcs,
     ) {}
@@ -78,8 +77,7 @@ final readonly class HmacPromptPrefixCache
      */
     private function key(#[SensitiveParameter] string $secret, array $context, callable $authorize): ?string
     {
-        if (! enum_exists(self::CACHE_SEMANTICS_CLASS)
-            || $this->semantics !== constant(self::CACHE_SEMANTICS_CLASS.'::LocalRadixPrefix')
+        if ($this->semantics !== CacheSemantics::LocalRadixPrefix
             || $secret === '') {
             return null;
         }

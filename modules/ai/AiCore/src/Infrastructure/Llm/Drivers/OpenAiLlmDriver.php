@@ -6,7 +6,7 @@ namespace AiCore\Infrastructure\Llm\Drivers;
 
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\LlmResult;
-use ControLLM\Contracts\Normalizers\OpenAiNormalizer;
+use ControLlm\Application\Metering\Normalizers\OpenAiUsageNormalizer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use LogicException;
@@ -51,6 +51,6 @@ class OpenAiLlmDriver implements LlmPort
 
     protected function parse(array $data, string $model): array
     {
-        return [$data['choices'][0]['message']['content'] ?? null, (new OpenAiNormalizer)->normalize($model, $data['usage'])];
+        return [$data['choices'][0]['message']['content'] ?? null, (new OpenAiUsageNormalizer)->normalize($model, $data['usage'])];
     }
 }

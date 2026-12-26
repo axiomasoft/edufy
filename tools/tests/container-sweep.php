@@ -61,6 +61,12 @@ if ($knownClasses !== []) {
 
 putenv('APP_ENV=testing');
 $_ENV['APP_ENV'] = $_SERVER['APP_ENV'] = 'testing';
+if ((getenv('TENANT_QUEUE_SIGNING_KEY') === false || getenv('TENANT_QUEUE_SIGNING_KEY') === '')
+    && (getenv('APP_KEY') === false || getenv('APP_KEY') === '')) {
+    $testAppKey = 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+    putenv('APP_KEY='.$testAppKey);
+    $_ENV['APP_KEY'] = $_SERVER['APP_KEY'] = $testAppKey;
+}
 chdir($app);
 require $app.'/vendor/autoload.php';
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Edufy\Kernel\KernelServiceProvider;
 use Edufy\Outbox\OutboxServiceProvider;
 use Files\FilesServiceProvider;
+use Packman\Panels\Laravel\PanelsServiceProvider;
 use Packman\Plugins\Laravel\PluginsServiceProvider;
 use Packman\Schema\Laravel\SchemaServiceProvider;
 use Vaulter\Ai\Collaboration\CollaborationAiServiceProvider;
@@ -25,6 +26,7 @@ use Vaulter\VaulterServiceProvider;
 return [
     KernelServiceProvider::class,
     OutboxServiceProvider::class,
+    PanelsServiceProvider::class,
     PluginsServiceProvider::class,
     SchemaServiceProvider::class,
     CollaborationAiServiceProvider::class,

@@ -157,45 +157,48 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
                 'DB_DATABASE' => $name, 'DB_SCHEMA' => 'files', 'DB_CONNECTION' => 'pgsql',
                 'TEST_RUN_ID' => $run, 'EDUFY_DB_DISPOSABLE' => '1'],
         );
-        self::assertCount(75, $this->vaulterTables());
+        self::assertCount(84, $this->vaulterTables());
         // Undo index_pending_carrier_outbox, status hash, retiring scopes, hold deadline, satellites and Drive before CAS.
-        $rollback([], 6)->mustRun();
-        self::assertEqualsCanonicalizing(
-            ['v_outbox', 'v_outbox_consumers', 'v_outbox_deliveries', 'v_idempotency_keys', 'v_blobs', 'v_blob_references'],
-            $this->vaulterTables(),
-        );
-        $assertRefused = static function (array $env) use ($rollback): void {
-            $process = $rollback($env);
-            self::assertNotSame(0, $process->run());
-            self::assertStringContainsString('Vaulter schema teardown is forbidden', $process->getOutput().$process->getErrorOutput());
-        };
-        $assertRefused(['EDUFY_DB_DISPOSABLE' => false]);
-        $assertRefused(['TEST_RUN_ID' => 'invalid!']);
-        $assertRefused(['DB_USERNAME' => 'files_migrator', 'DB_PASSWORD' => $roles['files_migrator']]);
-        $database = '"'.str_replace('"', '""', $name).'"';
-        $this->admin->exec("COMMENT ON DATABASE {$database} IS NULL");
         try {
-            $assertRefused([]);
-            $otherRun = $run === 'other' ? 'another' : 'other';
-            $this->admin->exec("COMMENT ON DATABASE {$database} IS ".$this->admin->quote('edufy-test-run:'.$otherRun));
-            $assertRefused([]); // Correct database name, foreign marker.
-            $assertRefused(['TEST_RUN_ID' => $otherRun]); // Matching marker, foreign database name.
+            $rollback([], 6)->mustRun();
+            self::assertEqualsCanonicalizing(
+                ['v_outbox', 'v_outbox_consumers', 'v_outbox_deliveries', 'v_idempotency_keys', 'v_blobs', 'v_blob_references'],
+                $this->vaulterTables(),
+            );
+            $assertRefused = static function (array $env) use ($rollback): void {
+                $process = $rollback($env);
+                self::assertNotSame(0, $process->run());
+                self::assertStringContainsString('Vaulter schema teardown is forbidden', $process->getOutput().$process->getErrorOutput());
+            };
+            $assertRefused(['EDUFY_DB_DISPOSABLE' => false]);
+            $assertRefused(['TEST_RUN_ID' => 'invalid!']);
+            $assertRefused(['DB_USERNAME' => 'files_migrator', 'DB_PASSWORD' => $roles['files_migrator']]);
+            $database = '"'.str_replace('"', '""', $name).'"';
+            $this->admin->exec("COMMENT ON DATABASE {$database} IS NULL");
+            try {
+                $assertRefused([]);
+                $otherRun = $run === 'other' ? 'another' : 'other';
+                $this->admin->exec("COMMENT ON DATABASE {$database} IS ".$this->admin->quote('edufy-test-run:'.$otherRun));
+                $assertRefused([]); // Correct database name, foreign marker.
+                $assertRefused(['TEST_RUN_ID' => $otherRun]); // Matching marker, foreign database name.
+            } finally {
+                $this->admin->exec("COMMENT ON DATABASE {$database} IS ".$this->admin->quote($marker));
+            }
+            $rollback([])->mustRun();
+            self::assertSame([], $this->vaulterTables());
+            OwnerRuntimeFixture::seedIdentityUser($this->admin, FixedActor::ACCOUNT, 'CAS', 'cas@example.test', 'fixture', onConflictDoNothing: true);
+            // K1 checks the session login, including for historical attachment rows.
+            $runtime = new PDO("pgsql:host={$config['host']};port={$config['port']};dbname={$name}", 'files_runtime', $roles['files_runtime']);
+            $runtime->prepare("INSERT INTO files.att_files (id,school_id,uploaded_by,disk,storage_key,original_name,mime,size_bytes,kind,visibility,sha256,owner_service,attachable_type,attachable_id)
+                VALUES (?,?,?,'files','historical/file','old','text/plain',3,'document','private',?,'school','document',?)")
+                ->execute([self::HISTORICAL, self::SCHOOL, FixedActor::ACCOUNT, hash('sha256', 'old'), (string) Str::uuid7()]);
+            $runtime->prepare("INSERT INTO files.att_download_receipts
+                (id,file_version_id,caller_service,owner_service,actor_account_id,version_number,sha256,object_type,object_id,scope_type,scope_id,purpose,expires_at)
+                SELECT ?,id,'school','school',uploaded_by,version_number,sha256,attachable_type,attachable_id,'school',school_id::text,'downloads.authorize',now()+interval '15 minutes'
+                FROM files.att_files WHERE id=?")->execute([self::HISTORICAL_RECEIPT, self::HISTORICAL]);
         } finally {
-            $this->admin->exec("COMMENT ON DATABASE {$database} IS ".$this->admin->quote($marker));
+            $runDb('migrate', 'files');
         }
-        $rollback([])->mustRun();
-        self::assertSame([], $this->vaulterTables());
-        OwnerRuntimeFixture::seedIdentityUser($this->admin, FixedActor::ACCOUNT, 'CAS', 'cas@example.test', 'fixture', onConflictDoNothing: true);
-        // K1 checks the session login, including for historical attachment rows.
-        $runtime = new PDO("pgsql:host={$config['host']};port={$config['port']};dbname={$name}", 'files_runtime', $roles['files_runtime']);
-        $runtime->prepare("INSERT INTO files.att_files (id,school_id,uploaded_by,disk,storage_key,original_name,mime,size_bytes,kind,visibility,sha256,owner_service,attachable_type,attachable_id)
-            VALUES (?,?,?,'files','historical/file','old','text/plain',3,'document','private',?,'school','document',?)")
-            ->execute([self::HISTORICAL, self::SCHOOL, FixedActor::ACCOUNT, hash('sha256', 'old'), (string) Str::uuid7()]);
-        $runtime->prepare("INSERT INTO files.att_download_receipts
-            (id,file_version_id,caller_service,owner_service,actor_account_id,version_number,sha256,object_type,object_id,scope_type,scope_id,purpose,expires_at)
-            SELECT ?,id,'school','school',uploaded_by,version_number,sha256,attachable_type,attachable_id,'school',school_id::text,'downloads.authorize',now()+interval '15 minutes'
-            FROM files.att_files WHERE id=?")->execute([self::HISTORICAL_RECEIPT, self::HISTORICAL]);
-        $runDb('migrate', 'files');
         self::$roles = $roles;
     }
 
@@ -220,7 +223,7 @@ final class LiveVaulterCasCustodyTest extends ServiceTestCase
         self::assertSame('uuid', $options->ids->hostKeys);
         self::assertSame('tenant', app(MediaOptions::class)->dedupScope->value);
         self::assertSame('files', app(MediaOptions::class)->disk());
-        self::assertCount(75, $this->vaulterTables());
+        self::assertCount(84, $this->vaulterTables());
         self::assertSame(['uuid', 'uuid'], $this->admin->query("SELECT data_type FROM information_schema.columns
             WHERE table_schema='files' AND table_name='v_blobs' AND column_name IN ('id','tenant_id')")->fetchAll(PDO::FETCH_COLUMN));
         $this->expectException(ScopeRequired::class);

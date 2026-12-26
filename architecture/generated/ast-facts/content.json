@@ -9,15 +9,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.7",
-        "larastan_version": "3.15.0",
+        "phpstan_version": "2.4.1",
+        "larastan_version": "3.16.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "216452451a13e221eec92953743bef8624e65dfcb74f9045c823ad688adf25ea",
-        "config_sha256": "56028c99a78198a2bed48d3b747d0a3d2384469bca2da95fb6b2cb2fef764881",
-        "vendor_sha256": "0f5c8e6b739a7e64b9ea809aeb3101eecec9b417c6dfb1ff811e5df589526d4b"
+        "sources_sha256": "aed8c41637cd672a40846ace613eb3ed2d6268837e063bb039e6fc0a9cecea34",
+        "config_sha256": "2712dfbd5aa2c85c347d3dafca194998b073155bf690feffc67ea99393a85345",
+        "vendor_sha256": "a661d1be017bcc51e5fa8841855c50773cca96db47aeab0691e9aebc1323d196"
     },
     "coverage": {
         "status": "complete",
@@ -1335,7 +1335,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 435,
+            "line": 423,
             "abstract": "ContentStudio\\Contracts\\KnowKit\\KnowKitBookExtractionPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -1351,7 +1351,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 436,
+            "line": 424,
             "abstract": "ContentStudio\\Application\\FilesBinding\\BindContentOriginalToFiles",
             "binding_kind": "live_only",
             "concretes": [
@@ -1367,7 +1367,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 437,
+            "line": 425,
             "abstract": "ContentStudio\\Application\\KnowKit\\ExtractAndReviewBookFragments",
             "binding_kind": "live_only",
             "concretes": [
@@ -19477,6 +19477,22 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/KnowKit/DirectKnowKitRetrievalAdapter.php",
+            "line": 42,
+            "from": "ContentStudio\\Infrastructure\\KnowKit\\DirectKnowKitRetrievalAdapter::search",
+            "to": "KnowKit\\Domain\\Layers\\DisclosureMode::allowsTier",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/content/ContentStudio/src/Infrastructure/KnowKit/DirectKnowKitRetrievalAdapter.php",
+            "line": 53,
+            "from": "ContentStudio\\Infrastructure\\KnowKit\\DirectKnowKitRetrievalAdapter::search",
+            "to": "KnowKit\\Domain\\Layers\\DisclosureMode::allowsTier",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/content/ContentStudio/src/Infrastructure/KnowKit/DirectKnowKitRetrievalAdapter.php",
             "line": 56,
             "from": "ContentStudio\\Infrastructure\\KnowKit\\DirectKnowKitRetrievalAdapter::search",
             "to": "ContentStudio\\Infrastructure\\KnowKit\\AtomicFormulaGraphemeGuard::truncate",
@@ -22319,29 +22335,21 @@
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
             "line": 418,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 423,
-            "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "LogicException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 429,
-            "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::registerUnavailableAdapters",
             "to": "ContentStudio\\Infrastructure\\KnowKit\\DirectKnowKitRetrievalAdapter::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 431,
+            "line": 418,
+            "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
+            "line": 420,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -22349,7 +22357,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 435,
+            "line": 423,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
             "kind": "method",
@@ -22357,7 +22365,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 436,
+            "line": 424,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
@@ -22365,7 +22373,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 437,
+            "line": 425,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
@@ -22373,7 +22381,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 443,
+            "line": 431,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
             "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
@@ -22381,7 +22389,31 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 444,
+            "line": 432,
+            "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
+            "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
+            "line": 434,
+            "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
+            "to": "Edufy\\Runtime\\ServiceCatalog::requireCapability",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
+            "line": 435,
+            "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
+            "to": "Edufy\\Runtime\\ServiceCatalog::read",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
+            "line": 436,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -22391,21 +22423,13 @@
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
             "line": 446,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
-            "to": "Edufy\\Runtime\\ServiceCatalog::requireCapability",
-            "kind": "static",
+            "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 447,
-            "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
-            "to": "Edufy\\Runtime\\ServiceCatalog::read",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 448,
+            "line": 449,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -22413,23 +22437,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 458,
-            "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
-            "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 461,
-            "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
-            "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 464,
+            "line": 452,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
             "to": "ContentStudio\\Infrastructure\\Clients\\Commerce\\HttpCreditReservations::__construct",
             "kind": "new",
@@ -22437,7 +22445,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 464,
+            "line": 452,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -22445,7 +22453,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 465,
+            "line": 453,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
             "to": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::wireContractsDir",
             "kind": "method",
@@ -22453,7 +22461,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 465,
+            "line": 453,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -22461,7 +22469,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 466,
+            "line": 454,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -22469,7 +22477,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 467,
+            "line": 455,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -22477,7 +22485,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 475,
+            "line": 463,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationClient",
             "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
@@ -22485,7 +22493,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 478,
+            "line": 466,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationClient",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -22493,7 +22501,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 484,
+            "line": 472,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationClient",
             "to": "Edufy\\Wire\\Client\\WireClient::__construct",
             "kind": "new",
@@ -22501,7 +22509,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 485,
+            "line": 473,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationClient",
             "to": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::wireContractsDir",
             "kind": "method",
@@ -22509,7 +22517,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 485,
+            "line": 473,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationClient",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -22517,7 +22525,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 486,
+            "line": 474,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationClient",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -22525,7 +22533,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 493,
+            "line": 481,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationContext",
             "to": "Edufy\\Wire\\Client\\CallContext::__construct",
             "kind": "new",
@@ -22533,7 +22541,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 494,
+            "line": 482,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationContext",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -22541,7 +22549,7 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 495,
+            "line": 483,
             "from": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationContext",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -22726,7 +22734,7 @@
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentTranscriptServiceProvider.php",
             "line": 56,
-            "from": "AnonymousClassf4c61fc8b3a48b2176bb432883a8d0cf::find",
+            "from": "AnonymousClass252e3340c2c2a07477c62f089801851f::find",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -22734,7 +22742,7 @@
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentTranscriptServiceProvider.php",
             "line": 61,
-            "from": "AnonymousClassf4c61fc8b3a48b2176bb432883a8d0cf::remember",
+            "from": "AnonymousClass252e3340c2c2a07477c62f089801851f::remember",
             "to": "Edufy\\Wire\\WireException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -25292,7 +25300,21 @@
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 444,
+            "line": 432,
+            "kind": "unavailable_throw",
+            "capability_id": "content.billing.consumer",
+            "caller": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations"
+        },
+        {
+            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
+            "line": 434,
+            "kind": "owner_require",
+            "capability_id": "content.billing.consumer",
+            "caller": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations"
+        },
+        {
+            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
+            "line": 436,
             "kind": "unavailable_throw",
             "capability_id": "content.billing.consumer",
             "caller": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations"
@@ -25300,34 +25322,20 @@
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
             "line": 446,
-            "kind": "owner_require",
-            "capability_id": "content.billing.consumer",
-            "caller": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations"
-        },
-        {
-            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 448,
             "kind": "unavailable_throw",
             "capability_id": "content.billing.consumer",
             "caller": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations"
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 458,
-            "kind": "unavailable_throw",
-            "capability_id": "content.billing.consumer",
-            "caller": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations"
-        },
-        {
-            "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 461,
+            "line": 449,
             "kind": "unavailable_throw",
             "capability_id": "commerce.reservations.reserve",
             "caller": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::billingReservations"
         },
         {
             "file": "modules/content/ContentStudio/src/Infrastructure/Providers/ContentStudioServiceProviderRegistration.php",
-            "line": 478,
+            "line": 466,
             "kind": "unavailable_throw",
             "capability_id": "content.moderation",
             "caller": "ContentStudio\\Infrastructure\\Providers\\ContentStudioServiceProviderRegistration::moderationClient"

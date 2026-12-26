@@ -12,15 +12,15 @@
     ],
     "analyzer": {
         "tool": "phpstan",
-        "phpstan_version": "2.3.7",
-        "larastan_version": "3.15.0",
+        "phpstan_version": "2.4.1",
+        "larastan_version": "3.16.0",
         "level": 0,
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "a4d464e2c7268ee8723f14671c999cd526418085dc8d192b924834865d616606",
+        "sources_sha256": "767e3a4780f917a10745ed04107033a5e64d4c7234841b66285e60dcd37e9655",
         "config_sha256": "eae8a737ca76e2c7e0fad45387423d3392d6c29f1a157a86b5f53f53a3269bc0",
-        "vendor_sha256": "68c322fd01cd35b1d9622bc4f7b0cc4c10ff28969aeea269833f954b6489c2a2"
+        "vendor_sha256": "13698f42c6b30907febb6b9f0af2d3bee36dd44ba80dc215841cce34d92cdc23"
     },
     "coverage": {
         "status": "complete",
@@ -456,13 +456,13 @@
             },
             {
                 "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-                "line": 180,
+                "line": 181,
                 "section": "container_bindings",
                 "reason": "unresolved container binding"
             },
             {
                 "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-                "line": 380,
+                "line": 381,
                 "section": "table_accesses",
                 "reason": "unresolved table in select()"
             },
@@ -674,7 +674,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 371,
+            "line": 372,
             "operation_id": "school.tenants.read",
             "resolution": "resolved",
             "slots": {
@@ -689,7 +689,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 372,
+            "line": 373,
             "operation_id": "school.tenants.census",
             "resolution": "resolved",
             "slots": {
@@ -704,7 +704,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 373,
+            "line": 374,
             "operation_id": "school.visibility.check",
             "resolution": "resolved",
             "slots": {
@@ -719,7 +719,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 374,
+            "line": 375,
             "operation_id": "school.structure.read",
             "resolution": "resolved",
             "slots": {
@@ -734,7 +734,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 375,
+            "line": 376,
             "operation_id": "school.billing_profile.read",
             "resolution": "resolved",
             "slots": {
@@ -3246,7 +3246,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 159,
+            "line": 160,
             "abstract": "SchoolOrg\\Application\\Ports\\Files\\SchoolCrmVaultPort",
             "binding_kind": "live_only",
             "concretes": [
@@ -3262,7 +3262,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 168,
+            "line": 169,
             "abstract": "SchoolOrg\\Contracts\\ReportingCapture",
             "binding_kind": "live_only",
             "concretes": [
@@ -3278,7 +3278,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 169,
+            "line": 170,
             "abstract": "SchoolOrg\\Contracts\\SchoolReportingCaptureChangesReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3294,7 +3294,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 170,
+            "line": 171,
             "abstract": "SchoolOrg\\Contracts\\AttendanceSourceFrontierContract",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3310,7 +3310,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 171,
+            "line": 172,
             "abstract": "SchoolOrg\\Contracts\\AttendanceObligationPolicy",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3326,7 +3326,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 172,
+            "line": 173,
             "abstract": "SchoolOrg\\Contracts\\SchoolOrgAttendanceSourceFrontierReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3342,7 +3342,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 173,
+            "line": 174,
             "abstract": "SchoolOrg\\Contracts\\AttendanceGroupMembershipReadAdmission",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3358,7 +3358,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 174,
+            "line": 175,
             "abstract": "SchoolOrg\\Contracts\\ClassTermGroupMembershipIntervalsReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3374,7 +3374,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 175,
+            "line": 176,
             "abstract": "SchoolOrg\\Contracts\\AttendanceSessionReadAdmission",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3390,7 +3390,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 176,
+            "line": 177,
             "abstract": "SchoolOrg\\Contracts\\ClassTermTeachingReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3406,7 +3406,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 180,
+            "line": 181,
             "abstract": null,
             "binding_kind": "unresolved",
             "concretes": [
@@ -3424,7 +3424,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 188,
+            "line": 189,
             "abstract": "SchoolOrg\\Application\\Ports\\Platform\\LifecycleSchoolDirectory",
             "binding_kind": "live_only",
             "concretes": [
@@ -3440,7 +3440,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 189,
+            "line": 190,
             "abstract": "SchoolOrg\\Contracts\\SchoolLifecycleContexts",
             "binding_kind": "live_only",
             "concretes": [
@@ -3456,7 +3456,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 190,
+            "line": 191,
             "abstract": "SchoolOrg\\Contracts\\JournalSubjectReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3472,7 +3472,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 191,
+            "line": 192,
             "abstract": "SchoolOrg\\Contracts\\ScheduleSource",
             "binding_kind": "live_only",
             "concretes": [
@@ -3488,7 +3488,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 192,
+            "line": 193,
             "abstract": "SchoolOrg\\Contracts\\ClassSubjectStudentReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3504,7 +3504,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 193,
+            "line": 194,
             "abstract": "SchoolOrg\\Contracts\\ClassGroupMembershipWriter",
             "binding_kind": "live_only",
             "concretes": [
@@ -3520,7 +3520,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 194,
+            "line": 195,
             "abstract": "SchoolOrg\\Contracts\\HomeroomClassReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3536,7 +3536,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 195,
+            "line": 196,
             "abstract": "SchoolOrg\\Contracts\\HomeroomClassRevisionReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3552,7 +3552,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 196,
+            "line": 197,
             "abstract": "SchoolOrg\\Contracts\\ClassTeachingReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3568,7 +3568,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 197,
+            "line": 198,
             "abstract": "SchoolOrg\\Contracts\\ClassTeachingEnumerator",
             "binding_kind": "live_only",
             "concretes": [
@@ -3584,14 +3584,14 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 198,
+            "line": 199,
             "abstract": "SchoolOrg\\Contracts\\SchoolReader",
             "binding_kind": "live_only",
             "concretes": [
-                "AnonymousClassdadaed85a797236b5c75994d845d942c"
+                "AnonymousClass45f7f78b5c1f77bc921cab9330cd197c"
             ],
             "live_concretes": [
-                "AnonymousClassdadaed85a797236b5c75994d845d942c"
+                "AnonymousClass45f7f78b5c1f77bc921cab9330cd197c"
             ],
             "unavailable_concretes": [],
             "method": "bind",
@@ -3600,7 +3600,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 218,
+            "line": 219,
             "abstract": "SchoolOrg\\Contracts\\SchoolOnboarder",
             "binding_kind": "live_only",
             "concretes": [
@@ -3616,7 +3616,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 219,
+            "line": 220,
             "abstract": "SchoolOrg\\Contracts\\SchoolMinistryDenormWriter",
             "binding_kind": "live_only",
             "concretes": [
@@ -3632,7 +3632,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 221,
+            "line": 222,
             "abstract": "SchoolOrg\\Infrastructure\\Messaging\\JurisdictionChangedConsumer",
             "binding_kind": "live_only",
             "concretes": [
@@ -3648,7 +3648,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 223,
+            "line": 224,
             "abstract": "SchoolOrg\\Contracts\\SchoolClassReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3664,7 +3664,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 224,
+            "line": 225,
             "abstract": "SchoolOrg\\Contracts\\SchoolClassGroupReadPort",
             "binding_kind": "live_only",
             "concretes": [
@@ -3680,7 +3680,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 225,
+            "line": 226,
             "abstract": "SchoolOrg\\Contracts\\ClassTermContextReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3696,7 +3696,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 226,
+            "line": 227,
             "abstract": "SchoolOrg\\Contracts\\AttendanceRosterReadAdmission",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3712,7 +3712,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 227,
+            "line": 228,
             "abstract": "SchoolOrg\\Contracts\\LessonPackSubjectAuthorityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3728,7 +3728,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 228,
+            "line": 229,
             "abstract": "SchoolOrg\\Contracts\\LessonTeachingBindingReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -3744,7 +3744,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 229,
+            "line": 230,
             "abstract": "SchoolOrg\\Contracts\\ParentProgressVisibilityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3760,7 +3760,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 230,
+            "line": 231,
             "abstract": "SchoolOrg\\Contracts\\ReportAuthorityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3776,7 +3776,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 231,
+            "line": 232,
             "abstract": "SchoolOrg\\Contracts\\ReportPolicyPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3792,7 +3792,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 232,
+            "line": 233,
             "abstract": "SchoolOrg\\Contracts\\SchoolProcessAuthorityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3808,7 +3808,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 233,
+            "line": 234,
             "abstract": "SchoolOrg\\Contracts\\SchoolProcessPolicyPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3824,7 +3824,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 234,
+            "line": 235,
             "abstract": "SchoolOrg\\Contracts\\SchoolProcessNotificationPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3840,7 +3840,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 235,
+            "line": 236,
             "abstract": "SchoolOrg\\Contracts\\PublicCardAuthorityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3856,7 +3856,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 236,
+            "line": 237,
             "abstract": "SchoolOrg\\Contracts\\FilesExport\\SchoolReportFilesExportPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3872,7 +3872,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 237,
+            "line": 238,
             "abstract": "SchoolOrg\\Application\\FilesExport\\ExportSchoolReportVersionToFiles",
             "binding_kind": "live_only",
             "concretes": [
@@ -3888,7 +3888,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 238,
+            "line": 239,
             "abstract": "SchoolOrg\\Contracts\\AssistedProcess\\SchoolAssistedProcessPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -3904,7 +3904,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 239,
+            "line": 240,
             "abstract": "SchoolOrg\\Application\\ParentProgress\\ResolveParentProgressScope",
             "binding_kind": "live_only",
             "concretes": [
@@ -3920,7 +3920,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 240,
+            "line": 241,
             "abstract": "SchoolOrg\\Application\\AssistedProcess\\SchoolAssistedProcessCoordinator",
             "binding_kind": "live_only",
             "concretes": [
@@ -3936,7 +3936,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 366,
+            "line": 367,
             "abstract": "SchoolOrg\\Presentation\\Internal\\VisibilityDispatcher",
             "binding_kind": "live_only",
             "concretes": [
@@ -3952,7 +3952,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 368,
+            "line": 369,
             "abstract": "school.wire.handlers",
             "binding_kind": "live_only",
             "concretes": [
@@ -3968,7 +3968,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 379,
+            "line": 380,
             "abstract": "Edufy\\Wire\\Server\\IdempotencyRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -3984,7 +3984,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 385,
+            "line": 386,
             "abstract": "Edufy\\Wire\\Server\\WireKernel",
             "binding_kind": "live_only",
             "concretes": [
@@ -4000,7 +4000,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 491,
+            "line": 492,
             "abstract": "SchoolOrg\\Infrastructure\\Clients\\Identity\\IdentityPrincipals",
             "binding_kind": "live_only",
             "concretes": [
@@ -4016,7 +4016,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 492,
+            "line": 493,
             "abstract": "SchoolOrg\\Application\\Ports\\Identity\\SchoolCreationAuthorizer",
             "binding_kind": "live_only",
             "concretes": [
@@ -4032,7 +4032,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 493,
+            "line": 494,
             "abstract": "SchoolOrg\\Application\\Ports\\Government\\TerritoryReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -4048,7 +4048,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 495,
+            "line": 496,
             "abstract": "SchoolOrg\\Application\\Ports\\School\\SchoolMembershipReader",
             "binding_kind": "live_only",
             "concretes": [
@@ -4064,7 +4064,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 496,
+            "line": 497,
             "abstract": "SchoolOrg\\Application\\Ports\\Identity\\AccountGrants",
             "binding_kind": "live_only",
             "concretes": [
@@ -5335,7 +5335,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 380,
+            "line": 381,
             "kind": "raw_sql",
             "table": null,
             "symbol": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration"
@@ -57590,7 +57590,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 248,
-            "from": "AnonymousClass7189ad8286782ac9201895c858db583f::output",
+            "from": "AnonymousClassc25431746cb6e579196ddba00a707252::output",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -57598,7 +57598,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 253,
-            "from": "AnonymousClass7189ad8286782ac9201895c858db583f::status",
+            "from": "AnonymousClassc25431746cb6e579196ddba00a707252::status",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -57606,7 +57606,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 258,
-            "from": "AnonymousClass7189ad8286782ac9201895c858db583f::isAwaitingConfirmation",
+            "from": "AnonymousClassc25431746cb6e579196ddba00a707252::isAwaitingConfirmation",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -57614,7 +57614,7 @@
         {
             "file": "modules/school/Journal/src/Application/HomeworkDecision/PersistHomeworkDecisionEffect.php",
             "line": 263,
-            "from": "AnonymousClass7189ad8286782ac9201895c858db583f::isCancellable",
+            "from": "AnonymousClassc25431746cb6e579196ddba00a707252::isCancellable",
             "to": "LogicException::__construct",
             "kind": "new",
             "commit_boundary": false
@@ -83037,7 +83037,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 158,
+            "line": 159,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerCrmEvent",
             "kind": "method",
@@ -83045,7 +83045,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 159,
+            "line": 160,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
@@ -83053,7 +83053,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 159,
+            "line": 160,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "SchoolOrg\\Infrastructure\\Clients\\Files\\HttpSchoolCrmVaultClient::__construct",
             "kind": "new",
@@ -83061,7 +83061,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 160,
+            "line": 161,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmOwnerClient",
             "kind": "method",
@@ -83069,7 +83069,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 161,
+            "line": 162,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -83077,7 +83077,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 162,
+            "line": 163,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmActorCredential",
             "kind": "method",
@@ -83085,7 +83085,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 165,
+            "line": 166,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::give",
             "kind": "method",
@@ -83093,7 +83093,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 165,
+            "line": 166,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::needs",
             "kind": "method",
@@ -83101,17 +83101,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 165,
+            "line": 166,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::when",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 168,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83183,7 +83175,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 177,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83191,15 +83183,15 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 178,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
+            "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 180,
+            "line": 179,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83207,13 +83199,21 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 181,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 182,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Edufy\\Runtime\\ServiceCatalog::requireCapability",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 183,
+            "line": 184,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::build",
             "kind": "method",
@@ -83221,17 +83221,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 187,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::alias",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 188,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::alias",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83317,41 +83309,41 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 202,
-            "from": "AnonymousClassdadaed85a797236b5c75994d845d942c::get",
+            "line": 199,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 203,
+            "from": "AnonymousClass45f7f78b5c1f77bc921cab9330cd197c::get",
             "to": "Illuminate\\Database\\Eloquent\\Builder::find",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 202,
-            "from": "AnonymousClassdadaed85a797236b5c75994d845d942c::get",
+            "line": 203,
+            "from": "AnonymousClass45f7f78b5c1f77bc921cab9330cd197c::get",
             "to": "SchoolOrg\\Domain\\Models\\School::query",
             "kind": "static",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 204,
-            "from": "AnonymousClassdadaed85a797236b5c75994d845d942c::get",
+            "line": 205,
+            "from": "AnonymousClass45f7f78b5c1f77bc921cab9330cd197c::get",
             "to": "SchoolOrg\\Contracts\\SchoolData::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 214,
-            "from": "AnonymousClassdadaed85a797236b5c75994d845d942c::get",
+            "line": 215,
+            "from": "AnonymousClass45f7f78b5c1f77bc921cab9330cd197c::get",
             "to": "Carbon\\CarbonImmutable::toISOString",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 218,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83365,7 +83357,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 221,
+            "line": 220,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
@@ -83373,7 +83365,15 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 221,
+            "line": 222,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 222,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "SchoolOrg\\Infrastructure\\Messaging\\JurisdictionChangedConsumer::__construct",
             "kind": "new",
@@ -83381,7 +83381,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 222,
+            "line": 223,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Edufy\\Outbox\\InboxDeduplicator::__construct",
             "kind": "new",
@@ -83389,15 +83389,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 222,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 222,
+            "line": 223,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -83407,7 +83399,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 223,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83439,7 +83431,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 227,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83447,7 +83439,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 228,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83455,7 +83447,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 229,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83519,7 +83511,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 237,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83527,7 +83519,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 238,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83535,7 +83527,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 239,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83549,7 +83541,15 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 245,
+            "line": 241,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 246,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::callAfterResolving",
             "kind": "method",
@@ -83557,7 +83557,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 246,
+            "line": 247,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\Event::everyMinute",
             "kind": "method",
@@ -83565,7 +83565,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 246,
+            "line": 247,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\Event::withoutOverlapping",
             "kind": "method",
@@ -83573,7 +83573,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 246,
+            "line": 247,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\Schedule::command",
             "kind": "method",
@@ -83581,7 +83581,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 247,
+            "line": 248,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\CallbackEvent::everyMinute",
             "kind": "method",
@@ -83589,7 +83589,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 247,
+            "line": 248,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\CallbackEvent::name",
             "kind": "method",
@@ -83597,7 +83597,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 247,
+            "line": 248,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\CallbackEvent::withoutOverlapping",
             "kind": "method",
@@ -83605,7 +83605,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 247,
+            "line": 248,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\Schedule::call",
             "kind": "method",
@@ -83613,7 +83613,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 247,
+            "line": 248,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Application\\Processes\\CrmDocumentBridge::resumePending",
             "kind": "method",
@@ -83621,7 +83621,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 250,
+            "line": 251,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bound",
             "kind": "method",
@@ -83629,7 +83629,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 251,
+            "line": 252,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Edufy\\Runtime\\Database\\Tenancy\\TenantSqlPolicyRegistry::register",
             "kind": "method",
@@ -83637,7 +83637,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 251,
+            "line": 252,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -83645,7 +83645,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 255,
+            "line": 256,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Edufy\\Kernel\\Tenancy\\TenantSqlCarrierPolicies::rule",
             "kind": "method",
@@ -83653,7 +83653,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 255,
+            "line": 256,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -83661,7 +83661,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 255,
+            "line": 256,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Infrastructure\\Tenancy\\SchoolOrgTenantSqlCarrierRule::__construct",
             "kind": "new",
@@ -83669,7 +83669,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 256,
+            "line": 257,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Edufy\\Kernel\\Settings\\ScopeAncestryLeases::register",
             "kind": "method",
@@ -83677,17 +83677,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 256,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 257,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::runningInConsole",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83695,13 +83687,21 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 258,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::runningInConsole",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 259,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::commands",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 265,
+            "line": 266,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::callAfterResolving",
             "kind": "method",
@@ -83709,7 +83709,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 266,
+            "line": 267,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\Event::dailyAt",
             "kind": "method",
@@ -83717,7 +83717,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 266,
+            "line": 267,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\Event::withoutOverlapping",
             "kind": "method",
@@ -83725,7 +83725,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 266,
+            "line": 267,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Console\\Scheduling\\Schedule::command",
             "kind": "method",
@@ -83733,7 +83733,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 269,
+            "line": 270,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Edufy\\Kernel\\Lifecycle\\LifecycleRegistrar::registerErasure",
             "kind": "method",
@@ -83741,7 +83741,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 269,
+            "line": 270,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -83749,7 +83749,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 271,
+            "line": 272,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Edufy\\Kernel\\Settings\\SettingsScopeRegistrar::registerParents",
             "kind": "method",
@@ -83757,7 +83757,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 271,
+            "line": 272,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -83765,17 +83765,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 274,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
-            "to": "SchoolOrg\\Domain\\Models\\School::query",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 275,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
-            "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
+            "to": "SchoolOrg\\Domain\\Models\\School::query",
             "kind": "static",
             "commit_boundary": false
         },
@@ -83783,13 +83775,21 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 276,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
+            "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 277,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::sharedLock",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 278,
+            "line": 279,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::findOrFail",
             "kind": "method",
@@ -83797,7 +83797,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 285,
+            "line": 286,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Edufy\\Kernel\\Settings\\SettingsScopeRegistrar::registerScope",
             "kind": "method",
@@ -83805,7 +83805,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 285,
+            "line": 286,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -83813,7 +83813,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 288,
+            "line": 289,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -83821,7 +83821,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 288,
+            "line": 289,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -83829,7 +83829,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 289,
+            "line": 290,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -83837,7 +83837,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 289,
+            "line": 290,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -83845,7 +83845,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 289,
+            "line": 290,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -83853,7 +83853,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 289,
+            "line": 290,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Domain\\Models\\School::query",
             "kind": "static",
@@ -83861,7 +83861,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 292,
+            "line": 293,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Edufy\\Kernel\\Settings\\SettingsScopeRegistrar::registerScope",
             "kind": "method",
@@ -83869,7 +83869,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 292,
+            "line": 293,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -83877,7 +83877,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 294,
+            "line": 295,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -83885,7 +83885,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 294,
+            "line": 295,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -83893,7 +83893,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 294,
+            "line": 295,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -83901,7 +83901,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 294,
+            "line": 295,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Domain\\Models\\SchoolClass::query",
             "kind": "static",
@@ -83909,7 +83909,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 296,
+            "line": 297,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Edufy\\Kernel\\Settings\\SettingsScopeRegistrar::registerScope",
             "kind": "method",
@@ -83917,7 +83917,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 296,
+            "line": 297,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -83925,7 +83925,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 298,
+            "line": 299,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
             "kind": "method",
@@ -83933,7 +83933,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 298,
+            "line": 299,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::where",
             "kind": "method",
@@ -83941,7 +83941,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 298,
+            "line": 299,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
             "kind": "method",
@@ -83949,7 +83949,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 298,
+            "line": 299,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Domain\\Models\\ClassSubject::query",
             "kind": "static",
@@ -83957,7 +83957,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 301,
+            "line": 302,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Support\\Facades\\Event::listen",
             "kind": "static",
@@ -83965,25 +83965,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 302,
+            "line": 303,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Support\\Carbon::toDateString",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 303,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 303,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
-            "to": "SchoolOrg\\Contracts\\ScheduleRecalculator::recalculate",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83991,7 +83975,15 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 304,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
-            "to": "SchoolOrg\\Domain\\Models\\CalendarDay::getOriginal",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 304,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
+            "to": "SchoolOrg\\Contracts\\ScheduleRecalculator::recalculate",
             "kind": "method",
             "commit_boundary": false
         },
@@ -83999,7 +83991,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 305,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
-            "to": "Illuminate\\Support\\Carbon::toDateString",
+            "to": "SchoolOrg\\Domain\\Models\\CalendarDay::getOriginal",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84015,13 +84007,21 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 307,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
+            "to": "Illuminate\\Support\\Carbon::toDateString",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 308,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 307,
+            "line": 308,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Contracts\\ScheduleRecalculator::recalculate",
             "kind": "method",
@@ -84029,7 +84029,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 314,
+            "line": 315,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::loadRoutesFrom",
             "kind": "method",
@@ -84037,7 +84037,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 318,
+            "line": 319,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::boot",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::loadMigrationsFrom",
             "kind": "method",
@@ -84045,7 +84045,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 333,
+            "line": 334,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerCrmEvent",
             "to": "Illuminate\\Contracts\\Foundation\\Application::extend",
             "kind": "method",
@@ -84053,49 +84053,41 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 339,
-            "from": "AnonymousClassff78835f9812f0fea72a5bc9ef1e0bc6::all",
+            "line": 340,
+            "from": "AnonymousClassdb6ebe54ada6afb92ef8e197663f40a5::all",
             "to": "Edufy\\Kernel\\Events\\EventRegistry::all",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 346,
-            "from": "AnonymousClassff78835f9812f0fea72a5bc9ef1e0bc6::definition",
+            "line": 347,
+            "from": "AnonymousClassdb6ebe54ada6afb92ef8e197663f40a5::definition",
             "to": "Edufy\\Kernel\\Events\\EventRegistry::definition",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 351,
-            "from": "AnonymousClassff78835f9812f0fea72a5bc9ef1e0bc6::validate",
+            "line": 352,
+            "from": "AnonymousClassdb6ebe54ada6afb92ef8e197663f40a5::validate",
             "to": "Edufy\\Kernel\\Events\\EventRegistry::validate",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 357,
-            "from": "AnonymousClassff78835f9812f0fea72a5bc9ef1e0bc6::subscriber",
+            "line": 358,
+            "from": "AnonymousClassdb6ebe54ada6afb92ef8e197663f40a5::subscriber",
             "to": "Illuminate\\Contracts\\Container\\Container::make",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 358,
-            "from": "AnonymousClassff78835f9812f0fea72a5bc9ef1e0bc6::subscriber",
+            "line": 359,
+            "from": "AnonymousClassdb6ebe54ada6afb92ef8e197663f40a5::subscriber",
             "to": "Edufy\\Kernel\\Events\\EventRegistry::subscriber",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 365,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
-            "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::mergeConfigFrom",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84103,7 +84095,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 366,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::mergeConfigFrom",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84111,7 +84103,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 367,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::alias",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84119,7 +84111,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 368,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::alias",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84127,13 +84119,21 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 369,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 370,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 369,
+            "line": 370,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::__construct",
             "kind": "new",
@@ -84141,7 +84141,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 369,
+            "line": 370,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::wireContractsDir",
             "kind": "method",
@@ -84149,7 +84149,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 371,
+            "line": 372,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -84157,7 +84157,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 371,
+            "line": 372,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84165,7 +84165,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 371,
+            "line": 372,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "SchoolOrg\\Presentation\\Internal\\TenantDirectoryHandlers::read",
             "kind": "method",
@@ -84173,7 +84173,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 372,
+            "line": 373,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -84181,7 +84181,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 372,
+            "line": 373,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84189,7 +84189,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 372,
+            "line": 373,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "SchoolOrg\\Presentation\\Internal\\TenantCensusHandlers::read",
             "kind": "method",
@@ -84197,7 +84197,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 373,
+            "line": 374,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -84205,7 +84205,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 373,
+            "line": 374,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84213,7 +84213,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 373,
+            "line": 374,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "SchoolOrg\\Presentation\\Internal\\VisibilityDispatcher::check",
             "kind": "method",
@@ -84221,7 +84221,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 374,
+            "line": 375,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -84229,7 +84229,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 374,
+            "line": 375,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84237,7 +84237,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 374,
+            "line": 375,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "SchoolOrg\\Presentation\\Internal\\StructureHandlers::read",
             "kind": "method",
@@ -84245,7 +84245,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 375,
+            "line": 376,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
             "kind": "method",
@@ -84253,7 +84253,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 375,
+            "line": 376,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84261,7 +84261,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 375,
+            "line": 376,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "SchoolOrg\\Presentation\\Internal\\BillingProfileHandlers::read",
             "kind": "method",
@@ -84269,7 +84269,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 379,
+            "line": 380,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\PostgresIdempotencyRegistry::__construct",
             "kind": "new",
@@ -84277,7 +84277,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 379,
+            "line": 380,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -84285,7 +84285,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 380,
+            "line": 381,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Support\\Facades\\DB::select",
             "kind": "static",
@@ -84293,7 +84293,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 381,
+            "line": 382,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
             "kind": "static",
@@ -84301,7 +84301,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 382,
+            "line": 383,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Support\\Facades\\DB::transaction",
             "kind": "tx_boundary",
@@ -84309,7 +84309,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 383,
+            "line": 384,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "SchoolOrg\\Domain\\Models\\WireCommand::__construct",
             "kind": "new",
@@ -84317,7 +84317,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 383,
+            "line": 384,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "SchoolOrg\\Domain\\Models\\WireCommand::getTable",
             "kind": "method",
@@ -84325,7 +84325,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 385,
+            "line": 386,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
             "kind": "method",
@@ -84333,7 +84333,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 388,
+            "line": 389,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\WireKernel::__construct",
             "kind": "new",
@@ -84341,7 +84341,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 389,
+            "line": 390,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -84349,7 +84349,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 389,
+            "line": 390,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::wireContractsDir",
             "kind": "method",
@@ -84357,7 +84357,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 391,
+            "line": 392,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
             "to": "Edufy\\Wire\\Server\\CredentialStore::__construct",
             "kind": "new",
@@ -84365,17 +84365,9 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 391,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 392,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84389,7 +84381,15 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 403,
+            "line": 394,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerWire",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 404,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::governmentClient",
             "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
@@ -84397,7 +84397,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 406,
+            "line": 407,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::governmentClient",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -84405,7 +84405,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 412,
+            "line": 413,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::governmentClient",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -84413,7 +84413,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 412,
+            "line": 413,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::governmentClient",
             "to": "Edufy\\Wire\\Client\\WireClient::__construct",
             "kind": "new",
@@ -84421,7 +84421,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 412,
+            "line": 413,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::governmentClient",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -84429,7 +84429,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 412,
+            "line": 413,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::governmentClient",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::wireContractsDir",
             "kind": "method",
@@ -84437,7 +84437,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 419,
+            "line": 420,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::identityClient",
             "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
@@ -84445,7 +84445,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 422,
+            "line": 423,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::identityClient",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -84453,7 +84453,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 428,
+            "line": 429,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::identityClient",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -84461,7 +84461,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 428,
+            "line": 429,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::identityClient",
             "to": "Edufy\\Wire\\Client\\WireClient::__construct",
             "kind": "new",
@@ -84469,7 +84469,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 428,
+            "line": 429,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::identityClient",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -84477,7 +84477,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 428,
+            "line": 429,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::identityClient",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::wireContractsDir",
             "kind": "method",
@@ -84485,7 +84485,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 433,
+            "line": 434,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmActorCredential",
             "kind": "method",
@@ -84493,7 +84493,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 434,
+            "line": 435,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm",
             "to": "Edufy\\Wire\\Client\\WireClient::call",
             "kind": "method",
@@ -84501,7 +84501,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 434,
+            "line": 435,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmOwnerClient",
             "kind": "method",
@@ -84509,7 +84509,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 441,
+            "line": 442,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm",
             "to": "Edufy\\Wire\\Client\\CallContext::__construct",
             "kind": "new",
@@ -84517,7 +84517,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 441,
+            "line": 442,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -84525,7 +84525,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 441,
+            "line": 442,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -84533,7 +84533,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 444,
+            "line": 445,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm",
             "to": "Edufy\\Wire\\Client\\WireResult::ok",
             "kind": "method",
@@ -84541,7 +84541,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 444,
+            "line": 445,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm",
             "to": "Edufy\\Wire\\Client\\WireResult::pending",
             "kind": "method",
@@ -84549,7 +84549,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 445,
+            "line": 446,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -84557,7 +84557,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 454,
+            "line": 455,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmActorCredential",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bound",
             "kind": "method",
@@ -84565,7 +84565,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 455,
+            "line": 456,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmActorCredential",
             "to": "Illuminate\\Contracts\\Foundation\\Application::make",
             "kind": "method",
@@ -84573,7 +84573,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 458,
+            "line": 459,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmActorCredential",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bound",
             "kind": "method",
@@ -84581,7 +84581,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 458,
+            "line": 459,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmActorCredential",
             "to": "Illuminate\\Contracts\\Foundation\\Application::runningInConsole",
             "kind": "method",
@@ -84589,7 +84589,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 469,
+            "line": 470,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmOwnerClient",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
@@ -84597,7 +84597,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 472,
+            "line": 473,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmOwnerClient",
             "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
             "kind": "new",
@@ -84605,7 +84605,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 472,
+            "line": 473,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmOwnerClient",
             "to": "Edufy\\Wire\\Client\\WireClient::__construct",
             "kind": "new",
@@ -84613,7 +84613,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 472,
+            "line": 473,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmOwnerClient",
             "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
             "kind": "new",
@@ -84621,7 +84621,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 472,
+            "line": 473,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmOwnerClient",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::wireContractsDir",
             "kind": "method",
@@ -84629,7 +84629,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 473,
+            "line": 474,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmOwnerClient",
             "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
             "kind": "method",
@@ -84637,7 +84637,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 491,
+            "line": 492,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
             "kind": "method",
@@ -84645,7 +84645,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 491,
+            "line": 492,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "SchoolOrg\\Infrastructure\\Clients\\Identity\\IdentityPrincipals::__construct",
             "kind": "new",
@@ -84653,7 +84653,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 491,
+            "line": 492,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::identityClient",
             "kind": "method",
@@ -84661,14 +84661,6 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 492,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 493,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
@@ -84677,7 +84669,15 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 493,
+            "line": 494,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 494,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "SchoolOrg\\Infrastructure\\Clients\\Government\\HttpTerritoryReader::__construct",
             "kind": "new",
@@ -84685,7 +84685,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 493,
+            "line": 494,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::governmentClient",
             "kind": "method",
@@ -84693,7 +84693,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 494,
+            "line": 495,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Edufy\\Wire\\Client\\CallContext::__construct",
             "kind": "new",
@@ -84701,15 +84701,7 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 494,
-            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
-            "to": "Edufy\\Wire\\Client\\CallContext::uuid",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 494,
+            "line": 495,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Edufy\\Wire\\Client\\CallContext::uuid",
             "kind": "static",
@@ -84719,13 +84711,21 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
             "line": 495,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
+            "to": "Edufy\\Wire\\Client\\CallContext::uuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
+            "line": 496,
+            "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
             "commit_boundary": false
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 496,
+            "line": 497,
             "from": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::registerUnavailableAdapters",
             "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
             "kind": "method",
@@ -84879,7 +84879,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Reconcile/OrphanReferences.php",
             "line": 126,
             "from": "SchoolOrg\\Infrastructure\\Reconcile\\OrphanReferences::carrierQuery",
-            "to": "AnonymousClass2470e2c14fa3382e3636fedb3f7b0bd9::newQuery",
+            "to": "AnonymousClassee40d8ae4aa99e760bb1e1d713530abe::newQuery",
             "kind": "method",
             "commit_boundary": false
         },
@@ -84887,7 +84887,7 @@
             "file": "modules/school/SchoolOrg/src/Infrastructure/Reconcile/OrphanReferences.php",
             "line": 126,
             "from": "SchoolOrg\\Infrastructure\\Reconcile\\OrphanReferences::carrierQuery",
-            "to": "AnonymousClass2470e2c14fa3382e3636fedb3f7b0bd9::setTable",
+            "to": "AnonymousClassee40d8ae4aa99e760bb1e1d713530abe::setTable",
             "kind": "method",
             "commit_boundary": false
         },
@@ -95626,35 +95626,35 @@
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 181,
+            "line": 182,
             "kind": "owner_require",
             "capability_id": "school.identity_account_validation",
             "caller": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::register"
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 406,
+            "line": 407,
             "kind": "unavailable_throw",
             "capability_id": "school.government",
             "caller": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::governmentClient"
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 422,
+            "line": 423,
             "kind": "unavailable_throw",
             "capability_id": "school.identity",
             "caller": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::identityClient"
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 445,
+            "line": 446,
             "kind": "unavailable_throw",
             "capability_id": "commerce.entitlements.check_many",
             "caller": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::allowsCrm"
         },
         {
             "file": "modules/school/SchoolOrg/src/Infrastructure/Providers/SchoolOrgServiceProviderRegistration.php",
-            "line": 469,
+            "line": 470,
             "kind": "unavailable_throw",
             "capability_id": "school.crm.workspace",
             "caller": "SchoolOrg\\Infrastructure\\Providers\\SchoolOrgServiceProviderRegistration::crmOwnerClient"

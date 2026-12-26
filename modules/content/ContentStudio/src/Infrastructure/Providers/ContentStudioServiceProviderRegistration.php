@@ -415,22 +415,10 @@ abstract class ContentStudioServiceProviderRegistration extends ServiceProvider
         $this->app->bind(MaterialRightsAuthorityPort::class, AzguardMaterialRightsAuthority::class);
         $this->app->bindIf(ContentOriginalFilesBindingPort::class, UnavailableContentOriginalFilesBinding::class);
         if (config('contentstudio.knowkit_retrieval_enabled', filter_var(getenv('KNOWKIT_RETRIEVAL_ENABLED') ?: false, FILTER_VALIDATE_BOOL)) === true) {
-            $this->app->scoped(DirectKnowKitRetrievalAdapter::class, static function (Application $app) {
-                $disclosureClass = 'KnowKit\\Domain\\Layers\\DisclosureMode';
-                if (! enum_exists($disclosureClass)) {
-                    $root = getenv('KNOWKIT_ROOT') ?: base_path('../../.private/knowkit');
-                    if (! is_string($root) || ! is_file($root.'/packages/core/src/Domain/Layers/DisclosureMode.php')) {
-                        throw new LogicException('Summary retrieval requires KnowKit core.');
-                    }
-                    require_once $root.'/packages/core/src/Domain/Layers/ResolutionTier.php';
-                    require_once $root.'/packages/core/src/Domain/Layers/DisclosureMode.php';
-                }
-
-                return new DirectKnowKitRetrievalAdapter(
-                    enabled: true,
-                    guard: $app->make(AtomicFormulaGraphemeGuard::class),
-                );
-            });
+            $this->app->scoped(DirectKnowKitRetrievalAdapter::class, static fn (Application $app): DirectKnowKitRetrievalAdapter => new DirectKnowKitRetrievalAdapter(
+                enabled: true,
+                guard: $app->make(AtomicFormulaGraphemeGuard::class),
+            ));
         }
         $this->app->bindIf(KnowKitBookExtractionPort::class, UnavailableKnowKitBookExtraction::class);
         $this->app->scoped(ContentStudioApplication\FilesBinding\BindContentOriginalToFiles::class, ContentStudioApplication\FilesBinding\BindContentOriginalToFiles::class);

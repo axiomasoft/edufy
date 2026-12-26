@@ -6,11 +6,10 @@ namespace AiCore\Infrastructure\ControLLM;
 
 use AiCore\Application\Ports\ControLLM\RateCardSnapshotDecoder;
 use AiCore\Application\Ports\ControLLM\RateCardSnapshotPort;
-use ControLLM\Catalog\RateCardManager;
-use ControLLM\Contracts\Data\RateCardSnapshot;
-use ControLLM\Contracts\Data\SignedRateCardSnapshot;
-use ControLLM\Contracts\Math\CanonicalJson;
-use ControLLM\Contracts\Signing\Ed25519SnapshotSigner as PackageSigner;
+use ControLlm\Application\Metering\Signing\Ed25519SnapshotSigner as PackageSigner;
+use ControLlm\Application\Schema\CanonicalJson;
+use ControLlm\Domain\Dto\Metering\RateCardSnapshot;
+use ControLlm\Domain\Dto\Metering\SignedRateCardSnapshot;
 use DateTimeImmutable;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
@@ -26,7 +25,7 @@ final readonly class RateCardAdminService implements RateCardSnapshotPort
     {
         $issuer = $signed['issuer_id'];
         $id = $signed['issuer_key_id'];
-        $public = config('controllm.signature.issuers')[$issuer][$id] ?? '';
+        $public = RateCardManager::trustedIssuers()[$issuer][$id] ?? '';
         $key = base64_decode($public, true);
         $sig = base64_decode($signed['signature_base64'], true);
         $json = $signed['canonical_snapshot_json'];
@@ -75,7 +74,7 @@ final readonly class RateCardAdminService implements RateCardSnapshotPort
 
     public function nativeSignature(RateCardSnapshot $snapshot, string $issuedAt): SignedRateCardSnapshot
     {
-        return (new PackageSigner)->sign($snapshot, $snapshot->issuer, $snapshot->keyId, new DateTimeImmutable($issuedAt),
-            (string) config('aicore.rate_cards.secret'));
+        return (new PackageSigner)->sign($snapshot, $snapshot->issuer, $snapshot->keyId,
+            (string) config('aicore.rate_cards.secret'), new DateTimeImmutable($issuedAt));
     }
 }

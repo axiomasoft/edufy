@@ -6,7 +6,7 @@ namespace Messenger\Infrastructure\Chatom;
 
 use Chatom\Actors\Data\ActorRef;
 use Chatom\Authorization\Contracts\ChannelAccess;
-use Chatom\Documents\Contracts\ExtensionHandlerV2;
+use Chatom\Documents\Contracts\ExtensionHandler;
 use Chatom\Documents\Contracts\ProvidesViewerProjection;
 use Chatom\Documents\Data\ExtensionActionResult;
 use Chatom\Documents\Data\NodeActionContext;
@@ -23,7 +23,7 @@ use Messenger\Application\Ports\Files\FileReferenceVisibility;
 use Messenger\Contracts\MessengerChannelRef;
 use Throwable;
 
-final readonly class FileReferenceProjector implements ExtensionHandlerV2, ProvidesViewerProjection
+final readonly class FileReferenceProjector implements ExtensionHandler, ProvidesViewerProjection
 {
     public function __construct(private MessageSnapshotReader $messages, private ChatomHostAccess $host,
         private FileReferenceVisibility $files, private ViewerMessageReader $visibility, private ChannelAccess $access) {}

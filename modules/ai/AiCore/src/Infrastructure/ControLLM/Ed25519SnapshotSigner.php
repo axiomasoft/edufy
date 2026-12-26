@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\ControLLM;
 
-use ControLLM\Contracts\Data\RateCardSnapshot;
-use ControLLM\Contracts\Math\CanonicalJson;
+use ControLlm\Application\Schema\CanonicalJson;
+use ControLlm\Domain\Dto\Metering\RateCardSnapshot;
 use DateTimeImmutable;
 use LogicException;
 

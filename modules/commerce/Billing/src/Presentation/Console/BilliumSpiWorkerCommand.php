@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Console;
 
-use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
 use Billing\Infrastructure\BilliumRust\AcquisitionSagaReconciler;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\PullHostSpiWorker;
+use Billing\Infrastructure\BilliumRust\SellerTenantSelection;
 use Illuminate\Console\Command;
 use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Context\Purpose;
@@ -29,7 +29,6 @@ final class BilliumSpiWorkerCommand extends Command
         AcquisitionSagaReconciler $reconciler,
         EdufyBilliumRustConfig $config,
         ?TenantRuntime $tenant = null,
-        ?CheckoutFinancialCaller $financialCaller = null,
     ): int {
         $sellers = array_values(array_filter(
             array_map('strval', (array) $this->option('seller')),
@@ -49,9 +48,6 @@ final class BilliumSpiWorkerCommand extends Command
         $once = (bool) $this->option('once');
         $runReconcile = (bool) $this->option('reconcile');
 
-        if ($financialCaller === null && function_exists('app') && app()->bound(CheckoutFinancialCaller::class)) {
-            $financialCaller = app(CheckoutFinancialCaller::class);
-        }
         if ($tenant === null && function_exists('app') && app()->bound(TenantRuntime::class)) {
             $tenant = app(TenantRuntime::class);
         }
@@ -87,16 +83,8 @@ final class BilliumSpiWorkerCommand extends Command
                     return $stats['leased'];
                 };
 
-                // B2: Establish a seller-specific TenantRuntime frame AND prepare the Tx0 financial caller
-                // so production MerchantRegistry / ExecutionTables transactions reuse it safely.
-                if ($financialCaller !== null) {
-                    $totalLeased += (int) $financialCaller->runForSeller(
-                        $sellerRef,
-                        static fn (): int => $runSeller(),
-                        'billing:billium-spi-worker',
-                    );
-                } elseif ($tenant !== null) {
-                    $selection = PullHostSpiWorker::sellerSelection($sellerRef, $config->defaultSellerRef);
+                if ($tenant !== null) {
+                    $selection = SellerTenantSelection::forSeller($sellerRef);
                     $totalLeased += (int) $tenant->run(
                         $selection,
                         new Purpose('billing:billium-spi-worker'),

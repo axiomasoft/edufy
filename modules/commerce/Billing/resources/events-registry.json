@@ -1,6 +1,6 @@
 {
     "phase": "P9",
-    "handlers": {"commerce.source_window_close": "Billing\\Infrastructure\\Billium\\Relay\\SourceWindowCloseConsumer"},
+    "handlers": {"commerce.source_window_close": "Billing\\Infrastructure\\Tariffler\\Relay\\SourceWindowCloseConsumer"},
     "imports": [
         {
             "name": "billing.invoice.issued",

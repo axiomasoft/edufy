@@ -54,10 +54,6 @@ use Billing\Contracts\PackageUsageSettlementPort;
 use Billing\Contracts\PaymentProviderPort;
 use Billing\Contracts\PaymentRegistrarPort;
 use Billing\Contracts\Payments\BillingPaymentPort;
-use Billing\Contracts\Payments\CheckoutPaymentRequest;
-use Billing\Contracts\Payments\CheckoutPaymentStatus;
-use Billing\Contracts\Payments\CheckoutRefundRequest;
-use Billing\Contracts\Payments\CheckoutRefundStatus;
 use Billing\Contracts\RefundAuthorizationPort;
 use Billing\Contracts\SchoolPortalEntitlementPort;
 use Billing\Contracts\Segments\ActorSegmentResolver;
@@ -71,32 +67,31 @@ use Billing\Domain\Models\Entitlement;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
-use Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck;
-use Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer;
-use Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery;
-use Billing\Infrastructure\Billium\Fiscal\AtolFiscalDriver;
-use Billing\Infrastructure\Billium\Payments\BankTransferPaymentDriver;
-use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
-use Billing\Infrastructure\Billium\Payments\EdufyExecutionReadiness;
-use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
-use Billing\Infrastructure\Billium\Payments\YooKassaPaymentDriver;
-use Billing\Infrastructure\Billium\Relay\DeliveryStore;
-use Billing\Infrastructure\Billium\Relay\PeriodBilling;
-use Billing\Infrastructure\Billium\Relay\SourceWindowCloseConsumer;
-use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
-use Billing\Infrastructure\Billium\Runtime\EdufyBilliumEventPublisher;
-use Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient;
 use Billing\Infrastructure\BilliumRust\AcquisitionSagaReconciler;
+use Billing\Infrastructure\BilliumRust\AtolFiscalClient;
+use Billing\Infrastructure\BilliumRust\BankStatementImporter;
+use Billing\Infrastructure\BilliumRust\BankTransferReconciler;
 use Billing\Infrastructure\BilliumRust\BilliumProjectionConsumer;
+use Billing\Infrastructure\BilliumRust\BilliumQualifiedMoneyAdapter;
 use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
+use Billing\Infrastructure\BilliumRust\EdufyCreditAccountAuthority;
+use Billing\Infrastructure\BilliumRust\FiscalPolicyResolver;
+use Billing\Infrastructure\BilliumRust\HostAuthorityCredentials;
+use Billing\Infrastructure\BilliumRust\ProviderHttpEgress;
 use Billing\Infrastructure\BilliumRust\PullHostSpiWorker;
+use Billing\Infrastructure\BilliumRust\RenewalConsentGuard;
 use Billing\Infrastructure\BilliumRust\RustOverageUsageRelay;
 use Billing\Infrastructure\BilliumRust\RustPaymentReconcileAdapter;
+use Billing\Infrastructure\BilliumRust\SellerTaxInputResolver;
+use Billing\Infrastructure\BilliumRust\SellerTenantSelection;
+use Billing\Infrastructure\BilliumRust\TransactionGuard;
+use Billing\Infrastructure\BilliumRust\UsageMetricCatalog;
+use Billing\Infrastructure\BilliumRust\YooKassaAbsenceVerifier;
+use Billing\Infrastructure\BilliumRust\YooKassaClient;
 use Billing\Infrastructure\Clients\Files\HttpDocumentVaultClient;
 use Billing\Infrastructure\Contracts\BillingCommerceFulfillmentAdapter;
 use Billing\Infrastructure\Contracts\BillingRefundAuthorizationAdapter;
-use Billing\Infrastructure\Contracts\BilliumPaymentAdapter;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Billing\Infrastructure\Erasure\BillingRetainHandler;
 use Billing\Infrastructure\Gate\CreditAccountResolverImpl;
@@ -127,17 +122,17 @@ use Billing\Infrastructure\Tariffler\Evaluators\EdufyMessengerPolicyEvaluator;
 use Billing\Infrastructure\Tariffler\Evaluators\EdufySocialPolicyEvaluator;
 use Billing\Infrastructure\Tariffler\PreparedReserveCommand;
 use Billing\Infrastructure\Tariffler\PreparedTarifflerReservePort;
+use Billing\Infrastructure\Tariffler\Relay\DeliveryStore;
+use Billing\Infrastructure\Tariffler\Relay\SourceWindowCloseConsumer;
+use Billing\Infrastructure\Tariffler\Relay\WindowPublisher;
 use Billing\Infrastructure\Tariffler\TariffCatalog;
 use Billing\Infrastructure\Tariffler\TarifflerBilliumUsageSettlement;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
 use Billing\Infrastructure\Tariffler\TarifflerSchoolPortalEntitlement;
 use Billing\Infrastructure\Tariffler\TutorSecondsMeterDefinition;
-use Billing\Infrastructure\Tenancy\BillingBilliumCarrierRule;
 use Billing\Infrastructure\Tenancy\BillingTenantSqlExemption;
 use Billing\Presentation\Console\AssignEntitlementCommand;
 use Billing\Presentation\Console\BackfillLedgerSeqCommand;
-use Billing\Presentation\Console\BilliumCutoverFenceCommand;
-use Billing\Presentation\Console\BilliumInstallationPassportCommand;
 use Billing\Presentation\Console\BilliumSpiWorkerCommand;
 use Billing\Presentation\Console\EscalateReservationsCommand;
 use Billing\Presentation\Console\MigrateLegacyCreditAccountsCommand;
@@ -160,47 +155,6 @@ use Billing\Presentation\Internal\QuotaDelegationHandlers;
 use Billing\Presentation\Internal\ReservationHandlers;
 use Billing\Presentation\Internal\SchoolCreditReadHandlers;
 use Billing\Presentation\Internal\TariffManageHandlers;
-use Billium\Collection\Contracts\CollectionConsentGuard;
-use Billium\Contracts\Contracts\Codec;
-use Billium\Core\Configuration\BilliumOptions;
-use Billium\Core\Contracts\Runtime\AuthenticatedObservationContext;
-use Billium\Core\Contracts\Runtime\CallerContext;
-use Billium\Core\Contracts\Runtime\EventPublisher;
-use Billium\Core\Contracts\Runtime\FinancialAuthorityEvidence;
-use Billium\Core\Contracts\Runtime\FinancialSessionAdmission;
-use Billium\Core\Contracts\Runtime\QualifiedFactualCommandPublisher;
-use Billium\Core\Data\Runtime\Caller;
-use Billium\Core\Data\Runtime\FactualCommandBinding;
-use Billium\Core\Data\Runtime\FinancialScope;
-use Billium\Core\Database\RlsSessionContext;
-use Billium\Core\Internal\Runtime\TransportObservationContext;
-use Billium\Documents\Contracts\DocumentRenderer;
-use Billium\Documents\Contracts\DocumentStorage;
-use Billium\Documents\Contracts\DocumentTaxSnapshotPort;
-use Billium\Documents\Contracts\LegalDocumentQueries;
-use Billium\Execution\Contracts\AdapterQualification;
-use Billium\Execution\Contracts\DispatchEgress;
-use Billium\Execution\Contracts\ExecutionOriginResolver;
-use Billium\Execution\Contracts\ExecutionReadiness;
-use Billium\Execution\Contracts\ExecutionStore;
-use Billium\Execution\Contracts\Fiscal\FiscalDriver;
-use Billium\Execution\Contracts\Fiscal\FiscalDrivers;
-use Billium\Execution\Contracts\MerchantCredentials;
-use Billium\Execution\Contracts\MerchantRegistry;
-use Billium\Execution\Contracts\PaymentDriver;
-use Billium\Execution\Contracts\PaymentDrivers;
-use Billium\Execution\Contracts\ProviderAbsenceVerifier;
-use Billium\Execution\Contracts\WriterAdmission;
-use Billium\Execution\Data\CapabilitySnapshot;
-use Billium\Execution\Data\DriverRequest;
-use Billium\Execution\Data\ExecutionScope;
-use Billium\Execution\Data\InventoryPage;
-use Billium\Execution\Data\LookupRequest;
-use Billium\Execution\Data\MaterialSnapshot;
-use Billium\Execution\Data\MerchantRevision;
-use Billium\Execution\Data\ProviderEvidence;
-use Billium\Execution\Data\ProviderLookupResult;
-use Billium\Execution\Data\ResolvedCredentials;
 use Billium\Laravel\CollectionClient;
 use Billium\Laravel\CommercialClient;
 use Billium\Laravel\DocumentsClient;
@@ -210,22 +164,11 @@ use Billium\Laravel\ReceiptRecoveryClient;
 use Billium\Laravel\ReceivablesClient;
 use Billium\Laravel\UsageClient;
 use Billium\Laravel\Wire\SignedTransport;
-use Billium\Ledger\Contracts\QualifiedObservationApplier;
-use Billium\Ledger\Internal\Observation\ParkedDrainer;
-use Billium\Platform\Data\EventContracts\PublicEventDestinations;
-use Billium\Platform\Data\Migration\RoutingScope;
-use Billium\Platform\Internal\CommandOutbox\CommandOutboxRelay;
-use Billium\Platform\Internal\Outbox\OutboxRelay;
-use Billium\Rating\Contracts\TaxSnapshotPort;
-use Billium\Usage\Contracts\SourceCompletenessIntake;
-use Billium\Usage\Contracts\UsageAttribution;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\StateMachine\StateMachineRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantSqlCarrierPolicies;
 use Edufy\Kernel\Tenancy\TenantSqlOwnerExemptions;
 use Edufy\Runtime\CapabilityUnavailable;
-use Edufy\Runtime\Database\ConnectionHygiene;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -240,9 +183,6 @@ use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireConfigurationError;
 use Edufy\Wire\WireException;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Database\Connection;
-use Illuminate\Database\DatabaseManager;
-use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\PostgresConnection;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Artisan;
@@ -281,64 +221,9 @@ abstract class BillingServiceProviderRegistration extends ServiceProvider
             fn () => $this->segmentOwnerClient(...),
         );
         $this->registerBilliumRust();
-        $this->app->scoped(BillingPaymentPort::class, static function ($app): BillingPaymentPort {
-            $engine = $app->make(EdufyBilliumRustConfig::class)->engine;
-
-            return match ($engine) {
-                EdufyBilliumRustConfig::ENGINE_PHP => $app->make(BilliumPaymentAdapter::class),
-                EdufyBilliumRustConfig::ENGINE_RUST => $app->make(BilliumRustPaymentFacade::class),
-                EdufyBilliumRustConfig::ENGINE_RUST_SHADOW => new readonly class($app->make(BilliumPaymentAdapter::class), new BilliumRustPaymentFacade($app->make(ReceivablesClient::class), $app->make(ExecutionTaskClient::class), $app->make(ReceiptRecoveryClient::class), $app->make(EdufyBilliumRustConfig::class)->asShadowOnly(), $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null, $app->make(EventFeedClient::class), merchants: $app->bound(MerchantRegistry::class) ? $app->make(MerchantRegistry::class) : null, financialCaller: $app->bound(CheckoutFinancialCaller::class) ? $app->make(CheckoutFinancialCaller::class) : null)) implements BillingPaymentPort
-                {
-                    public function __construct(
-                        private BilliumPaymentAdapter $primary,
-                        private BilliumRustPaymentFacade $shadow,
-                    ) {}
-
-                    public function initiateAcquiringPayment(CheckoutPaymentRequest $request): CheckoutPaymentStatus
-                    {
-                        $result = $this->primary->initiateAcquiringPayment($request);
-                        try {
-                            $this->shadow->initiateAcquiringPayment($request);
-                        } catch (\Throwable) {
-                            // Shadow execution must never fail primary checkout before Phase 05 cutover.
-                        }
-
-                        return $result;
-                    }
-
-                    public function findPaymentByReference(string $reference): ?CheckoutPaymentStatus
-                    {
-                        return $this->primary->findPaymentByReference($reference);
-                    }
-
-                    public function initiateRefund(CheckoutRefundRequest $request): CheckoutRefundStatus
-                    {
-                        return $this->primary->initiateRefund($request);
-                    }
-
-                    public function findRefundByReference(string $reference): ?CheckoutRefundStatus
-                    {
-                        return $this->primary->findRefundByReference($reference);
-                    }
-
-                    public function issueB2bInvoice(CheckoutPaymentRequest $request): CheckoutPaymentStatus
-                    {
-                        $result = $this->primary->issueB2bInvoice($request);
-                        try {
-                            $this->shadow->issueB2bInvoice($request);
-                        } catch (\Throwable) {
-                            // Shadow execution must never fail primary checkout before Phase 05 cutover.
-                        }
-
-                        return $result;
-                    }
-                },
-                default => throw new LogicException("Unsupported BILLING_ENGINE '{$engine}'."),
-            };
-        });
+        $this->app->scoped(BillingPaymentPort::class, BilliumRustPaymentFacade::class);
         $this->app->scoped(CommerceFulfillmentPort::class, BillingCommerceFulfillmentAdapter::class);
         $this->app->scoped(RefundAuthorizationPort::class, BillingRefundAuthorizationAdapter::class);
-        $this->registerBillium();
         $this->registerTariffler();
         $this->app->bind(DeliveryEvidence::class, DeliveryStore::class);
         $this->app->scoped(SourceWindowCloseConsumer::class);
@@ -412,36 +297,32 @@ abstract class BillingServiceProviderRegistration extends ServiceProvider
         if (config('billing.payment.driver') === 'fake') {
             FakeProviderGuard::assertAllowed();
         }
-        $this->registerBilliumDocumentPorts();
-        if ($this->app->runningInConsole() && config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST) {
+        if ($this->app->runningInConsole()) {
             Artisan::command('billing:project-billium {seller}', function (string $seller): int {
-                return app(TenantRuntime::class)->run(EdufyExecutionReadiness::sellerSelection($seller), new Purpose('billing:projections'),
+                return app(TenantRuntime::class)->run(SellerTenantSelection::forSeller($seller), new Purpose('billing:projections'),
                     static function () use ($seller): int {
                         app(BilliumProjectionConsumer::class)->consume($seller);
 
                         return 0;
                     });
             })->purpose('Apply one seller page to the Commerce projections and carrier outbox');
-        }
-        if ($this->app->runningInConsole() && config('edufy-billing-host.bindings.payment_drivers.bank_transfer')) {
-            Artisan::command('commerce.payments.reconcile {seller} {namespace} {operation}',
-                function (string $seller, string $namespace, string $operation): int {
-                    $selection = EdufyExecutionReadiness::sellerSelection($seller);
+
+            Artisan::command('commerce.payments.reconcile {seller} {account} {invoice} {buyerInn} {amountMinor} {operation}',
+                function (string $seller, string $account, string $invoice, string $buyerInn, string $amountMinor, string $operation): int {
+                    $selection = SellerTenantSelection::forSeller($seller);
 
                     return app(TenantRuntime::class)->run($selection, new Purpose('billing:reconcile'),
-                        function () use ($seller, $namespace, $operation): int {
-                            $scope = new ExecutionScope(config('billium.installation_ref'), $seller,
-                                config('edufy-billing-host.environment'), $namespace);
-
-                            return app(BankTransferPaymentDriver::class)->reconcile($scope, $operation) ? 0 : 1;
-                        });
+                        static fn (): int => app(BankTransferReconciler::class)->reconcile(
+                            $seller,
+                            $account,
+                            $invoice,
+                            $buyerInn,
+                            (int) $amountMinor,
+                            $operation,
+                        ) ? 0 : 1);
                 })->purpose('Reconcile an issued bank-transfer invoice against its authenticated bank statement');
         }
 
-        // Review A F1 / owner decision R1: this owner's tenant SQL rules, read by the generic runtime guard.
-        if (config('edufy-billing-host.rls.scope_groups')) {
-            $this->app->make(TenantSqlCarrierPolicies::class)->rule(new BillingBilliumCarrierRule);
-        }
         $this->app->make(TenantSqlOwnerExemptions::class)->register(new BillingTenantSqlExemption);
         if (! $this->app->bound(CreditGate::class)) {
             throw new LogicException('Billing CreditGate binding is required for AI runs.');
@@ -467,8 +348,6 @@ abstract class BillingServiceProviderRegistration extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
-                BilliumCutoverFenceCommand::class,
-                BilliumInstallationPassportCommand::class,
                 BilliumSpiWorkerCommand::class,
                 RelayBillableUsageCommand::class,
                 SealQuotaWindowCommand::class,
@@ -487,11 +366,6 @@ abstract class BillingServiceProviderRegistration extends ServiceProvider
         $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
             $schedule->command('billing:relay-billable-usage')->everyMinute()->withoutOverlapping();
             $schedule->command('edufy:outbox:sweep')->everyThirtySeconds()->withoutOverlapping();
-            foreach (['billium:outbox:relay', 'billium:outbox:relay --commands'] as $command) {
-                $schedule->command($command)->everyMinute()->withoutOverlapping()
-                    ->before(static fn () => ConnectionHygiene::resetAll(app('db')))
-                    ->after(static fn () => ConnectionHygiene::resetAll(app('db')));
-            }
             $schedule->command('billing:checkpoints')->daily()->withoutOverlapping();
             $schedule->command('billing:reconcile:chain')->dailyAt('02:30')->withoutOverlapping();
             $schedule->command('billing:reservations:escalate')->everyFiveMinutes()->withoutOverlapping();
@@ -627,102 +501,6 @@ abstract class BillingServiceProviderRegistration extends ServiceProvider
         });
     }
 
-    private function registerBilliumDocumentPorts(): void
-    {
-        $bindings = config('edufy-billing-host.bindings');
-        if ($bindings === null) {
-            return;
-        }
-
-        // Billium activates its module capabilities during application booting.
-        foreach ([
-            'cutover_qualification' => BilliumCutoverQualificationPort::class,
-            'credit_unit_capability_check' => CreditUnitCapabilityCheck::class,
-            'credit_account_authority' => CreditAccountAuthorityPort::class,
-            'usage_attribution' => UsageAttribution::class,
-            'collection_consent' => CollectionConsentGuard::class,
-            'rating_tax_snapshot' => TaxSnapshotPort::class,
-            'document_tax_snapshot' => DocumentTaxSnapshotPort::class,
-            'document_renderer' => DocumentRenderer::class,
-            'document_storage' => DocumentStorage::class,
-            'document_delivery' => EdufyEdoDocumentDelivery::class,
-        ] as $key => $contract) {
-            $class = $bindings[$key];
-            $this->app->scoped($class);
-            if ($contract !== $class) {
-                $this->app->alias($class, $contract);
-            }
-        }
-        $this->app->alias($bindings['usage_attribution'], SourceCompletenessIntake::class);
-    }
-
-    private function registerBilliumExecution(array $bindings): void
-    {
-        $this->app->scoped(BillingObservationTransport::class);
-        // Ledger intake and the platform custody singleton must verify the same delivery.
-        $this->app->singleton(AuthenticatedObservationContext::class, BillingObservationOrigin::class);
-        $this->app->scoped(EdufyExecutionReadiness::class);
-        foreach ([WriterAdmission::class, ExecutionReadiness::class, AdapterQualification::class, ExecutionOriginResolver::class] as $spi) {
-            $this->app->alias(EdufyExecutionReadiness::class, $spi);
-        }
-        $this->app->scoped(EdufyDispatchEgress::class);
-        $this->app->alias(EdufyDispatchEgress::class, DispatchEgress::class);
-        $this->app->scoped(EdufyMerchantCredentials::class, static fn () => new EdufyMerchantCredentials(self::mountedExecutionKey('evidence')));
-        $this->app->alias(EdufyMerchantCredentials::class, MerchantCredentials::class);
-        $this->app->scoped(AtolFiscalDriver::class);
-        $this->app->when(AtolFiscalDriver::class)->needs('$callbackKey')->give(static fn () => self::mountedExecutionKey('atol-callback'));
-        $this->app->scoped(ProviderAbsenceVerifier::class, $bindings['absence_verifiers']['yookassa']);
-        $this->app->scoped(PaymentDrivers::class, static fn () => new readonly class($bindings['payment_drivers']) implements PaymentDrivers
-        {
-            public function __construct(private array $drivers) {}
-
-            public function resolve(string $driverId, string $contractVersion): PaymentDriver
-            {
-                if ($driverId === 'fake') {
-                    FakeProviderGuard::assertAllowed();
-                    $class = FakePaymentDriver::class;
-                } else {
-                    $class = $this->drivers[$driverId] ?? throw new LogicException('Unknown payment driver');
-                }
-                $driver = app($class);
-                if ($driver->contractVersion() !== $contractVersion) {
-                    throw new LogicException('Unknown payment driver version');
-                }
-
-                return $driver;
-            }
-
-            public function capabilities(MerchantRevision $merchant): CapabilitySnapshot
-            {
-                $cap = app(MerchantRegistry::class)->capabilities($merchant->capabilitySnapshotRef);
-                if ($cap->merchantAccountRef !== $merchant->merchantAccountRef || $cap->digest !== $merchant->capabilityDigest
-                    || $cap->driverId !== $merchant->driverId || $cap->driverContractVersion !== $merchant->driverContractVersion) {
-                    throw new LogicException('Foreign merchant capabilities');
-                }
-
-                return $cap;
-            }
-        });
-        $this->app->scoped(FiscalDrivers::class, static fn () => new readonly class($bindings['fiscal_drivers'] + ['yookassa' => $bindings['payment_drivers']['yookassa']]) implements FiscalDrivers
-        {
-            public function __construct(private array $drivers) {}
-
-            public function supports(string $driverId, string $contractVersion): bool
-            {
-                return isset($this->drivers[$driverId]) && app($this->drivers[$driverId])->contractVersion() === $contractVersion;
-            }
-
-            public function resolve(string $driverId, string $contractVersion): FiscalDriver
-            {
-                if (! $this->supports($driverId, $contractVersion)) {
-                    throw new LogicException('Unknown fiscal driver version');
-                }
-
-                return app($this->drivers[$driverId]);
-            }
-        });
-    }
-
     private static function mountedExecutionKey(string $purpose): string
     {
         $file = config('edufy-billing-host.execution.directory').'/billing.'.$purpose.'.key';
@@ -769,27 +547,47 @@ abstract class BillingServiceProviderRegistration extends ServiceProvider
             $this->app->bind($client);
         }
 
+        $this->app->scoped(ProviderHttpEgress::class);
+        $this->app->scoped(FiscalPolicyResolver::class);
+        $this->app->scoped(BankStatementImporter::class);
+        $this->app->scoped(RenewalConsentGuard::class);
+        $this->app->scoped(SellerTaxInputResolver::class);
+        $this->app->scoped(UsageMetricCatalog::class);
+        $this->app->scoped(HostAuthorityCredentials::class, static fn () => new HostAuthorityCredentials(self::mountedExecutionKey('evidence')));
+        $this->app->scoped(AtolFiscalClient::class, static fn ($app): AtolFiscalClient => new AtolFiscalClient(
+            $app->make(ProviderHttpEgress::class),
+            $app->make(FiscalPolicyResolver::class),
+            self::mountedExecutionKey('atol-callback'),
+        ));
+        $this->app->scoped(YooKassaClient::class);
+        $this->app->scoped(YooKassaAbsenceVerifier::class);
+        $this->app->scoped(BankTransferReconciler::class);
+        $this->app->scoped(HttpDocumentVaultClient::class, fn () => new HttpDocumentVaultClient(
+            fn () => $this->ownerEndpoint('files'), new ContractCatalog($this->wireContractsDir()),
+        ));
+        $this->app->scoped(BilliumCutoverQualificationPort::class, BilliumQualifiedMoneyAdapter::class);
+        $this->app->scoped(CreditAccountAuthorityPort::class, EdufyCreditAccountAuthority::class);
+        $this->app->scoped(RustOverageUsageRelay::class);
+        $this->app->scoped(WindowPublisher::class);
+
         $this->app->scoped(BilliumProjectionConsumer::class, static fn ($app) => new BilliumProjectionConsumer(
             DB::connection('commerce'), $app->make(EdufyBilliumRustConfig::class),
             static function (string $sellerRef, int $appliedSeq, int $limit) use ($app): array {
-                EdufyDispatchEgress::assertTx0();
+                TransactionGuard::assertTx0();
+                $epoch = $app->make(EdufyBilliumRustConfig::class)->authorityEpochFor($sellerRef);
 
-                return $app->make(EventFeedClient::class)->pullDomainEvents($sellerRef, $appliedSeq, $limit);
+                return $app->make(EventFeedClient::class)->pullDomainEvents($sellerRef, $appliedSeq, $epoch, $limit);
             },
         ));
         $this->app->scoped(RustPaymentReconcileAdapter::class, static fn ($app) => new RustPaymentReconcileAdapter(
             DB::connection(), $app->make(EdufyBilliumRustConfig::class),
             static function (string $sellerRef, string $paymentRef) use ($app): array {
-                EdufyDispatchEgress::assertTx0();
+                TransactionGuard::assertTx0();
+                $epoch = $app->make(EdufyBilliumRustConfig::class)->authorityEpochFor($sellerRef);
 
-                return $app->make(ExecutionTaskClient::class)->paymentStatusLive($sellerRef, $paymentRef);
+                return $app->make(ExecutionTaskClient::class)->paymentStatusLive($sellerRef, $paymentRef, $epoch);
             },
         ));
-        // SealQuotaWindowCommand resolves this service only after the Tariffler manifest has been sealed.
-        if ($this->app['config']->get('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST) {
-            $this->app->bind(PeriodBilling::class,
-                static fn ($app) => $app->make(RustOverageUsageRelay::class));
-        }
 
         $this->app->scoped(BilliumRustPaymentFacade::class, static fn ($app): BilliumRustPaymentFacade => new BilliumRustPaymentFacade(
             $app->make(ReceivablesClient::class),
@@ -798,8 +596,6 @@ abstract class BillingServiceProviderRegistration extends ServiceProvider
             $app->make(EdufyBilliumRustConfig::class),
             $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
             $app->make(EventFeedClient::class),
-            merchants: $app->bound(MerchantRegistry::class) ? $app->make(MerchantRegistry::class) : null,
-            financialCaller: $app->bound(CheckoutFinancialCaller::class) ? $app->make(CheckoutFinancialCaller::class) : null,
         ));
 
         $this->app->scoped(AcquisitionSagaReconciler::class, static fn ($app): AcquisitionSagaReconciler => new AcquisitionSagaReconciler(
@@ -807,195 +603,20 @@ abstract class BillingServiceProviderRegistration extends ServiceProvider
             $app->make(ExecutionTaskClient::class),
             $app->make(ReceiptRecoveryClient::class),
             $app->make(EdufyBilliumRustConfig::class),
-            credentials: $app->bound(EdufyMerchantCredentials::class) ? $app->make(EdufyMerchantCredentials::class) : null,
-            absenceVerifier: $app->bound(ProviderAbsenceVerifier::class) ? $app->make(ProviderAbsenceVerifier::class) : null,
+            credentials: $app->make(HostAuthorityCredentials::class),
+            absenceVerifier: $app->make(YooKassaAbsenceVerifier::class),
         ));
 
-        $this->app->scoped(PullHostSpiWorker::class, static function ($app): PullHostSpiWorker {
-            $config = $app->make(EdufyBilliumRustConfig::class);
-            $egress = $app->bound(EdufyDispatchEgress::class) ? $app->make(EdufyDispatchEgress::class) : null;
-            $credentials = $app->bound(EdufyMerchantCredentials::class) ? $app->make(EdufyMerchantCredentials::class) : null;
-            $fiscalDriver = ($egress !== null && $credentials !== null)
-                ? PullHostSpiWorker::createRustFiscalDriver(
-                    egress: $egress,
-                    credentials: $credentials,
-                    config: $config,
-                    legacyStore: $app->bound(ExecutionStore::class)
-                        ? $app->make(ExecutionStore::class)
-                        : null,
-                    legacyDocuments: $app->bound(LegalDocumentQueries::class)
-                        ? $app->make(LegalDocumentQueries::class)
-                        : null,
-                    callbackKey: self::mountedExecutionKey('atol-callback'),
-                )
-                : ($app->bound(AtolFiscalDriver::class)
-                    ? $app->make(AtolFiscalDriver::class)
-                    : ($app->bound(FiscalDrivers::class) ? $app->make(FiscalDrivers::class)->resolve('atol', 'atol.v5') : null));
-
-            return new PullHostSpiWorker(
-                execution: $app->make(ExecutionTaskClient::class),
-                config: $config,
-                egress: $egress,
-                renderer: $app->bound(DocumentRenderer::class)
-                    ? $app->make(DocumentRenderer::class)
-                    : ($app->bound(EdufyDocumentRenderer::class)
-                        ? $app->make(EdufyDocumentRenderer::class)
-                        : null),
-                vault: $app->bound(HttpDocumentVaultClient::class) ? $app->make(HttpDocumentVaultClient::class) : null,
-                fiscalDriver: $fiscalDriver,
-                credentials: $credentials,
-                merchants: $app->bound(MerchantRegistry::class) ? $app->make(MerchantRegistry::class) : null,
-                writer: $app->bound(WriterAdmission::class) ? $app->make(WriterAdmission::class) : null,
-                tenant: $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
-                financialCaller: $app->bound(CheckoutFinancialCaller::class) ? $app->make(CheckoutFinancialCaller::class) : null,
-                documents: $app->make(DocumentsClient::class),
-            );
-        });
-    }
-
-    private function registerBillium(): void
-    {
-        $bindings = config('edufy-billing-host.bindings');
-        if ($bindings === null) {
-            return;
-        }
-        $this->registerBilliumExecution($bindings);
-        // Entering a tenant frame clears Laravel's scoped instances. Consumers resolved on
-        // either side of that boundary must share the same frame-keyed checkout callers.
-        $this->app->singleton(CheckoutFinancialCaller::class);
-        foreach ([
-            'caller_context' => CallerContext::class,
-            'financial_session_admission' => FinancialSessionAdmission::class,
-            'financial_session_authority_client' => FinancialSessionAuthorityClient::class,
-            'financial_authority_evidence' => FinancialAuthorityEvidence::class,
-            'event_publisher' => EventPublisher::class,
-        ] as $key => $contract) {
-            $class = $bindings[$key];
-            $this->app->scoped($class);
-            if ($contract !== $class) {
-                $this->app->alias($class, $contract);
-            }
-        }
-        $this->app->when($bindings['financial_authority_evidence'])->needs(\Closure::class)
-            ->give(fn () => function (string $owner): WireClient {
-                EdufyDispatchEgress::assertTx0();
-
-                return $this->billingProfileOwnerClient($owner);
-            });
-
-        $this->app->scoped(HttpDocumentVaultClient::class, fn () => new HttpDocumentVaultClient(
-            fn () => $this->ownerEndpoint('files'), new ContractCatalog($this->wireContractsDir()),
+        $this->app->scoped(PullHostSpiWorker::class, static fn ($app): PullHostSpiWorker => new PullHostSpiWorker(
+            execution: $app->make(ExecutionTaskClient::class),
+            config: $app->make(EdufyBilliumRustConfig::class),
+            egress: $app->make(ProviderHttpEgress::class),
+            vault: $app->make(HttpDocumentVaultClient::class),
+            atol: $app->make(AtolFiscalClient::class),
+            credentials: $app->make(HostAuthorityCredentials::class),
+            tenant: $app->bound(TenantRuntime::class) ? $app->make(TenantRuntime::class) : null,
+            documents: $app->make(DocumentsClient::class),
         ));
-        $this->app->when(EdufyEdoDocumentDelivery::class)->needs(\Closure::class)
-            ->give(fn () => fn () => $this->billingProfileOwnerClient('notifications'));
-
-        $this->app->singleton(PublicEventDestinations::class,
-            static fn () => EdufyBilliumEventPublisher::destinations());
-
-        // The pinned runner passes the authenticated namespace in its transaction-local
-        // set_config batch. Derive the host routing key on that same connection before its first write.
-        $this->app['events']->listen(QueryExecuted::class, static function (QueryExecuted $event): void {
-            if ($event->connectionName !== config('billium.connection') || $event->connection->transactionLevel() === 0
-                || ! preg_match('/\ASELECT set_config\(\?, \?, true\)(?:, set_config\(\?, \?, true\))*\z/', $event->sql)) {
-                return;
-            }
-            $settings = [];
-            foreach (array_chunk($event->bindings, 2) as [$key, $value]) {
-                $settings[$key] = $value;
-            }
-            if (! isset($settings['billium.installation_ref'], $settings['billium.environment'],
-                $settings['billium.seller_ref'], $settings['billium.intent_owner_namespace'])) {
-                return;
-            }
-            $scope = new RoutingScope($settings['billium.installation_ref'], $settings['billium.environment'],
-                $settings['billium.seller_ref'], $settings['billium.intent_owner_namespace']);
-            $event->connection->selectOne("SELECT set_config('billium.routing_scope_key', ?, true)", [$scope->key()], false);
-        });
-
-        // Ledger checks for legacy observations between its custody and economic roots. Scope
-        // those reads independently while preserving the runner's own connection inside a root.
-        $this->app->when(ParkedDrainer::class)->needs(DatabaseManager::class)->give(function ($app) {
-            $scopeRead = fn (Connection $connection) => $this->scopedConnection($connection, fn () => $app->make(CallerContext::class)->current());
-
-            return new class($app['db'], $app->make(BilliumOptions::class)->connectionName($app['db']->getDefaultConnection()), $scopeRead) extends DatabaseManager
-            {
-                public function __construct(private DatabaseManager $manager, private string $runtimeName, private \Closure $scopeRead) {}
-
-                public function connection($name = null)
-                {
-                    $connection = $this->manager->connection($name);
-                    if ($connection->getName() === $this->runtimeName && $connection->transactionLevel() === 0) {
-                        return ($this->scopeRead)($connection);
-                    }
-
-                    return $connection;
-                }
-            };
-        });
-
-        foreach ([OutboxRelay::class, CommandOutboxRelay::class] as $relay) {
-            $this->app->extend($relay, function ($original, $app) use ($relay) {
-                $options = $app->make(BilliumOptions::class);
-                $connection = $this->scopedConnection($app['db']->connection($options->connection), fn () => $app->make(CallerContext::class)->relayCaller());
-                $publisher = $relay === CommandOutboxRelay::class ? $app->make(BillingObservationTransport::class) : $app->make(EventPublisher::class);
-
-                return new $relay($connection, $publisher, $options->outbox->claimSeconds,
-                    $options->outbox->deliveryBackoffSeconds, $options->outbox->deliveryBudget);
-            });
-        }
-    }
-
-    /** The upstream relay claims inside a transaction and acknowledges in autocommit. Give
-     * each database step its own seller scope while leaving the intervening publish at Tx0. */
-    private function scopedConnection(Connection $runtime, \Closure $caller): Connection
-    {
-        return new class($runtime, $caller) extends Connection
-        {
-            public function __construct(private Connection $runtime, private \Closure $caller)
-            {
-                $this->setQueryGrammar($runtime->getQueryGrammar());
-                $this->setPostProcessor($runtime->getPostProcessor());
-            }
-
-            public function getPdo()
-            {
-                return $this->runtime->getPdo();
-            }
-
-            public function transactionLevel()
-            {
-                return $this->runtime->transactionLevel();
-            }
-
-            public function transaction(\Closure $callback, $attempts = 1)
-            {
-                $caller = ($this->caller)();
-
-                return $this->runtime->transaction(function () use ($caller, $callback) {
-                    RlsSessionContext::apply($this->runtime, $caller);
-
-                    return $callback($this);
-                }, $attempts);
-            }
-
-            public function select($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
-            {
-                if ($this->transactionLevel() === 0) {
-                    return $this->transaction(fn () => $this->runtime->select($query, $bindings, false, $fetchUsing));
-                }
-
-                return $this->runtime->select($query, $bindings, false, $fetchUsing);
-            }
-
-            public function update($query, $bindings = [])
-            {
-                if ($this->transactionLevel() === 0) {
-                    return $this->transaction(fn () => $this->runtime->update($query, $bindings));
-                }
-
-                return $this->runtime->update($query, $bindings);
-            }
-        };
     }
 
     private function segmentOwnerClient(string $owner): WireClient
@@ -1126,7 +747,7 @@ final class EdufyTarifflerPlugin implements ExtensionPlugin
 {
     public function manifest(): PluginManifest
     {
-        return new PluginManifest(id: 'edufy.tariffler', requires: ['tariffler.quotas', 'controllm.tariffler'], databases: ['pgsql']);
+        return new PluginManifest(id: 'edufy.tariffler', requires: ['tariffler.quotas', 'axiomasoft.controllm-tariffler'], databases: ['pgsql']);
     }
 
     public function register(PluginRegistrar $registrar): void
@@ -1153,140 +774,11 @@ final class FakeProviderGuard
     }
 }
 
-/** Controllable uncertain transport for local recovery drills. It cannot certify provider absence. */
-final class FakePaymentDriver implements PaymentDriver
-{
-    public function __construct()
-    {
-        FakeProviderGuard::assertAllowed();
-    }
-
-    public function contractVersion(): string
-    {
-        return 'fake.v1';
-    }
-
-    private function uncertain(): ProviderLookupResult
-    {
-        FakeProviderGuard::assertAllowed();
-        EdufyDispatchEgress::assertTx0();
-
-        return YooKassaPaymentDriver::unknown('simulated_transport_timeout');
-    }
-
-    public function execute(DriverRequest $driverRequest): ProviderLookupResult
-    {
-        return $this->uncertain();
-    }
-
-    public function authorize(DriverRequest $driverRequest): ProviderLookupResult
-    {
-        return $this->uncertain();
-    }
-
-    public function capture(DriverRequest $driverRequest): ProviderLookupResult
-    {
-        return $this->uncertain();
-    }
-
-    public function voidAuthorization(DriverRequest $driverRequest): ProviderLookupResult
-    {
-        return $this->uncertain();
-    }
-
-    public function refund(DriverRequest $driverRequest): ProviderLookupResult
-    {
-        return $this->uncertain();
-    }
-
-    public function lookup(LookupRequest $lookupRequest): ProviderLookupResult
-    {
-        return $this->uncertain();
-    }
-
-    public function inventory(MerchantRevision $merchantRevision, ResolvedCredentials $resolvedCredentials, \DateTimeImmutable $from, ?string $cursor): InventoryPage
-    {
-        FakeProviderGuard::assertAllowed();
-        EdufyDispatchEgress::assertTx0();
-
-        return new InventoryPage([], null, null, false, $merchantRevision->merchantAccountRef, 'fake');
-    }
-
-    public function normalize(ProviderEvidence $providerEvidence, CapabilitySnapshot $capabilitySnapshot): MaterialSnapshot
-    {
-        throw new LogicException('Simulated timeout provides no material evidence');
-    }
-}
-
-/** Resolve the authenticated transport in the current delivery scope, including for singleton receivers. */
-final class BillingObservationOrigin implements AuthenticatedObservationContext
-{
-    public function assertOrigin(Caller $caller, FinancialScope $scope, \stdClass $payload, string $proofDigest): array
-    {
-        return app(BillingObservationTransport::class)->assertOrigin($caller, $scope, $payload, $proofDigest);
-    }
-}
-
-/** Local handoff between the committed execution outbox and the ledger's qualified observation receiver. */
-final class BillingObservationTransport implements AuthenticatedObservationContext, QualifiedFactualCommandPublisher
-{
-    private ?array $delivery = null;
-
-    public function __construct(private readonly EdufyMerchantCredentials $authority, private readonly EventPublisher $events,
-        private readonly TenantRuntime $tenants, private readonly TransportObservationContext $otherOrigins) {}
-
-    public function publish(string $destinationRef, array $message): void
-    {
-        $this->events->publish($destinationRef, $message);
-    }
-
-    public function publishQualified(string $destinationRef, array $message, FinancialScope $scope): void
-    {
-        EdufyDispatchEgress::assertTx0();
-        $digest = FactualCommandBinding::digest($destinationRef, $message, $scope);
-        // The independent source pins the original owner, root, producer lineage and exact payload.
-        $grant = $this->authority->claims('observation', [$destinationRef, $scope, $message['commandRef'], $digest]);
-        $tenant = EdufyExecutionReadiness::sellerSelection($scope->sellerRef);
-        $this->tenants->run($tenant, new Purpose('billing:observation'), function () use ($message, $scope, $digest, $grant): void {
-            $caller = app(CallerContext::class)->current();
-            $receiver = app(self::class);
-            if ($receiver->delivery !== null || ! $scope->permits($caller, $scope->intentOwnerNamespace, $scope->sourceAuthority)
-                || $caller->sourceAuthorities !== [$scope->sourceAuthority] || $caller->intentOwnerNamespaces !== [$scope->intentOwnerNamespace]) {
-                throw new LogicException('Observation requires its isolated financial caller');
-            }
-            $receiver->delivery = ['caller' => $caller, 'scope' => $scope, 'proof' => $digest, 'expiresAt' => $grant['expiresAt'],
-                'command' => $message['commandRef'], 'payloadDigest' => $message['payloadDigest']];
-            try {
-                app(QualifiedObservationApplier::class)->applyQualified((new Codec)->canonicalize($message['payload']), $scope, $digest);
-            } finally {
-                $receiver->delivery = null;
-            }
-        });
-    }
-
-    public function assertOrigin(Caller $caller, FinancialScope $scope, \stdClass $payload, string $proofDigest): array
-    {
-        if ($this->delivery === null) {
-            return $this->otherOrigins->assertOrigin($caller, $scope, $payload, $proofDigest);
-        }
-        $d = $this->delivery;
-        if ($d['caller'] != $caller || $d['scope'] != $scope || $d['expiresAt'] <= time() || ! hash_equals($d['proof'], $proofDigest)
-            || ! hash_equals($d['payloadDigest'], 'sha256:'.hash('sha256', (new Codec)->canonicalize($payload)))) {
-            throw new LogicException('Observation differs from the authenticated delivery');
-        }
-
-        return ['commandRef' => $d['command'], 'bindingDigest' => $d['proof']];
-    }
-}
-
 foreach ([
     'TarifflerReserveAdapter',
     'QuotaHierarchyAuthority',
     'EdufyTarifflerPlugin',
     'FakeProviderGuard',
-    'FakePaymentDriver',
-    'BillingObservationOrigin',
-    'BillingObservationTransport',
 ] as $legacyClass) {
     $fqcn = __NAMESPACE__.'\\'.$legacyClass;
     $alias = 'Billing\\'.$legacyClass;

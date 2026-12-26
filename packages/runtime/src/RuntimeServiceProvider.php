@@ -85,6 +85,7 @@ use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Composition\CapabilityId;
 use Tenant\Data\Composition\ParticipantDeclaration;
 use Tenant\Data\Context\ProfileRef;
+use Tenant\Enums\ParticipantStage;
 use Tenant\Laravel\Configuration\TenantOptions;
 use Tenant\Laravel\Internal\Facilities\FacilitiesValidator;
 use Tenant\Laravel\Queue\QueueRegistry;
@@ -215,7 +216,7 @@ final class RuntimeServiceProvider extends ServiceProvider
                     return $this->app->make(EdufyTenantContextFacility::class);
                 }
             };
-            $builder->register(new ParticipantDeclaration($participantId, 1, 'product',
+            $builder->register(new ParticipantDeclaration($participantId, 1, ParticipantStage::Product,
                 [new CapabilityId($participantId)], [], ["{$participantId}/default"], [], [], null, $factory));
         });
         $this->app->singleton(QueueRegistry::class, fn () => $this->queueRegistry());

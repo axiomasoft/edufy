@@ -27,6 +27,7 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
         'v_node_grants', 'v_node_shares', 'v_node_user_states', 'v_upload_sessions',
         'v_activity', 'v_drive_change_heads', 'v_drive_changes', 'v_node_comments',
         'v_documents', 'v_document_revisions', 'att_legal_holds', 'att_document_stream_grants',
+        'v_derivative_intents',
     ];
 
     private const array CHILD_PARENTS = [
@@ -43,8 +44,10 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
 
     public const array SATELLITE_UUID_TABLES = [
         'v_document_exchange_jobs', 'v_document_sections',
+        'v_document_releases', 'v_document_release_sources', 'v_approved_layout_snapshots',
         'v_document_revision_pins', 'v_document_comment_anchors',
         'v_document_suggestions', 'v_document_comment_states',
+        'v_document_revision_holds', 'v_document_revision_approvals', 'v_document_revision_approval_sources',
         'v_sheets_commands', 'v_sheets_exchange_jobs',
         'v_sheets_exchange_admissions', 'v_collaboration_client_ids',
         'v_collaboration_commands', 'v_ai_text_commands',
@@ -56,6 +59,7 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
         'v_ai_read_tokens', 'v_ai_search_pages',
         'v_ai_proposals', 'v_ai_owner_routes',
         'v_ai_runs', 'v_ai_chat_sessions',
+        'v_ai_chat_rules', 'v_ai_chat_summaries',
         'v_ai_channel_sessions', 'v_ai_provider_secrets',
     ];
 

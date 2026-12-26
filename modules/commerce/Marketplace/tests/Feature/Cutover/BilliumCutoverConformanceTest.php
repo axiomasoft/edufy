@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Marketplace\Tests\Feature\Cutover;
 
-use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Marketplace\Application\Cutover\QualifyMarketplaceMoneyCutover;
 use Marketplace\Contracts\Cutover\MarketplaceMoneyCutoverPort;
+use Marketplace\Infrastructure\Billium\BilliumMarketplaceMoneyAdapter;
 use Marketplace\Tests\Support\SyntheticP12MarketplaceCutoverWitnesses;
 
 require_once dirname(__DIR__, 2).'/Support/SyntheticP12MarketplaceCutoverWitnesses.php';
@@ -24,12 +25,13 @@ final class BilliumCutoverConformanceTest extends ServiceTestCase
         $pgVersion = (string) (DB::selectOne('SHOW server_version')->server_version ?? '');
         self::assertStringStartsWith('19.', $pgVersion);
 
+        self::assertInstanceOf(BilliumMarketplaceMoneyAdapter::class, $this->app->make(MarketplaceMoneyCutoverPort::class));
         $defaultService = $this->app->make(QualifyMarketplaceMoneyCutover::class);
         try {
             $defaultService->qualifySettlement((string) Str::uuid(), (string) Str::uuid(), (string) Str::uuid(), 'pk-1', 5000, 1000, 4000, 'RUB', 'confirmed_settled');
-            self::fail('Expected UnavailableMarketplaceMoneyCutover to fail closed');
-        } catch (CapabilityUnavailable $e) {
-            self::assertStringContainsString('commerce.marketplace.billium_cutover_qualification', $e->getMessage());
+            self::fail('Expected BilliumMarketplaceMoneyAdapter to fail closed for an unknown purchase');
+        } catch (ModelNotFoundException) {
+            self::assertSame(0, DB::table('mkt_author_ledger')->count());
         }
 
         $witness = new SyntheticP12MarketplaceCutoverWitnesses;

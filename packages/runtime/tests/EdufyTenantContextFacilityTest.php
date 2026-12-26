@@ -31,6 +31,7 @@ use Tenant\Data\Context\IsolationIdentity;
 use Tenant\Data\Context\ProfileRef;
 use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
+use Tenant\Enums\ContextKind;
 use Tenant\Exceptions\Context\ContextRestoreFailed;
 use Tenant\Exceptions\Runtime\RuntimePoisoned;
 use Tenant\Exceptions\TenantFailure;
@@ -78,7 +79,7 @@ final class EdufyTenantContextFacilityTest extends TestCase
                 fn () => self::assertTrue($keys->isPlatform()));
             self::assertSame($school, $keys->key());
             self::assertSame(1, $keys->depth());
-            self::assertSame('missing', $runtime->current()->kind);
+            self::assertSame(ContextKind::Missing, $runtime->current()->kind);
         });
         self::assertSame(0, $keys->depth());
     }
@@ -103,7 +104,7 @@ final class EdufyTenantContextFacilityTest extends TestCase
         } catch (TenantFailure $failure) {
             self::assertSame('denied', $failure->reason());
         }
-        self::assertSame('missing', $runtime->current()->kind);
+        self::assertSame(ContextKind::Missing, $runtime->current()->kind);
     }
 
     public static function failedCleanup(): iterable
@@ -318,7 +319,7 @@ final class EdufyTenantContextFacilityTest extends TestCase
         } catch (TenantFailure $e) {
             self::assertSame('unsupported_extension', $e->reason());
         }
-        self::assertSame('missing', $runtime->current()->kind);
+        self::assertSame(ContextKind::Missing, $runtime->current()->kind);
         self::assertNull($app->make(EdufyHierarchyContext::class)->currentOrNull());
         self::assertSame(0, $app->make(TenantContextResolver::class)->depth());
     }

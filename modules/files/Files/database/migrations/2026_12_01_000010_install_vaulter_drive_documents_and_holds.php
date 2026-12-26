@@ -107,6 +107,7 @@ return new class extends Migration
         foreach ($direct as $table) {
             $this->installTenantPolicy($table, "tenant_id = {$tenant}");
         }
+        $this->installTenantPolicy('v_derivative_intents', "tenant_id = nullif(current_setting('vaulter.tenant_id', true), '')");
 
         $children = [
             'v_file_revision_blobs' => ['v_file_revisions', 'file_revision_id'],

@@ -10,8 +10,9 @@ use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\EdufyCoverageEvidence;
 use Billing\Infrastructure\Tariffler\TutorSecondsMeterDefinition;
-use ControLLM\Tariffler\AiCreditsMeterDefinition;
-use ControLLM\Tariffler\ControLLMTarifflerServiceProvider;
+use Billing\Tests\Support\CommercePgFixture;
+use ControLlm\TarifflerBridge\Laravel\ControLlmTarifflerBridgeServiceProvider;
+use ControLlm\TarifflerBridge\Meters\AiCreditsMeterDefinition;
 use DateTimeImmutable;
 use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Events\EventRegistry;
@@ -51,14 +52,12 @@ use Tariffler\Quotas\QuotasServiceProvider;
 use Tariffler\Quotas\Usage\ReserveUsage;
 use Tariffler\Sponsorship\SponsorshipServiceProvider;
 
-require_once __DIR__.'/BilliumSchemaGrantsAndRlsTest.php';
-
 final class TarifflerCatalogAndAuthorityTest extends ServiceTestCase
 {
     public function test_real_providers_keep_migrations_host_managed_and_register_the_meters_once(): void
     {
         foreach ([TarifflerServiceProvider::class, SponsorshipServiceProvider::class, QuotasServiceProvider::class,
-            ControLLMTarifflerServiceProvider::class] as $provider) {
+            ControLlmTarifflerBridgeServiceProvider::class] as $provider) {
             self::assertNotEmpty($this->app->getProviders($provider));
         }
         self::assertFalse(config('packman.schema.auto_load_migrations'));
@@ -282,7 +281,7 @@ final class TarifflerP61Fixture
 
     public function install(bool $schoolSpace = false): void
     {
-        BilliumPgFixture::install();
+        CommercePgFixture::install();
         DB::setDefaultConnection('commerce');
         $seeder = new TarifflerCatalogSeeder;
         if ($schoolSpace) {

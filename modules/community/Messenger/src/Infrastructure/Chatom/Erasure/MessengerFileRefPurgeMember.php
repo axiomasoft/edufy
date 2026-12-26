@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Messenger\Infrastructure\Chatom\Erasure;
 
-use Chatom\Messages\Contracts\MessagePurgeMemberV2;
+use Chatom\Messages\Contracts\MessagePurgeMember;
 use Chatom\Messages\Data\MessageId;
 use Chatom\Messages\Data\MessageSnapshot;
 use Chatom\Spaces\Contracts\SpaceDefinitions;
 use Chatom\Spaces\Contracts\SpaceTransactions;
 use Chatom\Spaces\Data\SpaceId;
 
-final readonly class MessengerFileRefPurgeMember implements MessagePurgeMemberV2
+final readonly class MessengerFileRefPurgeMember implements MessagePurgeMember
 {
     public function __construct(private SpaceDefinitions $spaces, private SpaceTransactions $transactions) {}
 

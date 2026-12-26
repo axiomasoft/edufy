@@ -9,11 +9,11 @@ use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
 use AiCore\Application\Ports\ControLLM\QuotaDebitWireBody;
 use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
+use AiCore\Application\Ports\ControLLM\ReservationCoordinatorPort;
 use AiCore\Application\Ports\Voice\VoiceSessionReconciler;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use ControLLM\Ledger\ReservationCoordinator;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
@@ -144,7 +144,7 @@ final readonly class ReconcileRunPayments
 
                     continue;
                 }
-                $coordinator = app(ReservationCoordinator::class);
+                $coordinator = app(ReservationCoordinatorPort::class);
                 if ($local === 'reserved') {
                     $coordinator->markDispatching($intent->id, 'dispatch:'.$execution->id, $status['fence'], 1);
                     $local = 'dispatching';
@@ -184,7 +184,7 @@ final readonly class ReconcileRunPayments
                 $blocked = $execution->state === AiRunExecution::READY && $this->settlement->decideReady($execution) === 'release';
                 $receipt = $blocked || isset($delta['refund_key']) ? null : $this->settlement->receipt($intent, $execution);
                 if ($receipt !== null) {
-                    app(ReservationCoordinator::class)->reconcileLateReceipt($intent->id, $receipt);
+                    app(ReservationCoordinatorPort::class)->reconcileLateReceipt($intent->id, $receipt);
                     $state = DB::table('cllm_metering_records')->where('call_id', $intent->id)->value('state');
                     if ($state !== 'settled') {
                         throw new LogicException('Late receipt is still pending.');
