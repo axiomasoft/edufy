@@ -252,10 +252,10 @@ final class TestDatabaseBaseline
     {
         return self::qualifiedList(self::fetchRows(
             $pdo,
-            "SELECT n.nspname AS schema, c.relname AS name
+            'SELECT n.nspname AS schema, c.relname AS name
             FROM pg_class c
             JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE n.nspname IN (".self::USER_SCHEMAS_SQL.")
+            WHERE n.nspname IN ('.self::USER_SCHEMAS_SQL.")
               AND c.relkind = 'r'
             ORDER BY n.nspname, c.relname",
         ));
@@ -273,10 +273,10 @@ final class TestDatabaseBaseline
 
         $withPages = self::qualifiedList(self::fetchRows(
             $pdo,
-            "SELECT n.nspname AS schema, c.relname AS name
+            'SELECT n.nspname AS schema, c.relname AS name
             FROM pg_class c
             JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE n.nspname IN (".self::USER_SCHEMAS_SQL.")
+            WHERE n.nspname IN ('.self::USER_SCHEMAS_SQL.")
               AND c.relkind = 'r'
               AND pg_relation_size(c.oid, 'main') > 0
             ORDER BY n.nspname, c.relname",
@@ -319,8 +319,8 @@ final class TestDatabaseBaseline
             JOIN pg_class p ON p.oid = k.confrelid
             JOIN pg_namespace pn ON pn.oid = p.relnamespace
             WHERE k.contype = 'f'
-              AND cn.nspname IN (".self::USER_SCHEMAS_SQL.")
-              AND c.oid <> p.oid",
+              AND cn.nspname IN (".self::USER_SCHEMAS_SQL.')
+              AND c.oid <> p.oid',
         ) as $edge) {
             $childSchema = $edge['child_schema'] ?? null;
             $childName = $edge['child_name'] ?? null;
@@ -361,10 +361,10 @@ final class TestDatabaseBaseline
     {
         $seqs = self::qualifiedList(self::fetchRows(
             $pdo,
-            "SELECT n.nspname AS schema, c.relname AS name
+            'SELECT n.nspname AS schema, c.relname AS name
             FROM pg_class c
             JOIN pg_namespace n ON n.oid = c.relnamespace
-            WHERE n.nspname IN (".self::USER_SCHEMAS_SQL.")
+            WHERE n.nspname IN ('.self::USER_SCHEMAS_SQL.")
               AND c.relkind = 'S'
             ORDER BY n.nspname, c.relname",
         ));

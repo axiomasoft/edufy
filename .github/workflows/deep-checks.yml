@@ -70,9 +70,11 @@ jobs:
       - name: Run Pest mutate on module unit suite
         env:
           COMPOSER_MIRROR_PATH_REPOS: '1'
+          SERVICE: ${{ inputs.service }}
+          MODULE: ${{ inputs.module }}
         run: |
-          composer -d "apps/${{ inputs.service }}" install --prefer-dist --no-interaction --no-progress
-          TEST_RUN_ID=deep_mut php tools/bin/test module "${{ inputs.module }}" --suite unit --no-tia
+          composer -d "apps/$SERVICE" install --prefer-dist --no-interaction --no-progress
+          TEST_RUN_ID=deep_mut php tools/bin/test module "$MODULE" --suite unit --no-tia
 
   test-file:
     name: Single module suite (${{ inputs.service }}/${{ inputs.module }})
@@ -110,10 +112,12 @@ jobs:
       - name: Run module suite
         env:
           COMPOSER_MIRROR_PATH_REPOS: '1'
+          SERVICE: ${{ inputs.service }}
+          MODULE: ${{ inputs.module }}
           FILTER: ${{ inputs.test-filter }}
         run: |
-          composer -d "apps/${{ inputs.service }}" install --prefer-dist --no-interaction --no-progress
-          args=(module "${{ inputs.module }}" --suite integration)
+          composer -d "apps/$SERVICE" install --prefer-dist --no-interaction --no-progress
+          args=(module "$MODULE" --suite integration)
           [ -z "$FILTER" ] || args+=(--filter "$FILTER")
           TEST_RUN_ID=deep_file php tools/bin/test "${args[@]}"
 

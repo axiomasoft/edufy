@@ -599,11 +599,14 @@ jobs:
         env:
           COMPOSER_MIRROR_PATH_REPOS: '1'
           COMPOSER_CACHE_DIR: ${{ github.workspace }}/storage/hybrid/tools/composer-cache
-        run: composer -d "apps/${{ matrix.service }}" install --prefer-dist --no-interaction --no-progress
+          SERVICE: ${{ matrix.service }}
+        run: composer -d "apps/$SERVICE" install --prefer-dist --no-interaction --no-progress
       - name: Isolation report & gate
+        env:
+          SERVICE: ${{ matrix.service }}
         run: |
-          php tools/bin/isolation "${{ matrix.service }}" --out=isolation-report
-          php tools/tests/isolation-gate.php "isolation-report/${{ matrix.service }}.json"
+          php tools/bin/isolation "$SERVICE" --out=isolation-report
+          php tools/tests/isolation-gate.php "isolation-report/${SERVICE}.json"
       - uses: ./.github/actions/collect-diagnostics
         if: failure()
         with:
@@ -670,9 +673,11 @@ jobs:
       - name: Map pgsql and redis hostnames to loopback
         run: echo "127.0.0.1 pgsql redis" | sudo tee -a /etc/hosts
       - name: Fetch pinned private packages for service and fixture owners
+        env:
+          SERVICE: ${{ matrix.service }}
         run: |
-          owners=$(php tools/tests/owner-fixture-apps.php "${{ matrix.service }}")
-          services="${{ matrix.service }}${owners:+ ${owners}}"
+          owners=$(php tools/tests/owner-fixture-apps.php "$SERVICE")
+          services="$SERVICE${owners:+ ${owners}}"
           php tools/bin/fetch-private --services="${services// /,}"
           php tools/bin/fetch-private --services="${services// /,}" --check
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -684,26 +689,29 @@ jobs:
         env:
           COMPOSER_MIRROR_PATH_REPOS: '1'
           COMPOSER_CACHE_DIR: ${{ github.workspace }}/storage/hybrid/tools/composer-cache
+          SERVICE: ${{ matrix.service }}
         run: |
-          mapfile -t fixture_owners < <(php tools/tests/owner-fixture-apps.php "${{ matrix.service }}" | tr ' ' '\n')
-          printf '%s\n' "${{ matrix.service }}" "${fixture_owners[@]}" | grep -v '^$' | sort -u \
+          mapfile -t fixture_owners < <(php tools/tests/owner-fixture-apps.php "$SERVICE" | tr ' ' '\n')
+          printf '%s\n' "$SERVICE" "${fixture_owners[@]}" | grep -v '^$' | sort -u \
             | xargs -P 4 -I{} composer -d "apps/{}" install --prefer-dist --no-interaction --no-progress
       - name: Set up Buildx (Vaulter satellites only)
         if: matrix.service == 'files' || matrix.service == 'school'
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Run service & module Pest 5.5 suites
+        env:
+          SERVICE: ${{ matrix.service }}
         run: |
-          if [[ "${{ matrix.service }}" == "files" || "${{ matrix.service }}" == "school" ]]; then
+          if [[ "$SERVICE" == "files" || "$SERVICE" == "school" ]]; then
             EDUFY_TOOLS_UID="$(id -u)"
             EDUFY_TOOLS_GID="$(id -g)"
             export EDUFY_TOOLS_UID EDUFY_TOOLS_GID
             docker buildx build --load -f docker/vaulter-suite.Dockerfile -t edufy/test-vaulter:local \
               --cache-from type=gha,scope=vaulter --cache-to type=gha,scope=vaulter,mode=max .
-            docker compose -f docker/compose.tools.yaml -f docker/compose.suite-vaulter.yaml -p edufy-ci-${{ matrix.service }} --profile db run --rm --no-deps -T \
-              --network host -e TEST_RUN_ID=ci_${{ matrix.service }} -e EDUFY_TEST_PARALLEL=auto -e EDUFY_TEST_NO_TIA=1 \
-              --entrypoint bash test-vaulter tools/tests/service-suites.sh "${{ matrix.service }}"
+            docker compose -f docker/compose.tools.yaml -f docker/compose.suite-vaulter.yaml -p "edufy-ci-${SERVICE}" --profile db run --rm --no-deps -T \
+              --network host -e "TEST_RUN_ID=ci_${SERVICE}" -e EDUFY_TEST_PARALLEL=auto -e EDUFY_TEST_NO_TIA=1 \
+              --entrypoint bash test-vaulter tools/tests/service-suites.sh "$SERVICE"
           else
-            TEST_RUN_ID=ci_${{ matrix.service }} bash tools/tests/service-suites.sh "${{ matrix.service }}"
+            TEST_RUN_ID="ci_${SERVICE}" bash tools/tests/service-suites.sh "$SERVICE"
           fi
       - uses: ./.github/actions/collect-diagnostics
         if: always()
