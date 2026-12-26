@@ -11,7 +11,7 @@ use LogicException;
 /** Owner-local required policy snapshot. A platform failure does not invent a value or delete the row. */
 final class PolicySnapshot
 {
-    public const FRESH_SECONDS = 300;
+    public const int FRESH_SECONDS = 300;
 
     /**
      * S1/S2 (settings-invariants): the row covers `keys` (the requested keys and the returned value keys, so a key the

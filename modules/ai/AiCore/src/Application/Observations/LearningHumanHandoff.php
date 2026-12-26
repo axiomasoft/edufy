@@ -8,6 +8,7 @@ use AiCore\Contracts\Observations\HumanHandoffReceiverPort;
 use AiCore\Contracts\Observations\HumanHandoffRepositoryPort;
 use AiCore\Contracts\Observations\ObservationDecisionAuthorityPort;
 use AiCore\Contracts\Observations\ObservationSourceCustodyPort;
+use AiCore\Domain\Enums\HumanHandoffStatus;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use DomainException;
@@ -177,7 +178,7 @@ final class LearningHumanHandoff
         }
 
         $record = $this->repository->find($tenantScope, $handoffKey);
-        if (in_array($record['state'], ['cancelled', 'withdrawn', 'withdrawn_after_disclosure'], true)) {
+        if (HumanHandoffStatus::tryFrom($record['state'])?->isTerminated() === true) {
             throw new DomainException('HANDOFF_ALREADY_TERMINATED:'.$record['state']);
         }
         // Reconcile uncertain delivery before any resend.
@@ -287,7 +288,7 @@ final class LearningHumanHandoff
 
         $record = $this->repository->find($tenantScope, $handoffKey);
         $from = $record['state'];
-        if (! in_array($from, ['pending_dispatch', 'delivery_unknown', 'receiver_persisted', 'claimed', 'human_acknowledged', 'response_submitted'], true)) {
+        if (HumanHandoffStatus::tryFrom($from)?->isReconcilable() !== true) {
             return $record;
         }
         $status = $this->receiver->queryHandoffStatus($handoffKey);

@@ -7,6 +7,7 @@ namespace Timetable\Application\Materialization;
 use LogicException;
 use SchoolOrg\Contracts\ScheduleAudience;
 use SchoolOrg\Contracts\ScheduleCalendarDay;
+use Timetable\Domain\Enums\CalendarDayType;
 
 final readonly class CalendarPolicy
 {
@@ -21,17 +22,17 @@ final readonly class CalendarPolicy
         $mode = 'onsite';
         $movedWeekday = null;
         foreach ($applicable as $day) {
-            if (in_array($day->type, ['holiday', 'vacation'], true)) {
+            if (in_array($day->type, [CalendarDayType::Holiday->value, CalendarDayType::Vacation->value], true)) {
                 $allowed = false;
             }
-            if ($day->type === 'study_moved') {
+            if ($day->type === CalendarDayType::StudyMoved->value) {
                 if ($day->weekday === null || $day->weekday < 1 || $day->weekday > 7
                     || ($movedWeekday !== null && $movedWeekday !== $day->weekday)) {
                     throw new LogicException('Учебный перенос требует однозначный день недели 1–7.');
                 }
                 $movedWeekday = $day->weekday;
             }
-            if (in_array($day->type, ['quarantine', 'distance'], true)) {
+            if (in_array($day->type, [CalendarDayType::Quarantine->value, CalendarDayType::Distance->value], true)) {
                 $mode = 'remote';
             }
         }

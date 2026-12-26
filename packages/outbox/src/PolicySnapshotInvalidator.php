@@ -15,9 +15,9 @@ use LogicException;
  */
 final readonly class PolicySnapshotInvalidator
 {
-    public const EVENT_NAME = 'platform.settings.snapshot_changed';
+    public const string EVENT_NAME = 'platform.settings.snapshot_changed';
 
-    public const EVENT_VERSION = 2;
+    public const int EVENT_VERSION = 2;
 
     public function __construct(private PolicySnapshot $snapshot, private InboxDeduplicator $inbox, private ServiceIdentity $service) {}
 

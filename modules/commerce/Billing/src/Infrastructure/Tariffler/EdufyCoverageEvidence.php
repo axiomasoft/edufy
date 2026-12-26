@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Tariffler;
 
+use Billing\Domain\Enums\SpendAction;
 use DateTimeImmutable;
 use Tariffler\Core\Access\AuthorityHeads;
 use Tariffler\Core\Data\AccessQuery;
@@ -15,7 +16,14 @@ use Tariffler\Core\Storage\CatalogStore;
 
 final readonly class EdufyCoverageEvidence
 {
-    private const array SPEND_ACTIONS = ['reserve_usage', 'authorize_dispatch', 'settle_usage', 'record_usage', 'correct_usage'];
+    /** @var list<string> */
+    private const array SPEND_ACTIONS = [
+        SpendAction::ReserveUsage->value,
+        SpendAction::AuthorizeDispatch->value,
+        SpendAction::SettleUsage->value,
+        SpendAction::RecordUsage->value,
+        SpendAction::CorrectUsage->value,
+    ];
 
     public function __construct(private CatalogStore $catalog, private AuthorityRevocationConsumer $projection) {}
 

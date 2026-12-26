@@ -102,11 +102,12 @@ abstract class DomainEvent implements JsonSerializable
         }
         $type = $actor['type'];
         $id = $actor['id'];
-        if (! is_string($type) || ! in_array($type, ['user', 'system', 'agent'], true) || $id !== null && ! is_string($id)) {
+        $actorType = $type instanceof EventActorType ? $type : (is_string($type) ? EventActorType::tryFrom($type) : null);
+        if ($actorType === null || ($id !== null && ! is_string($id))) {
             throw new LogicException('Некорректные типы актора доменного события.');
         }
 
-        return ['type' => $type, 'id' => $id];
+        return ['type' => $actorType->value, 'id' => $id];
     }
 
     private static function uuid7(): string

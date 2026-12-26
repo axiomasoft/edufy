@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 use LogicException;
 use Moderation\Application\Prescreen\HeldWithoutCase;
 use Moderation\Contracts\PrescreenGate;
+use Moderation\Domain\Enums\PrescreenVerdict as PrescreenVerdictEnum;
 use Moderation\Domain\Events\ModerationVerdictRevoked;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\PrescreenVerdict;
@@ -396,11 +397,7 @@ final readonly class PrescreenDecisions
         $state = $result['state'] ?? 'held';
 
         return array_filter([
-            'verdict' => match ($state) {
-                'published' => 'allowed',
-                'rejected' => 'rejected',
-                default => 'held',
-            },
+            'verdict' => PrescreenVerdictEnum::fromGateState((string) $state)->value,
             'held_id' => is_string($result['held_id'] ?? null) ? $result['held_id'] : null,
             'case_id' => is_string($result['case_id'] ?? null) ? $result['case_id'] : null,
             'reasons' => is_array($result['reasons'] ?? null) ? array_values(array_map('strval', $result['reasons'])) : null,
@@ -457,19 +454,21 @@ final readonly class PrescreenDecisions
             ->where('object_revision', '>', $verdict->object_revision)
             ->exists();
 
-        return [
-            'prescreen_id' => $verdict->id,
-            'verdict' => $verdict->verdict,
-            'status' => $verdict->status,
-            'complete' => $verdict->verdict !== 'held',
-            'current' => $verdict->status === 'active' && $verdict->policy_version === self::POLICY_VERSION && ! $newer,
-            'object_revision' => $verdict->object_revision,
-            'policy_version' => $verdict->policy_version,
-            'revision' => $verdict->revision,
-            'held_id' => $verdict->held_id,
-            'reasons' => $verdict->reasons ?? [],
-        ] + ($content && $verdict->verdict === 'allowed' && $verdict->status === 'active' && ! $newer
-            && isset($verdict->prepared_outcome['content_out']) ? ['content_out' => $verdict->prepared_outcome['content_out']] : []);
+        $verdictEnum = PrescreenVerdictEnum::from($verdict->verdict);
+
+        return (new PrescreenDecisionDto(
+            prescreenId: $verdict->id,
+            verdict: $verdictEnum,
+            status: $verdict->status,
+            current: $verdict->status === 'active' && $verdict->policy_version === self::POLICY_VERSION && ! $newer,
+            objectRevision: $verdict->object_revision,
+            policyVersion: $verdict->policy_version,
+            revision: $verdict->revision,
+            heldId: $verdict->held_id,
+            reasons: $verdict->reasons ?? [],
+            contentOut: $content && $verdictEnum === PrescreenVerdictEnum::Allowed && $verdict->status === 'active' && ! $newer
+                && isset($verdict->prepared_outcome['content_out']) ? $verdict->prepared_outcome['content_out'] : null,
+        ))->toArray();
     }
 
     private function auditPort(): AuditPort

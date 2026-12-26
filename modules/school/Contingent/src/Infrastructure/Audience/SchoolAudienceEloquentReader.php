@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Contingent\Infrastructure\Audience;
 
 use Contingent\Contracts\SchoolAudienceReader;
+use Contingent\Domain\Enums\SchoolEnrollmentStatus;
 use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
@@ -17,7 +18,11 @@ use SchoolOrg\Contracts\SchoolClassGroupReadPort;
  */
 final readonly class SchoolAudienceEloquentReader implements SchoolAudienceReader
 {
-    private const array ENROLLED_STATUSES = ['active', 'academic_leave'];
+    /** @var list<string> */
+    private const array ENROLLED_STATUSES = [
+        SchoolEnrollmentStatus::Active->value,
+        SchoolEnrollmentStatus::AcademicLeave->value,
+    ];
 
     public function __construct(private ?SchoolClassGroupReadPort $schoolOrg = null) {}
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Journal\Infrastructure\Providers;
 
 use Contingent\Contracts\GiaAdmission as GiaAdmissionPort;

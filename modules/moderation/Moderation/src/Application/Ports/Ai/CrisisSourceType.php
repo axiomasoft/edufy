@@ -7,7 +7,7 @@ namespace Moderation\Application\Ports\Ai;
 /** Local consumer copy of AiCore/Domain/Enums/CrisisSourceType (owner: ai); owner integration pending. */
 enum CrisisSourceType: string
 {
-    case Synthetic = 'synthetic';
+    case Simulated = 'synthetic';
     case ChatomMessage = 'chatom_message';
     case MsgHeldMessage = 'msg_held_message';
     case SockitPost = 'sockit_post';

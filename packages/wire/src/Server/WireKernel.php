@@ -171,7 +171,7 @@ final class WireKernel
             return $this->error(ErrorCode::Unavailable, $operationId, $correlationId, [], $op->isCommand() ? Outcome::Unknown : Outcome::NotApplied);
         }
         $body = ['operation_id' => $operationId, 'status' => $result->status, 'revision' => $result->revision, 'data' => (object) $result->data];
-        $status = $result->status === 'pending' ? 202 : 200;
+        $status = $result->statusEnum->httpStatus();
         if ($status !== $op->successStatus
             || $this->catalog->validator()->validate(json_decode((string) json_encode($body), false), $op->responseSchemaId) !== []) {
             $this->report('wire.response_contract_violation', ['operation' => $op->id]);

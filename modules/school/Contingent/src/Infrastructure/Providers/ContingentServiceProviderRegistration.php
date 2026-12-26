@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Contingent\Infrastructure\Providers;
 
 use Contingent\Application\ClassTransfer\ClassGroupMembershipProcessHandler;

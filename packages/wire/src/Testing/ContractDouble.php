@@ -22,7 +22,8 @@ use InvalidArgumentException;
  */
 final class ContractDouble
 {
-    public const SCENARIOS = ['success', 'reject', 'unavailable', 'timeout', 'stale', 'duplicate'];
+    /** @var list<string> */
+    public const array SCENARIOS = ['success', 'reject', 'unavailable', 'timeout', 'stale', 'duplicate'];
 
     /** @param array<string, array{scenario: string, data?: array<string, mixed>, delay_ms?: int}> $plan operation id => answer */
     public static function kernel(ContractCatalog $catalog, string $owner, CredentialStore $credentials, IdempotencyRegistry $registry, array $plan): WireKernel

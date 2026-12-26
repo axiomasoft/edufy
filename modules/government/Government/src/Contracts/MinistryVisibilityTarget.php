@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Government\Contracts;
 
-enum MinistryVisibilityTarget
+enum MinistryVisibilityTarget: string
 {
-    case Student;
-    case Teacher;
-    case Parent;
-    case SchoolAdministration;
-    case SchoolOrganization;
-    case SchoolOutsideJurisdiction;
-    case TutoringContour;
+    case Student = 'student';
+    case Teacher = 'teacher';
+    case Parent = 'parent';
+    case SchoolAdministration = 'school_administration';
+    case SchoolOrganization = 'school_organization';
+    case SchoolOutsideJurisdiction = 'school_outside_jurisdiction';
+    case TutoringContour = 'tutoring_contour';
 }
