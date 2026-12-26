@@ -65,6 +65,11 @@ namespace EdufyTools\StaticArch {
             return new self($value);
         }
 
+        public function extend(string $name, \Closure $closure): self
+        {
+            return $this;
+        }
+
         private function check(bool $ok, string $what): self
         {
             if ($ok === $this->negate) {
@@ -114,7 +119,7 @@ namespace {
         Registry::$tests[] = [Registry::$file, $name, $test];
     }
 
-    function expect(mixed $value): Expectation
+    function expect(mixed $value = null): Expectation
     {
         return new Expectation($value);
     }

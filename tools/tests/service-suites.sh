@@ -47,12 +47,25 @@ for m in "${modules[@]}"; do
   extra=(); for s in "${skeletons[@]}"; do [ "$s" = "$m" ] && extra=(--allow-empty); done
   # A strict owner-only database check must use a different run from real companion-owner fixtures.
   isolated=$(php -r '$p=$argv[1]; $j=is_file($p)?json_decode(file_get_contents($p),true,512,JSON_THROW_ON_ERROR):[]; echo implode("|",array_map(static fn($c)=>preg_quote($c,"~"),$j["isolated_tests"]??[]));' "modules/$svc/$m/tests/owner-boundaries.json")
+  # Single-module services with no tests/Integration/ files produce identical application and integration contours.
+  dedup_app=0
+  if [ "${#modules[@]}" -eq 1 ] && [ -z "$(find "modules/$svc/$m/tests/Integration" -name '*Test.php' 2>/dev/null | head -n 1)" ]; then
+    dedup_app=1
+  fi
   for suite in unit application integration; do
+    if [ "$suite" = application ] && [ "$dedup_app" = 1 ]; then
+      printf '%-8s %-45s %s\n' "deduped" "module $m application" "(identical to integration for single-module service)"
+      continue
+    fi
     if [ "$suite" != unit ] && [ -n "$isolated" ]; then
       run "module $m $suite owner-only" module "$m" --suite "$suite" "${extra[@]}" --filter="$isolated"
       run "module $m $suite owner-boundary" module "$m" --suite "$suite" "${extra[@]}" --filter="^(?!.*($isolated))"
     else
-      run "module $m $suite" module "$m" --suite "$suite" "${extra[@]}"
+      if [ "$suite" = unit ]; then
+        EDUFY_TEST_PARALLEL="${EDUFY_TEST_PARALLEL:-auto}" run "module $m $suite" module "$m" --suite "$suite" "${extra[@]}"
+      else
+        run "module $m $suite" module "$m" --suite "$suite" "${extra[@]}"
+      fi
     fi
   done
 done

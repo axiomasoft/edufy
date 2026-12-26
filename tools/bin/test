@@ -207,15 +207,21 @@ function createDatabaseUntimed(array $db, string $schema, string $service, bool 
 function dropDatabaseUntimed(array $db): void
 {
     $server = pdo($db, 'postgres');
-    $name = databaseName();
-    $current = databaseMarker($server, $name);
-    if ($current === null) {
-        return;
+    $runId = runId();
+    $pattern = 'edufy_'.$runId.'_w%_test';
+    $q = $server->prepare("SELECT datname, coalesce(shobj_description(oid, 'pg_database'), '') AS marker FROM pg_database WHERE datname = ? OR datname LIKE ?");
+    $q->execute([databaseName(), $pattern]);
+    $rows = $q->fetchAll();
+    foreach ($rows as $row) {
+        $name = (string) $row['datname'];
+        $current = (string) $row['marker'];
+        if ($name === databaseName() && $current !== marker()) {
+            refuse("cleanup: {$name} no longer carries this run's marker — not dropped");
+        }
+        if ($current === marker()) {
+            $server->exec('DROP DATABASE '.quoteIdent($name).' WITH (FORCE)');
+        }
     }
-    if ($current !== marker()) {
-        refuse("cleanup: {$name} no longer carries this run's marker — not dropped");
-    }
-    $server->exec('DROP DATABASE '.quoteIdent($name).' WITH (FORCE)');
 }
 
 /** Run storage with marker; the returned handle keeps an exclusive lock (a live run with the same id is refused). */
@@ -460,16 +466,25 @@ function writeModuleHarnessUntimed(string $harness, string $service, array $file
 
         return preg_match('/^\s*(uses\([^;]*TestCase::class|pest\(\)->extend\()/m', (string) file_get_contents($root.'/'.$f)) !== 1;
     }));
-    // As the removed root tests/Pest.php did: tests/Feature files get ServiceTestCase + RefreshDatabase, the rest the case.
+    // As the removed root tests/Pest.php did: tests/Feature files get ServiceTestCase + RefreshTestDatabase, the rest the case.
+    // Skip RefreshTestDatabase when a file already explicitly binds RefreshDatabase/CommittedDatabase/DatabaseMigrations to avoid trait collisions.
     $in = static fn (array $list): string => implode(', ', array_map(static fn (string $f): string => var_export(relativePath($harness.'/tests', $root.'/'.$f), true), $list));
     $feature = array_values(array_filter($bound, static fn (string $f): bool => str_contains($f, '/tests/Feature/')));
+    $featureWithCustomDbTrait = array_values(array_filter($feature, static fn (string $f): bool => preg_match('/\buses\([^;]*(?:RefreshDatabase|CommittedDatabase|DatabaseMigrations)::class/s', (string) file_get_contents($root.'/'.$f)) === 1));
+    $featureDefault = array_values(array_diff($feature, $featureWithCustomDbTrait));
     $other = array_values(array_diff($bound, $feature));
     $pest = "<?php\n\ndeclare(strict_types=1);\n\n";
-    if ($feature !== []) {
-        $pest .= "pest()->extend(Edufy\\Testing\\ServiceTestCase::class)->use(Illuminate\\Foundation\\Testing\\RefreshDatabase::class)->in({$in($feature)});\n";
+    if ($featureDefault !== []) {
+        $pest .= "pest()->extend(Edufy\\Testing\\ServiceTestCase::class)->use(Edufy\\Testing\\RefreshTestDatabase::class)->in({$in($featureDefault)});\n";
+    }
+    if ($featureWithCustomDbTrait !== []) {
+        $pest .= "pest()->extend(Edufy\\Testing\\ServiceTestCase::class)->in({$in($featureWithCustomDbTrait)});\n";
     }
     if ($other !== []) {
         $pest .= "pest()->extend(Edufy\\Testing\\ServiceTestCase::class)->in({$in($other)});\n";
+    }
+    if ((getenv('EDUFY_TEST_ENABLE_TIA') ?: '0') === '1') {
+        $pest .= "pest()->tia()->locally()->baselined();\n";
     }
     file_put_contents($harness.'/tests/Pest.php', $pest);
     if ($providers !== null) {
@@ -847,12 +862,27 @@ function moduleCommand(string $module, string $suite, array $opts): never
             'TEST_RUN_ID' => runId(),
             'EDUFY_TEST_APP' => $appDir,
             'EDUFY_TEST_DATABASE' => $withDatabase ? 'guarded' : 'none',
+            'EDUFY_TEST_SCHEMA' => (string) ($serviceJson['db']['schema'] ?? ''),
         ] + ($providers !== null ? ['EDUFY_TEST_PROVIDERS' => $harness.'/providers.php'] : [])
           + ($db !== null ? ['DB_HOST' => $db['host'], 'DB_PORT' => $db['port'], 'DB_USERNAME' => $db['user'], 'DB_PASSWORD' => $db['password']] : []));
         $command = [PHP_BINARY, $appDir.'/vendor/bin/pest', '--configuration', $harness.'/phpunit.xml',
             // Pest resolves the test directory (tests/Pest.php) against its root = apps/<service> (dirname of vendor).
             '--test-directory='.relativePath($appDir, $harness.'/tests'),
             '--colors=never', '--display-warnings'];
+        if ((getenv('CI') ?: '') === 'true' || (getenv('EDUFY_TEST_NO_TIA') ?: '0') === '1') {
+            $command[] = '--no-tia';
+        }
+        $parallelEnv = getenv('EDUFY_TEST_PARALLEL');
+        $hasBoundary = $db !== null && is_file(root().'/'.$testsDir.'/owner-boundaries.json');
+        $allowParallel = ($opts['parallel'] ?? false) === true
+            || (is_string($parallelEnv) && $parallelEnv !== '' && $parallelEnv !== '0' && ! $hasBoundary && count($files) >= 4);
+        if ($allowParallel) {
+            $command[] = '--parallel';
+            $procs = is_string($opts['processes'] ?? null) ? $opts['processes'] : (is_string($parallelEnv) && ctype_digit($parallelEnv) ? $parallelEnv : null);
+            if ($procs !== null) {
+                $command[] = '--processes='.$procs;
+            }
+        }
         if (isset($opts['filter']) && is_string($opts['filter'])) {
             // PHPUnit's long-option parser can truncate --filter=<regex> at another '=' (for example (?=...)).
             $command = [...$command, '--filter', $opts['filter']];
@@ -871,8 +901,11 @@ function moduleCommand(string $module, string $suite, array $opts): never
         $childExit = $exit;
         $result = junit($harness.'/junit.xml', testClassMap($files));
         $moduleIndex = modules();
-        $summary['trace'] = collectTrace($storage, $db, $db !== null ? $serviceJson['db']['schema'] : null, $db['user'] ?? 'none',
-            array_merge(array_map(static fn (string $m): string => $moduleIndex[$m]['dir'], $scope), ['apps/'.$service, 'packages']));
+        $fastTrace = (getenv('EDUFY_TEST_FAST_TRACE') ?: '0') === '1' && ! isset($opts['out']) && (getenv('CI') ?: '') !== 'true';
+        $summary['trace'] = $fastTrace
+            ? ['window' => ['started' => $GLOBALS['runStarted'] ?? null, 'finished' => microtime(true)], 'revision' => revision(), 'inputs' => ['sha256' => 'skipped-fast-trace', 'files' => 0, 'dirs' => []]]
+            : collectTrace($storage, $db, $db !== null ? $serviceJson['db']['schema'] : null, $db['user'] ?? 'none',
+                array_merge(array_map(static fn (string $m): string => $moduleIndex[$m]['dir'], $scope), ['apps/'.$service, 'packages']));
     } finally {
         try {
             $summary += retainRunEvidence($summary + ($result ?? []), $opts, $envUsed, $ownerFixtures,
@@ -1297,8 +1330,11 @@ function serviceCommand(string $service, string $suite, array $opts): never
                 'DB_PASSWORD' => $passwords['EDUFY_DB_PASSWORD_'.strtoupper($runtime)], 'EDUFY_TEST_DB_OWNER' => $db['user'],
                 'EDUFY_TEST_TENANT_PROBE' => TENANT_PROBE]);
         }
-        $command = [PHP_BINARY, $appDir.'/vendor/bin/phpunit', '--configuration', $appDir.'/phpunit.xml', '--testsuite', ucfirst($suite),
+        $command = [PHP_BINARY, $appDir.'/vendor/bin/pest', '--configuration', $appDir.'/phpunit.xml', '--testsuite', ucfirst($suite),
             '--log-junit', $storage['root'].'/junit.xml', '--colors=never'];
+        if ((getenv('CI') ?: '') === 'true' || (getenv('EDUFY_TEST_NO_TIA') ?: '0') === '1') {
+            $command[] = '--no-tia';
+        }
         $envUsed = childEnv($env);
         $exit = runProcess($command, $appDir, $envUsed);
         $childExit = $exit;

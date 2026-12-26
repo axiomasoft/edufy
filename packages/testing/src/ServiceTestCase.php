@@ -37,6 +37,28 @@ abstract class ServiceTestCase extends TestCase
         $withDatabase = (getenv('EDUFY_TEST_DATABASE') ?: 'guarded') !== 'none';
         TestResourceGuard::configure($appPath, [], $withDatabase);
 
+        if (Postgres\TokenDatabase::isParallel()) {
+            Postgres\TokenDatabase::ensureWorkerStorage(TestResourceGuard::storageRoot(), TestResourceGuard::runId());
+            if ($withDatabase) {
+                $dbHost = getenv('DB_HOST') ?: '';
+                $dbPort = getenv('DB_PORT') ?: '5432';
+                $dbUser = getenv('DB_USERNAME') ?: '';
+                $dbPassword = getenv('DB_PASSWORD') ?: '';
+                $schema = getenv('EDUFY_TEST_SCHEMA') ?: null;
+                if ($dbHost !== '' && $dbUser !== '') {
+                    Postgres\TokenDatabase::ensureWorkerDatabase(
+                        host: $dbHost,
+                        port: $dbPort,
+                        user: $dbUser,
+                        password: $dbPassword,
+                        database: TestResourceGuard::databaseName(),
+                        marker: Postgres\TokenDatabase::expectedRunMarker(),
+                        schema: $schema !== '' ? $schema : null,
+                    );
+                }
+            }
+        }
+
         /** @var Application $app */
         $app = require $appPath.'/bootstrap/app.php';
         // Never read the app's .env (a developer's DSN/keys): the environment file is an empty one in the run storage.
