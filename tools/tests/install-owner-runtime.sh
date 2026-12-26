@@ -18,6 +18,7 @@ for key in $(compgen -e); do
     case "$key" in APP_*|DB_*|PG*|EDUFY_*|SCHOOL_*|IDENTITY_*|GOVERNMENT_*) unset "$key";; esac
 done
 export APP_ENV=production CACHE_STORE=array SESSION_DRIVER=array LOG_CHANNEL=stderr
+[ -n "${TENANT_QUEUE_SIGNING_KEY:-}" ] || export TENANT_QUEUE_SIGNING_KEY="$(php -r 'echo bin2hex(random_bytes(24));')"
 export EDUFY_SECRETS_DIR="$work/secrets" EDUFY_SECRET_MODE=files EDUFY_DB_HOST=127.0.0.1
 export EDUFY_DB_ADMIN_USER=fixture_admin EDUFY_DB_DATABASE=bootstrap_fixture
 export EDUFY_WIRE_CONTRACTS="$repo/contracts"

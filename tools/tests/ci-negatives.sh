@@ -93,10 +93,10 @@ final class A52LayerProbe
     }
 }
 PHP
-out=$(cd "$TMP/dep/tools/deptrac" && "$ROOT/tools/vendor/bin/deptrac" analyse --config-file=layers.yaml --no-progress --cache-file="$TMP/dep.cache" 2>&1); rc=$?
+out=$(cd "$TMP/dep/tools/deptrac" && env -u GITHUB_ACTIONS "$ROOT/tools/vendor/bin/deptrac" analyse --config-file=layers.yaml --no-progress --cache-file="$TMP/dep.cache" 2>&1); rc=$?
 check "B1 deptrac fails on Domain -> Infrastructure" 1 $rc 'A52LayerProbe must not depend on .*HttpTerritoryReader' "$out"
 rm "$TMP/dep/modules/school/SchoolOrg/src/Domain/A52LayerProbe.php"
-out=$(cd "$TMP/dep/tools/deptrac" && "$ROOT/tools/vendor/bin/deptrac" analyse --config-file=layers.yaml --no-progress --cache-file="$TMP/dep.cache" 2>&1); rc=$?
+out=$(cd "$TMP/dep/tools/deptrac" && env -u GITHUB_ACTIONS "$ROOT/tools/vendor/bin/deptrac" analyse --config-file=layers.yaml --no-progress --cache-file="$TMP/dep.cache" 2>&1); rc=$?
 check "B1 deptrac baseline copy passes" 0 $rc 'Violations +0' "$out"
 
 # ---- B2 response schema break ------------------------------------------------------------------------------------

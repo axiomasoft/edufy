@@ -449,9 +449,15 @@ jobs:
         run: |
           printf '%s\n' platform identity files notifications moderation ai commerce school government content community public \
             | xargs -P 4 -I{} composer -d "apps/{}" install --prefer-dist --no-interaction --no-progress
+      - name: Map pgsql to service container IP
+        run: |
+          pgsql_id=$(docker ps -q --filter 'publish=5432' | head -n1)
+          pgsql_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$pgsql_id" | awk '{print $1}')
+          test -n "$pgsql_ip"
+          printf '%s pgsql\n' "$pgsql_ip" | sudo tee -a /etc/hosts
       - name: Install owner runtime & verify PG19 clean install
         env:
-          EDUFY_DB_HOST: 127.0.0.1
+          EDUFY_DB_HOST: pgsql
           EDUFY_DB_PORT: '5432'
           EDUFY_DB_ADMIN_USER: edufy_ci_admin
           EDUFY_DB_ADMIN_PASSWORD: disposable-ci-only
@@ -528,8 +534,15 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/restore-tools
       - uses: ./.github/actions/fetch-private
-      - name: Map pgsql and redis hostnames to loopback
-        run: echo "127.0.0.1 pgsql redis" | sudo tee -a /etc/hosts
+      - name: Map pgsql and redis to service container IPs
+        run: |
+          pgsql_id=$(docker ps -q --filter 'publish=5432' | head -n1)
+          redis_id=$(docker ps -q --filter 'publish=6379' | head -n1)
+          pgsql_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$pgsql_id" | awk '{print $1}')
+          redis_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$redis_id" | awk '{print $1}')
+          test -n "$pgsql_ip" && test -n "$redis_ip"
+          printf '%s pgsql\n%s redis\n' "$pgsql_ip" "$redis_ip" | sudo tee -a /etc/hosts
+          php -r 'new PDO("pgsql:host=pgsql;port=5432;dbname=postgres", getenv("DB_USERNAME"), getenv("DB_PASSWORD"));'
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: storage/hybrid/tools/composer-cache
@@ -540,7 +553,9 @@ jobs:
           COMPOSER_MIRROR_PATH_REPOS: '1'
           COMPOSER_CACHE_DIR: ${{ github.workspace }}/storage/hybrid/tools/composer-cache
         run: |
-          printf '%s\n' kernel runtime testing | xargs -P 3 -I{} composer -d "packages/{}" install --prefer-dist --no-interaction --no-progress
+          for pkg in kernel runtime testing; do
+            composer -d "packages/$pkg" install --prefer-dist --no-interaction --no-progress
+          done
           printf '%s\n' school identity government | xargs -P 3 -I{} composer -d "apps/{}" install --prefer-dist --no-interaction --no-progress
       - name: Chassis unit and PG19 suites
         run: |
@@ -670,8 +685,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/restore-tools
-      - name: Map pgsql and redis hostnames to loopback
-        run: echo "127.0.0.1 pgsql redis" | sudo tee -a /etc/hosts
+      - name: Map pgsql and redis to service container IPs
+        run: |
+          pgsql_id=$(docker ps -q --filter 'publish=5432' | head -n1)
+          redis_id=$(docker ps -q --filter 'publish=6379' | head -n1)
+          pgsql_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$pgsql_id" | awk '{print $1}')
+          redis_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$redis_id" | awk '{print $1}')
+          test -n "$pgsql_ip" && test -n "$redis_ip"
+          printf '%s pgsql\n%s redis\n' "$pgsql_ip" "$redis_ip" | sudo tee -a /etc/hosts
+          php -r 'new PDO("pgsql:host=pgsql;port=5432;dbname=postgres", getenv("DB_USERNAME"), getenv("DB_PASSWORD"));'
       - name: Fetch pinned private packages for service and fixture owners
         env:
           SERVICE: ${{ matrix.service }}
@@ -705,11 +727,25 @@ jobs:
             EDUFY_TOOLS_UID="$(id -u)"
             EDUFY_TOOLS_GID="$(id -g)"
             export EDUFY_TOOLS_UID EDUFY_TOOLS_GID
+            docker buildx build --target tools -f docker/php/Dockerfile \
+              --cache-from type=gha,scope=tools \
+              --output "type=oci,dest=$RUNNER_TEMP/tools.tar" .
+            mkdir -p "$RUNNER_TEMP/tools-oci"
+            tar -xf "$RUNNER_TEMP/tools.tar" -C "$RUNNER_TEMP/tools-oci"
             docker buildx build --load -f docker/vaulter-suite.Dockerfile -t edufy/test-vaulter:local \
-              --cache-from type=gha,scope=vaulter --cache-to type=gha,scope=vaulter,mode=max .
-            docker compose -f docker/compose.tools.yaml -f docker/compose.suite-vaulter.yaml -p "edufy-ci-${SERVICE}" --profile db run --rm --no-deps -T \
-              --network host -e "TEST_RUN_ID=ci_${SERVICE}" -e EDUFY_TEST_PARALLEL=auto -e EDUFY_TEST_NO_TIA=1 \
-              --entrypoint bash test-vaulter tools/tests/service-suites.sh "$SERVICE"
+              --build-context "edufy/tools:local=oci-layout://$RUNNER_TEMP/tools-oci" \
+              --build-context editor=.private/vaulter-editor-pro \
+              --build-context hub=.private/vaulter-collaboration/packages/hub \
+              --cache-from type=gha,scope=vaulter --cache-to type=gha,scope=vaulter,mode=max \
+              .private/vaulter-sheets
+            docker run --rm --network host --tmpfs /tmp:mode=1777,exec \
+              -v "$PWD:/app" -v /etc/hosts:/etc/hosts:ro -w /app \
+              -u "${EDUFY_TOOLS_UID}:${EDUFY_TOOLS_GID}" \
+              -e APP_ENV=testing -e AUTORUN_ENABLED=false \
+              -e DB_HOST=pgsql -e DB_PORT=5432 -e DB_USERNAME=edufy_baseline -e DB_PASSWORD=disposable-baseline-only \
+              -e TEST_REVERB_REDIS_HOST=redis -e 'SHEETS_RUNTIME_URL=(empty)' \
+              -e "TEST_RUN_ID=ci_${SERVICE}" -e EDUFY_TEST_PARALLEL=auto -e EDUFY_TEST_NO_TIA=1 \
+              --entrypoint bash edufy/test-vaulter:local tools/tests/service-suites.sh "$SERVICE"
           else
             TEST_RUN_ID="ci_${SERVICE}" bash tools/tests/service-suites.sh "$SERVICE"
           fi
