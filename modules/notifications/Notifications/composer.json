@@ -12,13 +12,13 @@
         "ext-filter": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
-        "php": "^8.4",
+        "php": "^8.6",
         "ramsey/uuid": "^4.7"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
         "mockery/mockery": "^1.6",
-        "pestphp/pest": "^5.0",
+        "pestphp/pest": "^5.5",
         "phpunit/phpunit": "^13.2.6",
         "symfony/process": "^8.1"
     },

@@ -5,11 +5,12 @@
     "license": "proprietary",
     "version": "1.0.0",
     "require": {
-        "php": "^8.4 || ^8.5 || ^8.6",
+        "php": "^8.6",
         "ext-json": "*",
         "edufy/kernel": "dev-main"
     },
     "require-dev": {
+        "pestphp/pest": "^5.5",
         "phpunit/phpunit": "^13.2"
     },
     "autoload": {
@@ -23,7 +24,10 @@
         }
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true

@@ -14,18 +14,6 @@
             },
             "reason": "The pinned agentools/sdk requires symfony/uid ^7.4 in AI and Community. Those app locks use v7.4.26, and the remaining 12 app locks resolve v8.2.1.",
             "remove_in": "AgenTools SDK accepts Symfony uid 8 and the listed app locks align on that version"
-        },
-        "phpunit/phpunit": {
-            "versions": [
-                "13.4.7",
-                "13.4.8"
-            ],
-            "services": {
-                "admin": "13.4.8",
-                "student": "13.4.8"
-            },
-            "reason": "pestphp/pest v5.5.0 conflicts with phpunit/phpunit >13.4.7 across the 12 module-bearing apps. Admin and Student do not include Pest and resolve 13.4.8.",
-            "remove_in": "Pest releases a version compatible with phpunit/phpunit 13.4.8+ and all 14 app locks align"
         }
     },
     "forbid_corex": true,

@@ -4,23 +4,38 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "php": "^8.4",
+        "php": "^8.6",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.8"
     },
     "require-dev": {
+        "pestphp/pest": "^5.5",
+        "pestphp/pest-plugin-laravel": "^5.0",
         "phpunit/phpunit": "^13.2"
     },
     "autoload": {
-        "psr-4": { "Edufy\\Kernel\\": "src/" }
+        "psr-4": {
+            "Edufy\\Kernel\\": "src/"
+        }
     },
     "autoload-dev": {
-        "psr-4": { "Edufy\\Kernel\\Tests\\": "tests/" }
+        "psr-4": {
+            "Edufy\\Kernel\\Tests\\": "tests/"
+        }
     },
     "extra": {
-        "laravel": { "providers": ["Edufy\\Kernel\\KernelServiceProvider"] }
+        "laravel": {
+            "providers": [
+                "Edufy\\Kernel\\KernelServiceProvider"
+            ]
+        }
     },
-    "config": { "sort-packages": true },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
     "minimum-stability": "stable",
     "prefer-stable": true
 }
