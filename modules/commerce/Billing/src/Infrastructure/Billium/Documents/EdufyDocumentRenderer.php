@@ -15,6 +15,7 @@ use DateTimeZone;
 final readonly class EdufyDocumentRenderer implements DocumentRenderer
 {
     public const string NAME = 'edufy.primary-documents';
+
     public const string VERSION = '1';
 
     // Pin the Moscow offset used by this renderer version independently of the host's tzdata.

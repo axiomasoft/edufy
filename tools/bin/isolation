@@ -172,9 +172,21 @@ if ($paths !== []) {
         ."foreach (\$loader->getPrefixesPsr4() as \$prefix => \$dirs) { \$dirs = array_values(array_filter(\$dirs, \$keep)); if (\$dirs !== []) { \$clean->setPsr4(\$prefix, \$dirs); } }\n"
         ."\$loader->unregister();\n\$clean->register(true);\n";
     file_put_contents($work.'/bootstrap.php', $shim);
+    $scanFiles = [];
+    foreach ($service['modules'] as $module) {
+        $copy = $app.'/vendor/'.$modules[$module]['name'];
+        foreach ($modules[$module]['composer']['autoload']['classmap'] ?? [] as $entry) {
+            if (is_file($copy.'/'.$entry)) {
+                $scanFiles[] = $copy.'/'.$entry;
+            }
+        }
+    }
+    $scanFiles = array_values(array_unique($scanFiles));
     $neon = "includes:\n    - {$root}/tools/vendor/larastan/larastan/extension.neon\n    - {$root}/tools/phpstan/ast-facts.neon\nparameters:\n    level: {$level}\n    tmpDir: {$work}/phpstan-tmp\n"
         ."    noImplicitQueryBuilderCall: true\n"
-        ."    reportUnmatchedIgnoredErrors: false\n    treatPhpDocTypesAsCertain: false\n    bootstrapFiles:\n        - {$work}/bootstrap.php\n    scanDirectories:\n"
+        ."    reportUnmatchedIgnoredErrors: false\n    treatPhpDocTypesAsCertain: false\n    bootstrapFiles:\n        - {$work}/bootstrap.php\n"
+        .($scanFiles !== [] ? "    scanFiles:\n".implode('', array_map(static fn (string $p): string => "        - {$p}\n", $scanFiles)) : '')
+        ."    scanDirectories:\n"
         .implode('', array_map(static fn (string $p): string => "        - {$p}\n", $paths))."    paths:\n"
         .implode('', array_map(static fn (string $p): string => "        - {$p}\n", $paths));
     if ($id === 'identity') {

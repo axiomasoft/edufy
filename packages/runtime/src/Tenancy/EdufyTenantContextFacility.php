@@ -42,7 +42,7 @@ final readonly class EdufyTenantContextFacility implements Facility
             }
             $key = EdufyScopedContextResolver::tenantKey($isolation->identity);
             foreach ($isolation->extensions as $extension) {
-                if ($extension->type === EdufyHierarchyExtensionDecoder::TYPE) {
+                if ($extension->type === EdufyHierarchyExtensionDecoder::type()) {
                     $hierarchy = new EdufyHierarchy(EdufyHierarchyExtensionDecoder::toWireSnakeCase($extension->refs));
                 }
             }

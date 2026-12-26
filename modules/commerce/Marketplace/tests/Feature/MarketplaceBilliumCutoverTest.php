@@ -9,7 +9,9 @@ use Billium\Core\Database\RlsSessionContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Marketplace\Contracts\Cutover\MarketplaceMoneyCutoverPort;
-use Marketplace\Domain\Market\Models\{MktAuthorProfile, MktListing, MktPurchase};
+use Marketplace\Domain\Market\Models\MktAuthorProfile;
+use Marketplace\Domain\Market\Models\MktListing;
+use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Infrastructure\Billium\BilliumMarketplaceMoneyAdapter;
 use Tests\TestCase;
 

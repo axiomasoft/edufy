@@ -69,6 +69,7 @@ use PHPUnit\Framework\TestCase;
 final class CanonicalTenantAndSingleRouteTest extends TestCase
 {
     private const SCHOOL = '01920000-0000-7000-8000-0000000000ab';
+
     private const MESSAGE = '01920000-0000-7000-8000-000000000002';
 
     public static function setUpBeforeClass(): void

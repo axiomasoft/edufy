@@ -36,6 +36,7 @@ final class Ed25519SnapshotVerifier
             || new DateTimeImmutable($card->valid_until) <= $now || ! in_array($card->entry->model, $allowedModels, true)) {
             throw new WireException(ErrorCode::Invalid);
         }
+
         return json_decode($json, true, flags: JSON_THROW_ON_ERROR);
     }
 }

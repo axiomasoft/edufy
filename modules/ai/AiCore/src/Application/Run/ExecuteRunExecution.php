@@ -5,26 +5,26 @@ declare(strict_types=1);
 namespace AiCore\Application\Run;
 
 use AiCore\Application\Ports\Commerce\EntitlementPort;
+use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
+use AiCore\Application\Ports\ControLLM\QuotaDebitWireBody;
+use AiCore\Application\Ports\ControLLM\RateCardSnapshotDecoder;
+use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
 use AiCore\Contracts\LlmPort;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use Edufy\Kernel\StateMachine\StateMachinePort;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
-use AiCore\Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter;
-use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
-use AiCore\Infrastructure\ControLLM\ProviderReceiptAttestor;
-use AiCore\Infrastructure\ControLLM\RateCardAdminService;
 use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
 use ControLLM\Contracts\Data\AttemptBinding;
 use ControLLM\Contracts\Data\ModelSpec;
 use ControLLM\Ledger\ReservationCoordinator;
 use ControLLM\Receipts\ReceiptEnvelope;
 use ControLLM\Receipts\ReceiptStore;
+use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 use Throwable;
 
@@ -162,24 +162,24 @@ final readonly class ExecuteRunExecution
     private function authorizeDispatch(AiRunIntent $intent, AiRunExecution $execution): array
     {
         $plan = json_decode($intent->controllm_plan, true, flags: JSON_THROW_ON_ERROR);
-        $card = RateCardAdminService::snapshot($plan['signed']);
+        $card = RateCardSnapshotDecoder::snapshot($plan['signed']);
         if (config('aicore.llm.driver') !== $card->entry->provider || config('aicore.providers.'.$card->entry->provider.'.model') !== $card->entry->model) {
             throw new LogicException('Configured provider differs from the signed admission.');
         }
-        $wire = app(EdufyTarifflerQuotaDebitAdapter::class);
+        $wire = app(MeteredQuotaDebitPort::class);
         $reservation = $intent->reservation_id;
         $attempt = 'exec:'.$plan['physical_call_id'].':1';
         $key = 'dispatch:'.$execution->id;
         $rows = AiRunExecution::query()->where('ai_run_executions.school_id', $intent->school_id)->whereKey($execution->id);
         $request = (clone $rows)->value('dispatch_request');
         if ($request === null) {
-            $status = CommerceWireQuotaDebitAdapter::body($wire->statusV2($reservation, ['reservation_id' => $reservation]));
+            $status = QuotaDebitWireBody::body($wire->statusV2($reservation, ['reservation_id' => $reservation]));
             $payload = ['reservation_id' => $reservation, 'state_version' => $status['state_version'], 'fence' => $status['fence'], 'attempt' => $attempt];
             (clone $rows)->whereNull('dispatch_request')->update(['dispatch_request' => json_encode($payload, JSON_THROW_ON_ERROR)]);
             $request = $rows->value('dispatch_request');
         }
         $result = $wire->authorizeDispatch($key, json_decode($request, true, flags: JSON_THROW_ON_ERROR));
-        $reply = CommerceWireQuotaDebitAdapter::body($result);
+        $reply = QuotaDebitWireBody::body($result);
         $fresh = $result->replayed === false && ($reply['dispatch_authorized'] ?? false) === true;
         if ($reply['reservation_id'] !== $reservation || $reply['attempt'] !== $attempt || $reply['state'] !== 'dispatching') {
             throw new LogicException('Invalid dispatch authorization.');
@@ -200,6 +200,7 @@ final readonly class ExecuteRunExecution
         $binding = new AttemptBinding(physicalCallId: $plan['physical_call_id'], logicalRequestId: $intent->operation_id,
             reservationId: $reservation, dispatchFence: $reply['fence']);
         $spec = new ModelSpec($card->entry->provider, $card->entry->model, billingMode: $card->entry->billingMode);
+
         return ['max_tokens' => $plan['max_output'] + $plan['max_reasoning'], 'max_reasoning_tokens' => $plan['max_reasoning'],
             'provider_output_cap' => $card->entry->thinkingIncludedInOutput ? $plan['max_output'] + $plan['max_reasoning'] : $plan['max_output'],
             'on_receipt' => function (string $raw) use ($binding, $key, $spec, $execution, $intent, $attempt, $reservation, $reply) {
@@ -209,7 +210,7 @@ final readonly class ExecuteRunExecution
                     throw new LogicException('Provider usage could not be verified.');
                 }
                 $breakdown = array_diff_key($usage->toArray(), array_flip(['schema_version', 'unknown', 'usage_confirmed', 'usage_digest', 'attribution']));
-                $attestation = app(ProviderReceiptAttestor::class)->attest('provider:'.$spec->provider.':'.$binding->physicalCallId,
+                $attestation = app(ReceiptAttestorPort::class)->attest('provider:'.$spec->provider.':'.$binding->physicalCallId,
                     $raw, $attempt, $reservation, $reply['fence'], $breakdown);
                 AiRunExecution::query()->where('ai_run_executions.school_id', $intent->school_id)->whereKey($execution->id)->update([
                     'provider_receipt' => json_encode(['proof' => $attestation, 'breakdown' => $breakdown, 'digest' => $proof->pinnedReceiptSha256], JSON_THROW_ON_ERROR),

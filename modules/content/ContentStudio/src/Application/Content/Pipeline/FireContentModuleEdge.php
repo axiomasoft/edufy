@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Content\Pipeline;
 
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class FireContentModuleEdge
 {
@@ -14,9 +14,9 @@ final readonly class FireContentModuleEdge
     /** @param array<string, mixed> $payload */
     public function execute(string $edge, string $moduleId, ?string $actorId, array $payload = []): string
     {
-        OwnerAdmission::require('content.application.content.pipeline.firecontentmoduleedge.execute');
+        RuntimeOwnerAdmission::requireFor('content.application.content.pipeline.firecontentmoduleedge.execute', 'content');
 
-        return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'cnt_module',
             subjectId: $moduleId,

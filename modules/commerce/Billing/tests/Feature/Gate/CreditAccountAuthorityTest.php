@@ -13,6 +13,7 @@ use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Assert;
 
 uses(ServiceTestCase::class, CommittedDatabase::class);
 
@@ -46,7 +47,7 @@ it('refuses ambiguous school holder accounts in ReserveCredits and supports synt
             TenantKey::platform(),
             fn () => app(ReserveCredits::class)->reserve('ai', (string) Str::uuid7(), hash('sha256', 'ambiguous'), 'school:'.$schoolId, 1000, 'ai.run_execution', 60),
         );
-        \PHPUnit\Framework\Assert::fail('Expected ReservationRejected with commerce.account_ambiguous.');
+        Assert::fail('Expected ReservationRejected with commerce.account_ambiguous.');
     } catch (ReservationRejected $e) {
         expect($e->reason)->toBe('commerce.account_ambiguous');
     }

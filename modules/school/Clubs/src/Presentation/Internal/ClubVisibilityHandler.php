@@ -12,7 +12,7 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
-use SchoolOrg\Presentation\Internal\SchoolWireScope;
+use SchoolOrg\Contracts\SchoolWireScope;
 
 /**
  * school.visibility.check for the exact object type Clubs\Domain\Models\ClubStaffVerification (object_id is the

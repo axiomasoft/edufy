@@ -35,6 +35,7 @@ final readonly class TarifflerPoolRefRepository
                 'pool_id' => $row->pool_uuid, 'mode' => $mode->value])->value('granted') !== $capacity) {
                 throw new WireException(ErrorCode::Conflict);
             }
+
             return $row->pool_uuid;
         }
 
@@ -55,6 +56,7 @@ final readonly class TarifflerPoolRefRepository
         if ($lock) {
             $profiles->sharedLock();
         }
+
         return $profiles->first(['p.id']) !== null;
     }
 
@@ -74,6 +76,7 @@ final readonly class TarifflerPoolRefRepository
         if ($receipt->resultCode !== CommandResultCode::Succeeded || $receipt->resultRef === null) {
             throw new WireException($receipt->resultCode === CommandResultCode::Busy ? ErrorCode::Unavailable : ErrorCode::Conflict);
         }
+
         return $receipt->resultRef;
     }
 }

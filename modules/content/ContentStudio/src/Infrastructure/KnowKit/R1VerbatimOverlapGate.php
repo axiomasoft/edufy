@@ -16,8 +16,8 @@ final class R1VerbatimOverlapGate
     }
 
     /**
-     * @param list<string>|null $atomicGroups Reviewed condition + formula spans.
-     * Without reviewed boundaries the entire digest is indivisible.
+     * @param  list<string>|null  $atomicGroups  Reviewed condition + formula spans.
+     *                                           Without reviewed boundaries the entire digest is indivisible.
      */
     public static function build(string $tenantScope, string $audienceProof, string $sourceId, int $sourceRev,
         #[SensitiveParameter] string $source, string $summary, ?array $atomicGroups = null): R1SummaryArtifact

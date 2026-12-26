@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Maintenance;
 
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeZone;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -19,7 +19,7 @@ final readonly class EnsureTaskPartitions
 
     public function execute(?DateTimeImmutable $now = null): int
     {
-        OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.maintenance.ensuretaskpartitions.execute', 'ai');
 
         return $this->maintenance->withMaintenanceLock(fn (): int => $this->ensureHorizon($now));
     }
@@ -49,7 +49,7 @@ final readonly class EnsureTaskPartitions
 
     public function recoverPendingDetaches(): int
     {
-        OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.maintenance.ensuretaskpartitions.execute', 'ai');
 
         return $this->maintenance->recoverPendingDetaches();
     }
@@ -61,7 +61,7 @@ final readonly class EnsureTaskPartitions
 
     private function partitionExists(string $name): bool
     {
-        OwnerAdmission::require('ai.application.maintenance.ensuretaskpartitions.partitionExists');
+        RuntimeOwnerAdmission::requireFor('ai.application.maintenance.ensuretaskpartitions.partitionExists', 'ai');
         $relation = DB::selectOne(<<<'SQL'
             SELECT i.inhdetachpending
             FROM pg_class c LEFT JOIN pg_inherits i ON i.inhrelid = c.oid AND i.inhparent = 'ai.ai_task_payloads'::regclass

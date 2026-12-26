@@ -24,4 +24,4 @@ Generating a spoken answer and playing it to the learner are separate events. Th
 
 The workspace accepts a short description of the difficulty and exposes the handoff status by operation identifier. Requesting human help has a separate path from generating an AI answer. A recorded request and a teacher response are distinct outcomes.
 
-The route contracts live in `apps/student/app/Workspace/TextJourneyController.php` and `VoiceContinuityController.php` in the same directory. The recovery, interruption and revocation cases live in `apps/student/tests/Component/`.
+The route contracts live in `apps/student/src/Workspace/Core/TextJourneyController.php` and `VoiceContinuityController.php` in the same directory. The recovery, interruption and revocation cases live in `apps/student/tests/Component/`.

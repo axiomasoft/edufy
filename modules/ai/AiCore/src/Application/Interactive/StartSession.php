@@ -14,12 +14,12 @@ use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Services\AiDisclosureService;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -50,26 +50,26 @@ final readonly class StartSession
         ?string $sessionId = null,
         ?string $startFingerprint = null,
     ): string {
-        OwnerAdmission::require('ai.application.interactive.startsession.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.startsession.execute', 'ai');
         if (DB::transactionLevel() !== 0) {
             throw new LogicException('Session admission requires committed owner observations outside a database transaction.');
         }
-        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
-        if (! OwnerAdmission::resolve($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $studentId, schoolId: $schoolId)->student) {
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $studentId, schoolId: $schoolId)->student) {
             throw ValidationException::withMessages(['student_id' => ['Ученик не состоит в выбранной школе.']]);
         }
 
-        OwnerAdmission::resolve($this->consentGate, InteractiveConsentGate::class)->assertBaseConsent(studentId: $studentId, schoolId: $schoolId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->consentGate, InteractiveConsentGate::class)->assertBaseConsent(studentId: $studentId, schoolId: $schoolId);
 
         $topicId = null;
         if ($topicKey !== null) {
-            $topicId = OwnerAdmission::resolve($this->topics, TopicResolutionPort::class)->resolveByKey(topicKey: $topicKey)?->id;
+            $topicId = RuntimeOwnerAdmission::resolveCollaborator($this->topics, TopicResolutionPort::class)->resolveByKey(topicKey: $topicKey)?->id;
             if ($topicId === null) {
                 throw ValidationException::withMessages(['topic_key' => ['Активная тема не найдена.']]);
             }
         }
 
-        if ($contentModuleId !== null && ! OwnerAdmission::resolve($this->modules, PublishedModuleReader::class)->isPublished(moduleId: $contentModuleId)) {
+        if ($contentModuleId !== null && ! RuntimeOwnerAdmission::resolveCollaborator($this->modules, PublishedModuleReader::class)->isPublished(moduleId: $contentModuleId)) {
             throw ValidationException::withMessages(['content_module_id' => ['Интерактив доступен только для опубликованного модуля.']]);
         }
 
@@ -77,11 +77,11 @@ final readonly class StartSession
             throw ValidationException::withMessages(['context' => ['Нужна тема или опубликованный модуль курса.']]);
         }
 
-        $mode = OwnerAdmission::resolve($this->mediaMode, ResolveStartMode::class)->execute(
+        $mode = RuntimeOwnerAdmission::resolveCollaborator($this->mediaMode, ResolveStartMode::class)->execute(
             studentId: $studentId, schoolId: $schoolId, topicId: $topicId,
         );
 
-        return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->create(
             edge: 'session.start',
             subjectType: 'ai_session',
             payload: [
@@ -101,7 +101,7 @@ final readonly class StartSession
     /** @param array<string, mixed> $payload */
     public function createFromTransition(array $payload, ?string $actorId): string
     {
-        OwnerAdmission::require('ai.application.interactive.startsession.createFromTransition');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.startsession.createFromTransition', 'ai');
         if (! $this->invokedByStart()) {
             throw new LogicException('Сессия создаётся только через StartSession.');
         }
@@ -125,10 +125,10 @@ final readonly class StartSession
             'started_at' => now(),
             'disclosure_shown_at' => [],
         ]);
-        OwnerAdmission::resolve($this->disclosure, AiDisclosureService::class)->recordInitial($session);
-        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new AiSessionStarted(
-            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: OwnerAdmission::resolve($this->eventRegistry, EventRegistry::class),
+        RuntimeOwnerAdmission::resolveCollaborator($this->disclosure, AiDisclosureService::class)->recordInitial($session);
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new AiSessionStarted(
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+            registry: RuntimeOwnerAdmission::resolveCollaborator($this->eventRegistry, EventRegistry::class),
             payload: ['session_id' => $session->id, 'student_id' => $session->student_id],
             actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
         ));

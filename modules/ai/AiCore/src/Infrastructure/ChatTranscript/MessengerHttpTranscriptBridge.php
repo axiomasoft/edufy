@@ -114,7 +114,7 @@ final readonly class MessengerHttpTranscriptBridge implements AssistantTranscrip
     }
 
     /** @param array<string,mixed> $row
-     * @param array<string,mixed> $metadata
+     * @param  array<string,mixed>  $metadata
      */
     private function receipt(string $school, array $row, string $stage, bool $replayed,
         ?string $reply = null, array $metadata = []): TranscriptBridgeReceipt

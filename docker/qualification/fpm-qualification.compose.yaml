@@ -1,0 +1,35 @@
+# Two-stage PHP-FPM poison-replacement qualification stack (ADR-N36 / S10).
+# Run with explicit EDUFY_QUAL_IMAGE pinned to candidate @sha256: digest.
+name: edufy-fpm-qual
+
+services:
+  postgres-qual:
+    image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
+    tmpfs: ['/var/lib/postgresql']
+    environment:
+      POSTGRES_DB: edufy_qual
+      POSTGRES_USER: qual
+      POSTGRES_PASSWORD: qual-disposable-only
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 256
+    networks: [qual-net]
+
+  fpm-qual-stage-a:
+    image: ${EDUFY_QUAL_IMAGE:?Set EDUFY_QUAL_IMAGE to candidate digest}
+    environment:
+      FPM_POOL_PROFILE: strict-1
+      PHP_FPM_PM_MAX_CHILDREN: '1'
+    ports: ['127.0.0.1:18081:8080']
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 128
+    depends_on: [postgres-qual]
+    networks: [qual-net]
+
+networks:
+  qual-net:
+    driver: bridge
+    internal: true

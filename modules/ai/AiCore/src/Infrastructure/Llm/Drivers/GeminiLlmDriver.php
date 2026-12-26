@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Llm\Drivers;
 
+use ControLLM\Contracts\Normalizers\GeminiNormalizer;
+
 final class GeminiLlmDriver extends OpenAiLlmDriver
 {
     protected const string PROVIDER = 'gemini';
@@ -18,6 +20,7 @@ final class GeminiLlmDriver extends OpenAiLlmDriver
     protected function parse(array $data, string $model): array
     {
         $parts = array_filter($data['candidates'][0]['content']['parts'], static fn ($part) => ! ($part['thought'] ?? false));
-        return [implode('', array_column($parts, 'text')), (new \ControLLM\Contracts\Normalizers\GeminiNormalizer)->normalize($model, $data['usageMetadata'])];
+
+        return [implode('', array_column($parts, 'text')), (new GeminiNormalizer)->normalize($model, $data['usageMetadata'])];
     }
 }

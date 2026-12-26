@@ -23,6 +23,7 @@ use Files\Tests\Support\FixedActor;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\Psr7\Uri;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -39,9 +40,13 @@ use Vaulter\Media\Contracts\Cas\ContentStore;
 abstract class DocumentVaultWireCase extends ServiceTestCase
 {
     protected const string PDF = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n";
+
     protected string $school;
+
     protected int $requests = 0;
+
     private bool $runtimeSwitched = false;
+
     private array $tokens = [];
 
     protected function setUp(): void
@@ -179,7 +184,7 @@ abstract class DocumentVaultWireCase extends ServiceTestCase
 
     protected function requestUrl(string $method, string $url, string $caller = 'commerce', string $body = '', array $headers = []): TestResponse
     {
-        return $this->call($method, $this->path(new \GuzzleHttp\Psr7\Uri($url)), server: $headers + [
+        return $this->call($method, $this->path(new Uri($url)), server: $headers + [
             'HTTP_AUTHORIZATION' => 'Bearer '.$this->tokens[$caller], 'HTTP_X_ACTOR_CREDENTIAL' => FixedActor::SECRET,
             'CONTENT_TYPE' => 'application/octet-stream', 'HTTP_ACCEPT' => 'application/json',
         ], content: $body);
@@ -206,9 +211,18 @@ final class DocumentVaultWireTest extends DocumentVaultWireCase
                 $legacyQueries[] = $event->sql;
             }
         });
-        $scanner = new class implements ContentScanner {
-            public function key(): string { return 'deterministic-test'; }
-            public function version(): string { return '1'; }
+        $scanner = new class implements ContentScanner
+        {
+            public function key(): string
+            {
+                return 'deterministic-test';
+            }
+
+            public function version(): string
+            {
+                return '1';
+            }
+
             public function scan(ScanInput $input): ScanResult
             {
                 DocumentVaultWireTest::assertSame(0, DB::transactionLevel());

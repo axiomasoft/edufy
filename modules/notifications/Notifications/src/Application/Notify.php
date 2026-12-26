@@ -10,6 +10,7 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Notifications\Application\Ports\Identity\AccountReader;
@@ -29,7 +30,6 @@ use Notifications\Contracts\PreferenceResolver;
 use Notifications\Domain\Models\Notification;
 use Notifications\Domain\Models\NotificationDeliveryIntent;
 use Notifications\Infrastructure\Channels\UnconfiguredChannelDriver;
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
 use Notifications\Infrastructure\Policy\ChannelAllowlist;
 
 final readonly class Notify implements NotificationBus, TransferNotifier
@@ -53,19 +53,19 @@ final readonly class Notify implements NotificationBus, TransferNotifier
      */
     public function notifyRecipients(array $userIds, array $payload, string $schoolId): void
     {
-        NotificationsAdmission::require('notifications.delivery.transfer');
+        RuntimeOwnerAdmission::requireFor('notifications.delivery.transfer', 'notifications');
         $this->authorize(category: NotificationCategory::Enrollment);
-        TenantKey::assertColumn(NotificationsAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
-        foreach (NotificationsAdmission::resolve($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: $userIds) as $recipientId) {
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
+        foreach (RuntimeOwnerAdmission::resolveCollaborator($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: $userIds) as $recipientId) {
             $this->saveNotification(recipientId: $recipientId, category: NotificationCategory::Enrollment, payload: $payload, schoolId: $schoolId, deferDelivery: true);
         }
     }
 
     public function notify(string $recipientId, NotificationCategory|CategoryKey $category, array $payload, ?string $schoolId = null): NotificationData
     {
-        NotificationsAdmission::require('notifications.delivery.send');
+        RuntimeOwnerAdmission::requireFor('notifications.delivery.send', 'notifications');
         $this->authorize(category: $category);
-        if (NotificationsAdmission::resolve($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: [$recipientId]) === []) {
+        if (RuntimeOwnerAdmission::resolveCollaborator($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: [$recipientId]) === []) {
             throw new \LogicException('Адресат недоступен.');
         }
 
@@ -74,8 +74,8 @@ final readonly class Notify implements NotificationBus, TransferNotifier
 
     public function enqueueDigest(string $recipientId, ?string $schoolId, string $notificationId, DateTimeImmutable $notificationCreatedAt, DateTimeImmutable $windowStartsAt, DateTimeImmutable $windowEndsAt, array $channels): int
     {
-        NotificationsAdmission::require('notifications.digest.enqueue');
-        TenantKey::assertColumn(NotificationsAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
+        RuntimeOwnerAdmission::requireFor('notifications.digest.enqueue', 'notifications');
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
         $created = 0;
         foreach ($channels as $channel) {
             $intent = NotificationDeliveryIntent::query()->firstOrCreate([
@@ -94,7 +94,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
 
     public function sweepDigestIntents(int $limit = 100): int
     {
-        NotificationsAdmission::require('notifications.digest.relay');
+        RuntimeOwnerAdmission::requireFor('notifications.digest.relay', 'notifications');
         $limit = min(max($limit, 1), 1000);
         $count = 0;
         app(DataLifecycleRegistry::class)->forEachContext(operation: function () use ($limit, &$count): void {
@@ -144,7 +144,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
                 }
                 $claimed++;
                 try {
-                    if (NotificationsAdmission::resolve($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: [$intent->recipient_id]) === []) {
+                    if (RuntimeOwnerAdmission::resolveCollaborator($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: [$intent->recipient_id]) === []) {
                         $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
 
                         continue;
@@ -167,13 +167,13 @@ final readonly class Notify implements NotificationBus, TransferNotifier
 
                         continue;
                     }
-                    if ($intent->kind !== 'digest' && (! in_array($intent->channel, NotificationsAdmission::resolve($this->preferences, PreferenceResolver::class)->resolve(recipientId: $intent->recipient_id, category: $notification->category), true)
-                        || ! NotificationsAdmission::resolve($this->allowlist, ChannelAllowlist::class)->allows(category: $notification->category, channel: $intent->channel, schoolId: $intent->school_id))) {
+                    if ($intent->kind !== 'digest' && (! in_array($intent->channel, RuntimeOwnerAdmission::resolveCollaborator($this->preferences, PreferenceResolver::class)->resolve(recipientId: $intent->recipient_id, category: $notification->category), true)
+                        || ! RuntimeOwnerAdmission::resolveCollaborator($this->allowlist, ChannelAllowlist::class)->allows(category: $notification->category, channel: $intent->channel, schoolId: $intent->school_id))) {
                         $this->ackIntent(intent: $intent, token: $token, status: 'abandoned', ack: null);
 
                         continue;
                     }
-                    if ($intent->kind === 'parent' && NotificationsAdmission::resolve($this->recipientSettings, RecipientSettings::class)->resolve(key: 'ntf.digest_mode', recipientId: $intent->recipient_id) === 'daily_digest') {
+                    if ($intent->kind === 'parent' && RuntimeOwnerAdmission::resolveCollaborator($this->recipientSettings, RecipientSettings::class)->resolve(key: 'ntf.digest_mode', recipientId: $intent->recipient_id) === 'daily_digest') {
                         $this->ackIntent(intent: $intent, token: $token, status: 'digested', ack: null);
 
                         continue;
@@ -202,14 +202,14 @@ final readonly class Notify implements NotificationBus, TransferNotifier
 
     public function deferParentNotification(string $parentId, string $schoolId, NotificationCategory|CategoryKey $category, array $payload, DateTimeImmutable $dueAt, string $visibility, string $entityId): void
     {
-        NotificationsAdmission::require('notifications.delivery.parent');
+        RuntimeOwnerAdmission::requireFor('notifications.delivery.parent', 'notifications');
         $this->authorize(category: $category);
-        TenantKey::assertColumn(NotificationsAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
-        if (NotificationsAdmission::resolve($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: [$parentId]) === []) {
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
+        if (RuntimeOwnerAdmission::resolveCollaborator($this->accounts, AccountReader::class)->notificationRecipientIds(userIds: [$parentId]) === []) {
             return;
         }
-        foreach (NotificationsAdmission::resolve($this->preferences, PreferenceResolver::class)->resolve(recipientId: $parentId, category: $category) as $channel) {
-            if (! NotificationsAdmission::resolve($this->allowlist, ChannelAllowlist::class)->allows(category: $category, channel: $channel, schoolId: $schoolId)) {
+        foreach (RuntimeOwnerAdmission::resolveCollaborator($this->preferences, PreferenceResolver::class)->resolve(recipientId: $parentId, category: $category) as $channel) {
+            if (! RuntimeOwnerAdmission::resolveCollaborator($this->allowlist, ChannelAllowlist::class)->allows(category: $category, channel: $channel, schoolId: $schoolId)) {
                 continue;
             }
             $eventId = $payload['event_id'] ?? null;
@@ -267,13 +267,13 @@ final readonly class Notify implements NotificationBus, TransferNotifier
         if ($visibility === null) {
             return true;
         }
-        if ($entityId === null || NotificationsAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() === null) {
+        if ($entityId === null || RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId() === null) {
             return false;
         }
 
         return match ($visibility) {
-            'mark' => NotificationsAdmission::resolve($this->visibility, ParentVisibility::class)->marks(markIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
-            'behavior' => NotificationsAdmission::resolve($this->visibility, ParentVisibility::class)->behavior(noteIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
+            'mark' => RuntimeOwnerAdmission::resolveCollaborator($this->visibility, ParentVisibility::class)->marks(markIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
+            'behavior' => RuntimeOwnerAdmission::resolveCollaborator($this->visibility, ParentVisibility::class)->behavior(noteIds: [$entityId], parentId: $parentId, at: now()->toDateTimeImmutable())[$entityId] ?? false,
             default => false,
         };
     }
@@ -332,8 +332,8 @@ final readonly class Notify implements NotificationBus, TransferNotifier
             }
             $source = Notification::query()->where('id', $key['id'])->where('created_at', $key['created_at'])
                 ->where('notifiable_id', $notification->notifiable_id)->where('type', '!=', 'notifications.digest')->first();
-            if ($source === null || ! in_array($channel, NotificationsAdmission::resolve($this->preferences, PreferenceResolver::class)->resolve(recipientId: $notification->notifiable_id, category: $source->category), true)
-                || ! NotificationsAdmission::resolve($this->allowlist, ChannelAllowlist::class)->allows(category: $source->category, channel: $channel, schoolId: $notification->school_id)) {
+            if ($source === null || ! in_array($channel, RuntimeOwnerAdmission::resolveCollaborator($this->preferences, PreferenceResolver::class)->resolve(recipientId: $notification->notifiable_id, category: $source->category), true)
+                || ! RuntimeOwnerAdmission::resolveCollaborator($this->allowlist, ChannelAllowlist::class)->allows(category: $source->category, channel: $channel, schoolId: $notification->school_id)) {
                 continue;
             }
             if ($this->notificationVisible(notification: $source)) {
@@ -373,22 +373,22 @@ final readonly class Notify implements NotificationBus, TransferNotifier
 
     private function authorize(NotificationCategory|CategoryKey $category): void
     {
-        $producer = NotificationsAdmission::resolve($this->producer, NotificationProducer::class);
+        $producer = RuntimeOwnerAdmission::resolveCollaborator($this->producer, NotificationProducer::class);
         app(CategoryRegistry::class)->assertEmitter(category: $category, moduleShort: $producer->module());
     }
 
     /** @param array<string, mixed> $payload */
     private function saveNotification(string $recipientId, NotificationCategory|CategoryKey $category, array $payload, ?string $schoolId, bool $deferDelivery): Notification
     {
-        $resolvedSchoolId = $schoolId ?? NotificationsAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId();
-        TenantKey::assertColumn(NotificationsAdmission::resolve($this->tenant, TenantContext::class), $resolvedSchoolId);
+        $resolvedSchoolId = $schoolId ?? RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId();
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $resolvedSchoolId);
         $notification = Notification::query()->create(attributes: [
             'type' => $category->value, 'notifiable_type' => 'Identity\\Domain\\Models\\User', 'notifiable_id' => $recipientId,
             'data' => $payload, 'category' => $category, 'school_id' => $resolvedSchoolId, 'delivered_in_digest' => false,
         ]);
-        $dailyDigest = NotificationsAdmission::resolve($this->recipientSettings, RecipientSettings::class)->resolve(key: 'ntf.digest_mode', recipientId: $recipientId) === 'daily_digest';
-        foreach (NotificationsAdmission::resolve($this->preferences, PreferenceResolver::class)->resolve(recipientId: $recipientId, category: $category) as $channel) {
-            if (! NotificationsAdmission::resolve($this->allowlist, ChannelAllowlist::class)->allows(category: $category, channel: $channel, schoolId: $resolvedSchoolId)) {
+        $dailyDigest = RuntimeOwnerAdmission::resolveCollaborator($this->recipientSettings, RecipientSettings::class)->resolve(key: 'ntf.digest_mode', recipientId: $recipientId) === 'daily_digest';
+        foreach (RuntimeOwnerAdmission::resolveCollaborator($this->preferences, PreferenceResolver::class)->resolve(recipientId: $recipientId, category: $category) as $channel) {
+            if (! RuntimeOwnerAdmission::resolveCollaborator($this->allowlist, ChannelAllowlist::class)->allows(category: $category, channel: $channel, schoolId: $resolvedSchoolId)) {
                 $this->auditRejectedChannel(notification: $notification, channel: $channel, schoolId: $resolvedSchoolId, category: $category);
 
                 continue;
@@ -419,7 +419,7 @@ final readonly class Notify implements NotificationBus, TransferNotifier
 
     private function auditRejectedChannel(Notification $notification, NotificationChannel $channel, ?string $schoolId, NotificationCategory|CategoryKey $category): void
     {
-        NotificationsAdmission::resolve($this->audit, AuditPort::class)->write(record: new AuditRecord(
+        RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(record: new AuditRecord(
             action: 'notifications.channel_rejected',
             schoolId: $schoolId,
             objectType: Notification::class,

@@ -23,6 +23,7 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\Group;
 use Psr\Http\Message\RequestInterface;
 use SchoolOrg\Application\Ports\Files\SchoolCrmVaultPort;
 use SchoolOrg\Application\Processes\CrmDocumentBridge;
@@ -134,7 +135,7 @@ final class SchoolCrmDocumentBridgeAndVaulterSuiteTest extends ServiceTestCase
         self::assertSame(['/internal/v1/downloads/authorize'], $calls);
     }
 
-    #[\PHPUnit\Framework\Attributes\Group('k1-real')]
+    #[Group('k1-real')]
     public function test_s4_k2_binding_reads_a_real_attachment_and_enforces_file_level_acl(): void
     {
         $owners = new OwnerApplications;

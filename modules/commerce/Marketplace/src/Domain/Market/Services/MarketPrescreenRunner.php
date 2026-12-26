@@ -7,12 +7,12 @@ namespace Marketplace\Domain\Market\Services;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Marketplace\Application\Ports\Moderation\PrescreenPort;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final readonly class MarketPrescreenRunner
@@ -25,15 +25,15 @@ final readonly class MarketPrescreenRunner
 
     public function run(string $submissionId): string
     {
-        OwnerAdmission::require('commerce.domain.market.services.marketprescreenrunner.run');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.marketprescreenrunner.run', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($submissionId): string {
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($submissionId): string {
             $submission = MktSubmission::query()->findOrFail($submissionId);
             if ($submission->status === MktSubmissionStatus::InReview) {
                 return $submission->status->value;
             }
             if ($submission->status === MktSubmissionStatus::Submitted) {
-                OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: 'course.start_prescreen', subjectType: 'mkt_submission', subjectId: $submissionId, actorId: null);
+                RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(edge: 'course.start_prescreen', subjectType: 'mkt_submission', subjectId: $submissionId, actorId: null);
                 $submission->refresh();
             }
             if ($submission->status !== MktSubmissionStatus::Prescreen) {
@@ -43,7 +43,7 @@ final readonly class MarketPrescreenRunner
             // The named transition has committed: owner IO must happen outside its SQL locks.
             $this->recordStart(subject: $submission->attributesToArray());
 
-            return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+            return RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
                 edge: 'course.queue_for_review',
                 subjectType: 'mkt_submission',
                 subjectId: $submissionId,
@@ -58,14 +58,14 @@ final readonly class MarketPrescreenRunner
      */
     public function recordStart(array $subject): null
     {
-        OwnerAdmission::require('commerce.domain.market.services.marketprescreenrunner.recordStart');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.marketprescreenrunner.recordStart', 'commerce');
         $id = $subject['id'] ?? null;
         if (! is_string($id)) {
             return null;
         }
         $submission = MktSubmission::query()->findOrFail($id);
         try {
-            $result = OwnerAdmission::resolve($this->prescreen, PrescreenPort::class)->start(verification: [
+            $result = RuntimeOwnerAdmission::resolveCollaborator($this->prescreen, PrescreenPort::class)->start(verification: [
                 'id' => $submission->id,
                 'listing_id' => $submission->listing_id,
                 'subject_type' => 'mkt_submissions',

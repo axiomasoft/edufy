@@ -1012,11 +1012,11 @@ namespace Billing\Infrastructure\Billium\Payments {
 
 namespace Billing\Infrastructure\Billium\Cutover {
 
-    use Billium\Contracts\Contracts\Codec;
-    use Billium\Contracts\Data\Envelopes\Capabilities;
     use Billing\Contracts\Cutover\BilliumCutoverDecision;
     use Billing\Contracts\Cutover\BilliumCutoverQualificationPort;
     use Billing\Contracts\Cutover\ExternalMoneyReconciliationReceipt;
+    use Billium\Contracts\Contracts\Codec;
+    use Billium\Contracts\Data\Envelopes\Capabilities;
     use InvalidArgumentException;
     use RuntimeException;
 

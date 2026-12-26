@@ -24,9 +24,13 @@ final class SyntheticPublicSchoolCardOwnerWitness implements PublicSchoolCardOwn
     public array $changeEntries = [];
 
     public string $generation = 'gen-1';
+
     public int $snapshotRevision = 1;
+
     public bool $failWithTimeout = false;
+
     public bool $expireCursorOnPage2 = false;
+
     public int $snapshotCalls = 0;
 
     public function putPublishedCard(

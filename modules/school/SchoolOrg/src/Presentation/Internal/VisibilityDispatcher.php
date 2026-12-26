@@ -10,6 +10,7 @@ use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use LogicException;
+use SchoolOrg\Contracts\VisibilityDispatcherPort;
 
 /**
  * school.visibility.check serves several object types of the school service. SchoolOrg owns the single operation and
@@ -17,7 +18,7 @@ use LogicException;
  * model) registers a resolver for its own type. An unregistered type is never visible (fail closed) and, as before,
  * the legacy school-scope requirement of the operation still applies to it.
  */
-final class VisibilityDispatcher
+final class VisibilityDispatcher implements VisibilityDispatcherPort
 {
     /** @var array<string, Closure(OperationRequest): HandlerResult> */
     private array $resolvers = [];

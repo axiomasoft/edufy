@@ -57,8 +57,8 @@ use Vaulter\Drive\Data\Trash\PurgeNodeInput;
 use Vaulter\Drive\Data\Trash\TrashNodeInput;
 use Vaulter\Drive\Data\UploadOptions;
 use Vaulter\Drive\Data\UploadSource;
-use Vaulter\Drive\Exceptions\Profiles\ProfileRestrictionException;
 use Vaulter\Drive\Exceptions\Nodes\NodeDeletionBlockedException;
+use Vaulter\Drive\Exceptions\Profiles\ProfileRestrictionException;
 use Vaulter\Drive\Jobs\PurgeDriveJob;
 use Vaulter\Drive\Models\Drive;
 use Vaulter\Drive\Models\FileRevision;
@@ -77,7 +77,9 @@ use Vaulter\ValueObjects\Access\Actor;
 final class VaulterFixtureOwner extends User
 {
     protected $table = 'p33_vaulter_owners';
+
     protected $keyType = 'string';
+
     public $incrementing = false;
 }
 
@@ -85,7 +87,9 @@ final class VaulterFixtureOwner extends User
 abstract class VaulterDrivePostgresCase extends ServiceTestCase
 {
     protected const string SCHOOL = '01920000-0000-7000-8000-0000000000a1';
+
     protected const string FOREIGN = '01920000-0000-7000-8000-0000000000b2';
+
     protected const string PDF = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF\n";
 
     protected function setUp(): void
@@ -208,6 +212,7 @@ abstract class VaulterDrivePostgresCase extends ServiceTestCase
 final class VaulterDriveProfilesAndLegalHoldTest extends VaulterDrivePostgresCase
 {
     private const string CALLER_TOKEN = 'files-p33-test-caller-credential-v1';
+
     private const string RESTRICTED_CALLER_TOKEN = 'files-p33-restricted-caller-credential';
 
     public function test_scanner_sees_committed_lease_inside_its_tenant_context(): void

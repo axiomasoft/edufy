@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Social\Application\Privacy;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Social\Contracts\PrivacyDescriptor;
 use Social\Contracts\SocialScope;
 use Social\Contracts\SocialSurface;
 use Social\Domain\Enums\AgeBand;
-use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ScopeProjector
 {
@@ -22,7 +22,7 @@ final readonly class ScopeProjector
         ?string $groupId = null,
         ?PolicyFloor $schoolFloor = null,
     ): PrivacyDescriptor {
-        $floor = $schoolFloor ?? OwnerAdmission::resolve($this->floors, FloorMatrix::class)->platformFloor(surface: $surface);
+        $floor = $schoolFloor ?? RuntimeOwnerAdmission::resolveCollaborator($this->floors, FloorMatrix::class)->platformFloor(surface: $surface);
         $effectiveScope = $requestedScope ?? ($ageBand->isMinor() ? $floor->minorDefaultScope : $floor->defaultScope);
 
         if ($ageBand->isMinor()) {

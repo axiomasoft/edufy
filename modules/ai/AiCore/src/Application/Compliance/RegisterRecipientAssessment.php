@@ -6,8 +6,8 @@ namespace AiCore\Application\Compliance;
 
 use AiCore\Domain\Compliance\Enums\AdequacyStatus;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -43,7 +43,7 @@ final readonly class RegisterRecipientAssessment
             throw new InvalidArgumentException('Оценка получателя требует контакты и страны обработки.');
         }
 
-        OwnerAdmission::require('ai.application.compliance.registerrecipientassessment.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.compliance.registerrecipientassessment.execute', 'ai');
 
         return DB::transaction(function () use (
             $authorId,

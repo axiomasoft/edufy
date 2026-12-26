@@ -10,7 +10,7 @@ use App\Workspace\StudentActorProof;
 use App\Workspace\StudentWorkspaceRelayPort;
 use Illuminate\Support\Str;
 
-require_once dirname(__DIR__, 2).'/app/Workspace/bootstrap.php';
+require_once dirname(__DIR__, 2).'/src/Workspace/Core/bootstrap.php';
 
 /**
  * Explicitly labelled synthetic test witness for I26 Student workspace and continuation scenarios (W1-W6, C1-C10).

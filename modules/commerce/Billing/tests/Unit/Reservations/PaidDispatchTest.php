@@ -29,9 +29,13 @@ use PHPUnit\Framework\TestCase;
 final class PaidDispatchTest extends TestCase
 {
     private Container $previous;
+
     private mixed $facades;
+
     private HandlerRegistry $registry;
+
     private ContractCatalog $catalog;
+
     private ReservationHandlers $handlers;
 
     protected function setUp(): void

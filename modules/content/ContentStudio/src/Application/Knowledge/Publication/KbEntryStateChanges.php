@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Application\Knowledge\Publication;
 
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Carbon;
 
 final readonly class KbEntryStateChanges
@@ -27,10 +27,10 @@ final readonly class KbEntryStateChanges
             }
             $changes['moderated_by'] = $moderatedBy;
             $changes['moderated_at'] = $this->moderatedAt($payload['moderated_at'] ?? null);
-            $changes['published_basis_id'] = OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->basisId
+            $changes['published_basis_id'] = RuntimeOwnerAdmission::resolveCollaborator($this->publishContext, KbPublishContext::class)->basisId
                 ?? throw new \LogicException('Publishing requires an accepted immutable KB basis.');
-            if (OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version !== null) {
-                $changes['version'] = OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version;
+            if (RuntimeOwnerAdmission::resolveCollaborator($this->publishContext, KbPublishContext::class)->version !== null) {
+                $changes['version'] = RuntimeOwnerAdmission::resolveCollaborator($this->publishContext, KbPublishContext::class)->version;
             }
         }
 

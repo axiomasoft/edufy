@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Government\Authorization\GovPermission;
-use Government\Authorization\GovPermissionCatalog;
-use Government\Authorization\MinistryOfficialRole;
+use Government\Domain\Authorization\GovPermission;
+use Government\Domain\Authorization\GovPermissionCatalog;
+use Government\Domain\Authorization\MinistryOfficialRole;
 
 uses()->group('GovernmentInvariants');
 

@@ -44,6 +44,7 @@ final readonly class VaulterFileBytes implements ReadableFileBytes
         $stream = $this->readStream($key);
         try {
             $bytes = stream_get_contents($stream);
+
             return $bytes !== false ? $bytes : throw new RuntimeException('Cannot read file bytes.');
         } finally {
             fclose($stream);
@@ -64,7 +65,7 @@ final readonly class VaulterFileBytes implements ReadableFileBytes
         $stream = $this->tenants->forIntent($intent, fn () => $this->database->transaction(
             fn () => $this->blobs->read($file->vaulter_blob_id)
         ));
-        if (!is_resource($stream)) {
+        if (! is_resource($stream)) {
             throw new DownloadDenied('missing_bytes');
         }
         // Verify the actual plaintext before releasing any of it. Spill to a private temp file for large uploads.
@@ -75,17 +76,18 @@ final readonly class VaulterFileBytes implements ReadableFileBytes
             }
             $digest = hash_init('sha256');
             $size = 0;
-            while (!feof($stream)) {
+            while (! feof($stream)) {
                 $chunk = fread($stream, 65536);
-                if ($chunk === false || ($chunk === '' && !feof($stream)) || fwrite($verified, $chunk) !== strlen($chunk)) {
+                if ($chunk === false || ($chunk === '' && ! feof($stream)) || fwrite($verified, $chunk) !== strlen($chunk)) {
                     throw new RuntimeException('Incomplete file stream.');
                 }
                 hash_update($digest, $chunk);
                 $size += strlen($chunk);
             }
-            if ($size !== $file->size_bytes || !hash_equals($file->sha256, hash_final($digest)) || !rewind($verified)) {
+            if ($size !== $file->size_bytes || ! hash_equals($file->sha256, hash_final($digest)) || ! rewind($verified)) {
                 throw new DownloadDenied('file_integrity_failed');
             }
+
             return $verified;
         } catch (Throwable $error) {
             if (is_resource($verified)) {
@@ -113,18 +115,20 @@ final readonly class VaulterFileBytes implements ReadableFileBytes
             return false;
         }
         $intent = UploadIntent::query()->findOrFail($id);
+
         return $this->tenants->forIntent($intent, fn () => $this->database->transaction(function () use ($file): bool {
             $pinned = $this->database->connection()->table('v_blob_references')
                 ->where('blob_id', $file->vaulter_blob_id)->where('owner_type', VaulterFileCustody::PIN_OWNER)
                 ->where('reference_key', $file->id)->exists();
-            if (!$pinned) {
+            if (! $pinned) {
                 return false;
             }
             $stream = $this->blobs->read($file->vaulter_blob_id);
-            if (!is_resource($stream)) {
+            if (! is_resource($stream)) {
                 return false;
             }
             fclose($stream);
+
             return true;
         }));
     }
@@ -134,6 +138,7 @@ final readonly class VaulterFileBytes implements ReadableFileBytes
         $id = $this->fileId($key);
         if ($id === null) {
             $this->legacy->delete($key);
+
             return;
         }
         // The retention runner can delete through FileBytes too. Keep the owner -> blob lock order.
@@ -149,7 +154,9 @@ final readonly class VaulterFileBytes implements ReadableFileBytes
         if ($name === FilesDisk::CANONICAL_DISK || $name === $this->legacy->diskName()) {
             return $this->legacy;
         }
-        return new class(Storage::disk($name)) implements FileBytes {
+
+        return new class(Storage::disk($name)) implements FileBytes
+        {
             public function __construct(private readonly Filesystem $disk) {}
 
             public function exists(string $key): bool
@@ -164,14 +171,14 @@ final readonly class VaulterFileBytes implements ReadableFileBytes
 
             public function put(string $key, string $bytes): void
             {
-                if (!$this->disk->put($key, $bytes)) {
+                if (! $this->disk->put($key, $bytes)) {
                     throw new RuntimeException('Cannot write historical file.');
                 }
             }
 
             public function delete(string $key): void
             {
-                if ($this->exists($key) && (!$this->disk->delete($key) || $this->exists($key))) {
+                if ($this->exists($key) && (! $this->disk->delete($key) || $this->exists($key))) {
                     throw new RuntimeException('Cannot erase historical file.');
                 }
             }

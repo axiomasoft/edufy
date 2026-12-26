@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\Llm\Drivers;
 
+use ControLLM\Contracts\Normalizers\AnthropicNormalizer;
+
 final class AnthropicLlmDriver extends OpenAiLlmDriver
 {
     protected const string PROVIDER = 'anthropic';
@@ -17,6 +19,7 @@ final class AnthropicLlmDriver extends OpenAiLlmDriver
     protected function parse(array $data, string $model): array
     {
         $text = array_column(array_filter($data['content'], static fn ($part) => $part['type'] === 'text'), 'text');
-        return [implode('', $text), (new \ControLLM\Contracts\Normalizers\AnthropicNormalizer)->normalize($model, $data['usage'])];
+
+        return [implode('', $text), (new AnthropicNormalizer)->normalize($model, $data['usage'])];
     }
 }

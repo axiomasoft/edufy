@@ -6,7 +6,7 @@ namespace AiCore\Application\Crisis;
 
 use AiCore\Contracts\CrisisReportData;
 use AiCore\Contracts\CrisisReporter;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ReportCrisisEvent
 {
@@ -14,6 +14,6 @@ final readonly class ReportCrisisEvent
 
     public function execute(CrisisReportData $data): string
     {
-        return OwnerAdmission::resolve($this->reporter, CrisisReporter::class)->report(data: $data);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->reporter, CrisisReporter::class)->report(data: $data);
     }
 }

@@ -12,7 +12,7 @@ use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
-use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Contracts\SchoolClassGroupReadPort;
 
 final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholderReader
 {
@@ -52,10 +52,7 @@ final readonly class CrisisStakeholderEloquentReader implements CrisisStakeholde
             return [];
         }
 
-        $staffId = SchoolClass::query()
-            ->whereKey($classId)
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->value('homeroom_staff_id');
+        $staffId = app(SchoolClassGroupReadPort::class)->findClass($classId, schoolId: $schoolId)['homeroom_staff_id'] ?? null;
 
         if (! is_string($staffId) || $staffId === '') {
             return [];

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Billing\Application\Entitlements;
 
 use Billing\Domain\Models\Entitlement;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class AssignEntitlement
 {
@@ -28,9 +28,9 @@ final readonly class AssignEntitlement
         ?string $resetInterval = null,
         ?string $actorId = null,
     ): Entitlement {
-        OwnerAdmission::require('commerce.application.entitlements.assignentitlement.execute');
+        RuntimeOwnerAdmission::requireFor('commerce.application.entitlements.assignentitlement.execute', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use (
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use (
             $accountId,
             $featureCode,
             $enabled,
@@ -38,7 +38,7 @@ final readonly class AssignEntitlement
             $resetInterval,
             $actorId,
         ): Entitlement {
-            $entitlement = OwnerAdmission::resolve($this->entitlements, EntitlementRepository::class)->upsert(
+            $entitlement = RuntimeOwnerAdmission::resolveCollaborator($this->entitlements, EntitlementRepository::class)->upsert(
                 accountId: $accountId,
                 featureCode: $featureCode,
                 enabled: $enabled,
@@ -46,7 +46,7 @@ final readonly class AssignEntitlement
                 resetInterval: $resetInterval,
             );
 
-            OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
+            RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(new AuditRecord(
                 action: 'billing.entitlement.assigned',
                 actorId: $actorId,
                 objectType: 'credit_entitlement',

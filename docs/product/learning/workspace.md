@@ -20,4 +20,4 @@ A closed session keeps its history read-only. The learner can explicitly continu
 
 Once authentication is enabled, the browser can render the workspace while the upstream workspace service is unavailable. The default unconfigured workspace relay refuses session operations. A deployment needs the Identity exchange and the configured AI workspace connection before it can start or recover a session.
 
-The browser controls live in `apps/student/resources/views/workspace.blade.php`. The routes and relays live in `apps/student/routes/web.php` and `apps/student/app/Workspace/`. The workspace and session continuation cases live in `apps/student/tests/Component/`.
+The browser controls live in `apps/student/resources/views/workspace.blade.php`. The routes and relays live in `apps/student/routes/web.php` and `apps/student/src/Workspace/Core/`. The workspace and session continuation cases live in `apps/student/tests/Component/`.

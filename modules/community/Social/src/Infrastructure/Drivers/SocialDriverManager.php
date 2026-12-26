@@ -14,6 +14,7 @@ use Social\Contracts\SocialPostRef;
 use Social\Contracts\SocialSurface;
 use Social\Infrastructure\Composition\FakeDriverGuard;
 use Social\Infrastructure\Composition\OwnerAdmission;
+use Social\Infrastructure\SocKit\SocKitSocialDriver;
 
 final readonly class SocialDriverManager implements SocialPort
 {
@@ -91,7 +92,7 @@ final readonly class SocialDriverManager implements SocialPort
         }
 
         return match ($driverName) {
-            'sockit' => app(\Social\Infrastructure\SocKit\SocKitSocialDriver::class),
+            'sockit' => app(SocKitSocialDriver::class),
             'fake' => OwnerAdmission::resolve($this->fake, FakeSocialDriver::class),
             '' => throw new LogicException('Social contour driver is not configured. Production rollout of social surfaces is blocked until a real driver is registered.'),
             default => throw new LogicException("Social driver [{$driverName}] is not registered."),

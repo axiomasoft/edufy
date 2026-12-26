@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge\Publication;
 
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class PublishEntry
 {
@@ -17,13 +17,13 @@ final readonly class PublishEntry
     /** @param array<string, mixed> $payload */
     public function execute(string $entryId, string $actorId, array $payload): string
     {
-        OwnerAdmission::require('content.application.knowledge.publication.publishentry.execute');
-        $context = OwnerAdmission::resolve($this->publishContext, KbPublishContext::class);
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.publication.publishentry.execute', 'content');
+        $context = RuntimeOwnerAdmission::resolveCollaborator($this->publishContext, KbPublishContext::class);
         $context->reset();
         $context->prescreen = app(KbPublicationBinding::class)->prepare($entryId, publishing: true);
 
         try {
-            return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+            return RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
                 edge: 'kb_entry.publish',
                 subjectType: 'kb_entry',
                 subjectId: $entryId,

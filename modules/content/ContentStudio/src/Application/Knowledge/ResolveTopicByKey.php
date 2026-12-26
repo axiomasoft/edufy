@@ -6,13 +6,13 @@ namespace ContentStudio\Application\Knowledge;
 
 use ContentStudio\Application\Ports\Ai\TopicRef;
 use ContentStudio\Domain\Knowledge\Models\KbTopic;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ResolveTopicByKey
 {
     public function execute(string $topicKey): ?TopicRef
     {
-        OwnerAdmission::require('content.application.knowledge.resolvetopicbykey.execute');
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.resolvetopicbykey.execute', 'content');
         /** @var KbTopic|null $topic */
         $topic = KbTopic::query()
             ->where('topic_key', $topicKey)
@@ -28,7 +28,7 @@ final readonly class ResolveTopicByKey
 
     public function byId(string $topicId): ?TopicRef
     {
-        OwnerAdmission::require('content.application.knowledge.resolvetopicbykey.byId');
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.resolvetopicbykey.byId', 'content');
         /** @var KbTopic|null $topic */
         $topic = KbTopic::query()
             ->whereKey($topicId)

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/data-ownership.schema.json",
+  "title": "EdufyDataOwnershipManifest",
+  "type": "object",
+  "required": ["schema_version", "authority", "objects"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "authority": { "type": "string", "minLength": 1 },
+    "pg_policies": {
+      "type": "object",
+      "properties": {
+        "postgres_major": { "type": "integer", "const": 19 },
+        "banned_types": { "type": "array", "items": { "type": "string" } },
+        "banned_constraints": { "type": "array", "items": { "type": "string" } },
+        "locale_provider": { "type": "string" },
+        "builtin_locale": { "type": "string" },
+        "default_toast_compression": { "type": "string" },
+        "role_timeouts": { "type": "object" }
+      }
+    },
+    "objects": { "type": "array" },
+    "migrations": { "type": "array" }
+  }
+}

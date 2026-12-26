@@ -12,11 +12,15 @@ use SensitiveParameter;
 final readonly class EdufyPiiCipherAdapter implements PiiCipherPort
 {
     private const string PREFIX = 'edufy-pii:v1:';
+
     private const string CIPHER = 'aes-256-gcm';
+
     private const int NONCE_BYTES = 12;
+
     private const int TAG_BYTES = 16;
 
     private string $encryptionKey;
+
     private string $indexKey;
 
     public function __construct(#[SensitiveParameter] string $applicationKey)

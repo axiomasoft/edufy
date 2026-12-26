@@ -7,9 +7,9 @@ namespace ContentStudio\Application\Content\Classification;
 use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ClassifyModuleAge
@@ -18,7 +18,7 @@ final readonly class ClassifyModuleAge
 
     public function execute(string $moduleId, string $actorId, AgeRating $rating, string $basis): void
     {
-        OwnerAdmission::require('content.application.content.classification.classifymoduleage.execute');
+        RuntimeOwnerAdmission::requireFor('content.application.content.classification.classifymoduleage.execute', 'content');
         $basis = trim($basis);
         if ($basis === '') {
             throw new ModuleAgeClassificationException('Возрастная категория требует непустого внутреннего обоснования.');
@@ -40,7 +40,7 @@ final readonly class ClassifyModuleAge
                 'age_rated_at' => now('UTC'),
             ])->save();
 
-            OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
+            RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(new AuditRecord(
                 action: 'content.module.age_classified',
                 actorId: $actorId,
                 objectType: 'cnt_module',

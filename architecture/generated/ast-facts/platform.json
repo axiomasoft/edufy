@@ -13,13 +13,13 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "5c21fc633caa886892f3cc3633a3fcc5a7fe63838920fb1464aa5f99b8b7dac5",
-        "config_sha256": "eeac6cbe957a799fb7f595429e8da464f777635462569e89bfdc521204975a06",
-        "vendor_sha256": "af3435cc991024c5a5b0023b58d88204460a08c13fccd06a4edf624fa6dfa79e"
+        "sources_sha256": "f80ee276d448e3504e94fb31ecadf73c5eb04d15d8f53fc017a88d46d74700ff",
+        "config_sha256": "cf14a24d54fe9601af583bb69cee4c499536d636db0c15fbf34e5d94b16386ff",
+        "vendor_sha256": "32032079c11c6da1992720bc5b412bd99bd96027b241696cca60be682dabdaa3"
     },
     "coverage": {
         "status": "complete",
-        "scanned_php_files": 125,
+        "scanned_php_files": 129,
         "phpstan_exit": 0,
         "general_errors": [],
         "gaps": [
@@ -168,6 +168,24 @@
                 "reason": "unresolved table in select()"
             },
             {
+                "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+                "line": 112,
+                "section": "table_accesses",
+                "reason": "unresolved table in select()"
+            },
+            {
+                "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+                "line": 137,
+                "section": "wire_handlers",
+                "reason": "platform.lifecycle.submit.authorizer: unresolved callback"
+            },
+            {
+                "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+                "line": 139,
+                "section": "wire_handlers",
+                "reason": "platform.lifecycle.ack.authorizer: unresolved callback"
+            },
+            {
                 "file": "modules/platform/Platform/src/Infrastructure/Settings/CachedSettingsRepository.php",
                 "line": 88,
                 "section": "table_accesses",
@@ -196,31 +214,13 @@
                 "line": 247,
                 "section": "table_accesses",
                 "reason": "unresolved table in table()"
-            },
-            {
-                "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-                "line": 90,
-                "section": "table_accesses",
-                "reason": "unresolved table in select()"
-            },
-            {
-                "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-                "line": 112,
-                "section": "wire_handlers",
-                "reason": "platform.lifecycle.submit.authorizer: unresolved callback"
-            },
-            {
-                "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-                "line": 114,
-                "section": "wire_handlers",
-                "reason": "platform.lifecycle.ack.authorizer: unresolved callback"
             }
         ]
     },
     "wire_handlers": [
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 98,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 120,
             "operation_id": "platform.tenants.read",
             "resolution": "resolved",
             "slots": {
@@ -234,8 +234,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 99,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 121,
             "operation_id": "platform.transcript_cleanup.authorize",
             "resolution": "resolved",
             "slots": {
@@ -249,8 +249,23 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 100,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 122,
+            "operation_id": "platform.subject_erasure.authorize",
+            "resolution": "resolved",
+            "slots": {
+                "handler": [
+                    {
+                        "class": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler",
+                        "method": "authorize",
+                        "wrapped_in": []
+                    }
+                ]
+            }
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 123,
             "operation_id": "platform.lifecycle_school_directory.read",
             "resolution": "resolved",
             "slots": {
@@ -264,8 +279,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 103,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 126,
             "operation_id": "platform.policy_intents.acquire",
             "resolution": "resolved",
             "slots": {
@@ -300,8 +315,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 105,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 130,
             "operation_id": "platform.policy_intents.read",
             "resolution": "resolved",
             "slots": {
@@ -315,8 +330,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 107,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 132,
             "operation_id": "platform.erasure_review_source.requests",
             "resolution": "resolved",
             "slots": {
@@ -330,8 +345,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 108,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 133,
             "operation_id": "platform.settings.snapshot",
             "resolution": "resolved",
             "slots": {
@@ -345,8 +360,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 109,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 134,
             "operation_id": "platform.settings.snapshot_v2",
             "resolution": "resolved",
             "slots": {
@@ -360,8 +375,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 110,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 135,
             "operation_id": "platform.scope_level_registry.active_levels_for",
             "resolution": "resolved",
             "slots": {
@@ -375,8 +390,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 111,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 136,
             "operation_id": "platform.audit_read_feed.for_action",
             "resolution": "resolved",
             "slots": {
@@ -390,8 +405,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 112,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 137,
             "operation_id": "platform.lifecycle.submit",
             "resolution": "partial",
             "slots": {
@@ -406,8 +421,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 113,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 138,
             "operation_id": "platform.lifecycle.status",
             "resolution": "resolved",
             "slots": {
@@ -421,8 +436,8 @@
             }
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 114,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 139,
             "operation_id": "platform.lifecycle.ack",
             "resolution": "partial",
             "slots": {
@@ -439,8 +454,8 @@
     ],
     "container_bindings": [
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 76,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 89,
             "abstract": "Platform\\Contracts\\CarrierInventory",
             "binding_kind": "live_only",
             "concretes": [
@@ -451,12 +466,12 @@
             ],
             "unavailable_concretes": [],
             "method": "bind",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 77,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 90,
             "abstract": "Platform\\Contracts\\AuditRetention",
             "binding_kind": "live_only",
             "concretes": [
@@ -467,12 +482,12 @@
             ],
             "unavailable_concretes": [],
             "method": "bind",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 78,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 91,
             "abstract": "Platform\\Contracts\\LifecycleAuthorityPort",
             "binding_kind": "unavailable_only",
             "concretes": [
@@ -483,12 +498,12 @@
                 "Platform\\Infrastructure\\Unavailable\\Domain\\UnavailableLifecycleAuthority"
             ],
             "method": "bindIf",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 79,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 92,
             "abstract": "Platform\\Application\\Lifecycle\\QualifiedLifecycleCascade",
             "binding_kind": "live_only",
             "concretes": [
@@ -499,12 +514,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 83,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 96,
             "abstract": "Edufy\\Wire\\Contracts\\ContractCatalog",
             "binding_kind": "live_only",
             "concretes": [
@@ -515,12 +530,12 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 84,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 97,
             "abstract": "Edufy\\Wire\\Server\\CredentialStore",
             "binding_kind": "live_only",
             "concretes": [
@@ -531,12 +546,12 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 89,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 111,
             "abstract": "Edufy\\Wire\\Server\\IdempotencyRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -547,12 +562,12 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 95,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 117,
             "abstract": "Edufy\\Wire\\Server\\WireKernel",
             "binding_kind": "live_only",
             "concretes": [
@@ -563,12 +578,12 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 124,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 149,
             "abstract": "Platform\\Contracts\\DataLifecycleRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -579,12 +594,12 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 125,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 150,
             "abstract": "Platform\\Contracts\\RetentionHoldFacts",
             "binding_kind": "live_only",
             "concretes": [
@@ -595,12 +610,12 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 126,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 151,
             "abstract": "Platform\\Contracts\\RetentionDays",
             "binding_kind": "live_only",
             "concretes": [
@@ -611,12 +626,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 127,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 152,
             "abstract": "Platform\\Contracts\\PartitionRetentionPort",
             "binding_kind": "live_only",
             "concretes": [
@@ -627,12 +642,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 128,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 153,
             "abstract": "Platform\\Contracts\\AccountRetentionClock",
             "binding_kind": "live_only",
             "concretes": [
@@ -643,12 +658,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 129,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 154,
             "abstract": "Platform\\Contracts\\LifecycleSchoolDirectory",
             "binding_kind": "live_only",
             "concretes": [
@@ -659,12 +674,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 130,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 155,
             "abstract": "Platform\\Contracts\\SettingsPort",
             "binding_kind": "live_only",
             "concretes": [
@@ -675,12 +690,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 131,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 160,
             "abstract": "Platform\\Application\\Settings\\SettingsCatalogCompatibility",
             "binding_kind": "live_only",
             "concretes": [
@@ -691,12 +706,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 132,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 161,
             "abstract": "Platform\\Contracts\\ScopeLevelRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -707,12 +722,12 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 133,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 162,
             "abstract": "Edufy\\Kernel\\Audit\\AuditPort",
             "binding_kind": "live_only",
             "concretes": [
@@ -723,12 +738,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 134,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 163,
             "abstract": "Platform\\Contracts\\AuditReadFeed",
             "binding_kind": "live_only",
             "concretes": [
@@ -739,12 +754,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 135,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 164,
             "abstract": "Platform\\Contracts\\ErasureReviewSource",
             "binding_kind": "live_only",
             "concretes": [
@@ -755,12 +770,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 136,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 165,
             "abstract": "Platform\\Domain\\Settings\\SettingsScopeRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -771,12 +786,12 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 137,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 166,
             "abstract": "Platform\\Contracts\\ModuleCatalog",
             "binding_kind": "live_only",
             "concretes": [
@@ -787,12 +802,12 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 138,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 167,
             "abstract": "Edufy\\Kernel\\Events\\EventBus",
             "binding_kind": "live_only",
             "concretes": [
@@ -803,12 +818,12 @@
             ],
             "unavailable_concretes": [],
             "method": "scoped",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 139,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 168,
             "abstract": "Edufy\\Outbox\\InboxDeduplicator",
             "binding_kind": "live_only",
             "concretes": [
@@ -819,12 +834,12 @@
             ],
             "unavailable_concretes": [],
             "method": "bind",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 140,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 169,
             "abstract": "Edufy\\Outbox\\DeadLetter",
             "binding_kind": "live_only",
             "concretes": [
@@ -835,12 +850,12 @@
             ],
             "unavailable_concretes": [],
             "method": "bind",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 144,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 173,
             "abstract": "Edufy\\Outbox\\Relay",
             "binding_kind": "live_only",
             "concretes": [
@@ -851,12 +866,12 @@
             ],
             "unavailable_concretes": [],
             "method": "bind",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         },
         {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 145,
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 174,
             "abstract": "Edufy\\Kernel\\Events\\EventRegistry",
             "binding_kind": "live_only",
             "concretes": [
@@ -867,7 +882,7 @@
             ],
             "unavailable_concretes": [],
             "method": "singleton",
-            "provider_class": "Platform\\PlatformServiceProvider",
+            "provider_class": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration",
             "provider_method": "register"
         }
     ],
@@ -1236,6 +1251,13 @@
             "symbol": "Platform\\Infrastructure\\Lifecycle\\SchedulerLease"
         },
         {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 112,
+            "kind": "raw_sql",
+            "table": null,
+            "symbol": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration"
+        },
+        {
             "file": "modules/platform/Platform/src/Infrastructure/Settings/CachedSettingsRepository.php",
             "line": 47,
             "kind": "query_builder",
@@ -1311,13 +1333,6 @@
             "kind": "query_builder",
             "table": null,
             "symbol": "Platform\\Infrastructure\\Settings\\CachedSettingsRepository"
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 90,
-            "kind": "raw_sql",
-            "table": null,
-            "symbol": "Platform\\PlatformServiceProvider"
         }
     ],
     "call_edges": [
@@ -4698,6 +4713,166 @@
             "commit_boundary": false
         },
         {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 21,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Support\\Carbon::toImmutable",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 29,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Carbon\\CarbonImmutable::toIso8601ZuluString",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 34,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::first",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 34,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 34,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 34,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::whereKey",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 34,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::whereNull",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 34,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Platform\\Domain\\Models\\ErasureRequest::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 52,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Carbon\\CarbonImmutable::toIso8601ZuluString",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 53,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Carbon\\CarbonImmutable::lessThanOrEqualTo",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 57,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::activeHolds",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 62,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::exists",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 62,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 62,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 62,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Illuminate\\Database\\Eloquent\\Builder::where",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 62,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "to": "Platform\\Domain\\Models\\LifecycleAcknowledgement::query",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 82,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::activeHolds",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 101,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::activeHolds",
+            "to": "Carbon\\CarbonImmutable::parse",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 105,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::activeHolds",
+            "to": "Carbon\\CarbonImmutable::lessThanOrEqualTo",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Application/Lifecycle/SubjectErasureAuthorizer.php",
+            "line": 108,
+            "from": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::activeHolds",
+            "to": "Carbon\\CarbonImmutable::toIso8601ZuluString",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
             "file": "modules/platform/Platform/src/Application/Lifecycle/TranscriptCleanupGrants.php",
             "line": 31,
             "from": "Platform\\Application\\Lifecycle\\TranscriptCleanupGrants::issue",
@@ -6783,6 +6958,30 @@
             "from": "Platform\\Application\\Settings\\SettingsResolver::registerParents",
             "to": "Platform\\Domain\\Settings\\SettingsScopeRegistry::registerParents",
             "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Contracts/ResolvedSetting.php",
+            "line": 14,
+            "from": "Platform\\Contracts\\ResolvedSetting::string",
+            "to": "LogicException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Contracts/ResolvedSetting.php",
+            "line": 30,
+            "from": "Platform\\Contracts\\ResolvedSetting::int",
+            "to": "LogicException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Contracts/ResolvedSetting.php",
+            "line": 36,
+            "from": "Platform\\Contracts\\ResolvedSetting::bool",
+            "to": "LogicException::__construct",
+            "kind": "new",
             "commit_boundary": false
         },
         {
@@ -10197,7 +10396,15 @@
             "file": "modules/platform/Platform/src/Infrastructure/Lifecycle/RetentionMetrics.php",
             "line": 18,
             "from": "Platform\\Infrastructure\\Lifecycle\\RetentionMetrics::success",
-            "to": "Illuminate\\Support\\Facades\\Cache::forever",
+            "to": "Illuminate\\Contracts\\Cache\\Repository::forever",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Lifecycle/RetentionMetrics.php",
+            "line": 18,
+            "from": "Platform\\Infrastructure\\Lifecycle\\RetentionMetrics::success",
+            "to": "Illuminate\\Support\\Facades\\Cache::store",
             "kind": "static",
             "commit_boundary": false
         },
@@ -10526,6 +10733,966 @@
             "line": 24,
             "from": "Platform\\Infrastructure\\Outbox\\OutboxWriter::append",
             "to": "Edufy\\Outbox\\OutboxWriter::append",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 89,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 90,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 91,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 92,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 93,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::mergeConfigFrom",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 94,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::mergeConfigFrom",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 95,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::mergeConfigFrom",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 96,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 96,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 96,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::contractsDir",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 97,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 109,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\CredentialStore::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 109,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 111,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\PostgresIdempotencyRegistry::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 111,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 112,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Support\\Facades\\DB::select",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 113,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 114,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Support\\Facades\\DB::transaction",
+            "kind": "tx_boundary",
+            "commit_boundary": true
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 117,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 118,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 119,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 120,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 120,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 120,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\TenantsHandlers::read",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 121,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 121,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 121,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\TranscriptCleanupHandler::current",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 122,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 122,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 122,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler::authorize",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 123,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 123,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 123,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\TenantsHandlers::acknowledgedSchools",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 124,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 125,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 126,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 126,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::acquire",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 127,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::authorize",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 128,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::prepareAcquire",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 129,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::authorize",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 130,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 130,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PolicyIntentHandlers::read",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 131,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 132,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 132,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 132,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\ErasureReviewHandlers::requests",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 133,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 133,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::snapshot",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 134,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 134,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::snapshotV2",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 135,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 135,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::activeLevels",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 136,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 136,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::auditForAction",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 137,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 137,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::submit",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 138,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 138,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::status",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 139,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 139,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::ack",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 141,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Wire\\Server\\WireKernel::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 144,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 146,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 149,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 150,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 151,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 152,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 153,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 154,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 155,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 157,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::give",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 157,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Container\\ContextualBindingBuilder::needs",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 157,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::when",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 160,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 161,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 162,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 163,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 164,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 165,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 166,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 166,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Application\\Registry\\ModuleRegistryReader::fromProjectMap",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 167,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 168,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Outbox\\InboxDeduplicator::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 168,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 169,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Outbox\\DeadLetter::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 169,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 170,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 173,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 174,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 175,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Application\\Registry\\ModuleRegistryReader::fromProjectMap",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 175,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Application\\Registry\\ModuleRegistryReader::modules",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 176,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Runtime\\ServiceCatalog::ownsModule",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 179,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Edufy\\Kernel\\Support\\ModulePath::resolve",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 183,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "RuntimeException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 187,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "JsonException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 193,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::register",
+            "to": "Platform\\Application\\Events\\EventRegistryReader::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 200,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantSqlOwnerExemptions::register",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 200,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 200,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Platform\\Infrastructure\\Tenancy\\PlatformTenantSqlExemption::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 201,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantSqlCarrierPolicies::rule",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 201,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 201,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Platform\\Infrastructure\\Tenancy\\PlatformTenantSqlCarrierRule::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 202,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 203,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantSqlWriteOwnerRegistry::register",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 207,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Support\\Facades\\Event::listen",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 209,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Edufy\\Runtime\\Database\\Tenancy\\TenantSchoolColumnMetadataCache::flush",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 209,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 212,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 212,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Platform\\Infrastructure\\Erasure\\RegistryBinding::register",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 215,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::runningInConsole",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 216,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::commands",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 219,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::callAfterResolving",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 220,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Console\\Scheduling\\Event::everyFiveMinutes",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 220,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Console\\Scheduling\\Event::withoutOverlapping",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 220,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Console\\Scheduling\\Schedule::command",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 221,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Console\\Scheduling\\Event::dailyAt",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 221,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Console\\Scheduling\\Event::withoutOverlapping",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 221,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Illuminate\\Console\\Scheduling\\Schedule::command",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 230,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::loadRoutesFrom",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Infrastructure/Providers/PlatformServiceProviderRegistration.php",
+            "line": 234,
+            "from": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::boot",
+            "to": "Platform\\Infrastructure\\Providers\\PlatformServiceProviderRegistration::loadMigrationsFrom",
             "kind": "method",
             "commit_boundary": false
         },
@@ -11535,878 +12702,6 @@
             "from": "Platform\\Infrastructure\\Unavailable\\Domain\\UnavailableLifecycleAuthority::dispatchRemoteOwnerCommand",
             "to": "Edufy\\Runtime\\CapabilityUnavailable::__construct",
             "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 76,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 77,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 78,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bindIf",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 79,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 80,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\PlatformServiceProvider::mergeConfigFrom",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 81,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\PlatformServiceProvider::mergeConfigFrom",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 82,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\PlatformServiceProvider::mergeConfigFrom",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 83,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 83,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 83,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\PlatformServiceProvider::contractsDir",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 84,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 87,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\CredentialStore::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 87,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::environment",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 89,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\PostgresIdempotencyRegistry::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 89,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 90,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Support\\Facades\\DB::select",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 91,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Support\\Facades\\DB::transactionLevel",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 92,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Support\\Facades\\DB::transaction",
-            "kind": "tx_boundary",
-            "commit_boundary": true
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 95,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 96,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 97,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 98,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 98,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 98,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\TenantsHandlers::read",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 99,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 99,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 99,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\TranscriptCleanupHandler::current",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 100,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 100,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 100,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\TenantsHandlers::acknowledgedSchools",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 101,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 102,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 103,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 105,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 106,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 107,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 107,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 107,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\ErasureReviewHandlers::requests",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 108,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 108,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::snapshot",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 109,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 109,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::snapshotV2",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 110,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 110,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::activeLevels",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 111,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 111,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::auditForAction",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 112,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 112,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::submit",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 113,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 113,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::status",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 114,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\HandlerRegistry::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 114,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Presentation\\Internal\\PlatformHandlers::ack",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 116,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Wire\\Server\\WireKernel::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 119,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 121,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 124,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 125,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 126,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 127,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 128,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 129,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 130,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 131,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 132,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 133,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 134,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 135,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 136,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 137,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 137,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Application\\Registry\\ModuleRegistryReader::fromProjectMap",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 138,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::scoped",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 139,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Outbox\\InboxDeduplicator::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 139,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 140,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Outbox\\DeadLetter::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 140,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 141,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 144,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::bind",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 145,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 146,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Application\\Registry\\ModuleRegistryReader::fromProjectMap",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 146,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Application\\Registry\\ModuleRegistryReader::modules",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 147,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Runtime\\ServiceCatalog::ownsModule",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 150,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Edufy\\Kernel\\Support\\ModulePath::resolve",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 154,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "RuntimeException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 158,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "JsonException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 164,
-            "from": "Platform\\PlatformServiceProvider::register",
-            "to": "Platform\\Application\\Events\\EventRegistryReader::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 171,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Edufy\\Kernel\\Tenancy\\TenantSqlOwnerExemptions::register",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 171,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 171,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Platform\\Infrastructure\\Tenancy\\PlatformTenantSqlExemption::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 172,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Edufy\\Kernel\\Tenancy\\TenantSqlCarrierPolicies::rule",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 172,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 172,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Platform\\Infrastructure\\Tenancy\\PlatformTenantSqlCarrierRule::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 173,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 174,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Edufy\\Kernel\\Tenancy\\TenantSqlWriteOwnerRegistry::register",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 178,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Support\\Facades\\Event::listen",
-            "kind": "static",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 180,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Edufy\\Runtime\\Database\\Tenancy\\TenantSchoolColumnMetadataCache::flush",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 180,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 183,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::make",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 183,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Platform\\Infrastructure\\Erasure\\RegistryBinding::register",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 186,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Contracts\\Foundation\\Application::runningInConsole",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 187,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Platform\\PlatformServiceProvider::commands",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 190,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Platform\\PlatformServiceProvider::callAfterResolving",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 191,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Console\\Scheduling\\Event::everyFiveMinutes",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 191,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Console\\Scheduling\\Event::withoutOverlapping",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 191,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Console\\Scheduling\\Schedule::command",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 192,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Console\\Scheduling\\Event::dailyAt",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 192,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Console\\Scheduling\\Event::withoutOverlapping",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 192,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Illuminate\\Console\\Scheduling\\Schedule::command",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 201,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Platform\\PlatformServiceProvider::loadRoutesFrom",
-            "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/PlatformServiceProvider.php",
-            "line": 205,
-            "from": "Platform\\PlatformServiceProvider::boot",
-            "to": "Platform\\PlatformServiceProvider::loadMigrationsFrom",
-            "kind": "method",
             "commit_boundary": false
         },
         {
@@ -13562,6 +13857,70 @@
             "commit_boundary": false
         },
         {
+            "file": "modules/platform/Platform/src/Presentation/Internal/SubjectErasureAuthorizeHandler.php",
+            "line": 26,
+            "from": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler::authorize",
+            "to": "Edufy\\Wire\\WireException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Presentation/Internal/SubjectErasureAuthorizeHandler.php",
+            "line": 32,
+            "from": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler::authorize",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Presentation/Internal/SubjectErasureAuthorizeHandler.php",
+            "line": 32,
+            "from": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler::authorize",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Presentation/Internal/SubjectErasureAuthorizeHandler.php",
+            "line": 34,
+            "from": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler::authorize",
+            "to": "Edufy\\Wire\\WireException::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Presentation/Internal/SubjectErasureAuthorizeHandler.php",
+            "line": 37,
+            "from": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler::authorize",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantContext::runFor",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Presentation/Internal/SubjectErasureAuthorizeHandler.php",
+            "line": 37,
+            "from": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler::authorize",
+            "to": "Edufy\\Kernel\\Tenancy\\TenantKey::platform",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Presentation/Internal/SubjectErasureAuthorizeHandler.php",
+            "line": 37,
+            "from": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler::authorize",
+            "to": "Edufy\\Wire\\Server\\HandlerResult::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "modules/platform/Platform/src/Presentation/Internal/SubjectErasureAuthorizeHandler.php",
+            "line": 38,
+            "from": "Platform\\Presentation\\Internal\\SubjectErasureAuthorizeHandler::authorize",
+            "to": "Platform\\Application\\Lifecycle\\SubjectErasureAuthorizer::authorize",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
             "file": "modules/platform/Platform/src/Presentation/Internal/TenantsHandlers.php",
             "line": 26,
             "from": "Platform\\Presentation\\Internal\\TenantsHandlers::read",
@@ -13695,30 +14054,6 @@
             "from": "Platform\\Presentation\\Internal\\TranscriptCleanupHandler::current",
             "to": "Platform\\Application\\Lifecycle\\TranscriptCleanupGrants::current",
             "kind": "method",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/Support/ResolvedSetting.php",
-            "line": 14,
-            "from": "Platform\\Support\\ResolvedSetting::string",
-            "to": "LogicException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/Support/ResolvedSetting.php",
-            "line": 30,
-            "from": "Platform\\Support\\ResolvedSetting::int",
-            "to": "LogicException::__construct",
-            "kind": "new",
-            "commit_boundary": false
-        },
-        {
-            "file": "modules/platform/Platform/src/Support/ResolvedSetting.php",
-            "line": 36,
-            "from": "Platform\\Support\\ResolvedSetting::bool",
-            "to": "LogicException::__construct",
-            "kind": "new",
             "commit_boundary": false
         }
     ],
@@ -13863,5 +14198,9 @@
             "capability_id": "platform.console.runerasurecommand",
             "caller": "Platform\\Presentation\\Console\\RunErasureCommand::handle"
         }
-    ]
+    ],
+    "rls_migrations": [],
+    "azguard_permissions": [],
+    "tariff_gates": [],
+    "mcp_tool_bindings": []
 }

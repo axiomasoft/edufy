@@ -11,8 +11,8 @@ use ContentStudio\Contracts\ProviderGateDecision;
 use ContentStudio\Contracts\TtsAdapter;
 use ContentStudio\Contracts\VideoGenAdapter;
 use ContentStudio\Domain\Content\Enums\VidJobType;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Providers\ProviderRegistry;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ResolveProvider
 {
@@ -26,7 +26,7 @@ final readonly class ResolveProvider
      */
     public function resolveDescriptor(VidJobType $jobType, array $scopeIds): ProviderGateDecision|ProviderDescriptor
     {
-        OwnerAdmission::require('content.application.content.providers.resolveprovider.resolveDescriptor');
+        RuntimeOwnerAdmission::requireFor('content.application.content.providers.resolveprovider.resolveDescriptor', 'content');
         $settingKey = match ($jobType) {
             VidJobType::VideoGen => 'content.default_video_provider',
             VidJobType::Tts => 'content.default_tts_provider',
@@ -40,7 +40,7 @@ final readonly class ResolveProvider
             );
         }
 
-        $adapterName = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: $settingKey, scopeIds: $scopeIds);
+        $adapterName = RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: $settingKey, scopeIds: $scopeIds);
         if (! is_string($adapterName) || $adapterName === '') {
             return ProviderGateDecision::deny(
                 reason: ProviderDispatchDenyReason::ProviderNotConfigured,
@@ -50,8 +50,8 @@ final readonly class ResolveProvider
 
         try {
             $descriptor = match ($jobType) {
-                VidJobType::VideoGen => OwnerAdmission::resolve($this->registry, ProviderRegistry::class)->video(adapterName: $adapterName)->descriptor(),
-                VidJobType::Tts => OwnerAdmission::resolve($this->registry, ProviderRegistry::class)->tts(adapterName: $adapterName)->descriptor(),
+                VidJobType::VideoGen => RuntimeOwnerAdmission::resolveCollaborator($this->registry, ProviderRegistry::class)->video(adapterName: $adapterName)->descriptor(),
+                VidJobType::Tts => RuntimeOwnerAdmission::resolveCollaborator($this->registry, ProviderRegistry::class)->tts(adapterName: $adapterName)->descriptor(),
             };
         } catch (\LogicException) {
             return ProviderGateDecision::deny(
@@ -65,11 +65,11 @@ final readonly class ResolveProvider
 
     public function video(string $adapterName): VideoGenAdapter
     {
-        return OwnerAdmission::resolve($this->registry, ProviderRegistry::class)->video(adapterName: $adapterName);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->registry, ProviderRegistry::class)->video(adapterName: $adapterName);
     }
 
     public function tts(string $adapterName): TtsAdapter
     {
-        return OwnerAdmission::resolve($this->registry, ProviderRegistry::class)->tts(adapterName: $adapterName);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->registry, ProviderRegistry::class)->tts(adapterName: $adapterName);
     }
 }

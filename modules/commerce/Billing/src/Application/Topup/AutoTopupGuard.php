@@ -12,10 +12,10 @@ use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class AutoTopupGuard
 {
@@ -26,7 +26,7 @@ final readonly class AutoTopupGuard
 
     public function allows(CreditAccount $account): bool
     {
-        OwnerAdmission::require('commerce.application.topup.autotopupguard.allows');
+        RuntimeOwnerAdmission::requireFor('commerce.application.topup.autotopupguard.allows', 'commerce');
         $autoTopup = $account->auto_topup;
         if (! is_array($autoTopup) || ($autoTopup['enabled'] ?? false) !== true) {
             return false;
@@ -36,7 +36,7 @@ final readonly class AutoTopupGuard
             ? $account->holder_id
             : null;
 
-        if ($schoolId !== null && ! OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn (): bool => (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+        if ($schoolId !== null && ! RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn (): bool => (bool) RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(
             key: 'billing.auto_topup_allowed',
             scopeIds: ['school' => $schoolId],
         ))) {
@@ -56,7 +56,7 @@ final readonly class AutoTopupGuard
 
     public function hasInflightAutoTopup(CreditAccount $account): bool
     {
-        OwnerAdmission::require('commerce.application.topup.autotopupguard.hasInflightAutoTopup');
+        RuntimeOwnerAdmission::requireFor('commerce.application.topup.autotopupguard.hasInflightAutoTopup', 'commerce');
 
         return Payment::query()
             ->where('customer_type', $account->holder_type)
@@ -68,8 +68,8 @@ final readonly class AutoTopupGuard
 
     public function blocksTopup(CreditAccount $account): bool
     {
-        OwnerAdmission::require('commerce.application.topup.autotopupguard.blocksTopup');
-        $policy = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.overdue_policy');
+        RuntimeOwnerAdmission::requireFor('commerce.application.topup.autotopupguard.blocksTopup', 'commerce');
+        $policy = RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'billing.overdue_policy');
         if ($policy !== 'block_topup') {
             return false;
         }
@@ -126,7 +126,7 @@ final readonly class AutoTopupGuard
 
     public function disableAfterFailures(CreditAccount $account): void
     {
-        OwnerAdmission::require('commerce.application.topup.autotopupguard.disableAfterFailures');
+        RuntimeOwnerAdmission::requireFor('commerce.application.topup.autotopupguard.disableAfterFailures', 'commerce');
         $autoTopup = $account->auto_topup;
         if (! is_array($autoTopup)) {
             return;

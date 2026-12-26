@@ -18,10 +18,10 @@ use Billium\Execution\Data\ProviderLookupResult;
 use Billium\Execution\Data\VerifiedAbsence;
 use Billium\Execution\Enums\AttemptState;
 use Billium\Execution\Enums\EffectKind;
+use Billium\Execution\Enums\ProviderLookupState;
 use Billium\Execution\Enums\QualificationMode;
 use Billium\Execution\Internal\Authority\AuthorityClaims;
 use Billium\Execution\Internal\Storage\ExecutionCodec;
-use Billium\Execution\Enums\ProviderLookupState;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\ProblemException;
 use Billium\Laravel\ReceiptRecoveryClient;
@@ -53,8 +53,8 @@ use UnexpectedValueException;
 final readonly class AcquisitionSagaReconciler
 {
     /**
-     * @param ?Closure(?string, int): list<array<string, mixed>> $loadStuck
-     * @param ?Closure(string, string, int, array<string, mixed>, list<string>): ?array<string, mixed> $updateSaga
+     * @param  ?Closure(?string, int): list<array<string, mixed>>  $loadStuck
+     * @param  ?Closure(string, string, int, array<string, mixed>, list<string>): ?array<string, mixed>  $updateSaga
      */
     public function __construct(
         private ReceivablesClient $receivables,
@@ -92,8 +92,8 @@ final readonly class AcquisitionSagaReconciler
      * Recover a single acquisition saga by checking Rust command receipts and either
      * driving forward using the immutable `replay_payload` or compensating to `compensated`.
      *
-     * @param array<string, mixed> $saga
-     * @param array<string, mixed> $stepInputs Optional explicit overrides (`invoice`, `intent`, `admit`) for tests.
+     * @param  array<string, mixed>  $saga
+     * @param  array<string, mixed>  $stepInputs  Optional explicit overrides (`invoice`, `intent`, `admit`) for tests.
      * @return array<string, mixed>
      */
     public function reconcileOne(array $saga, bool $compensate = false, array $stepInputs = []): array
@@ -143,7 +143,7 @@ final readonly class AcquisitionSagaReconciler
         }
 
         // Already-admitted/dispatched sagas do not re-submit admission when not compensating.
-        if (!$compensate && !$hasLocalCompensationIntent && in_array($state, ['admitted', 'dispatched'], true)) {
+        if (! $compensate && ! $hasLocalCompensationIntent && in_array($state, ['admitted', 'dispatched'], true)) {
             return [
                 'acquisition_id' => $acquisitionId,
                 'outcome' => $state,
@@ -154,7 +154,7 @@ final readonly class AcquisitionSagaReconciler
         }
 
         // B4: An already-invoiced B2B invoice is complete — NEVER convert it into a payment dispatch!
-        if (!$compensate && !$hasLocalCompensationIntent && $acquisitionKind === BilliumRustPaymentFacade::KIND_B2B_INVOICE && $state === 'invoiced') {
+        if (! $compensate && ! $hasLocalCompensationIntent && $acquisitionKind === BilliumRustPaymentFacade::KIND_B2B_INVOICE && $state === 'invoiced') {
             return [
                 'acquisition_id' => $acquisitionId,
                 'outcome' => 'invoiced',
@@ -164,7 +164,7 @@ final readonly class AcquisitionSagaReconciler
         }
 
         // Refunds only recover the refund admission step.
-        if (!$compensate && !$hasLocalCompensationIntent && $acquisitionKind === BilliumRustPaymentFacade::KIND_REFUND) {
+        if (! $compensate && ! $hasLocalCompensationIntent && $acquisitionKind === BilliumRustPaymentFacade::KIND_REFUND) {
             return $this->reconcileRefund($saga, $acquisitionId, $sellerRef, $authorityEpoch, $paymentRef, $version, $minSeq, $executionId, $replay, $stepInputs);
         }
 
@@ -404,9 +404,9 @@ final readonly class AcquisitionSagaReconciler
      * M2: Recover refund sagas, ALWAYS restoring `execution_id` from immutable `replay_payload`
      * when the Rust admission receipt only carries `task_id` and `journal_seq`.
      *
-     * @param array<string, mixed> $saga
-     * @param array<string, mixed> $replay
-     * @param array<string, mixed> $stepInputs
+     * @param  array<string, mixed>  $saga
+     * @param  array<string, mixed>  $replay
+     * @param  array<string, mixed>  $stepInputs
      * @return array<string, mixed>
      */
     private function reconcileRefund(
@@ -481,13 +481,13 @@ final readonly class AcquisitionSagaReconciler
      * reuse already-committed remote compensation receipts (e.g., lost credit-note response), and retain
      * recoverable `compensation_evidence` if compensation fails.
      *
-     * @param list<array<string, mixed>> $causationReceipts
-     * @param array<string, mixed>|null $invoiceReceipt
-     * @param array<string, mixed> $replay
-     * @param array<string, mixed>|null $existingCreditNoteReceipt
-     * @param array<string, mixed>|null $existingReverseAllocationReceipt
-     * @param array<string, mixed>|null $existingAdjustObligationReceipt
-     * @param array{any: bool, credit_note: bool, reverse_allocation: bool, adjust_obligation: bool} $causationCompensation
+     * @param  list<array<string, mixed>>  $causationReceipts
+     * @param  array<string, mixed>|null  $invoiceReceipt
+     * @param  array<string, mixed>  $replay
+     * @param  array<string, mixed>|null  $existingCreditNoteReceipt
+     * @param  array<string, mixed>|null  $existingReverseAllocationReceipt
+     * @param  array<string, mixed>|null  $existingAdjustObligationReceipt
+     * @param  array{any: bool, credit_note: bool, reverse_allocation: bool, adjust_obligation: bool}  $causationCompensation
      * @return array<string, mixed>
      */
     private function compensate(
@@ -510,7 +510,7 @@ final readonly class AcquisitionSagaReconciler
         $obligationRef = is_string($replay['obligation_ref'] ?? null) ? $replay['obligation_ref'] : null;
 
         foreach ($causationReceipts as $receipt) {
-            if (!is_array($receipt)) {
+            if (! is_array($receipt)) {
                 continue;
             }
             $allocationRef ??= self::stringField($receipt, ['allocation_ref', 'allocationRef', 'originalEntryRef']);
@@ -527,12 +527,12 @@ final readonly class AcquisitionSagaReconciler
         $reverseAllocDone = $existingReverseAllocationReceipt !== null || $causationCompensation['reverse_allocation'];
         $adjustObligDone = $existingAdjustObligationReceipt !== null || $causationCompensation['adjust_obligation'];
 
-        $needsRemoteWork = ($allocationRef !== null && !$reverseAllocDone)
-            || (($invoiceRef !== null || $invoiceReceipt !== null) && !$creditNoteDone)
-            || ($invoiceRef === null && $invoiceReceipt === null && $obligationRef !== null && !$adjustObligDone);
+        $needsRemoteWork = ($allocationRef !== null && ! $reverseAllocDone)
+            || (($invoiceRef !== null || $invoiceReceipt !== null) && ! $creditNoteDone)
+            || ($invoiceRef === null && $invoiceReceipt === null && $obligationRef !== null && ! $adjustObligDone);
 
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
-        if (!is_array($replay['compensation_intent'] ?? null)) {
+        if (! is_array($replay['compensation_intent'] ?? null)) {
             $replay['compensation_intent'] = [
                 'started_at' => $now,
                 'reason' => 'reconciler_compensation',
@@ -553,10 +553,10 @@ final readonly class AcquisitionSagaReconciler
                     'replay_payload' => $replay,
                 ]);
                 $intentRowReplay = BilliumRustPaymentFacade::decodeReplayPayload($intentCas['row']['replay_payload'] ?? []);
-                if (!$intentCas['applied']
+                if (! $intentCas['applied']
                     || (string) ($intentCas['row']['state'] ?? '') !== 'unknown'
                     || (int) ($intentCas['row']['version'] ?? 0) !== $expectedIntentVersion
-                    || !is_array($intentRowReplay['compensation_intent'] ?? null)
+                    || ! is_array($intentRowReplay['compensation_intent'] ?? null)
                 ) {
                     $outcome = $this->outcomeFromRow($acquisitionId, $intentCas['row'], $minSeq, $invoiceRef, null);
                     if ($this->hasUnresolvedDispatchOwnership((string) ($intentCas['row']['state'] ?? ''), $intentCas['row'], $intentRowReplay)) {
@@ -591,7 +591,7 @@ final readonly class AcquisitionSagaReconciler
         $actions = [];
         try {
             if ($allocationRef !== null) {
-                if (!$reverseAllocDone) {
+                if (! $reverseAllocDone) {
                     $resp = $this->receivables->reverseAllocation(
                         $sellerRef,
                         $authorityEpoch,
@@ -607,7 +607,7 @@ final readonly class AcquisitionSagaReconciler
             }
 
             if ($invoiceRef !== null || $invoiceReceipt !== null) {
-                if (!$creditNoteDone) {
+                if (! $creditNoteDone) {
                     $targetInvoiceRef = $invoiceRef ?? (string) ($replay['invoice_ref'] ?? '');
                     $resp = $this->receivables->issueCreditNote(
                         $sellerRef,
@@ -622,7 +622,7 @@ final readonly class AcquisitionSagaReconciler
                     $actions[] = 'issueCreditNote:recovered';
                 }
             } elseif ($obligationRef !== null) {
-                if (!$adjustObligDone) {
+                if (! $adjustObligDone) {
                     $resp = $this->receivables->adjustObligation(
                         $sellerRef,
                         $authorityEpoch,
@@ -688,8 +688,8 @@ final readonly class AcquisitionSagaReconciler
      * Only the durable writer-admitted attempt can authorize recovery. Compensation additionally
      * requires signed retirement and egress closure, then a single versioned transfer of ownership.
      *
-     * @param array<string, mixed> $saga
-     * @param array<string, mixed> $stepInputs
+     * @param  array<string, mixed>  $saga
+     * @param  array<string, mixed>  $stepInputs
      * @return array<string, mixed>
      */
     public function resolveAmbiguousDispatchOwnership(
@@ -732,8 +732,8 @@ final readonly class AcquisitionSagaReconciler
             || ($dispatchClaim['status'] ?? null) !== 'active'
             || ($dispatchClaim['execution_id'] ?? null) !== $executionId
             || ($replay['execution_id'] ?? null) !== $executionId || ($replay['payment_ref'] ?? null) !== $paymentRef
-            || ($replay['provider'] ?? null) !== 'yookassa' || !empty($saga['shadow_only']) || !empty($replay['shadow_only'])
-            || !in_array($saga['acquisition_kind'], [BilliumRustPaymentFacade::KIND_ACQUIRING, BilliumRustPaymentFacade::KIND_REFUND], true)
+            || ($replay['provider'] ?? null) !== 'yookassa' || ! empty($saga['shadow_only']) || ! empty($replay['shadow_only'])
+            || ! in_array($saga['acquisition_kind'], [BilliumRustPaymentFacade::KIND_ACQUIRING, BilliumRustPaymentFacade::KIND_REFUND], true)
             || (int) $saga['authority_epoch'] !== $this->config->authorityEpochFor($sellerRef)
             || isset($replay['compensation_intent']) || isset($replay['compensation_evidence'])
             || $this->credentials === null || ($snapshot === null && $absence === null)
@@ -763,7 +763,7 @@ final readonly class AcquisitionSagaReconciler
                 $providerStatus = $verified['provider_status'];
                 $providerRef = $verified['external_payment_ref'];
                 $replay['verified_dispatch'] = $verified;
-            } elseif (isset($replay['verified_dispatch']) || !empty($saga['external_payment_ref'])) {
+            } elseif (isset($replay['verified_dispatch']) || ! empty($saga['external_payment_ref'])) {
                 return $deferred;
             }
             if ($absence !== null || $providerStatus === 'canceled') {
@@ -773,6 +773,7 @@ final readonly class AcquisitionSagaReconciler
             if ($snapshot !== null) {
                 PullHostSpiWorker::recordProviderDiscrepancy($this->connection(), $sellerRef, $paymentRef, $replay, 'dispatch_recovery_mismatch');
             }
+
             return $deferred;
         }
 
@@ -820,10 +821,10 @@ final readonly class AcquisitionSagaReconciler
                 allowedFromOverride: ['dispatched'],
             );
             $reloadedReplay = BilliumRustPaymentFacade::decodeReplayPayload($cas['row']['replay_payload'] ?? []);
-            if (!$cas['applied']
+            if (! $cas['applied']
                 || (string) ($cas['row']['state'] ?? '') !== 'unknown'
                 || (int) ($cas['row']['version'] ?? 0) !== $expectedVersion
-                || !is_array($reloadedReplay['compensation_intent'] ?? null)
+                || ! is_array($reloadedReplay['compensation_intent'] ?? null)
             ) {
                 return $this->outcomeFromRow($acquisitionId, $cas['row'], $minSeq, $invoiceRef, $executionId) + [
                     'dispatch_claim_released' => false,
@@ -871,9 +872,10 @@ final readonly class AcquisitionSagaReconciler
         // Older pending rows already carry the writer binding. Its scope must also match the
         // authenticated evidence and binding digest below. Never reconstruct it from current credentials.
         $frozen = $replay['verified_dispatch']['frozen_binding'] ?? null;
-        if (!is_array($frozen) || $resolution->evidence === null || ($replay['verified_dispatch']['provider_status'] ?? null) !== 'pending') {
+        if (! is_array($frozen) || $resolution->evidence === null || ($replay['verified_dispatch']['provider_status'] ?? null) !== 'pending') {
             throw new DomainException('Missing writer-admitted binding.');
         }
+
         return new FrozenBinding(
             $resolution->evidence->scope, $frozen['execution_profile'], $frozen['business_intent_ref'],
             $frozen['root_operation_ref'], $frozen['merchant_revision_ref'], $frozen['merchant_account_ref'],
@@ -884,7 +886,7 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     private function verifiedProviderResult(
@@ -940,12 +942,12 @@ final readonly class AcquisitionSagaReconciler
         if ($amount->minor <= 0 || $amount->minor !== ($replay['amount_minor'] ?? null)
             || $amount->currency->code !== ($replay['currency'] ?? null) || $snapshot->currency !== $amount->currency->code
             || $total->currency->code !== $snapshot->currency || $payment->currency->code !== $snapshot->currency
-            || (!$refund && ($payment != $amount || ($material['paymentStatus'] ?? null) !== $material['status']))
+            || (! $refund && ($payment != $amount || ($material['paymentStatus'] ?? null) !== $material['status']))
             || ($refund && (($material['paymentStatus'] ?? null) !== 'succeeded' || $snapshot->capturedTotal != $payment
                 || $payment->minor < $amount->minor || $total->minor > $payment->minor || $total->minor < 0))
             || (($refund || $settled) && $signedTotal != $total)
             || ($settled && ($snapshot->operationAmount != $amount || $total->minor < $amount->minor))
-            || (!$settled && (($snapshot->operationAmount?->minor ?? 0) !== 0 || (!$refund && $total->minor !== 0)))
+            || (! $settled && (($snapshot->operationAmount?->minor ?? 0) !== 0 || (! $refund && $total->minor !== 0)))
         ) {
             throw new DomainException('Provider recovery monetary mismatch.');
         }
@@ -962,13 +964,13 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * @param array<string, mixed> $claim
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $claim
+     * @param  array<string, mixed>  $replay
      */
     private function verifyRetirement(array $claim, FrozenBinding $binding, EffectKind $kind, array $replay, ?AbsenceCertificate $absence): void
     {
         $data = $claim['attempt'] ?? null;
-        if (!is_array($data) || empty($data['request_deadline']) || empty($claim['claimed_at'])
+        if (! is_array($data) || empty($data['request_deadline']) || empty($claim['claimed_at'])
             || empty($data['egress_fence_ref']) || empty($data['attempt_ref']) || empty($data['ticket_ref'])
             || empty($data['lease_fence']) || empty($data['capabilities'])) {
             throw new DomainException('No durable dispatch fence.');
@@ -978,7 +980,7 @@ final readonly class AcquisitionSagaReconciler
         $deadline = new DateTimeImmutable($data['request_deadline']);
         if ($deadline <= $started || $deadline > new DateTimeImmutable || $cap->digest !== $binding->capabilityDigest
             || $cap->merchantAccountRef !== $binding->merchantAccountRef || $cap->driverId !== $binding->driverId
-            || $cap->driverContractVersion !== $binding->driverContractVersion || !in_array($kind, $cap->supportedEffects, true)
+            || $cap->driverContractVersion !== $binding->driverContractVersion || ! in_array($kind, $cap->supportedEffects, true)
             || $cap->qualificationMode !== QualificationMode::ProviderVerified) {
             throw new DomainException('Active or unqualified dispatch attempt.');
         }
@@ -999,7 +1001,7 @@ final readonly class AcquisitionSagaReconciler
         if ($absence === null) {
             return;
         }
-        if ($this->absenceVerifier === null || !$cap->inventoryComplete
+        if ($this->absenceVerifier === null || ! $cap->inventoryComplete
             || $absence->egressFenceRef !== $data['egress_fence_ref'] || $absence->certificateRef !== ($closed['certificateRef'] ?? null)
             || $absence->retirementProofDigest !== ($closed['retirementProofDigest'] ?? null)
             || $absence->closedDispatchManifestDigest !== ($closed['closedDispatchManifestDigest'] ?? null)
@@ -1020,8 +1022,8 @@ final readonly class AcquisitionSagaReconciler
      * B3: Return true when a worker dispatch claim or unresolved provider execution currently owns the
      * acquisition and therefore prohibits competing compensation until explicitly resolved.
      *
-     * @param array<string, mixed> $row
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $row
+     * @param  array<string, mixed>  $replay
      */
     private function hasUnresolvedDispatchOwnership(string $state, array $row, array $replay): bool
     {
@@ -1040,12 +1042,12 @@ final readonly class AcquisitionSagaReconciler
         $verified = $replay['verified_dispatch'] ?? null;
         $providerStatus = is_array($verified) ? strtolower(trim((string) ($verified['provider_status'] ?? ''))) : '';
         $providerTerminalFailure = in_array($providerStatus, ['canceled', 'cancelled', 'failed', 'failed-terminal'], true);
-        if (is_array($verified) && !$providerTerminalFailure) {
+        if (is_array($verified) && ! $providerTerminalFailure) {
             return true;
         }
 
         $extRef = $row['external_payment_ref'] ?? null;
-        if (is_string($extRef) && trim($extRef) !== '' && !$providerTerminalFailure) {
+        if (is_string($extRef) && trim($extRef) !== '' && ! $providerTerminalFailure) {
             return true;
         }
 
@@ -1071,7 +1073,7 @@ final readonly class AcquisitionSagaReconciler
     /**
      * B3: Detect any remote compensation operation already committed in Rust causation receipts.
      *
-     * @param list<array<string, mixed>> $causationReceipts
+     * @param  list<array<string, mixed>>  $causationReceipts
      * @return array{any: bool, credit_note: bool, reverse_allocation: bool, adjust_obligation: bool}
      */
     private function detectCompensationInCausation(array $causationReceipts): array
@@ -1084,7 +1086,7 @@ final readonly class AcquisitionSagaReconciler
         ];
 
         foreach ($causationReceipts as $receipt) {
-            if (!is_array($receipt)) {
+            if (! is_array($receipt)) {
                 continue;
             }
             $op = self::stringField($receipt, ['operation', 'command_class', 'commandClass', 'event_type', 'eventType']);
@@ -1110,11 +1112,11 @@ final readonly class AcquisitionSagaReconciler
      * M1: Determine whether an intermediate CAS update lost to a competing writer or was superseded
      * between UPDATE and reload by a terminal or compensation transition.
      *
-     * @param array{applied: bool, row: array<string, mixed>} $cas
+     * @param  array{applied: bool, row: array<string, mixed>}  $cas
      */
     private function shouldAbortForwardAfterCas(array $cas, string $expectedState, int $expectedNextVersion): bool
     {
-        if (!$cas['applied']) {
+        if (! $cas['applied']) {
             return true;
         }
         $rowState = (string) ($cas['row']['state'] ?? '');
@@ -1132,7 +1134,7 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * @param array<string, mixed> $row
+     * @param  array<string, mixed>  $row
      * @return array<string, mixed>
      */
     private function outcomeFromRow(
@@ -1152,7 +1154,7 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     private function buildInvoiceInputFromReplay(array $replay): array
@@ -1165,7 +1167,7 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     private function buildIntentInputFromReplay(array $replay): array
@@ -1178,7 +1180,7 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     private function buildAdmitInputFromReplay(array $replay, ?string $invoiceRef): array
@@ -1191,7 +1193,7 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * @param array<string, mixed>|null $replay
+     * @param  array<string, mixed>|null  $replay
      * @return array<string, mixed>
      */
     private function stayUnknown(
@@ -1224,7 +1226,7 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * @param array<string, mixed>|null $replay
+     * @param  array<string, mixed>|null  $replay
      * @return array<string, mixed>
      */
     private function markRejected(
@@ -1271,40 +1273,43 @@ final readonly class AcquisitionSagaReconciler
             ->modify('-'.$this->config->reconcileStaleAfterSeconds.' seconds')
             ->format('Y-m-d H:i:s.uP');
 
+        $base = static function () use ($db, $table, $sellerRef) {
+            $q = $db->table($table);
+            if ($sellerRef !== null && $sellerRef !== '') {
+                $q->where('seller_ref', $sellerRef);
+            }
+
+            return $q;
+        };
+
         // B4: Never select invoiced `b2b_invoice` rows as stuck! Only `unknown` rows,
         // stale non-terminal `acquiring` rows, or stale `requested` b2b_invoice/refund rows.
-        $query = $db->table($table)
-            ->where(static function ($q) use ($cutoff): void {
-                $q->where('state', 'unknown')
-                    ->orWhere(static function ($acquiring) use ($cutoff): void {
-                        $acquiring->where('acquisition_kind', BilliumRustPaymentFacade::KIND_ACQUIRING)
-                            ->whereIn('state', ['requested', 'invoiced', 'intent_declared'])
-                            ->where('updated_at', '<=', $cutoff);
-                    })
-                    ->orWhere(static function ($other) use ($cutoff): void {
-                        $other->whereIn('acquisition_kind', [
-                            BilliumRustPaymentFacade::KIND_B2B_INVOICE,
-                            BilliumRustPaymentFacade::KIND_REFUND,
-                        ])
-                            ->where('state', 'requested')
-                            ->where('updated_at', '<=', $cutoff);
-                    });
-            })
-            ->orderBy('updated_at')
-            ->limit($limit);
-
-        if ($sellerRef !== null && $sellerRef !== '') {
-            $query->where('seller_ref', $sellerRef);
+        $merged = [];
+        foreach ([
+            $base()->where('state', 'unknown')->orderBy('updated_at')->limit($limit)->get(),
+            $base()->where('acquisition_kind', BilliumRustPaymentFacade::KIND_ACQUIRING)
+                ->whereIn('state', ['requested', 'invoiced', 'intent_declared'])
+                ->where('updated_at', '<=', $cutoff)->orderBy('updated_at')->limit($limit)->get(),
+            $base()->whereIn('acquisition_kind', [
+                BilliumRustPaymentFacade::KIND_B2B_INVOICE,
+                BilliumRustPaymentFacade::KIND_REFUND,
+            ])->where('state', 'requested')->where('updated_at', '<=', $cutoff)->orderBy('updated_at')->limit($limit)->get(),
+        ] as $rows) {
+            foreach ($rows as $row) {
+                $arr = (array) $row;
+                $merged[(string) ($arr['id'] ?? spl_object_id($row))] = $arr;
+            }
         }
+        usort($merged, static fn (array $a, array $b): int => strcmp((string) ($a['updated_at'] ?? ''), (string) ($b['updated_at'] ?? '')));
 
-        return array_map(static fn (object $row): array => (array) $row, $query->get()->all());
+        return array_slice($merged, 0, $limit);
     }
 
     /**
      * Seller-scoped CAS update with monotonic `min_required_seq` (M1, M2).
      *
-     * @param array<string, mixed> $fields
-     * @param ?list<string> $allowedFromOverride
+     * @param  array<string, mixed>  $fields
+     * @param  ?list<string>  $allowedFromOverride
      * @return array{applied: bool, row: array<string, mixed>}
      */
     private function persistCasUpdate(
@@ -1417,8 +1422,8 @@ final readonly class AcquisitionSagaReconciler
     }
 
     /**
-     * @param array<string, mixed> $source
-     * @param list<string> $keys
+     * @param  array<string, mixed>  $source
+     * @param  list<string>  $keys
      */
     private static function stringField(array $source, array $keys): ?string
     {

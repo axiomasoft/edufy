@@ -1,0 +1,30 @@
+{
+    "name": "edufy/sdk",
+    "description": "Edufy Ring 1 zero-I/O product SDK: module manifests, PHP 8.6 operation attributes, operation and event contracts, pure value objects.",
+    "type": "library",
+    "license": "proprietary",
+    "version": "1.0.0",
+    "require": {
+        "php": "^8.4 || ^8.5 || ^8.6",
+        "ext-json": "*",
+        "edufy/kernel": "dev-main"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Edufy\\Sdk\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Edufy\\Sdk\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

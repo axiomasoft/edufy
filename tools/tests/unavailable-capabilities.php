@@ -143,13 +143,18 @@ if ($only !== '--only=refusals') {
             $expect($errors !== '', $entry['port'].' wrong interface rejected');
             $put($port, $original[$port]);
             $short = substr($entry['adapter'], strrpos($entry['adapter'], '\\') + 1);
-            $put($provider, str_replace($short.'::class', 'null', $original[$provider]));
+            $providerTarget = $provider;
+            if (! str_contains($original[$providerTarget], $short.'::class')
+                && preg_match('/^use\s+([A-Za-z0-9_\\\\]+ServiceProviderRegistration);/m', $original[$providerTarget], $regMatch) === 1) {
+                $providerTarget = substr(moduleClassFile(root().'/'.$dir, $psr4, $regMatch[1]), strlen(root()) + 1);
+            }
+            $put($providerTarget, str_replace($short.'::class', 'null', $original[$providerTarget]));
             [, $errors] = $run();
             $expect(str_contains($errors, 'active provider binding'), $entry['adapter'].' wrong runtime binding rejected');
-            $put($provider, str_replace('$this->registerUnavailableAdapters();', '', $original[$provider]));
+            $put($providerTarget, str_replace('$this->registerUnavailableAdapters();', '', $original[$providerTarget]));
             [, $errors] = $run();
             $expect(str_contains($errors, 'active provider binding'), $entry['adapter'].' unreachable binding rejected');
-            $put($provider, $original[$provider]);
+            $put($providerTarget, $original[$providerTarget]);
             $put($adapter, $original[$adapter]."\n\\Illuminate\\Support\\Facades\\DB::select('select 1');\n");
             [, $errors] = $run();
             $expect(str_contains($errors, 'refusal before IO at file scope'), $entry['adapter'].' file-scope IO rejected');

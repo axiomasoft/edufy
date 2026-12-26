@@ -218,6 +218,7 @@ final readonly class ParentMeetingProcessService
 
             if (! in_array($studentId, $currentActiveClassStudentIds, true)) {
                 $excluded[] = $guardianId;
+
                 continue;
             }
 
@@ -229,6 +230,7 @@ final readonly class ParentMeetingProcessService
             );
             if (! ($visibility['allowed'] ?? false)) {
                 $excluded[] = $guardianId;
+
                 continue;
             }
 

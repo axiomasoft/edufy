@@ -231,8 +231,17 @@ function unavailableCapabilities(string $root, array $services, array $operation
             }
             $providerFile = moduleClassFile($dir, $psr4, $entry['binding']['provider']);
             $provider = $providerFile === null ? null : unavailableClass($providerFile, $entry['binding']['provider']);
+            $bindingTarget = $provider;
+            if ($provider instanceof Node\Stmt\Class_ && ! unavailableBinding($provider, $entry) && $provider->extends instanceof Node\Name) {
+                $parentFqcn = $provider->extends->toString();
+                $parentFile = moduleClassFile($dir, $psr4, $parentFqcn);
+                $parent = $parentFile === null ? null : unavailableClass($parentFile, $parentFqcn);
+                if ($parent instanceof Node\Stmt\Class_) {
+                    $bindingTarget = $parent;
+                }
+            }
             $registered = readJson($dir.'/composer.json')['extra']['laravel']['providers'] ?? [];
-            if (! in_array($entry['binding']['provider'], $registered, true) || ! $provider instanceof Node\Stmt\Class_ || ! unavailableBinding($provider, $entry)) {
+            if (! in_array($entry['binding']['provider'], $registered, true) || ! $bindingTarget instanceof Node\Stmt\Class_ || ! unavailableBinding($bindingTarget, $entry)) {
                 throw new \RuntimeException('active provider binding differs from the approved port/adapter binding');
             }
             $files[$file] = true;

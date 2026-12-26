@@ -34,6 +34,7 @@ final readonly class DocumentListHandlers
 
         $rust = config('billium_rust.engine') === EdufyBilliumRustConfig::ENGINE_RUST;
         $db = $rust ? DB::connection() : DB::connection(config('billium.connection'));
+
         return $db->transaction(function () use ($db, $request, $payload, $from, $until, $cursor, $rust): HandlerResult {
             [$seller, $environment, $installation, $profile] = self::account($db, $request, $payload['billing_account_ref']);
             if ($rust) {
@@ -41,19 +42,19 @@ final readonly class DocumentListHandlers
                     $environment, $payload, $from, $until);
             } else {
                 RlsSessionContext::applyForValues($db, $installation, $seller, $environment);
-                $rows = $db->table('commerce.billium_document_legal as d')
+                $base = static fn () => $db->table('commerce.billium_document_legal as d')
                     ->where(['d.seller_ref' => $seller, 'd.environment' => $environment])
-                    ->where(function ($query) use ($profile): void {
-                        $query->whereRaw("coalesce(d.terms_snapshot->>'billingAccountRef', d.terms_snapshot->>'billing_account_ref') = ?",
-                            [$profile->billium_account_ref])
-                            ->orWhereExists(static fn ($binding) => $binding->selectRaw('1')->from('commerce.bil_document_render_bindings as b')
-                                ->whereColumn('b.seller_ref', 'd.seller_ref')->whereColumn('b.environment', 'd.environment')
-                                ->whereColumn('b.legal_document_ref', 'd.legal_document_ref')->where('b.billing_account_ref', $profile->billium_account_ref));
-                    })
                     ->whereIn('d.document_type', $payload['document_types'])
                     ->where('d.issued_at', '>=', $from)->where('d.issued_at', '<', $until)
                     ->when($cursor !== null, static fn ($query) => $query->where('d.id', '<', $cursor))
-                    ->orderByDesc('d.id')->limit($payload['limit'] + 1)->get();
+                    ->orderByDesc('d.id')->limit($payload['limit'] + 1);
+                $direct = $base()->where('d.terms_snapshot->billingAccountRef', $profile->billium_account_ref)->get();
+                $directSnake = $base()->where('d.terms_snapshot->billing_account_ref', $profile->billium_account_ref)->get();
+                $boundRefs = $db->table('commerce.bil_document_render_bindings')
+                    ->where(['seller_ref' => $seller, 'environment' => $environment, 'billing_account_ref' => $profile->billium_account_ref])
+                    ->pluck('legal_document_ref')->all();
+                $bound = $boundRefs === [] ? collect() : $base()->whereIn('d.legal_document_ref', $boundRefs)->get();
+                $rows = $direct->concat($directSnake)->concat($bound)->unique('id')->sortByDesc('id')->take($payload['limit'] + 1)->values();
             }
             $page = $rows->take($payload['limit']);
             $refs = $page->pluck('legal_document_ref');

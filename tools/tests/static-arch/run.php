@@ -103,6 +103,7 @@ namespace EdufyTools\StaticArch {
 namespace {
     use EdufyTools\StaticArch\Expectation;
     use EdufyTools\StaticArch\Failure;
+    use EdufyTools\StaticArch\File;
     use EdufyTools\StaticArch\Registry;
 
     $root = getenv('STATIC_ARCH_ROOT') ?: dirname(__DIR__, 3);
@@ -123,6 +124,28 @@ namespace {
         $root = rtrim((string) (getenv('STATIC_ARCH_ROOT') ?: dirname(__DIR__, 3)), '/');
 
         return $path === '' ? $root : $root.'/'.ltrim($path, '/');
+    }
+
+    $selfAudit = in_array('--self-audit', array_slice($argv, 1), true);
+    if ($selfAudit) {
+        $auditViolations = [];
+        foreach (glob(base_path('tools/bin/*')) ?: [] as $bin) {
+            if (! is_file($bin)) {
+                continue;
+            }
+            $text = File::get($bin);
+            $rel = substr($bin, strlen(base_path()) + 1);
+            if (preg_match('/^\s*set\s+\+e\b/m', $text) === 1) {
+                $auditViolations[] = "{$rel}: contains forbidden `set +e`";
+            }
+        }
+        if ($auditViolations !== []) {
+            foreach ($auditViolations as $v) {
+                echo "FAIL self-audit: {$v}\n";
+            }
+            exit(1);
+        }
+        echo "ok   self-audit: tools/bin clean\n";
     }
 
     $files = glob(__DIR__.'/*Test.php') ?: [];

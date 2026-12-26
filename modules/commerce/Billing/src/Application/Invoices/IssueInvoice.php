@@ -7,10 +7,10 @@ namespace Billing\Application\Invoices;
 use Billing\Domain\Enums\InvoiceStatus;
 use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\Invoice;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 
 final readonly class IssueInvoice
@@ -31,9 +31,9 @@ final readonly class IssueInvoice
         ?string $dueAt = null,
         ?string $actorId = null,
     ): string {
-        OwnerAdmission::require('commerce.application.invoices.issueinvoice.execute');
+        RuntimeOwnerAdmission::requireFor('commerce.application.invoices.issueinvoice.execute', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($schoolId, $amount, $items, $dueAt, $actorId): string {
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($schoolId, $amount, $items, $dueAt, $actorId): string {
             $invoice = Invoice::query()->create([
                 'customer_type' => LegacyMorphTypes::SCHOOL,
                 'customer_id' => $schoolId,
@@ -48,12 +48,12 @@ final readonly class IssueInvoice
                 throw new LogicException('Invoice identifier must be a UUID string.');
             }
 
-            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+            RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
                 edge: 'invoice.issue',
                 subjectType: 'invoice',
                 subjectId: $invoiceId,
                 actorId: $actorId,
-                payload: OwnerAdmission::resolve($this->postpaid, ResolvePostpaidInvoicing::class)->payloadForSchool(schoolId: $schoolId),
+                payload: RuntimeOwnerAdmission::resolveCollaborator($this->postpaid, ResolvePostpaidInvoicing::class)->payloadForSchool(schoolId: $schoolId),
             );
 
             return $invoiceId;

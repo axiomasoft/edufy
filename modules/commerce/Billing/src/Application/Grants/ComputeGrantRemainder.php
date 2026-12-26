@@ -6,8 +6,8 @@ namespace Billing\Application\Grants;
 
 use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Models\CreditEntry;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ComputeGrantRemainder
@@ -15,7 +15,7 @@ final readonly class ComputeGrantRemainder
     /** @return numeric-string */
     public function execute(string $accountId, string $periodKey): string
     {
-        OwnerAdmission::require('commerce.application.grants.computegrantremainder.execute');
+        RuntimeOwnerAdmission::requireFor('commerce.application.grants.computegrantremainder.execute', 'commerce');
         $grantEntry = CreditEntry::query()
             ->where('account_id', $accountId)
             ->where('entry_type', CreditEntryType::PlanGrant->value)

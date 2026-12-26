@@ -10,11 +10,11 @@ use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
-use Clubs\Infrastructure\Composition\SchoolAdmission;
 use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -30,7 +30,7 @@ final readonly class CreateAdHocSession
     /** @return array{session_id:string,warnings:list<string>} */
     public function create(string $clubId, string $actorId, string $date, string $startsAt, string $endsAt, ?string $roomId = null): array
     {
-        SchoolAdmission::require('school.sessions.ad_hoc');
+        RuntimeOwnerAdmission::requireFor('school.sessions.ad_hoc', 'school');
 
         return DB::transaction(function () use ($clubId, $actorId, $date, $startsAt, $endsAt, $roomId): array {
             $club = Club::query()->lockForUpdate()->findOrFail($clubId);
@@ -39,12 +39,12 @@ final readonly class CreateAdHocSession
                 throw new LogicException('Секция содержит невалидную школу.');
             }
             $this->assertContext(schoolId: $schoolId);
-            if (! SchoolAdmission::resolve($this->leadership, ClubLeadership::class)->canLead(userId: $actorId, clubId: $clubId)) {
+            if (! RuntimeOwnerAdmission::resolveCollaborator($this->leadership, ClubLeadership::class)->canLead(userId: $actorId, clubId: $clubId)) {
                 throw new LogicException('Только допущенный руководитель может добавить точечное занятие.');
             }
             [$starts, $ends] = $this->interval(schoolId: $schoolId, date: $date, startsAt: $startsAt, endsAt: $endsAt);
             $students = $this->activeStudentIds(clubId: $clubId, startsAt: $starts, endsAt: $ends);
-            $overlap = SchoolAdmission::resolve($this->overlaps, LessonOverlapCheck::class)->check(schoolId: $schoolId, studentIds: $students, startsAt: $starts, endsAt: $ends);
+            $overlap = RuntimeOwnerAdmission::resolveCollaborator($this->overlaps, LessonOverlapCheck::class)->check(schoolId: $schoolId, studentIds: $students, startsAt: $starts, endsAt: $ends);
             if ($overlap->blocksWrite()) {
                 throw new LogicException('Точечное занятие отклонено проверкой пересечения: '.($overlap->reason ?? $overlap->outcome));
             }
@@ -69,16 +69,16 @@ final readonly class CreateAdHocSession
     private function assertContext(?string $schoolId): void
     {
         if ($schoolId === null) {
-            if (! SchoolAdmission::resolve($this->tenant, TenantContext::class)->isPlatform()) {
+            if (! RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->isPlatform()) {
                 throw new LogicException('Внешкольная секция требует платформенный контекст.');
             }
 
             return;
         }
-        if (SchoolAdmission::resolve($this->tenant, TenantContext::class)->isPlatform() || SchoolAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() !== $schoolId) {
+        if (RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->isPlatform() || RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId() !== $schoolId) {
             throw new LogicException('Точечное занятие требует совпадающий школьный контекст.');
         }
-        TenantKey::assertColumn(SchoolAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
     }
 
     /** @return array{DateTimeImmutable, DateTimeImmutable} */
@@ -90,7 +90,7 @@ final readonly class CreateAdHocSession
         }
         $timezone = new DateTimeZone($platformTimezone);
         if ($schoolId !== null) {
-            $school = SchoolAdmission::resolve($this->schools, SchoolReader::class)->get($schoolId);
+            $school = RuntimeOwnerAdmission::resolveCollaborator($this->schools, SchoolReader::class)->get($schoolId);
             $schoolTimezone = $school?->timezone;
             if (! is_string($schoolTimezone)) {
                 throw new LogicException('Часовой пояс школы недоступен.');

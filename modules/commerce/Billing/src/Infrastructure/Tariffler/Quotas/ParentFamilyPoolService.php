@@ -20,6 +20,7 @@ final class ParentFamilyPoolService
         }
         $pool = $ensurePool($parent);
         $issue($pool, $occurrence, $parent, $quantity, $from, $pack ? null : $calendar->period($from)['end'], null, $pack ? 200 : 100);
+
         return $pool;
     }
 }

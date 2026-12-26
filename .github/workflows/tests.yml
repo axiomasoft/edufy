@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - '*.x'
+  merge_group:
   pull_request:
     paths-ignore:
       - 'helper/**'
@@ -38,6 +39,7 @@ jobs:
       - name: Checkout code (full history for the diff)
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Setup PHP
@@ -91,6 +93,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -173,6 +177,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -244,6 +250,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -328,6 +336,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -403,6 +413,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: N-1 contracts from the merge base (empty when the base has none)
@@ -506,6 +517,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -577,6 +590,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Composer download cache (same lock -> same dists; installs still verify)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -608,6 +623,20 @@ jobs:
         run: |
           docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c 'tools/vendor/bin/pint --test && tools/vendor/bin/pint --test $(for f in tools/bin/*; do [ -f "$f" ] && head -1 "$f" | grep -Eq "^(#!.*php|<\?php)" && echo "$f"; done)'
 
+      - name: FlexCRM alignment checks (no tracked .private, PHP 8.6 lint, cells, naming, manifests, PHPStan L9, tooling & 4-Net docker)
+        run: |
+          test -z "$(git ls-files .private)"
+          docker compose -f docker/compose.tools.yaml run --rm -T --entrypoint bash tools -c '
+            php tools/bin/sync-cells --check &&
+            php tools/bin/plan-check &&
+            php tools/bin/naming-lint --strict &&
+            php tools/bin/manifest-compile --check &&
+            php tools/bin/workspace providers-check &&
+            tools/vendor/bin/phpstan analyse -c tools/phpstan/phpstan-l9.neon --memory-limit=1G --no-progress &&
+            php -r "require \"tools/vendor/autoload.php\"; exit((new PHPUnit\\TextUI\\Application())->run([\"phpunit\", \"--no-configuration\", \"--fail-on-skipped\", \"--fail-on-warning\", \"--fail-on-risky\", \"tools/tests/Unit/ToolingAlignmentTest.php\"]));" &&
+            php tools/bin/prod-doctor --strict-compose
+          '
+
   # Intentional breakages stop the right gate (foreign import, response schema, impact attribution, lock,
   # formatting). Independent of the impact selection.
   ci-negatives:
@@ -616,6 +645,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -684,6 +715,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -703,6 +736,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Install gitleaks 8.30.1
         run: |
@@ -725,6 +760,8 @@ jobs:
   #   steps:
   #     - name: Checkout code
   #       uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+  #       with:
+  #         persist-credentials: false
   #
   #     - name: Dependency review
   #       if: github.event_name == 'pull_request'
@@ -737,6 +774,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
@@ -758,6 +797,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2

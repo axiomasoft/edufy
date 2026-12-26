@@ -17,7 +17,7 @@ use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
 use SchoolOrg\Contracts\ClassTeachingEnumerator;
 use SchoolOrg\Contracts\SchoolPermissionReader;
-use SchoolOrg\Presentation\Internal\SchoolWireScope;
+use SchoolOrg\Contracts\SchoolWireScope;
 
 /**
  * school.actor_context.resolve: the memberships and permission roles of exactly one requested actor. A school scope

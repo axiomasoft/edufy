@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Files\Application\Prepare;
 
 use Carbon\CarbonImmutable;
-use Files\Application\Permissions\ObjectPermission;
-use Files\Application\ScopeTenant;
 use Files\Application\Downloads\DownloadDenied;
 use Files\Application\Downloads\ServeReceipt;
+use Files\Application\Permissions\ObjectPermission;
+use Files\Application\ScopeTenant;
 use Files\Domain\Models\File;
 use Files\Domain\Models\PreparedAttachment;
 use Files\Domain\Models\PreparedAttachmentFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -90,6 +91,7 @@ final readonly class PrepareAttachments
                     }
 
                     $this->versions($fileVersionIds, $scopeType, $scopeId);
+
                     return $existing;
                 }
                 $orderedIds = array_values($fileVersionIds);
@@ -130,7 +132,7 @@ final readonly class PrepareAttachments
     }
 
     /** @param list<string> $ids */
-    private function versions(array $ids, string $scopeType, ?string $scopeId): \Illuminate\Support\Collection
+    private function versions(array $ids, string $scopeType, ?string $scopeId): Collection
     {
         $files = File::query()->whereIn('id', $ids)->orderBy('id')->sharedLock()->get()->keyBy('id');
         if ($files->count() !== count($ids)) {
@@ -146,6 +148,7 @@ final readonly class PrepareAttachments
                 throw new PrepareRejected($error->reason);
             }
         }
+
         return $files;
     }
 }

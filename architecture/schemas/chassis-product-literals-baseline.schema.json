@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/chassis-product-literals-baseline.schema.json",
+  "title": "EdufyChassisProductLiteralsBaseline",
+  "type": "object",
+  "required": ["schema_version", "tracked_literals", "files"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "string" },
+    "source_revision": { "type": "string" },
+    "policy": { "type": "string" },
+    "tracked_literals": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "excluded_line_patterns": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

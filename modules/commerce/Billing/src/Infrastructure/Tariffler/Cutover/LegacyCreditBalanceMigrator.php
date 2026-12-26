@@ -8,6 +8,8 @@ use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
 use DateTimeImmutable;
 use DomainException;
+use Edufy\Kernel\Audit\AuditPort;
+use Edufy\Kernel\Audit\AuditRecord;
 use Illuminate\Database\PostgresConnection;
 use Illuminate\Support\Str;
 use Tariffler\Core\Data\AdminProof;
@@ -54,6 +56,7 @@ final readonly class LegacyCreditBalanceMigrator
             $grant = $proof === null ? null : TarifflerPoolRefRepository::result($this->ledger->issueGrant($proof, ...$args));
             $this->adjust($db, $locked, bcsub('0', (string) $locked->balance, 4), $operation);
             CutoverJournal::record($locked->id, 'tariffler', $grant, null);
+
             return $grant;
         });
     }
@@ -94,8 +97,11 @@ final readonly class LegacyCreditBalanceMigrator
             $routes = $db->table('bil_reservation_routing')->where(['account_id' => $account->id, 'financial_owner' => 'tariffler'])
                 ->select('reservation_id');
             $open = $db->table('trf_reservations')->where('space_id', $space)
-                ->where(fn ($q) => $q->whereIn('id', $parts)->orWhereIn('id', $routes))
-                ->whereIn('state', ['held', 'dispatching', 'pending_reconciliation'])->orderBy('id')->lockForUpdate()->first();
+                ->whereIn('id', $parts)
+                ->whereIn('state', ['held', 'dispatching', 'pending_reconciliation'])->orderBy('id')->lockForUpdate()->first()
+                ?? $db->table('trf_reservations')->where('space_id', $space)
+                    ->whereIn('id', $routes)
+                    ->whereIn('state', ['held', 'dispatching', 'pending_reconciliation'])->orderBy('id')->lockForUpdate()->first();
             if ($open !== null) {
                 throw new DomainException('open_tariffler_reservations', 409);
             }
@@ -115,6 +121,7 @@ final readonly class LegacyCreditBalanceMigrator
                     if ($free !== '0') {
                         throw new DomainException('prior_cutback_balance_conflict', 409);
                     }
+
                     continue;
                 }
                 $ids[] = $grant->id;
@@ -122,9 +129,10 @@ final readonly class LegacyCreditBalanceMigrator
                     if ($free !== '0') {
                         throw new DomainException('unposted_grant_closure', 409);
                     }
+
                     continue;
                 }
-                if (!isset($proofs[$grant->id]) || new DateTimeImmutable($grant->starts_at) > $at) {
+                if (! isset($proofs[$grant->id]) || new DateTimeImmutable($grant->starts_at) > $at) {
                     throw new DomainException('cutback_snapshot_changed', 409);
                 }
                 $active = bcadd($active, $free, 0);
@@ -146,6 +154,7 @@ final readonly class LegacyCreditBalanceMigrator
             }
             $this->adjust($db, $locked, bcdiv($transferable, '10000', 4), $receipt);
             CutoverJournal::record($locked->id, 'legacy', $journal->grant_uuid, $receipt);
+
             return $receipt;
         });
     }
@@ -155,6 +164,7 @@ final readonly class LegacyCreditBalanceMigrator
         $actor = new Ref('edufy', 'service', 'commerce');
         $space = config('tariffler.space_id');
         $op = (string) Str::uuid7();
+
         return new AdminProof($actor, $source, $space, $action, $resource, $op,
             AdminProof::digest($actor, $source, $space, $action, $resource, $op, 0, $input), new DateTimeImmutable('+5 minutes'));
     }
@@ -169,7 +179,7 @@ final readonly class LegacyCreditBalanceMigrator
             throw new DomainException('legacy_ledger_mismatch', 409);
         }
         $balance = bcadd((string) $account->balance, $delta, 4);
-        app(\Edufy\Kernel\Audit\AuditPort::class)->write(new \Edufy\Kernel\Audit\AuditRecord(
+        app(AuditPort::class)->write(new AuditRecord(
             action: 'billing.ledger.adjustment', objectType: 'credit_account', objectId: $account->id,
             payload: ['delta' => $delta, 'reference_id' => $receipt, 'comment' => 'Tariffler balance transfer']));
         $db->table('bil_credit_entries')->insert(['id' => (string) Str::uuid7(), 'account_id' => $account->id,

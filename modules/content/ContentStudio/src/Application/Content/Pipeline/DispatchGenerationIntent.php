@@ -21,10 +21,10 @@ use ContentStudio\Domain\Content\Models\CntGenerationIntent;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidScene;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Edufy\Wire\Client\CallContext;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -49,7 +49,7 @@ final readonly class DispatchGenerationIntent
         if (! app()->environment('local', 'testing')) {
             throw new CapabilityUnavailable('content.billing.consumer', 'content', 'p410_acceptance_required');
         }
-        OwnerAdmission::require('content.billing.consumer');
+        RuntimeOwnerAdmission::requireFor('content.billing.consumer', 'content');
         if (config('contentstudio.billing.enabled') !== true || $actorId === null
             || $this->tenant->key()->type !== 'school' || $this->tenant->key()->id !== $schoolId
             || ($scopeIds['school'] ?? null) !== $schoolId) {
@@ -174,8 +174,8 @@ final readonly class DispatchGenerationIntent
             if (! $this->authorize($intent)) {
                 return null;
             }
-            OwnerAdmission::require('content.infrastructure.pipeline.agentrunnergateway.runAgent');
-            OwnerAdmission::require('content.infrastructure.pipeline.agentrunnergateway.dispatchVidJob');
+            RuntimeOwnerAdmission::requireFor('content.infrastructure.pipeline.agentrunnergateway.runAgent', 'content');
+            RuntimeOwnerAdmission::requireFor('content.infrastructure.pipeline.agentrunnergateway.dispatchVidJob', 'content');
             $type = VidJobType::from($job['type']);
             $runner = app()->makeWith(AgentRunner::class, ['context' => $this->context($intent, 'ai', 'runs.request', $job['operation_id'])]);
             $handle = $runner->run(new AgentRunRequest(

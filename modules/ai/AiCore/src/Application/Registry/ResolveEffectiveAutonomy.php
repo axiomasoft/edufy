@@ -7,7 +7,7 @@ namespace AiCore\Application\Registry;
 use AiCore\Application\Ports\Platform\SettingsPort;
 use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\Enums\AgentAutonomy;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Validation\ValidationException;
 
 final readonly class ResolveEffectiveAutonomy
@@ -16,8 +16,8 @@ final readonly class ResolveEffectiveAutonomy
 
     public function resolve(AgentDefinition $definition, string $schoolId): AgentAutonomy
     {
-        OwnerAdmission::require('ai.application.registry.resolveeffectiveautonomy.resolve');
-        $value = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+        RuntimeOwnerAdmission::requireFor('ai.application.registry.resolveeffectiveautonomy.resolve', 'ai');
+        $value = RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(
             key: $this->autonomyKey(code: $definition->code),
             scopeIds: ['school' => $schoolId],
         );

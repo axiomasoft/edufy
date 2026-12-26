@@ -1,4 +1,5 @@
 {
+  "$schema": "../schemas/data-ownership.schema.json",
   "schema_version": 1,
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
@@ -9394,26 +9395,6 @@
       "status": "installed"
     },
     {
-      "id": "table:trf_capacity_holds",
-      "name": "trf_capacity_holds",
-      "kind": "table",
-      "owner_module": "Billing",
-      "owner_service": "commerce",
-      "schema": "commerce",
-      "creator": {
-        "migration_owner": "Billing",
-        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
-        "target_role": "commerce_migrator"
-      },
-      "runtime_privileges": [
-        "SELECT",
-        "INSERT",
-        "UPDATE",
-        "DELETE"
-      ],
-      "status": "installed"
-    },
-    {
       "id": "table:trf_commands",
       "name": "trf_commands",
       "kind": "table",
@@ -10214,60 +10195,6 @@
       "status": "installed"
     },
     {
-      "id": "function:trf_chain_fill_meter",
-      "name": "trf_chain_fill_meter",
-      "kind": "function",
-      "owner_module": "Billing",
-      "owner_service": "commerce",
-      "schema": "commerce",
-      "creator": {
-        "migration_owner": "Billing",
-        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
-        "target_role": "commerce_migrator"
-      },
-      "runtime_privileges": [
-        "EXECUTE"
-      ],
-      "identity_arguments": "",
-      "status": "installed"
-    },
-    {
-      "id": "function:trf_check_binding_primary",
-      "name": "trf_check_binding_primary",
-      "kind": "function",
-      "owner_module": "Billing",
-      "owner_service": "commerce",
-      "schema": "commerce",
-      "creator": {
-        "migration_owner": "Billing",
-        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
-        "target_role": "commerce_migrator"
-      },
-      "runtime_privileges": [
-        "EXECUTE"
-      ],
-      "identity_arguments": "",
-      "status": "installed"
-    },
-    {
-      "id": "function:trf_check_chain_primary",
-      "name": "trf_check_chain_primary",
-      "kind": "function",
-      "owner_module": "Billing",
-      "owner_service": "commerce",
-      "schema": "commerce",
-      "creator": {
-        "migration_owner": "Billing",
-        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
-        "target_role": "commerce_migrator"
-      },
-      "runtime_privileges": [
-        "EXECUTE"
-      ],
-      "identity_arguments": "",
-      "status": "installed"
-    },
-    {
       "id": "function:trf_check_usage_split",
       "name": "trf_check_usage_split",
       "kind": "function",
@@ -10376,24 +10303,6 @@
       "status": "installed"
     },
     {
-      "id": "function:trf_keep_scope_mode",
-      "name": "trf_keep_scope_mode",
-      "kind": "function",
-      "owner_module": "Billing",
-      "owner_service": "commerce",
-      "schema": "commerce",
-      "creator": {
-        "migration_owner": "Billing",
-        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
-        "target_role": "commerce_migrator"
-      },
-      "runtime_privileges": [
-        "EXECUTE"
-      ],
-      "identity_arguments": "",
-      "status": "installed"
-    },
-    {
       "id": "function:trf_lock_override_feature",
       "name": "trf_lock_override_feature",
       "kind": "function",
@@ -10463,24 +10372,6 @@
         "EXECUTE"
       ],
       "identity_arguments": "ref_value jsonb",
-      "status": "installed"
-    },
-    {
-      "id": "function:trf_require_primary",
-      "name": "trf_require_primary",
-      "kind": "function",
-      "owner_module": "Billing",
-      "owner_service": "commerce",
-      "schema": "commerce",
-      "creator": {
-        "migration_owner": "Billing",
-        "path": "modules/commerce/Billing/database/migrations/2026_12_04_000100_install_tariffler_schema.php",
-        "target_role": "commerce_migrator"
-      },
-      "runtime_privileges": [
-        "EXECUTE"
-      ],
-      "identity_arguments": "s uuid, b uuid",
       "status": "installed"
     },
     {
@@ -13397,6 +13288,42 @@
         "DELETE"
       ],
       "status": "installed"
+    },
+    {
+      "id": "function:trf_delegated_caps",
+      "name": "trf_delegated_caps",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_15_000100_install_trf_delegated_limits_trigger.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "space uuid, binding uuid, epoch bigint, at_time timestamp with time zone",
+      "status": "installed"
+    },
+    {
+      "id": "function:trf_delegated_limits",
+      "name": "trf_delegated_limits",
+      "kind": "function",
+      "owner_module": "Billing",
+      "owner_service": "commerce",
+      "schema": "commerce",
+      "creator": {
+        "migration_owner": "Billing",
+        "path": "modules/commerce/Billing/database/migrations/2026_12_15_000100_install_trf_delegated_limits_trigger.php",
+        "target_role": "commerce_migrator"
+      },
+      "runtime_privileges": [
+        "EXECUTE"
+      ],
+      "identity_arguments": "",
+      "status": "installed"
     }
   ],
   "migrations": [
@@ -14572,7 +14499,6 @@
         "table:trf_assignments",
         "table:trf_authority_heads",
         "table:trf_binding_windows",
-        "table:trf_capacity_holds",
         "table:trf_commands",
         "table:trf_consent_windows",
         "table:trf_consents",
@@ -14613,21 +14539,16 @@
         "table:trf_window_series",
         "table:trf_window_sources",
         "table:trf_window_work",
-        "function:trf_chain_fill_meter",
-        "function:trf_check_binding_primary",
-        "function:trf_check_chain_primary",
         "function:trf_check_usage_split",
         "function:trf_guard_feature_definition",
         "function:trf_guard_plan_term",
         "function:trf_guard_plan_truncate",
         "function:trf_guard_plan_version",
         "function:trf_guard_source_attestation_update",
-        "function:trf_keep_scope_mode",
         "function:trf_lock_override_feature",
         "function:trf_movements_append_only",
         "function:trf_movements_check_transfer",
         "function:trf_ref_key",
-        "function:trf_require_primary",
         "function:trf_usage_append_only"
       ],
       "alters": [],
@@ -14981,5 +14902,40 @@
       ]
     }
   ],
+  "pg_policies": {
+    "postgres_major": 19,
+    "banned_types": [
+      "float4",
+      "float8",
+      "real",
+      "double precision",
+      "citext"
+    ],
+    "banned_constraints": [
+      "cross_schema_foreign_key",
+      "btree_gist_on_inet_or_cidr",
+      "default_range_partition"
+    ],
+    "locale_provider": "builtin",
+    "builtin_locale": "PG_UNICODE_FAST",
+    "default_toast_compression": "lz4",
+    "role_timeouts": {
+      "runtime": {
+        "statement_timeout": "15s",
+        "lock_timeout": "3s",
+        "idle_in_transaction_session_timeout": "15s"
+      },
+      "worker": {
+        "statement_timeout": "60s",
+        "lock_timeout": "5s",
+        "idle_in_transaction_session_timeout": "30s"
+      },
+      "migrator": {
+        "statement_timeout": "300s",
+        "lock_timeout": "10s",
+        "idle_in_transaction_session_timeout": "60s"
+      }
+    }
+  },
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service commerce)"
 }

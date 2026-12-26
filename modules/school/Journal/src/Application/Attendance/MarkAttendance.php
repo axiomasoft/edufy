@@ -6,6 +6,7 @@ namespace Journal\Application\Attendance;
 
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Marks\JournalEvents;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Contracts\AbsenceDocument;
 use Journal\Contracts\AbsenceInput;
 use Journal\Contracts\AttendanceWriter;
@@ -17,7 +18,6 @@ use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\Attendance;
 use Journal\Domain\Models\AttendanceEpisodeEffect;
 use Journal\Domain\Models\ClassSession;
-use Journal\Policies\JournalPolicy;
 
 final readonly class MarkAttendance implements AttendanceWriter
 {

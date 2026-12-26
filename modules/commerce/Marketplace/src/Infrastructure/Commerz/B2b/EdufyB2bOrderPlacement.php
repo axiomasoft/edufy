@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace Marketplace\Infrastructure\Commerz\B2b;
 
 use Commerz\B2b\Quotes\Contracts\OrderPlacementPort;
-use Commerz\B2b\Quotes\Data\{PlacedB2bOrder, PlaceLockedQuoteOrder};
+use Commerz\B2b\Quotes\Data\PlacedB2bOrder;
+use Commerz\B2b\Quotes\Data\PlaceLockedQuoteOrder;
 use Commerz\Identity\IdempotencyKey;
 use Commerz\Sales\Carts\Contracts\Carts;
-use Commerz\Sales\Carts\Data\{AddCartLine, CreateCart, EnterCode, SelectDelivery, SetCartAddress};
+use Commerz\Sales\Carts\Data\AddCartLine;
+use Commerz\Sales\Carts\Data\CreateCart;
+use Commerz\Sales\Carts\Data\EnterCode;
+use Commerz\Sales\Carts\Data\SelectDelivery;
+use Commerz\Sales\Carts\Data\SetCartAddress;
 use Commerz\Sales\Carts\Enums\AddressRole;
 use Commerz\Sales\Checkout\Contracts\Checkout;
 use Commerz\Sales\Checkout\Data\PlaceOrder;
@@ -38,6 +43,7 @@ final readonly class EdufyB2bOrderPlacement implements OrderPlacementPort
         }
         $order = $this->checkout->place(new PlaceOrder($cart->id, $request->lockedTotals->total,
             new IdempotencyKey('b2b:'.$request->negotiatedQuoteId->value), $request->actor));
+
         return new PlacedB2bOrder('order:'.$order->id->value, $order->number, $order->total, $request->paymentSchedule?->finalDueAt);
     }
 }

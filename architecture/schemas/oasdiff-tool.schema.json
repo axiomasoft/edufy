@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/oasdiff-tool.schema.json",
+  "title": "EdufyOasdiffToolManifest",
+  "type": "object",
+  "required": ["schema_version", "tool", "version", "release_url_template", "archives"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "tool": { "const": "oasdiff" },
+    "version": { "type": "string", "minLength": 1 },
+    "release_url_template": { "type": "string", "minLength": 1 },
+    "archives": { "type": "object" }
+  }
+}

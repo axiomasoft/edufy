@@ -10,9 +10,9 @@ use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Application\Ports\Identity\ErasureTombstones;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final class PurchaseLifecycleHandler
 {
@@ -64,7 +64,7 @@ final readonly class PurchaseErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        OwnerAdmission::require('commerce.domain.lifecycle.purchaseerasurehandler.erase');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.lifecycle.purchaseerasurehandler.erase', 'commerce');
         $asStudent = MktPurchase::query()->where('student_id', $subjectUserId)->count();
         $asBuyer = MktPurchase::query()->where('buyer_id', $subjectUserId)->count();
         if ($asStudent === 0 && $asBuyer === 0) {
@@ -103,7 +103,7 @@ final readonly class PurchaseErasureHandler implements ErasureHandler
 
     private function ensureTombstone(string $tombstoneId): void
     {
-        OwnerAdmission::require('commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone');
-        OwnerAdmission::resolve($this->users, ErasureTombstones::class)->ensureErasureTombstone($tombstoneId);
+        RuntimeOwnerAdmission::requireFor('commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone', 'commerce');
+        RuntimeOwnerAdmission::resolveCollaborator($this->users, ErasureTombstones::class)->ensureErasureTombstone($tombstoneId);
     }
 }

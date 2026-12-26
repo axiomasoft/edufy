@@ -39,10 +39,11 @@ final class CutoverJournal
             try {
                 return DB::usingConnection('commerce', fn () => $db->transaction(function () use ($work, $db) {
                     $db->statement("SET LOCAL lock_timeout = '3s'");
+
                     return $work($db);
                 }));
             } catch (Throwable $error) {
-                if ($attempt >= 3 || !CommandJournal::hasSqlState($error, '40P01', '55P03')) {
+                if ($attempt >= 3 || ! CommandJournal::hasSqlState($error, '40P01', '55P03')) {
                     throw $error;
                 }
                 usleep($attempt * 25000);

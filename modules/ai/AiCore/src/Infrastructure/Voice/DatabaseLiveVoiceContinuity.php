@@ -177,7 +177,7 @@ final readonly class DatabaseLiveVoiceContinuity implements LiveVoiceContinuityP
             $seen[$id] = true;
             $tuples[] = [$id, $position, $normalized];
         }
-        $digest = 'sha-256:'.hash('sha256', (new Canonicalizer())->canonicalize($tuples));
+        $digest = 'sha-256:'.hash('sha256', (new Canonicalizer)->canonicalize($tuples));
         if (! hash_equals($digest, $view['segments_digest'])) {
             throw new WireException(ErrorCode::Conflict);
         }

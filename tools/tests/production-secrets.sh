@@ -138,6 +138,8 @@ def verify_redis_restart(root, manifests):
                REDIS_MAXMEMORY="512mb", COMPOSE_PROFILES="")
     for service in manifests:
         env[f"EDUFY_{service.upper()}_IMAGE"] = f"example.invalid/edufy/{service}@sha256:" + "1" * 64
+    for image in ("FILES_EXCHANGE", "VAULTER_COLLAB_HUB", "VAULTER_SHEETS_RUNTIME", "VAULTER_SHEETS_REALTIME"):
+        env[f"EDUFY_{image}_IMAGE"] = f"example.invalid/edufy/{image.lower()}@sha256:" + "1" * 64
     render = subprocess.run([sys.argv[1], "tools/bin/compose-prod", "--render", "--files"], capture_output=True, check=True)
     model = json.loads(docker_run("compose", "--env-file", "/dev/null", "-f", "-", "config", "--format", "json",
                                   env=env, data=render.stdout))

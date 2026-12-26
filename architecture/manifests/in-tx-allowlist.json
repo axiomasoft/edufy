@@ -1,0 +1,6 @@
+{
+  "$schema": "../schemas/in-tx-allowlist.schema.json",
+  "schema_version": 1,
+  "forbidden_prefixes": [],
+  "entries": []
+}

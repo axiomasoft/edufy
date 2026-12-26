@@ -1,0 +1,112 @@
+# Generated modular cell fragment for 'school' (4-Net Zero-Trust, S10).
+services:
+  school-http:
+    image: ${EDUFY_SCHOOL_IMAGE:?Set EDUFY_SCHOOL_IMAGE to immutable @sha256 digest}
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 256
+    stop_signal: SIGQUIT
+    stop_grace_period: 35s
+    user: '33:33'
+    tmpfs:
+      - '/tmp:mode=1777,noexec,nosuid,nodev'
+      - '/var/www/html/storage/framework:mode=1777,noexec,nosuid,nodev'
+      - '/run:exec,mode=0755,uid=33,gid=33'
+      - '/var/cache/nginx:mode=0755,uid=33,gid=33'
+    volumes:
+      - type: volume
+        source: school_storage
+        target: /var/www/html/storage
+        volume:
+          nocopy: true
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/school
+        target: /run/secrets/school
+        read_only: true
+        bind:
+          create_host_path: false
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      EDUFY_PROCESS_ROLE: http
+      EDUFY_RUNTIME_SECRET_FILES: '1'
+      EDUFY_RUNTIME_SECRETS_DIR: /run/secrets/school
+      FPM_POOL_PROFILE: ${FPM_POOL_PROFILE:-strict-1}
+      DB_CONNECTION: pgsql
+      DB_HOST: pgbouncer
+      DB_PORT: '6432'
+      DB_DIRECT_HOST: pgsql
+      DB_DIRECT_PORT: '5432'
+      DB_SCHEMA: school
+      DB_USERNAME: school_runtime
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8080/ready >/dev/null || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks: [net-mesh, net-data]
+
+  school-worker:
+    image: ${EDUFY_SCHOOL_IMAGE:?Set EDUFY_SCHOOL_IMAGE to immutable @sha256 digest}
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 256
+    stop_signal: SIGTERM
+    stop_grace_period: 90s
+    user: '33:33'
+    tmpfs:
+      - '/tmp:mode=1777,noexec,nosuid,nodev'
+      - '/var/www/html/storage/framework:mode=1777,noexec,nosuid,nodev'
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      EDUFY_PROCESS_ROLE: worker
+      DB_HOST: pgbouncer
+      DB_PORT: '6432'
+      DB_USERNAME: school_worker
+    command: ["php", "artisan", "queue:work", "--queue=school", "--max-jobs=1000", "--max-time=3600", "--sleep=3", "--tries=3"]
+    healthcheck:
+      test: ['CMD', 'php', 'artisan', 'runtime:progress-check', 'worker', '--max-age=180']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks: [net-mesh, net-data]
+
+  school-scheduler:
+    image: ${EDUFY_SCHOOL_IMAGE:?Set EDUFY_SCHOOL_IMAGE to immutable @sha256 digest}
+    pull_policy: never
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 256
+    stop_signal: SIGTERM
+    stop_grace_period: 75s
+    user: '33:33'
+    tmpfs:
+      - '/tmp:mode=1777,noexec,nosuid,nodev'
+      - '/var/www/html/storage/framework:mode=1777,noexec,nosuid,nodev'
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      EDUFY_PROCESS_ROLE: scheduler
+      DB_HOST: pgbouncer
+      DB_PORT: '6432'
+      DB_USERNAME: school_worker
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      test: ['CMD', 'php', 'artisan', 'runtime:progress-check', 'scheduler', '--max-age=150']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+    networks: [net-mesh, net-data]

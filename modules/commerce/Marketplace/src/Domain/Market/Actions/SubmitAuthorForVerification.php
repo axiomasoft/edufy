@@ -7,7 +7,7 @@ namespace Marketplace\Domain\Market\Actions;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class SubmitAuthorForVerification
 {
@@ -15,9 +15,9 @@ final readonly class SubmitAuthorForVerification
 
     public function handle(string $profileId, string $actorId): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.submitauthorforverification.handle');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.submitauthorforverification.handle', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'author.submit',
             subjectType: 'mkt_author_profile',
             subjectId: $profileId,
@@ -34,9 +34,9 @@ final readonly class SubmitAuthorForVerification
 
     public function archive(string $profileId, string $actorId): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.submitauthorforverification.archive');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.submitauthorforverification.archive', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'author.archive',
             subjectType: 'mkt_author_profile',
             subjectId: $profileId,

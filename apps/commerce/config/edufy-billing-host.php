@@ -1,6 +1,25 @@
 <?php
 
 declare(strict_types=1);
+use Billing\Infrastructure\Billium\Collection\EdufyCollectionConsentGuard;
+use Billing\Infrastructure\Billium\Cutover\BilliumQualifiedMoneyAdapter;
+use Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck;
+use Billing\Infrastructure\Billium\Cutover\EdufyCreditAccountAuthority;
+use Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer;
+use Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery;
+use Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage;
+use Billing\Infrastructure\Billium\Fiscal\AtolFiscalDriver;
+use Billing\Infrastructure\Billium\Payments\BankTransferPaymentDriver;
+use Billing\Infrastructure\Billium\Payments\YooKassaAbsenceVerifier;
+use Billing\Infrastructure\Billium\Payments\YooKassaPaymentDriver;
+use Billing\Infrastructure\Billium\Runtime\EdufyBilliumEventPublisher;
+use Billing\Infrastructure\Billium\Runtime\EdufyCallerContext;
+use Billing\Infrastructure\Billium\Runtime\EdufyFinancialAuthorityEvidence;
+use Billing\Infrastructure\Billium\Runtime\EdufyFinancialSessionAdmission;
+use Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient;
+use Billing\Infrastructure\Billium\Tax\EdufyDocumentTaxSnapshotAdapter;
+use Billing\Infrastructure\Billium\Tax\EdufyRatingTaxSnapshotAdapter;
+use Billing\Infrastructure\Billium\Usage\EdufyUsageAttribution;
 
 return [
 
@@ -327,32 +346,32 @@ return [
     ],
 
     'bindings' => [
-        'caller_context' => \Billing\Infrastructure\Billium\Runtime\EdufyCallerContext::class,
-        'financial_session_admission' => \Billing\Infrastructure\Billium\Runtime\EdufyFinancialSessionAdmission::class,
-        'financial_session_authority_client' => \Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient::class,
-        'financial_authority_evidence' => \Billing\Infrastructure\Billium\Runtime\EdufyFinancialAuthorityEvidence::class,
-        'event_publisher' => \Billing\Infrastructure\Billium\Runtime\EdufyBilliumEventPublisher::class,
+        'caller_context' => EdufyCallerContext::class,
+        'financial_session_admission' => EdufyFinancialSessionAdmission::class,
+        'financial_session_authority_client' => FinancialSessionAuthorityClient::class,
+        'financial_authority_evidence' => EdufyFinancialAuthorityEvidence::class,
+        'event_publisher' => EdufyBilliumEventPublisher::class,
 
         // P5.2
-        'rating_tax_snapshot' => \Billing\Infrastructure\Billium\Tax\EdufyRatingTaxSnapshotAdapter::class,
-        'document_tax_snapshot' => \Billing\Infrastructure\Billium\Tax\EdufyDocumentTaxSnapshotAdapter::class,
-        'document_renderer' => \Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer::class,
-        'document_storage' => \Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage::class,
-        'document_delivery' => \Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery::class,
+        'rating_tax_snapshot' => EdufyRatingTaxSnapshotAdapter::class,
+        'document_tax_snapshot' => EdufyDocumentTaxSnapshotAdapter::class,
+        'document_renderer' => EdufyDocumentRenderer::class,
+        'document_storage' => VaulterDocumentStorage::class,
+        'document_delivery' => EdufyEdoDocumentDelivery::class,
 
         // P5.4
-        'cutover_qualification' => \Billing\Infrastructure\Billium\Cutover\BilliumQualifiedMoneyAdapter::class,
-        'credit_unit_capability_check' => \Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck::class,
-        'credit_account_authority' => \Billing\Infrastructure\Billium\Cutover\EdufyCreditAccountAuthority::class,
-        'usage_attribution' => \Billing\Infrastructure\Billium\Usage\EdufyUsageAttribution::class,
-        'collection_consent' => \Billing\Infrastructure\Billium\Collection\EdufyCollectionConsentGuard::class,
+        'cutover_qualification' => BilliumQualifiedMoneyAdapter::class,
+        'credit_unit_capability_check' => CreditUnitCapabilityCheck::class,
+        'credit_account_authority' => EdufyCreditAccountAuthority::class,
+        'usage_attribution' => EdufyUsageAttribution::class,
+        'collection_consent' => EdufyCollectionConsentGuard::class,
 
         // P5.3
         'payment_drivers' => [
-            'yookassa' => \Billing\Infrastructure\Billium\Payments\YooKassaPaymentDriver::class,
-            'bank_transfer' => \Billing\Infrastructure\Billium\Payments\BankTransferPaymentDriver::class,
+            'yookassa' => YooKassaPaymentDriver::class,
+            'bank_transfer' => BankTransferPaymentDriver::class,
         ],
-        'absence_verifiers' => ['yookassa' => \Billing\Infrastructure\Billium\Payments\YooKassaAbsenceVerifier::class],
-        'fiscal_drivers' => ['atol' => \Billing\Infrastructure\Billium\Fiscal\AtolFiscalDriver::class],
+        'absence_verifiers' => ['yookassa' => YooKassaAbsenceVerifier::class],
+        'fiscal_drivers' => ['atol' => AtolFiscalDriver::class],
     ],
 ];

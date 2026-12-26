@@ -15,12 +15,7 @@ use SchoolOrg\Contracts\ReportPolicyPort;
 /**
  * Synthetic witness for P03 (I06, I07, I08) report authority, policy, and independent source admissions.
  */
-final class SyntheticReportGovernanceWitness implements
-    AttendanceGroupMembershipReadAdmission,
-    AttendanceRosterReadAdmission,
-    AttendanceSessionReadAdmission,
-    ReportAuthorityPort,
-    ReportPolicyPort
+final class SyntheticReportGovernanceWitness implements AttendanceGroupMembershipReadAdmission, AttendanceRosterReadAdmission, AttendanceSessionReadAdmission, ReportAuthorityPort, ReportPolicyPort
 {
     /** @var array<string, array<string, mixed>> */
     public array $actorGrants = [];
@@ -33,12 +28,18 @@ final class SyntheticReportGovernanceWitness implements
     ];
 
     public bool $policiesApproved = true;
+
     public ?string $policyRejectionReason = null;
+
     /** @var list<string> */
     public array $policyBlockers = [];
+
     public int $previewTtlSeconds = 300;
+
     public bool $holdActive = false;
+
     public bool $holdLookupFails = false;
+
     /** @var list<string> */
     public array $erasureRestrictedSubjects = [];
 

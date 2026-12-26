@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Social\Application\Posts;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Social\Application\Privacy\ScopeProjector;
 use Social\Application\Resolvers\ActorResolver;
@@ -18,7 +19,6 @@ use Social\Domain\Enums\PostMetaKind;
 use Social\Domain\Events\PostPublished;
 use Social\Domain\Models\Poll;
 use Social\Domain\Models\PostMeta;
-use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PublishPost
 {
@@ -51,8 +51,8 @@ final readonly class PublishPost
         ?array $pollOptions = null,
         bool $pollMultiple = false,
     ): PostMeta {
-        $actor = OwnerAdmission::resolve($this->actors, ActorResolver::class)->resolve(userId: $authorUserId, schoolId: $schoolId, asServiceActor: $asServiceActor);
-        $privacy = OwnerAdmission::resolve($this->projector, ScopeProjector::class)->project(
+        $actor = RuntimeOwnerAdmission::resolveCollaborator($this->actors, ActorResolver::class)->resolve(userId: $authorUserId, schoolId: $schoolId, asServiceActor: $asServiceActor);
+        $privacy = RuntimeOwnerAdmission::resolveCollaborator($this->projector, ScopeProjector::class)->project(
             surface: $surface,
             ageBand: $actor->ageBand,
             requestedScope: $requestedScope,
@@ -62,7 +62,7 @@ final readonly class PublishPost
 
         $this->assertMinorSurfacePolicy(actor: $actor, surface: $surface);
 
-        OwnerAdmission::require('community.application.posts.publishpost.handle');
+        RuntimeOwnerAdmission::requireFor('community.application.posts.publishpost.handle', 'community');
 
         return DB::transaction(function () use (
             $authorUserId,
@@ -78,12 +78,12 @@ final readonly class PublishPost
             $pollOptions,
             $pollMultiple,
         ): PostMeta {
-            OwnerAdmission::resolve($this->meta, PostMetaService::class)->assertPublicationMetadata(
+            RuntimeOwnerAdmission::resolveCollaborator($this->meta, PostMetaService::class)->assertPublicationMetadata(
                 schoolId: $schoolId, aboutStudentId: $aboutStudentId,
                 depictedStudentIds: $depictedStudentIds,
                 isPublic: $privacy->scope === SocialScope::Public,
             );
-            $postRef = OwnerAdmission::resolve($this->social, SocialPort::class)->publish(
+            $postRef = RuntimeOwnerAdmission::resolveCollaborator($this->social, SocialPort::class)->publish(
                 authorUserId: $authorUserId,
                 surface: $surface,
                 privacy: $privacy,
@@ -91,7 +91,7 @@ final readonly class PublishPost
                 status: PostPublicationStatus::Published,
             );
 
-            $meta = OwnerAdmission::resolve($this->meta, PostMetaService::class)->createWithPost(
+            $meta = RuntimeOwnerAdmission::resolveCollaborator($this->meta, PostMetaService::class)->createWithPost(
                 sockitPostRef: $postRef->ref,
                 schoolId: $schoolId,
                 kind: $kind,
@@ -109,7 +109,7 @@ final readonly class PublishPost
                 ]);
             }
 
-            OwnerAdmission::resolve($this->events, SocialEvents::class)->publish(
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, SocialEvents::class)->publish(
                 class: PostPublished::class,
                 payload: [
                     'post_ref' => $postRef->ref,

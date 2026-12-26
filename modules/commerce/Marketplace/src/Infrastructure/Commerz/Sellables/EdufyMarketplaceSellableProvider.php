@@ -85,7 +85,7 @@ final readonly class EdufyMarketplaceSellableProvider implements SellableProvide
     }
 
     /**
-     * @param list<string> $customerGroups
+     * @param  list<string>  $customerGroups
      * @return array{?string, ?string}
      */
     public static function participants(?CustomerRef $customer, array $customerGroups = []): array

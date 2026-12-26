@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Clients\Identity;
 
 use AiCore\Application\Ports\Identity\ActorPrincipal;
-use AiCore\Presentation\Internal\StudentWorkspaceHandlers;
+use AiCore\Application\Workspace\StudentWorkspaceOperations;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 final readonly class HttpActorPrincipal implements ActorPrincipal
@@ -22,7 +23,7 @@ final readonly class HttpActorPrincipal implements ActorPrincipal
             || ! in_array($operation, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide', 'ai.runs.events.read'], true)) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        if ($this->client === null || \Illuminate\Support\Facades\DB::transactionLevel() !== 0) {
+        if ($this->client === null || DB::transactionLevel() !== 0) {
             throw new WireException(ErrorCode::Unavailable);
         }
         $result = $this->client->call('identity.principals.validate_run_delegation', [
@@ -39,6 +40,7 @@ final readonly class HttpActorPrincipal implements ActorPrincipal
             || ! Str::isUuid($facts['account_id'] ?? null)) {
             throw new WireException(ErrorCode::Forbidden);
         }
+
         return $facts['account_id'];
     }
 
@@ -49,7 +51,7 @@ final readonly class HttpActorPrincipal implements ActorPrincipal
         }
         $workspace = in_array($operation, array_map(
             static fn (string $path): string => 'ai.'.str_replace(['-', '/'], ['_', '.'], $path),
-            array_keys(StudentWorkspaceHandlers::OPERATIONS),
+            array_keys(StudentWorkspaceOperations::OPERATIONS),
         ), true);
         if ($schoolId === null || ! Str::isUuid($schoolId)
             || (! $workspace && ! in_array($operation, ['ai.runs.request', 'ai.runs.read', 'ai.runs.decide'], true))) {

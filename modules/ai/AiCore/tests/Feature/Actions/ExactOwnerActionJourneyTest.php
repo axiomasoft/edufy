@@ -32,7 +32,7 @@ it('dispatches, replays, reconciles lost commits, and revokes confirmed Action d
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $actor, $witness): void {
         $agent = AiAgent::factory()->create([
-            'code' => 'p10_exact_action_' . Str::lower(Str::random(8)),
+            'code' => 'p10_exact_action_'.Str::lower(Str::random(8)),
         ]);
         $task = AiTask::factory()->create([
             'school_id' => $school->id,

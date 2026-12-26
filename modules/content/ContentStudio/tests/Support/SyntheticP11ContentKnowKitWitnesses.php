@@ -13,11 +13,7 @@ use ContentStudio\Contracts\KnowKit\KnowKitCorpusReleaseReceipt;
 use ContentStudio\Contracts\KnowKit\KnowKitExtractionFragment;
 use DomainException;
 
-final class SyntheticP11ContentKnowKitWitnesses implements
-    ContentOriginalFilesBindingPort,
-    KnowKitBookExtractionPort,
-    MaterialOriginalCustodyPort,
-    MaterialRightsAuthorityPort
+final class SyntheticP11ContentKnowKitWitnesses implements ContentOriginalFilesBindingPort, KnowKitBookExtractionPort, MaterialOriginalCustodyPort, MaterialRightsAuthorityPort
 {
     public const string WITNESS_KIND = 'SYNTHETIC_CONTENT_KNOWKIT_FILES_P11_WITNESS';
 

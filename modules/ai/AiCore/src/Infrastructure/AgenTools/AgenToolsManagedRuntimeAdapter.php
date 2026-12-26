@@ -65,10 +65,10 @@ final readonly class AgenToolsManagedRuntimeAdapter implements ManagedRuntimePor
     }
 
     /**
-     * @param array<string,mixed> $manifest
-     * @param array<string,mixed> $request
-     * @param Closure():void $beforeSend
-     * @param Closure(string):string $beforePublish
+     * @param  array<string,mixed>  $manifest
+     * @param  array<string,mixed>  $request
+     * @param  Closure():void  $beforeSend
+     * @param  Closure(string):string  $beforePublish
      * @return array<string,mixed>
      */
     public function invoke(string $school, string $session, string $operation, int $sequence, int $epoch,
@@ -144,8 +144,7 @@ final readonly class AgenToolsManagedRuntimeAdapter implements ManagedRuntimePor
         [$stage, $action] = match (true) {
             $r === null => ['in_flight', 'retain_pending_reconcile'],
             $r['operation'] !== $runId || ! hash_equals($r['requestHash'], $requestHash) => ['conflict', 'reject_hash_mismatch'],
-            $r['epoch'] !== $executorEpoch || ! $this->assertEpochCurrent($schoolId, $r['session'], $executorEpoch)
-                => ['fenced', 'reject_stale_worker'],
+            $r['epoch'] !== $executorEpoch || ! $this->assertEpochCurrent($schoolId, $r['session'], $executorEpoch) => ['fenced', 'reject_stale_worker'],
             isset($r['receipt']) => ['complete', 'recheck_publication'],
             default => ['in_flight', 'retain_pending_reconcile'],
         };

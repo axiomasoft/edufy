@@ -7,12 +7,12 @@ namespace Journal\Application\Homework;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Runtime\CapabilityUnavailable;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\AiCheckPort;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Journal\Policies\JournalPolicy;
 
 final readonly class RequestAiCheck
 {

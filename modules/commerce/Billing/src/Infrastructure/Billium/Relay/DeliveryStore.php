@@ -9,6 +9,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Outbox\CarrierScope;
 use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
+use Tariffler\Core\Database\CentralConnection;
 use Tariffler\Quotas\Contracts\DeliveryEvidence;
 use Tariffler\Quotas\Data\BillableLine;
 use Tariffler\Quotas\Data\BillableWindow;
@@ -38,7 +39,7 @@ final class DeliveryStore implements DeliveryEvidence
             $identity = ['space_id' => $line->spaceId, 'manifest_id' => $line->outboxId, 'destination' => 'billium.usage'];
             $evidence = $line->digest.'/'.$factDigest;
             $rows = $db->table('trf_manifest_deliveries');
-            if (!$rows->insertOrIgnore($identity + ['receipt_ref' => $evidence])
+            if (! $rows->insertOrIgnore($identity + ['receipt_ref' => $evidence])
                 && $rows->where($identity)->soleValue('receipt_ref') !== $evidence) {
                 throw new DomainException('delivery_receipt_conflict');
             }
@@ -52,7 +53,7 @@ final class DeliveryStore implements DeliveryEvidence
 
     public function acknowledged(BillableWindow $window, string $through): DeliveryAcknowledgement
     {
-        $rows = \Tariffler\Core\Database\CentralConnection::database(direct: true)->table('trf_outbox as o')
+        $rows = CentralConnection::database(direct: true)->table('trf_outbox as o')
             ->join('trf_delivery_receipts as r', fn ($j) => $j->on('r.space_id', '=', 'o.space_id')->on('r.event_id', '=', 'o.id'))
             ->join('trf_manifest_deliveries as d', fn ($j) => $j->on('d.space_id', '=', 'o.space_id')->on('d.manifest_id', '=', 'o.id'))
             ->where(['o.space_id' => $window->spaceId, 'o.window_id' => $window->id,
@@ -60,11 +61,12 @@ final class DeliveryStore implements DeliveryEvidence
             ->where('o.out_seq', '<=', $through)->orderBy('o.out_seq')->select('o.out_seq', 'o.digest', 'd.receipt_ref')->cursor();
         $pairs = [];
         foreach ($rows as $row) {
-            if ((string) $row->out_seq !== (string) (count($pairs) + 1) || !str_starts_with($row->receipt_ref, $row->digest.'/')) {
+            if ((string) $row->out_seq !== (string) (count($pairs) + 1) || ! str_starts_with($row->receipt_ref, $row->digest.'/')) {
                 return new DeliveryAcknowledgement((string) count($pairs), null, true);
             }
             $pairs[] = [(string) $row->out_seq, $row->digest];
         }
+
         return new DeliveryAcknowledgement((string) count($pairs), DeliveryDigest::pairs($pairs));
     }
 
@@ -74,6 +76,7 @@ final class DeliveryStore implements DeliveryEvidence
             fn ($j) => $j->on('d.space_id', '=', 'o.space_id')->on('d.manifest_id', '=', 'o.id'))
             ->where(['o.space_id' => $line->spaceId, 'o.window_id' => $line->windowId, 'o.line_key' => $line->lineKey,
                 'o.export_revision' => bcsub($line->exportRevision, '1', 0), 'd.destination' => 'billium.usage'])->soleValue('d.receipt_ref');
+
         return explode('/', $row, 2)[1];
     }
 

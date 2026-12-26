@@ -18,7 +18,7 @@ use Edufy\Wire\WireException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
-use SchoolOrg\Presentation\Internal\SchoolWireScope;
+use SchoolOrg\Contracts\SchoolWireScope;
 
 /**
  * school.club_membership.read / .change over the existing Clubs contracts (replaces the club leadership/membership

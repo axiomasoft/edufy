@@ -1,0 +1,42 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/prune-local-state [--max-age-days=7] [--dry-run]
+ *
+ * Prunes expired scratch logs under storage/hybrid/tmp while preserving receipts (<1 MiB JSON).
+ */
+$root = dirname(__DIR__, 2);
+$args = array_slice($argv, 1);
+$dryRun = in_array('--dry-run', $args, true);
+$maxAgeDays = 7;
+foreach ($args as $arg) {
+    if (preg_match('/^--max-age-days=(\d+)$/', $arg, $m) === 1) {
+        $maxAgeDays = max(1, (int) $m[1]);
+    }
+}
+
+$targetDir = $root.'/storage/hybrid/tmp';
+if (! is_dir($targetDir)) {
+    fwrite(STDOUT, "prune-local-state: clean (no storage/hybrid/tmp)\n");
+    exit(0);
+}
+
+$cutoff = time() - ($maxAgeDays * 86400);
+$pruned = 0;
+foreach (glob($targetDir.'/*') ?: [] as $path) {
+    if (filemtime($path) >= $cutoff) {
+        continue;
+    }
+    if (is_file($path) && str_ends_with($path, '.json') && filesize($path) < 1048576) {
+        continue;
+    }
+    $pruned++;
+    if (! $dryRun && is_file($path)) {
+        @unlink($path);
+    }
+}
+fwrite(STDOUT, sprintf("prune-local-state: %s %d expired item(s)\n", $dryRun ? 'would prune' : 'pruned', $pruned));
+exit(0);

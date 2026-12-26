@@ -15,7 +15,7 @@ final class SchoolCardWithdrawalTest extends TestCase
     #[Test]
     public function synthetic_owner_witness_returns_tombstone_without_fields_when_withdrawn(): void
     {
-        $witness = new SyntheticPublicSchoolCardOwnerWitness();
+        $witness = new SyntheticPublicSchoolCardOwnerWitness;
         $witness->putWithdrawnCard('school-1', 'ref-1', 2);
 
         $reply = $witness->read('school-1', 'ref-1', 1, 'op-1');
@@ -27,7 +27,7 @@ final class SchoolCardWithdrawalTest extends TestCase
     #[Test]
     public function synthetic_owner_witness_rejects_wrong_caller_or_cross_school(): void
     {
-        $witness = new SyntheticPublicSchoolCardOwnerWitness();
+        $witness = new SyntheticPublicSchoolCardOwnerWitness;
         $witness->putPublishedCard('school-1', 'ref-1', 1, 'School 1', CarbonImmutable::parse('2026-11-07T12:05:00Z'));
 
         $this->expectException(InvalidArgumentException::class);

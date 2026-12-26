@@ -270,18 +270,37 @@ final class ProgressCheckTest extends TestCase
 
     public function test_real_console_schedule_run_records_progress_with_no_due_tasks(): void
     {
+        $prevEnv = $_ENV['APP_ENV'] ?? null;
+        $prevServer = $_SERVER['APP_ENV'] ?? null;
+        $prevSigning = getenv('TENANT_QUEUE_SIGNING_KEY');
+        unset($_ENV['APP_ENV'], $_SERVER['APP_ENV']);
         putenv('APP_ENV=production');
         putenv('EDUFY_PROCESS_ROLE=scheduler');
-        $app = Service::configure(basePath: $this->base, id: 'school')->create();
-        $kernel = $app->make(Kernel::class);
-        $kernel->bootstrap();
-        $app['config']->set('cache.default', 'array');
+        putenv('TENANT_QUEUE_SIGNING_KEY='.str_repeat('k', 48));
+        try {
+            $app = Service::configure(basePath: $this->base, id: 'school')->create();
+            $kernel = $app->make(Kernel::class);
+            $kernel->bootstrap();
+            $app['config']->set('cache.default', 'array');
 
-        self::assertTrue($app->environment('production'));
-        self::assertSame([], $app->make(Schedule::class)->events());
-        self::assertSame(0, $kernel->call('schedule:run'));
-        self::assertStringContainsString('No scheduled commands are ready to run.', $kernel->output());
-        self::assertSame('ok', $this->progress($app, 'scheduler', 0)['reason']);
+            self::assertTrue($app->environment('production'));
+            self::assertSame([], $app->make(Schedule::class)->events());
+            self::assertSame(0, $kernel->call('schedule:run'));
+            self::assertStringContainsString('No scheduled commands are ready to run.', $kernel->output());
+            self::assertSame('ok', $this->progress($app, 'scheduler', 0)['reason']);
+        } finally {
+            if ($prevEnv === null) {
+                unset($_ENV['APP_ENV']);
+            } else {
+                $_ENV['APP_ENV'] = $prevEnv;
+            }
+            if ($prevServer === null) {
+                unset($_SERVER['APP_ENV']);
+            } else {
+                $_SERVER['APP_ENV'] = $prevServer;
+            }
+            putenv($prevSigning === false ? 'TENANT_QUEUE_SIGNING_KEY' : 'TENANT_QUEUE_SIGNING_KEY='.$prevSigning);
+        }
     }
 
     public function test_progress_check_does_not_connect_to_the_database_during_an_outage(): void

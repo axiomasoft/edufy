@@ -8,11 +8,11 @@ use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Domain\Models\BalanceCheckpoint;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Ledger\LedgerQueryRepository;
 use Billing\Infrastructure\Ledger\LedgerTailLocator;
 use DateTimeImmutable;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -27,10 +27,10 @@ final readonly class WriteCheckpoints
     /** @return array{written:int, skipped:int} */
     public function execute(?DateTimeImmutable $asOf = null): array
     {
-        OwnerAdmission::require('commerce.application.ledger.writecheckpoints.execute');
+        RuntimeOwnerAdmission::requireFor('commerce.application.ledger.writecheckpoints.execute', 'commerce');
         $asOf ??= new DateTimeImmutable;
         $cadenceHours = ModelSnapshot::intFromScalar(
-            OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.checkpoint_cadence_hours'),
+            RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'billing.checkpoint_cadence_hours'),
         );
         $windowStart = $asOf->modify("-{$cadenceHours} hours");
         $written = 0;
@@ -50,17 +50,17 @@ final readonly class WriteCheckpoints
     /** @return array{written:int, skipped:int} */
     public function writeForAccount(string $accountId, DateTimeImmutable $asOf, DateTimeImmutable $windowStart): array
     {
-        OwnerAdmission::require('commerce.application.ledger.writecheckpoints.writeForAccount');
+        RuntimeOwnerAdmission::requireFor('commerce.application.ledger.writecheckpoints.writeForAccount', 'commerce');
 
         return DB::transaction(function () use ($accountId, $asOf, $windowStart): array {
             $account = CreditAccount::query()->whereKey($accountId)->lockForUpdate()->firstOrFail();
-            $lastCheckpoint = OwnerAdmission::resolve($this->query, LedgerQueryRepository::class)->lastCheckpoint(accountId: $accountId);
+            $lastCheckpoint = RuntimeOwnerAdmission::resolveCollaborator($this->query, LedgerQueryRepository::class)->lastCheckpoint(accountId: $accountId);
 
             if ($lastCheckpoint !== null && $lastCheckpoint->asOf >= $windowStart) {
                 return ['written' => 0, 'skipped' => 1];
             }
 
-            $tail = OwnerAdmission::resolve($this->tails, LedgerTailLocator::class)->tail(accountId: $accountId);
+            $tail = RuntimeOwnerAdmission::resolveCollaborator($this->tails, LedgerTailLocator::class)->tail(accountId: $accountId);
             $lastSeq = $tail === null ? 0 : $tail->seq;
 
             if ($lastCheckpoint !== null && $lastCheckpoint->lastSeq === $lastSeq) {

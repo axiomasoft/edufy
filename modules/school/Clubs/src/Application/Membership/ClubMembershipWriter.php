@@ -9,7 +9,6 @@ use Clubs\Contracts\ClubMembershipService;
 use Clubs\Domain\Events\ClubMembershipChanged;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
-use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
@@ -17,6 +16,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 
 final readonly class ClubMembershipWriter implements ClubMembershipService
@@ -25,18 +25,18 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
 
     public function request(string $clubId, string $studentId, string $createdBy): string
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
 
         $payload = ['club_id' => $clubId, 'student_id' => $studentId, 'created_by' => $createdBy];
 
         return $this->authorization()->run(edge: 'club.request', membershipId: null, actorId: $createdBy, payload: $payload,
-            operation: fn (): string => SchoolAdmission::resolve($this->machines, StateMachinePort::class)->create(edge: 'club.request', subjectType: 'club', payload: $payload, actorId: $createdBy));
+            operation: fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->create(edge: 'club.request', subjectType: 'club', payload: $payload, actorId: $createdBy));
     }
 
     /** @param array<string, mixed> $payload */
     public function requestAction(array $payload, ?string $actorId): string
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
         $clubId = $this->stringField(data: $payload, key: 'club_id');
         $studentId = $this->stringField(data: $payload, key: 'student_id');
         $club = Club::query()->findOrFail($clubId);
@@ -66,37 +66,37 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
 
     public function activate(string $membershipId, string $actorId): void
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
         $this->fire(edge: 'club.activate', membershipId: $membershipId, actorId: $actorId);
     }
 
     public function reject(string $membershipId, string $actorId, ?string $reason = null): void
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
         $this->fire(edge: 'club.reject', membershipId: $membershipId, actorId: $actorId, payload: ['reason' => $reason]);
     }
 
     public function withdraw(string $membershipId, string $actorId): void
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
         $this->fire(edge: 'club.withdraw', membershipId: $membershipId, actorId: $actorId);
     }
 
     public function leave(string $membershipId, string $actorId): void
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
         $this->fire(edge: 'club.leave', membershipId: $membershipId, actorId: $actorId);
     }
 
     public function remove(string $membershipId, string $actorId, ?string $reason = null): void
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
         $this->fire(edge: 'club.remove', membershipId: $membershipId, actorId: $actorId, payload: ['reason' => $reason]);
     }
 
     public function closeByProcess(string $studentId, string $schoolId, string $eventName): int
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
         $ids = ModelSnapshot::stringList(ClubMember::query()->where('student_id', $studentId)->where('school_id', $schoolId)->whereIn('status', ['pending', 'active'])->lockForUpdate()->pluck('id')->all());
         foreach ($ids as $id) {
             $this->fire(edge: 'club.close_by_process', membershipId: $id, actorId: null, payload: ['reason' => "закрыто процессом {$eventName}"]);
@@ -107,7 +107,7 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
 
     public function recordParentApproval(string $membershipId, string $parentId): void
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
         $authorization = $this->authorization();
         $authorization->run(edge: 'club.parent_approve', membershipId: $membershipId, actorId: $parentId, payload: [], operation: function () use ($membershipId, $parentId, $authorization): void {
             $member = ClubMember::query()->lockForUpdate()->findOrFail($membershipId);
@@ -115,7 +115,7 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
                 throw new LogicException('Pending membership and parent relationship are required.');
             }
             $member->forceFill(['parent_approved_by' => $parentId, 'parent_approved_at' => now()])->save();
-            SchoolAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(action: 'club.parent_approved', actorId: $parentId, schoolId: $member->school_id, objectType: 'club', objectId: $member->id));
+            RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(new AuditRecord(action: 'club.parent_approved', actorId: $parentId, schoolId: $member->school_id, objectType: 'club', objectId: $member->id));
         });
     }
 
@@ -125,7 +125,7 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
      */
     public function transitionAction(string $kind, array $subject, array $payload): void
     {
-        SchoolAdmission::require('school.membership.execute');
+        RuntimeOwnerAdmission::requireFor('school.membership.execute', 'school');
         $updates = match ($kind) {
             'activate' => ['joined_at' => now()],
             'reject', 'remove', 'close' => ['left_at' => now(), 'reason' => $payload['reason'] ?? null],
@@ -146,7 +146,7 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
     /** @param array<string, mixed> $payload */
     private function fire(string $edge, string $membershipId, ?string $actorId, array $payload = []): void
     {
-        $fire = fn (): string => SchoolAdmission::resolve($this->machines, StateMachinePort::class)->fire(edge: $edge, subjectType: 'club', subjectId: $membershipId, actorId: $actorId, payload: $payload);
+        $fire = fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(edge: $edge, subjectType: 'club', subjectId: $membershipId, actorId: $actorId, payload: $payload);
         if ($edge === 'club.close_by_process') {
             $fire();
 
@@ -157,13 +157,13 @@ final readonly class ClubMembershipWriter implements ClubMembershipService
 
     private function authorization(): MembershipAuthorization
     {
-        return SchoolAdmission::resolve($this->authorization, MembershipAuthorization::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->authorization, MembershipAuthorization::class);
     }
 
     private function emit(string $membershipId, string $clubId, string $studentId, string $status, ?string $actorId): void
     {
-        SchoolAdmission::resolve($this->events, EventBus::class)->publish(new ClubMembershipChanged(
-            tenant: SchoolAdmission::resolve($this->tenant, TenantContext::class), registry: SchoolAdmission::resolve($this->registry, EventRegistry::class),
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new ClubMembershipChanged(
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
             payload: ['membership_id' => $membershipId, 'club_id' => $clubId, 'student_id' => $studentId, 'status' => $status],
             actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
         ));

@@ -28,6 +28,7 @@ use Moderation\Domain\Models\HeldReviewDecision;
 use Moderation\Domain\Models\PrescreenVerdict;
 use Moderation\Tests\Support\SyntheticAzguardHeldReviewAuthority;
 use Moderation\Tests\Support\SyntheticOwnerHeldReviewObjectObserver;
+use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
 
@@ -66,14 +67,14 @@ final class HeldReviewHumanDecisionTest extends ServiceTestCase
         {
             public function isAgentEnabled(string $schoolId, string $agentCode): bool
             {
-                \PHPUnit\Framework\Assert::assertSame(0, DB::transactionLevel());
+                Assert::assertSame(0, DB::transactionLevel());
 
                 return false;
             }
 
             public function creditGrant(string $schoolId): ?string
             {
-                \PHPUnit\Framework\Assert::assertSame(0, DB::transactionLevel());
+                Assert::assertSame(0, DB::transactionLevel());
 
                 return null;
             }

@@ -6,6 +6,7 @@ namespace Identity\Presentation\Internal;
 
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\ErrorCode;
+use Edufy\Wire\Server\HandlerRegistry;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
@@ -79,7 +80,7 @@ final readonly class PrincipalHandlers
         return new HandlerResult(['result' => $result]);
     }
 
-    public function bindRunDelegations(\Edufy\Wire\Server\HandlerRegistry $handlers): void
+    public function bindRunDelegations(HandlerRegistry $handlers): void
     {
         $handlers->bind('identity.principals.validate_run_delegation', $this->validateRunDelegation(...));
         $handlers->bind('identity.principals.delegate_async_run', $this->delegateAsyncRun(...));
@@ -93,6 +94,7 @@ final readonly class PrincipalHandlers
             throw new WireException(ErrorCode::Forbidden);
         }
         $facts = $this->validate->validateRunDelegation($request->actorCredential ?? '', $p['audience'], $p['school_id'], $p['run_id'], $p['operation']);
+
         return new HandlerResult(['result' => $facts ?? throw new WireException(ErrorCode::Forbidden)]);
     }
 
@@ -102,6 +104,7 @@ final readonly class PrincipalHandlers
             throw new WireException(ErrorCode::Forbidden);
         }
         $grant = $this->validate->delegateAsyncRun($request->actorCredential ?? '', $request->caller->service, $request->payload);
+
         return new HandlerResult(['result' => $grant ?? throw new WireException(ErrorCode::Forbidden)]);
     }
 
@@ -110,6 +113,7 @@ final readonly class PrincipalHandlers
         if ($request->caller->service !== 'files' || $request->scope['type'] !== 'school' || ! is_string($request->scope['id'])) {
             throw new WireException(ErrorCode::Forbidden);
         }
+
         return 'files:'.$request->scope['id'].':'.$request->payload['run_id'];
     }
 
@@ -118,6 +122,7 @@ final readonly class PrincipalHandlers
         $this->delegationBinding($request);
         $result = $this->validate->revokeDelegation($request->payload['delegation_id'], $request->scope['id'],
             $request->payload['run_id'], $request->caller->service);
+
         return new HandlerResult(['result' => $result ?? throw new WireException(ErrorCode::NotFound)]);
     }
 

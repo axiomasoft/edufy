@@ -19,7 +19,9 @@ final class PromptCacheHmacAndRevocationTest extends TestCase
     use LoadsKnowKit;
 
     private const string SECRET = 'tenant-secret';
+
     private const string KEY = '8f23595abd38c4d65212d9946f11ba390ff4f83f4d417a1082a5d464f52a01a9';
+
     private const array SOURCES = [
         ['source_id' => 'A7:2', 'source_rev' => 7, 'max_emitted_rung' => 1],
         ['source_id' => 'key', 'source_rev' => 2, 'max_emitted_rung' => 3],
@@ -33,7 +35,9 @@ final class PromptCacheHmacAndRevocationTest extends TestCase
     ];
 
     private array $context;
+
     private Repository $store;
+
     private HmacPromptPrefixCache $cache;
 
     protected function setUp(): void
@@ -85,9 +89,9 @@ final class PromptCacheHmacAndRevocationTest extends TestCase
     public function test_exam_transition_class_transfer_and_withdrawal_miss_even_while_entry_exists(): void
     {
         $this->warm();
-        ++$this->context['assessment_state_rev'];
+        $this->context['assessment_state_rev']++;
         self::assertNull($this->read());
-        --$this->context['assessment_state_rev'];
+        $this->context['assessment_state_rev']--;
         $class = $this->membership['class_id'];
         $this->membership['class_id'] = '44444444-4444-4444-8444-444444444444';
         self::assertNull($this->read());
@@ -95,7 +99,7 @@ final class PromptCacheHmacAndRevocationTest extends TestCase
         $this->membership['audience_proof'] = 'updated';
         self::assertNull($this->read());
         $this->membership['audience_proof'] = 'membership';
-        ++$this->membership['revocation_epoch'];
+        $this->membership['revocation_epoch']++;
         self::assertNull($this->read());
         self::assertTrue($this->store->has(self::KEY));
     }

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Moderation;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Messenger\Application\Gate\MessengerGate;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerHistoryResult;
-use Messenger\Infrastructure\Composition\OwnerAdmission;
 use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
 
 final readonly class ReviewHistory
@@ -19,8 +19,8 @@ final readonly class ReviewHistory
 
     public function execute(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
-        $raw = OwnerAdmission::resolve($this->gate, MessengerGate::class)->reviewHistory(channelRef: $channelRef, cursor: $cursor, limit: $limit);
-        $hidden = OwnerAdmission::resolve($this->records, ModerationRecordStoreRepository::class)->hiddenByMessageRefs(
+        $raw = RuntimeOwnerAdmission::resolveCollaborator($this->gate, MessengerGate::class)->reviewHistory(channelRef: $channelRef, cursor: $cursor, limit: $limit);
+        $hidden = RuntimeOwnerAdmission::resolveCollaborator($this->records, ModerationRecordStoreRepository::class)->hiddenByMessageRefs(
             chatomMessageRefs: array_map(
                 static fn (array $message): string => $message['ref'],
                 $raw->messages,

@@ -5,17 +5,33 @@ declare(strict_types=1);
 namespace Billing\Presentation\Internal;
 
 use Billing\Application\Reservations\AuthorizeDispatchHandler;
+use Billing\Application\Reservations\ReservationRejected;
+use Billing\Application\Reservations\ReserveCredits;
+use Billing\Application\Reservations\SettleReservation;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Domain\Models\Reservation;
 use Billing\Infrastructure\ControLLM\Ed25519SnapshotVerifier;
 use Billing\Infrastructure\ControLLM\ProviderReceiptProofVerifier;
 use Billing\Infrastructure\Tariffler\CommerceWireReserveHandler;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\PreparedTarifflerReservePort;
 use Billing\Infrastructure\Tariffler\Quotas\SchoolInternalSublimitService;
+use ControLLM\Contracts\Data\CreditPolicy;
+use ControLLM\Contracts\Data\NormalizedUsage;
+use ControLLM\Contracts\Data\RateCardEntry;
+use ControLLM\Contracts\Data\RateCardSnapshot;
+use ControLLM\Contracts\Math\CanonicalJson;
+use ControLLM\Contracts\Math\DualValuationCalculator;
 use DateTimeImmutable;
 use DomainException;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\AtomicIdempotencyRegistry;
 use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\WireException;
 use Illuminate\Database\PostgresConnection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -39,16 +55,6 @@ use Tariffler\Quotas\Usage\CorrectUsage;
 use Tariffler\Quotas\Usage\DispatchReservation;
 use Tariffler\Quotas\Usage\ReserveUsage;
 use Tariffler\Quotas\Usage\SettleUsage;
-use Billing\Application\Reservations\ReservationRejected;
-use Billing\Application\Reservations\ReserveCredits;
-use Billing\Application\Reservations\SettleReservation;
-use Billing\Domain\Models\Reservation;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
-use Edufy\Wire\ErrorCode;
-use Edufy\Wire\Server\HandlerResult;
-use Edufy\Wire\Server\OperationRequest;
-use Edufy\Wire\WireException;
 
 /** commerce.reservations.* — platform scope; the caller service and its operation id key the reservation. */
 final readonly class ReservationHandlers
@@ -61,20 +67,24 @@ final readonly class ReservationHandlers
             if ($r->caller->service !== 'ai' || $r->scope['type'] !== 'platform') {
                 throw new WireException(ErrorCode::Forbidden);
             }
+
             return 'service:ai';
         };
         $handlers->bind('commerce.reservations.budget_preview', function ($r) use ($authorize) {
             $authorize($r);
+
             return new HandlerResult(['result' => $this->preview($this->query($r->payload))]);
         });
         $handlers->bind('commerce.reservations.status_v2', function ($r) use ($authorize) {
             $authorize($r);
+
             return new HandlerResult(['result' => $this->statusV2($r)]);
         });
         $prepared = new \WeakMap;
         $handlers->bind('commerce.reservations.reserve_v2', function ($r) use ($prepared) {
             [$handler, $account] = $prepared[$r];
             $this->requireTarifflerWriter($account);
+
             return $handler->handle($r);
         }, $authorize,
             function ($r, $hash, $binding) use ($prepared, $registry) {
@@ -83,7 +93,7 @@ final readonly class ReservationHandlers
                 $query = $this->query($p);
                 $preview = $this->preview($query);
                 $card = app(Ed25519SnapshotVerifier::class)->verify($p['rate_card_snapshot_signed'], $preview['allowed_models']);
-                if ($card['slug'] !== $preview['rate_card_slug'] || $p['credit_policy_digest'] !== \ControLLM\Contracts\Math\CanonicalJson::sha256($card['credit_policy'])
+                if ($card['slug'] !== $preview['rate_card_slug'] || $p['credit_policy_digest'] !== CanonicalJson::sha256($card['credit_policy'])
                     || bccomp($p['amount']['minor_units'], $preview['max_allowed_credits_minor'], 0) > 0) {
                     throw new WireException(ErrorCode::Conflict);
                 }
@@ -129,6 +139,7 @@ final readonly class ReservationHandlers
             } else {
                 $q->whereKey($ref);
             }
+
             return $q->sole();
         });
     }
@@ -143,10 +154,12 @@ final readonly class ReservationHandlers
             if (count($parts) !== 2 || ! Str::isUuid($parts[1])) {
                 throw new WireException(ErrorCode::Invalid);
             }
+
             return new Ref('edufy', $parts[0], $parts[1]);
         };
         $account = $this->account($p['account_ref']);
         $seller = $p['service_context'] === 'school_lesson' && str_starts_with($p['beneficiary_ref'], 'student:') && in_array($account->holder_type, CreditAccount::SCHOOL_HOLDER_TYPES, true) ? new Ref('edufy', 'school', $account->holder_id) : null;
+
         return new AccessQuery(new Ref('edufy', 'space', config('tariffler.space_id')), $ref($p['actor_ref']), $ref($p['beneficiary_ref']),
             $p['feature_key'], $p['service_context'], seller: $seller);
     }
@@ -200,6 +213,7 @@ final readonly class ReservationHandlers
             $topup = MinorUnits::min($topup, $remaining);
             $overage = MinorUnits::min($overage, bcsub($remaining, $topup, 0));
         }
+
         return ['max_allowed_credits_minor' => bcadd(bcadd($included, $topup, 0), $overage, 0),
             'remaining_included_minor' => $included, 'remaining_topup_minor' => $topup, 'remaining_overage_minor' => $overage,
             'hard_stop' => $mode !== 'postpaid' || $overage === '0', 'overage_ux_mode' => $mode,
@@ -229,7 +243,7 @@ final readonly class ReservationHandlers
         }
         $p = $r->payload;
         $amount = $p['amount']['minor_units'];
-        $hash = \ControLLM\Contracts\Math\CanonicalJson::sha256($p);
+        $hash = CanonicalJson::sha256($p);
         $table = DB::table('bil_reservation_routing');
         $existing = (clone $table)->where(['caller_service' => 'ai', 'external_reserve_key' => $key])->lockForUpdate()->first();
         if ($existing !== null && $existing->canonical_request_hash !== $hash) {
@@ -251,6 +265,7 @@ final readonly class ReservationHandlers
                     'reserved_minor' => bcadd($part->included_max, $part->billable_max, 0)];
             }
         }
+
         return new HandlerResult(['result' => ['reservation_id' => $receipt->reservationId, 'lease_expires_at' => $receipt->leaseUntil->format(DATE_ATOM),
             'state' => 'held', 'snapshot_id' => $receipt->snapshotId, 'state_version' => $receipt->stateVersion, 'fence' => $receipt->fence,
             'granted_credits_minor' => $amount, 'max_allowed_credits_minor' => $preview['max_allowed_credits_minor'], 'included_max_minor' => $receipt->includedMax,
@@ -323,6 +338,7 @@ final readonly class ReservationHandlers
             $identity = $this->identity($query, $action, $r->operationId, DispatchReservation::input(...$args));
             $prepared = app(EdufyAuthorityVerifier::class)->forCommand($identity,
                 fn () => $service->prepareDispatch($identity, $query, $action, ...array_slice($args, 1)));
+
             return function ($db) use ($route, $op, $service, $prepared) {
                 $this->lockRoute($route);
                 $receipt = $service->executePreparedDispatch($db, $prepared);
@@ -342,6 +358,7 @@ final readonly class ReservationHandlers
                 if ($op === 'authorize_dispatch') {
                     $out += ['attempt' => $receipt->attempt, 'dispatch_authorized' => (new ReservationReceipt($receipt->command, committedDispatch: true))->dispatchAuthorized];
                 }
+
                 return new HandlerResult(['result' => $out]);
             };
         }
@@ -380,16 +397,16 @@ final readonly class ReservationHandlers
         }
         if (! $isConservative) {
             $card = json_decode($route->rate_card_json, true, flags: JSON_THROW_ON_ERROR);
-            $policy = \ControLLM\Contracts\Data\CreditPolicy::fromArray($card['credit_policy']);
-            $snapshot = new \ControLLM\Contracts\Data\RateCardSnapshot($card['slug'], 'edufy-ai-core', $card['issuer_key_id'],
+            $policy = CreditPolicy::fromArray($card['credit_policy']);
+            $snapshot = new RateCardSnapshot($card['slug'], 'edufy-ai-core', $card['issuer_key_id'],
                 new DateTimeImmutable($card['valid_from']), new DateTimeImmutable($card['valid_until']),
-                entry: \ControLLM\Contracts\Data\RateCardEntry::fromSnapshotArray($card['entry'], $card['currency']), creditPolicy: $policy);
+                entry: RateCardEntry::fromSnapshotArray($card['entry'], $card['currency']), creditPolicy: $policy);
             $usage = [];
             foreach ($p['confirmed_breakdown'] as $name => $count) {
                 $usage[Str::camel($name)] = $count;
             }
-            $actual = (new \ControLLM\Contracts\Math\DualValuationCalculator)->evaluate($snapshot, $policy,
-                new \ControLLM\Contracts\Data\NormalizedUsage(...$usage))->billableCreditsMinor;
+            $actual = (new DualValuationCalculator)->evaluate($snapshot, $policy,
+                new NormalizedUsage(...$usage))->billableCreditsMinor;
             $expected = $kind === 'overdraft' ? $p['actual_total_credits_minor'] : $amount;
             if ($actual === null || (($p['overdraft_follows'] ?? false) ? bccomp($actual, $reserve, 0) <= 0 : $actual !== $expected)) {
                 throw new WireException(ErrorCode::Invalid);
@@ -431,6 +448,7 @@ final readonly class ReservationHandlers
             $execute = $service->executePreparedSettle(...);
         }
         $prepared = app(EdufyAuthorityVerifier::class)->forCommand($identity, fn () => $prepare($identity, ...$args));
+
         return function ($db) use ($route, $execute, $prepared, $kind, $isConservative, $p, $key, $amount, $revision, $reserve) {
             $this->lockRoute($route);
             $allocation = $execute($db, $prepared);
@@ -463,6 +481,7 @@ final readonly class ReservationHandlers
             if ($kind !== 'capture') {
                 $out += ['effect_key' => $key, 'replayed' => $allocation->replayed];
             }
+
             return new HandlerResult(['result' => $out]);
         };
     }
@@ -478,7 +497,7 @@ final readonly class ReservationHandlers
                 $join->on('w.space_id', 's.space_id')->on('w.stream_window_id', 's.window_id');
             })->where(['w.space_id' => $space, 'w.reservation_id' => $reservation, 's.source_ref' => $source->key()])
             ->get(['s.window_id', 's.input_partition']);
-        $digest = \ControLLM\Contracts\Math\CanonicalJson::sha256($payload);
+        $digest = CanonicalJson::sha256($payload);
         $positions = [];
         foreach ($partitions as $partition) {
             $last = DB::table('trf_source_inputs')
@@ -523,6 +542,7 @@ final readonly class ReservationHandlers
         if ($route->fact_id !== null) {
             $result += ['fact_id' => $route->fact_id, 'usage_revision' => $route->usage_revision, 'usage_revision_digest' => $route->usage_revision_digest];
         }
+
         return $result;
     }
 

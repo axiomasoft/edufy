@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge\Legal;
 
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class SubmitForLegalReview
 {
@@ -14,8 +14,8 @@ final readonly class SubmitForLegalReview
     /** @param array<string, mixed> $payload */
     public function execute(string $sourceId, string $actorId, array $payload = []): void
     {
-        OwnerAdmission::require('content.application.knowledge.legal.submitforlegalreview.execute');
-        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.legal.submitforlegalreview.execute', 'content');
+        RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'kb_source.submit_for_review',
             subjectType: 'kb_source',
             subjectId: $sourceId,

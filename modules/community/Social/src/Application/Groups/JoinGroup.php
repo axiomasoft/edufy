@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Social\Application\Groups;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Social\Application\SocialEvents;
 use Social\Contracts\SocialGroupRef;
 use Social\Contracts\SocialPort;
 use Social\Domain\Events\GroupMembershipChanged;
-use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class JoinGroup
 {
@@ -20,10 +20,10 @@ final readonly class JoinGroup
 
     public function handle(string $userId, SocialGroupRef $groupRef, ?string $schoolId = null): void
     {
-        OwnerAdmission::resolve($this->gate, GroupMembershipGate::class)->authorizeJoin(userId: $userId, schoolId: $schoolId);
-        OwnerAdmission::resolve($this->social, SocialPort::class)->joinGroup(groupRef: $groupRef, userId: $userId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->gate, GroupMembershipGate::class)->authorizeJoin(userId: $userId, schoolId: $schoolId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->social, SocialPort::class)->joinGroup(groupRef: $groupRef, userId: $userId);
 
-        OwnerAdmission::resolve($this->events, SocialEvents::class)->publish(
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, SocialEvents::class)->publish(
             class: GroupMembershipChanged::class,
             payload: [
                 'group_ref' => $groupRef->ref,

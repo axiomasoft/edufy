@@ -64,6 +64,7 @@ final class AdminDelegatedAudienceExchangeTest extends TestCase
             $inferred = $this->principalCall('validate', ['audience' => $audience], $credential);
             if ($audience === 'school') {
                 self::assertSame(403, $inferred->status);
+
                 continue;
             }
             self::assertSame(200, $inferred->status);

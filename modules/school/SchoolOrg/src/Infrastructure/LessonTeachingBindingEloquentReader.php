@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
@@ -124,7 +125,7 @@ final readonly class LessonTeachingBindingEloquentReader implements LessonTeachi
         $group = $snapshot['group'];
         /** @var ClassGroupMember|null $member */
         $member = $snapshot['member'];
-        /** @var \Illuminate\Support\Collection<string, SchoolClass> $classesById */
+        /** @var Collection<string, SchoolClass> $classesById */
         $classesById = $snapshot['classes_by_id'];
         $directClassId = $subject->class_id ?? $group?->class_id;
         /** @var SchoolClass|null $class */

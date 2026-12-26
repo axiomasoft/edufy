@@ -8,16 +8,16 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ministry\MinistryContextRunner;
 use Government\Application\Ports\Identity\MinistryAuthorization;
 use Government\Application\Ports\Platform\SettingsPort;
-use Government\Authorization\GovPermission;
 use Government\Contracts\MinistryJurisdiction;
+use Government\Domain\Authorization\GovPermission;
 use Government\Domain\Models\GovAnnualMember;
 use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Reporting\AnnualReportSource;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Auth\Access\AuthorizationException;
 
 final readonly class ContingentSnapshotExporter
@@ -31,7 +31,7 @@ final readonly class ContingentSnapshotExporter
         private AuditPort|\Closure|null $audit = null,
         private PayloadSchemaValidator|\Closure|null $payloadValidator = null,
     ) {
-        GovernmentAdmission::require('government.contingent.export');
+        RuntimeOwnerAdmission::requireFor('government.contingent.export', null);
     }
 
     /**
@@ -39,7 +39,7 @@ final readonly class ContingentSnapshotExporter
      */
     public function exportRows(string $schoolId, string $officialUserId, string $ministryId, ?array $basisIds = null, bool $includeIds = false): array
     {
-        GovernmentAdmission::require('government.contingent.export');
+        RuntimeOwnerAdmission::requireFor('government.contingent.export', null);
         $rolloutDate = $this->platformString(key: 'gov.contingent_wave_rollout_date');
 
         /** @var list<array<string, mixed>> $rows */
@@ -107,7 +107,7 @@ final readonly class ContingentSnapshotExporter
     /** Frozen snapshot identities plus reproducible bytes; never persist the bytes in Government. */
     public function exportPackage(string $schoolId, string $officialUserId, string $ministryId, ?array $basisIds = null, ?string $format = null): array
     {
-        GovernmentAdmission::require('government.contingent.export');
+        RuntimeOwnerAdmission::requireFor('government.contingent.export', null);
         $rows = $this->exportRows(schoolId: $schoolId, officialUserId: $officialUserId, ministryId: $ministryId, basisIds: $basisIds, includeIds: true);
         $ids = array_column($rows, '_snapshot_id');
         if ($basisIds !== null && $ids !== $basisIds) {
@@ -290,36 +290,36 @@ final readonly class ContingentSnapshotExporter
 
     private function settings(): SettingsPort
     {
-        return GovernmentAdmission::resolve($this->settings, SettingsPort::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class);
     }
 
     private function tenant(): TenantContext
     {
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
     }
 
     private function jurisdiction(): MinistryJurisdiction
     {
-        return GovernmentAdmission::resolve($this->jurisdiction, MinistryJurisdiction::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->jurisdiction, MinistryJurisdiction::class);
     }
 
     private function context(): MinistryContextRunner
     {
-        return GovernmentAdmission::resolve($this->context, MinistryContextRunner::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->context, MinistryContextRunner::class);
     }
 
     private function permissions(): MinistryAuthorization
     {
-        return GovernmentAdmission::resolve($this->permissions, MinistryAuthorization::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->permissions, MinistryAuthorization::class);
     }
 
     private function audit(): AuditPort
     {
-        return GovernmentAdmission::resolve($this->audit, AuditPort::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class);
     }
 
     private function payloadValidator(): PayloadSchemaValidator
     {
-        return GovernmentAdmission::resolve($this->payloadValidator, PayloadSchemaValidator::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->payloadValidator, PayloadSchemaValidator::class);
     }
 }

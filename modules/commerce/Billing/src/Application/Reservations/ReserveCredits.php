@@ -82,6 +82,7 @@ final readonly class ReserveCredits
                     'canonical_request_hash' => $requestHash, 'state' => 'reserved', 'lease_expires_at' => $reservation->lease_until,
                     'reserved_credits_minor' => (string) $amountMinor,
                 ]);
+
                 return ['reservation' => $reservation, 'replayed' => false];
             });
         } catch (UniqueConstraintViolationException) {

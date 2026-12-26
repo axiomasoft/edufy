@@ -6,6 +6,7 @@ namespace Files\Infrastructure\Vaulter\Gating;
 
 use InvalidArgumentException;
 use RuntimeException;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Vaulter\Documents\Contracts\CollaborationProtocolDriver;
 use Vaulter\Documents\Data\Collaboration\CollaborationGrant;
 use Vaulter\Documents\Data\Collaboration\CollaborationMode;
@@ -78,13 +79,14 @@ final readonly class TariffGatedCollaborationProtocolDriver implements Collabora
         )[$this->featureKey];
 
         if (! $decision['allowed']) {
-            throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException('Tenant is not entitled to '.$this->featureKey.'.');
+            throw new AccessDeniedHttpException('Tenant is not entitled to '.$this->featureKey.'.');
         }
 
         $session = $this->inner->issueSession($grant);
         if ($session->protocol === 'yjs') {
             RoomTenantMiddleware::remember((string) $grant->tenant, $grant->nodeId);
         }
+
         return $session;
     }
 }

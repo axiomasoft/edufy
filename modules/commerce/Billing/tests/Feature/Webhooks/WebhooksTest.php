@@ -26,6 +26,7 @@ use Billing\Domain\Models\PaymentWebhook;
 use Billing\Presentation\Console\ProcessWebhooksCommand;
 use Billing\Tests\Support\SchoolRef;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Testing\ServiceTestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
@@ -74,7 +75,7 @@ describe('BillingWebhooks inbox', function (): void {
             'external_payment_id' => $externalId,
         ];
 
-        /** @var \Edufy\Testing\ServiceTestCase $this */
+        /** @var ServiceTestCase $this */
         $first = $this->postJson('/billing/webhooks/sbp', $payload);
         $second = $this->postJson('/billing/webhooks/sbp', $payload);
 
@@ -103,7 +104,7 @@ describe('BillingWebhooks inbox', function (): void {
     it('rejects webhook intake when payment driver is empty', function (): void {
         paymentsSetPaymentDriver(driver: null);
 
-        /** @var \Edufy\Testing\ServiceTestCase $this */
+        /** @var ServiceTestCase $this */
         $response = $this->postJson('/billing/webhooks/sbp', [
             'external_event_id' => 'evt_reject',
             'event_type' => 'payment.succeeded',

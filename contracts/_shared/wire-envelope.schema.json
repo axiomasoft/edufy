@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/_shared/wire-envelope.schema.json",
+  "title": "Signed Wire Context Envelope (Edufy)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "issuer_service",
+    "audience_service",
+    "operation_id",
+    "correlation_id",
+    "issued_at_unix_ms",
+    "deadline_remaining_ms",
+    "nonce",
+    "hop_count",
+    "scope"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "issuer_service": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" },
+    "audience_service": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" },
+    "operation_id": { "type": "string", "minLength": 1 },
+    "correlation_id": { "type": "string", "minLength": 1 },
+    "traceparent": { "type": "string", "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$" },
+    "actor_id": { "type": ["string", "null"] },
+    "role_slug": { "type": ["string", "null"] },
+    "policy_epoch": { "type": ["integer", "null"], "minimum": 0 },
+    "issued_at_unix_ms": { "type": "integer", "minimum": 0 },
+    "deadline_remaining_ms": { "type": "integer", "minimum": 151, "maximum": 120000 },
+    "nonce": { "type": "string", "minLength": 16, "maxLength": 128 },
+    "hop_count": { "type": "integer", "minimum": 0, "maximum": 2 },
+    "input_hash": { "type": "string", "pattern": "^jcs-sha256-v1:[0-9a-f]{64}$" },
+    "scope": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "minLength": 1 },
+        "id": { "type": ["string", "null"] },
+        "owner": { "type": ["string", "null"] },
+        "purpose": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

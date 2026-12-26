@@ -18,8 +18,8 @@ use Showcase\Application\Ports\Files\CrmVaultPort;
 final readonly class HttpCrmVaultClient implements CrmVaultPort
 {
     /**
-     * @param Closure(): WireClient $client
-     * @param Closure(string, string): ?string $credential
+     * @param  Closure(): WireClient  $client
+     * @param  Closure(string, string): ?string  $credential
      */
     public function __construct(private Closure $client, private TenantContext $tenant, private Closure $credential) {}
 

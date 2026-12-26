@@ -1,6 +1,16 @@
 <?php
 
 declare(strict_types=1);
+use Social\Infrastructure\SocKit\EdufySocKitActorResolver;
+use Social\Infrastructure\SocKit\EdufySocKitAudiencePolicy;
+use Social\Infrastructure\SocKit\EdufySocKitAudienceResolver;
+use Social\Infrastructure\SocKit\EdufySocKitContourResolver;
+use Social\Infrastructure\SocKit\EdufySocKitGroupMembership;
+use Social\Infrastructure\SocKit\EdufySocKitTargetResolver;
+use Social\Infrastructure\SocKit\EdufySocKitTenantResolver;
+use Social\Infrastructure\SocKit\Panels\EdufySocialPanelProvider;
+use Social\Infrastructure\SocKit\Surfaces\EdufySocialSurfaceProvider;
+use Social\Infrastructure\SocKit\TariffGatedActionAuthorizer;
 
 /**
  * Эталон конфигурации SocKit в apps/community/config/sockit.php (P8.3–P8.4).
@@ -53,11 +63,11 @@ return [
     ],
 
     'panels' => [
-        \Social\Infrastructure\SocKit\Panels\EdufySocialPanelProvider::class,
+        EdufySocialPanelProvider::class,
     ],
 
     'surfaces' => [
-        \Social\Infrastructure\SocKit\Surfaces\EdufySocialSurfaceProvider::class,
+        EdufySocialSurfaceProvider::class,
     ],
 
     'modules' => [
@@ -74,16 +84,16 @@ return [
     ],
 
     'resolvers' => [
-        'tenant' => \Social\Infrastructure\SocKit\EdufySocKitTenantResolver::class,
-        'actor' => \Social\Infrastructure\SocKit\EdufySocKitActorResolver::class,
-        'contour' => \Social\Infrastructure\SocKit\EdufySocKitContourResolver::class,
-        'audience' => \Social\Infrastructure\SocKit\EdufySocKitAudienceResolver::class,
+        'tenant' => EdufySocKitTenantResolver::class,
+        'actor' => EdufySocKitActorResolver::class,
+        'contour' => EdufySocKitContourResolver::class,
+        'audience' => EdufySocKitAudienceResolver::class,
         // Конкретный базовый авторизатор (EdufySocKitRoleAuthorizer) регистрируется отдельным binding в SocialServiceProvider,
         // а здесь подключён декоратор TariffGatedActionAuthorizer (Audit B #43, B2 #52, B3 #2 — без циклической DI-зависимости!).
-        'authorizer' => \Social\Infrastructure\SocKit\TariffGatedActionAuthorizer::class,
-        'groups' => \Social\Infrastructure\SocKit\EdufySocKitGroupMembership::class,
-        'surface_policy' => \Social\Infrastructure\SocKit\EdufySocKitAudiencePolicy::class,
-        'targets' => \Social\Infrastructure\SocKit\EdufySocKitTargetResolver::class,
+        'authorizer' => TariffGatedActionAuthorizer::class,
+        'groups' => EdufySocKitGroupMembership::class,
+        'surface_policy' => EdufySocKitAudiencePolicy::class,
+        'targets' => EdufySocKitTargetResolver::class,
     ],
 
     // Fail-closed базовый PrivacyFloor; никогда не расширяется платными тарифами Tariffler (S17).

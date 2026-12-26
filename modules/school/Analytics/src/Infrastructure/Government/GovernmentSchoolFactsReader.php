@@ -6,20 +6,17 @@ namespace Analytics\Infrastructure\Government;
 
 use Analytics\Contracts\GovernmentSchoolFacts;
 use Analytics\Domain\Models\SchoolAnalyticsDaily;
-use Contingent\Domain\Enums\EnrollmentEntryBasis;
-use Contingent\Domain\Enums\EnrollmentExitBasis;
-use Contingent\Domain\Models\EducationDocument;
-use Contingent\Domain\Models\SchoolEnrollment;
-use Contingent\Domain\Models\SchoolStaff;
-use Contingent\Domain\Models\StudentEnrollment;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
-use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\SchoolClass;
+use Contingent\Contracts\GovernmentContingentFactsReader;
+use SchoolOrg\Contracts\SchoolClassGroupReadPort;
 
-/** school-side implementation of the Government read capability (queries moved verbatim from Government). */
+/** school-side implementation of the Government read capability. */
 final readonly class GovernmentSchoolFactsReader implements GovernmentSchoolFacts
 {
+    public function __construct(
+        private ?GovernmentContingentFactsReader $contingent = null,
+        private ?SchoolClassGroupReadPort $schoolOrg = null,
+    ) {}
+
     public function dailyFacts(string $schoolId, string $day): array
     {
         $analytics = SchoolAnalyticsDaily::query()
@@ -27,158 +24,59 @@ final readonly class GovernmentSchoolFactsReader implements GovernmentSchoolFact
             ->whereDate(column: 'date', operator: '=', value: $day)
             ->first();
 
-        $byClass = [];
-        $enrollments = StudentEnrollment::query()->where('school_id', $schoolId)->where('enrolled_at', '<=', $day)
-            ->select(['class_id', DB::raw('COUNT(*) AS active_count')])->groupBy('class_id');
-        $activeAt = (clone $enrollments)->whereNull('left_at')->get()
-            ->concat((clone $enrollments)->where('left_at', '>', $day)->get());
-        foreach ($activeAt as $row) {
-            $key = (string) $row->class_id;
-            $byClass[$key] = ($byClass[$key] ?? 0) + (int) $row->getAttribute('active_count');
-        }
+        $contingent = $this->contingent();
+        $schoolOrg = $this->schoolOrg();
         $academicYear = $this->academicYearOn($schoolId, $day);
 
         return [
             'attendance_rate' => $analytics?->attendance_rate,
             'avg_mark' => $analytics?->avg_mark,
-            'students_active_by_class' => $byClass,
-            'classes_count' => SchoolClass::query()
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->where('academic_year_id', $academicYear['id'] ?? null)
-                ->count(),
-            'staff_active_count' => $this->staffAt($schoolId, $day)->count(),
+            'students_active_by_class' => $contingent->activeClassCounts($schoolId, $day),
+            'classes_count' => $schoolOrg->classesCountForAcademicYear($schoolId, $academicYear['id'] ?? null),
+            'staff_active_count' => $contingent->activeStaffCount($schoolId, $day),
         ];
     }
 
     public function academicYearOn(string $schoolId, string $date): ?array
     {
-        $year = AcademicYear::query()
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->where(column: 'starts_on', operator: '<=', value: $date)
-            ->where(column: 'ends_on', operator: '>=', value: $date)
-            ->first();
-
-        return $year === null ? null : ['id' => (string) $year->id, 'name' => (string) $year->name, 'starts_on' => $year->starts_on->toDateString()];
+        return $this->schoolOrg()->academicYearOn($schoolId, $date);
     }
 
     public function contingentCounts(string $schoolId, string $snapshotDate, string $yearStart): array
     {
-        $studentsTotal = SchoolEnrollment::query()
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->where(column: 'enrolled_at', operator: '<=', value: $snapshotDate)
-            ->whereNull('left_at')
-            ->count()
-            + SchoolEnrollment::query()
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->where(column: 'enrolled_at', operator: '<=', value: $snapshotDate)
-                ->where(column: 'left_at', operator: '>', value: $snapshotDate)
-                ->count();
-
-        $studentIds = SchoolEnrollment::query()
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->where(column: 'enrolled_at', operator: '<=', value: $snapshotDate)
-            ->whereNull('left_at')
-            ->pluck('student_id')
-            ->merge(
-                SchoolEnrollment::query()
-                    ->where(column: 'school_id', operator: '=', value: $schoolId)
-                    ->where(column: 'enrolled_at', operator: '<=', value: $snapshotDate)
-                    ->where(column: 'left_at', operator: '>', value: $snapshotDate)
-                    ->pluck('student_id'),
-            )
-            ->unique()
-            ->all();
+        $snapshot = $this->contingent()->contingentSnapshot($schoolId, $snapshotDate, $yearStart);
         $studentsByGrade = [];
-        if ($studentIds !== []) {
-            $classEnrollments = StudentEnrollment::query()
-                ->where(column: 'school_id', operator: '=', value: $schoolId)
-                ->whereIn('student_id', $studentIds)
-                ->where(column: 'enrolled_at', operator: '<=', value: $snapshotDate);
-            $classIds = (clone $classEnrollments)
-                ->whereNull('left_at')
-                ->pluck('class_id')
-                ->merge((clone $classEnrollments)
-                    ->where(column: 'left_at', operator: '>', value: $snapshotDate)
-                    ->pluck('class_id'))
-                ->all();
-
-            if ($classIds !== []) {
-                $gradeByClass = SchoolClass::query()
-                    ->where(column: 'school_id', operator: '=', value: $schoolId)
-                    ->whereIn('id', $classIds)
-                    ->pluck('grade', 'id');
-
-                foreach ($classIds as $classId) {
-                    $grade = $this->gradeLabel($gradeByClass[$classId] ?? null);
-                    $studentsByGrade[$grade] = ($studentsByGrade[$grade] ?? 0) + 1;
-                }
+        if ($snapshot['class_ids'] !== []) {
+            $gradeByClass = $this->schoolOrg()->gradesByClassIds($schoolId, $snapshot['class_ids']);
+            foreach ($snapshot['class_ids'] as $classId) {
+                $grade = $this->gradeLabel($gradeByClass[$classId] ?? null);
+                $studentsByGrade[$grade] = ($studentsByGrade[$grade] ?? 0) + 1;
             }
         }
 
-        $admissionsCount = SchoolEnrollment::query()
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->whereBetween('enrolled_at', [$yearStart, $snapshotDate])
-            ->whereIn('entry_basis', [
-                EnrollmentEntryBasis::Initial->value,
-                EnrollmentEntryBasis::TransferIn->value,
-                EnrollmentEntryBasis::ReEnrollment->value,
-            ])
-            ->count();
-
-        $withdrawalsCount = SchoolEnrollment::query()
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->whereBetween('left_at', [$yearStart, $snapshotDate])
-            ->where(column: 'exit_basis', operator: '!=', value: EnrollmentExitBasis::Graduation->value)
-            ->count();
-
-        $graduatesCount = SchoolEnrollment::query()
-            ->where(column: 'school_id', operator: '=', value: $schoolId)
-            ->whereBetween('left_at', [$yearStart, $snapshotDate])
-            ->where(column: 'exit_basis', operator: '=', value: EnrollmentExitBasis::Graduation->value)
-            ->count();
-
         return [
-            'students_total' => $studentsTotal,
+            'students_total' => $snapshot['students_total'],
             'students_by_grade' => $studentsByGrade,
-            'admissions_count' => $admissionsCount,
-            'withdrawals_count' => $withdrawalsCount,
-            'graduates_count' => $graduatesCount,
-            'staff_total' => $this->staffAt(schoolId: $schoolId, snapshotDate: $snapshotDate)->count(),
+            'admissions_count' => $snapshot['admissions_count'],
+            'withdrawals_count' => $snapshot['withdrawals_count'],
+            'graduates_count' => $snapshot['graduates_count'],
+            'staff_total' => $snapshot['staff_total'],
         ];
     }
 
     public function reportCounts(string $schoolId, string $academicYearId, string $snapshotDate, string $yearStart): array
     {
-        $certificates = EducationDocument::query()->where('school_id', $schoolId)
-            ->where('academic_year_id', $academicYearId)->where('doc_kind', 'certificate')
-            ->whereBetween('issued_on', [$yearStart, $snapshotDate]);
-        $staff = ['qualification_category' => [], 'education_level' => []];
-        foreach ($this->staffAt(schoolId: $schoolId, snapshotDate: $snapshotDate) as $row) {
-            $category = $row->qualification_category ?? 'unknown';
-            if ($row->category_assigned_on !== null && $row->category_assigned_on->toDateString() > $snapshotDate) {
-                $category = 'unknown';
-            }
-            $education = $row->education_level ?? 'unknown';
-            $staff['qualification_category'][$category] = ($staff['qualification_category'][$category] ?? 0) + 1;
-            $staff['education_level'][$education] = ($staff['education_level'][$education] ?? 0) + 1;
-        }
-
-        return [
-            'certificates_issued_count' => (clone $certificates)->count(),
-            'certificates_with_honors_count' => $certificates->where('with_honors', true)->count(),
-            'staff_by_category' => $staff,
-        ];
+        return $this->contingent()->reportCounts($schoolId, $academicYearId, $snapshotDate, $yearStart);
     }
 
-    /** @return Collection<int, SchoolStaff> */
-    private function staffAt(string $schoolId, string $snapshotDate): Collection
+    private function contingent(): GovernmentContingentFactsReader
     {
-        $staff = SchoolStaff::query()->where('school_id', $schoolId);
-        $employed = (clone $staff)->whereNull('fired_at')->get()
-            ->merge((clone $staff)->where('fired_at', '>', $snapshotDate)->get());
+        return $this->contingent ?? app(GovernmentContingentFactsReader::class);
+    }
 
-        // An undated current staff row does not establish employment in a historical period.
-        return $employed->filter(fn (SchoolStaff $row): bool => $row->hired_at !== null && $row->hired_at->toDateString() <= $snapshotDate);
+    private function schoolOrg(): SchoolClassGroupReadPort
+    {
+        return $this->schoolOrg ?? app(SchoolClassGroupReadPort::class);
     }
 
     private function gradeLabel(mixed $grade): string

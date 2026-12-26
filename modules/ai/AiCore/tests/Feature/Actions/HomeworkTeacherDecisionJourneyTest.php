@@ -31,7 +31,7 @@ it('qualifies H07 in AiCore on guarded PG16 by ensuring confirmed homework actio
 
     app(TenantContext::class)->runFor(new TenantKey('school', $school->id), function () use ($school, $teacher): void {
         $agent = AiAgent::factory()->create([
-            'code' => 'p10_hw_decision_' . Str::lower(Str::random(8)),
+            'code' => 'p10_hw_decision_'.Str::lower(Str::random(8)),
         ]);
         $task = AiTask::factory()->create([
             'school_id' => $school->id,

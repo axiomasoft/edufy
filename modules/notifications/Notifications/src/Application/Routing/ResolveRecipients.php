@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Notifications\Application\Routing;
 
 use Edufy\Kernel\Events\EventEnvelopeData;
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 /** Audience ids come from the owner payload. This class does not read Journal, Clubs or School. */
 final readonly class ResolveRecipients
@@ -16,7 +16,7 @@ final readonly class ResolveRecipients
      */
     public function resolve(EventEnvelopeData $event, array $route): array
     {
-        NotificationsAdmission::require('notifications.recipients.resolve');
+        RuntimeOwnerAdmission::requireFor('notifications.recipients.resolve', 'notifications');
         $given = $this->stringList($event->payload['recipient_ids'] ?? null);
         if ($given !== []) {
             return $given;

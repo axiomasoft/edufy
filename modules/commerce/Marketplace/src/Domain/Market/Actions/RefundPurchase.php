@@ -7,12 +7,12 @@ namespace Marketplace\Domain\Market\Actions;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class RefundPurchase
 {
@@ -20,8 +20,8 @@ final readonly class RefundPurchase
 
     public function execute(string $purchaseId, ?string $actorId = null): void
     {
-        OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.execute');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.refundpurchase.execute', 'commerce');
+        RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'course.refund',
             subjectType: 'mkt_purchase',
             subjectId: $purchaseId,
@@ -37,7 +37,7 @@ final readonly class RefundPurchase
             return null;
         }
 
-        OwnerAdmission::require('commerce.domain.market.actions.refundpurchase.recorded');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.refundpurchase.recorded', 'commerce');
         DB::transaction(function () use ($purchaseId): void {
             $purchase = MktPurchase::query()->lockForUpdate()->findOrFail($purchaseId);
             if ($purchase->status === MktPurchaseStatus::Refunded) {

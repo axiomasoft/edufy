@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Notifications\Application\Categories;
 
 use Edufy\Kernel\Events\EventEnvelopeData;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Notifications\Contracts\NotificationProducer;
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
 use Notifications\Infrastructure\Listeners\RouteDomainEventListener;
 
 final class TrustedNotificationProducer implements NotificationProducer
@@ -27,7 +27,7 @@ final class TrustedNotificationProducer implements NotificationProducer
         if ($caller !== RouteDomainEventListener::class) {
             throw new \LogicException('Only the domain-event adapter can attest an event producer.');
         }
-        NotificationsAdmission::require('notifications.events.attest');
+        RuntimeOwnerAdmission::requireFor('notifications.events.attest', 'notifications');
         $previous = $this->eventOwner;
         $this->eventOwner = $this->ownership->assertEvent($event, $category);
         try {

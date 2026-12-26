@@ -7,11 +7,11 @@ namespace App\Auth;
 use App\Workspace\StudentActorProof;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation\Cookie;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
 
 /** Fixed Identity operations only. No browser URL, bearer, actor, headers or arbitrary cookie jar is accepted. */

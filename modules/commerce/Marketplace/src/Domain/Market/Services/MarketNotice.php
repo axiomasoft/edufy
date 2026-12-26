@@ -8,6 +8,7 @@ use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Domain\Market\Events\AuthorSuspended;
 use Marketplace\Domain\Market\Events\AuthorVerified;
 use Marketplace\Domain\Market\Events\ListingPublished;
@@ -15,7 +16,6 @@ use Marketplace\Domain\Market\Events\ModerationRequested;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Policies\MarketPolicy;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MarketNotice
 {
@@ -28,11 +28,11 @@ final readonly class MarketNotice
 
     public function authorVerified(string $profileId, ?string $actorId): void
     {
-        OwnerAdmission::require('commerce.domain.market.services.marketnotice.authorVerified');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.marketnotice.authorVerified', 'commerce');
         $profile = MktAuthorProfile::query()->findOrFail($profileId);
         $this->publish(new AuthorVerified(
-            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+            registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
             payload: ['user_id' => $profile->user_id, 'author_profile_id' => $profile->id, 'status' => 'verified'],
             actor: $this->actor($actorId),
         ));
@@ -40,11 +40,11 @@ final readonly class MarketNotice
 
     public function authorSuspended(string $profileId, ?string $actorId): void
     {
-        OwnerAdmission::require('commerce.domain.market.services.marketnotice.authorSuspended');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.marketnotice.authorSuspended', 'commerce');
         $profile = MktAuthorProfile::query()->findOrFail($profileId);
         $this->publish(new AuthorSuspended(
-            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+            registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
             payload: ['user_id' => $profile->user_id, 'author_profile_id' => $profile->id, 'status' => 'suspended'],
             actor: $this->actor($actorId),
         ));
@@ -52,7 +52,7 @@ final readonly class MarketNotice
 
     public function listingPublished(string $listingId, ?string $submissionId): void
     {
-        OwnerAdmission::require('commerce.domain.market.services.marketnotice.listingPublished');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.marketnotice.listingPublished', 'commerce');
         $listing = MktListing::query()->findOrFail($listingId);
         $authorId = MktAuthorProfile::query()->whereKey($listing->author_profile_id)->value('user_id');
         if (! is_string($authorId)) {
@@ -62,7 +62,7 @@ final readonly class MarketNotice
         if (is_string($submissionId)) {
             $payload['submission_id'] = $submissionId;
         }
-        $this->publish(new ListingPublished(tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class), registry: OwnerAdmission::resolve($this->registry, EventRegistry::class), payload: $payload, actor: ['type' => 'system', 'id' => null]));
+        $this->publish(new ListingPublished(tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class), payload: $payload, actor: ['type' => 'system', 'id' => null]));
     }
 
     /**
@@ -70,20 +70,20 @@ final readonly class MarketNotice
      */
     public function moderators(array $subject, string $status): void
     {
-        OwnerAdmission::require('commerce.domain.market.services.marketnotice.moderators');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.marketnotice.moderators', 'commerce');
         $listingId = is_string($subject['listing_id'] ?? null) ? $subject['listing_id'] : (is_string($subject['id'] ?? null) ? $subject['id'] : null);
         $submissionId = is_string($subject['listing_id'] ?? null) ? ($subject['id'] ?? null) : null;
         if (! is_string($listingId)) {
             return;
         }
-        foreach (OwnerAdmission::resolve($this->policy, MarketPolicy::class)->moderatorIds() as $moderatorId) {
+        foreach (RuntimeOwnerAdmission::resolveCollaborator($this->policy, MarketPolicy::class)->moderatorIds() as $moderatorId) {
             $payload = ['user_id' => $moderatorId, 'listing_id' => $listingId, 'status' => $status];
             if (is_string($submissionId)) {
                 $payload['submission_id'] = $submissionId;
             }
             $this->publish(new ModerationRequested(
-                tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+                tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+                registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
                 payload: $payload,
                 actor: ['type' => 'system', 'id' => null],
             ));
@@ -92,7 +92,7 @@ final readonly class MarketNotice
 
     public function authorStatus(string $listingId, string $status): void
     {
-        OwnerAdmission::require('commerce.domain.market.services.marketnotice.authorStatus');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.marketnotice.authorStatus', 'commerce');
         $listing = MktListing::query()->find($listingId);
         if ($listing === null) {
             return;
@@ -102,8 +102,8 @@ final readonly class MarketNotice
             return;
         }
         $this->publish(new ModerationRequested(
-            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+            registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
             payload: ['user_id' => $authorId, 'listing_id' => $listingId, 'status' => $status],
             actor: ['type' => 'system', 'id' => null],
         ));
@@ -111,8 +111,8 @@ final readonly class MarketNotice
 
     private function publish(DomainEvent $event): void
     {
-        OwnerAdmission::require('commerce.domain.market.services.marketnotice.publish');
-        OwnerAdmission::resolve($this->events, EventBus::class)->publish($event);
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.marketnotice.publish', 'commerce');
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish($event);
     }
 
     /** @return array{type: string, id: ?string} */

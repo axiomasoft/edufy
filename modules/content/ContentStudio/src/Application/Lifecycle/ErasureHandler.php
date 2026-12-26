@@ -8,11 +8,11 @@ use ContentStudio\Application\Ports\Identity\AnonymizedActors;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\ErasureHandler as ErasureHandlerContract;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ErasureHandler implements ErasureHandlerContract
 {
@@ -29,7 +29,7 @@ final readonly class ErasureHandler implements ErasureHandlerContract
             'sources_anonymized' => 0,
         ];
 
-        OwnerAdmission::require('content.application.lifecycle.erasurehandler.erase');
+        RuntimeOwnerAdmission::requireFor('content.application.lifecycle.erasurehandler.erase', 'content');
         $this->tenant->runFor(TenantKey::platform(), operation: function () use ($subjectUserId, &$counts): void {
             $deleted = KbPretrainingCompletion::query()
                 ->where('student_id', $subjectUserId)
@@ -55,9 +55,9 @@ final readonly class ErasureHandler implements ErasureHandlerContract
 
     private function anonymizedActorId(): string
     {
-        OwnerAdmission::require('content.application.lifecycle.erasurehandler.anonymizedActorId');
+        RuntimeOwnerAdmission::requireFor('content.application.lifecycle.erasurehandler.anonymizedActorId', 'content');
 
-        return OwnerAdmission::resolve($this->users, AnonymizedActors::class)->firstOrCreateByEmail(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->users, AnonymizedActors::class)->firstOrCreateByEmail(
             email: 'kb-erasure-anonymized@invalid.example',
             name: 'Anonymized KB actor',
         );

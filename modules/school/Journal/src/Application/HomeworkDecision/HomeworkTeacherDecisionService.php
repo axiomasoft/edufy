@@ -8,11 +8,11 @@ use DomainException;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Contracts\HomeworkDecision\HomeworkTeacherDecisionPort;
 use Journal\Contracts\HomeworkDecision\HomeworkTeacherDecisionReceipt;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Journal\Policies\JournalPolicy;
 
 /**
  * P10 (I34, H07): Qualifies the distinct Journal homework teacher decision predicate (H07)

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Application\Gate;
 
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ReleaseReservation
 {
@@ -13,6 +13,6 @@ final readonly class ReleaseReservation
 
     public function execute(string $taskId): void
     {
-        OwnerAdmission::resolve($this->slots, SlotReservationRepository::class)->deleteByTaskId(taskId: $taskId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->slots, SlotReservationRepository::class)->deleteByTaskId(taskId: $taskId);
     }
 }

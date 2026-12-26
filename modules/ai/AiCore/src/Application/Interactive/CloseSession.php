@@ -12,9 +12,9 @@ use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\SessionControl;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Str;
 use LogicException;
 
@@ -30,14 +30,14 @@ final readonly class CloseSession
     /** @return array<string, mixed> */
     public function execute(string $sessionId, ?string $actorId = null): array
     {
-        OwnerAdmission::require('ai.application.interactive.closesession.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.closesession.execute', 'ai');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         if (! SessionControl::allows($actorId, $session->toArray())) {
             throw new LogicException('Session control requires its saved initiating actor.');
         }
         if ($session->status === AiSessionStatus::Active) {
             try {
-                OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+                RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
                     edge: 'session.end',
                     subjectType: 'ai_session',
                     subjectId: $sessionId,
@@ -61,7 +61,7 @@ final readonly class CloseSession
      */
     public function transitionAction(array $snapshot, array $payload, string $terminalStatus): null
     {
-        OwnerAdmission::require('ai.application.interactive.closesession.transitionAction');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.closesession.transitionAction', 'ai');
         $session = AiSession::query()->whereKey($this->sessionId(snapshot: $snapshot))->firstOrFail();
         // The FSM owns the transaction. Capture local facts only; workers admit
         // and finalize the durable run after this transaction has committed.
@@ -96,15 +96,15 @@ final readonly class CloseSession
             return [];
         }
 
-        if (! OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->isAttested($session->ai_task_id)) {
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->tasks, AgentTaskReader::class)->isAttested($session->ai_task_id)) {
             throw new LogicException('Tutor result lacks current authorization.');
         }
-        $output = OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->output(taskId: $session->ai_task_id);
+        $output = RuntimeOwnerAdmission::resolveCollaborator($this->tasks, AgentTaskReader::class)->output(taskId: $session->ai_task_id);
         if ($output === null) {
             throw new LogicException('Tutor output is unavailable.');
         }
 
-        return OwnerAdmission::resolve($this->outputGuard, SocraticOutputGuard::class)->guard(output: $this->applySafety(session: $session, output: $output, report: false))['output'];
+        return RuntimeOwnerAdmission::resolveCollaborator($this->outputGuard, SocraticOutputGuard::class)->guard(output: $this->applySafety(session: $session, output: $output, report: false))['output'];
     }
 
     /**
@@ -118,7 +118,7 @@ final readonly class CloseSession
         }
 
         $flat = $this->flatten(value: $output);
-        $safe = OwnerAdmission::resolve($this->outputSafety, OutputSafetyFilter::class)->screen(
+        $safe = RuntimeOwnerAdmission::resolveCollaborator($this->outputSafety, OutputSafetyFilter::class)->screen(
             text: $flat,
             session: $session,
             sourceRef: mb_substr('output-'.$session->id, 0, 40),

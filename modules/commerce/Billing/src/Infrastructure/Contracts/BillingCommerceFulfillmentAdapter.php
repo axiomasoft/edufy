@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace Billing\Infrastructure\Contracts;
 
 use Billing\Contracts\CommerceFulfillmentPort;
-use Billing\Contracts\Fulfillment\{CreditPackFulfillmentRequest, FulfillmentReceipt, PlanFulfillmentRequest, RefundFinalizeRequest, TutorSecondsFulfillmentRequest};
-use Billing\Infrastructure\Tariffler\{TarifflerGrantReceiptRepository, TarifflerPoolRefRepository};
+use Billing\Contracts\Fulfillment\CreditPackFulfillmentRequest;
+use Billing\Contracts\Fulfillment\FulfillmentReceipt;
+use Billing\Contracts\Fulfillment\PlanFulfillmentRequest;
+use Billing\Contracts\Fulfillment\RefundFinalizeRequest;
+use Billing\Contracts\Fulfillment\TutorSecondsFulfillmentRequest;
+use Billing\Infrastructure\Tariffler\TarifflerGrantReceiptRepository;
+use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
 use Billium\Collection\Contracts\CollectionConsentGuard;
 use Billium\Collection\Data\CollectionScope;
 use Billium\Core\Contracts\Runtime\CallerContext;
@@ -17,7 +22,9 @@ use Tariffler\Core\Catalog\AssignPlan;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Core\Enums\FundingMode;
 use Tariffler\Quotas\Enums\PoolMode;
-use Tariffler\Quotas\Funding\{ConfigureFunding, FundingCalendar, GrantLedger};
+use Tariffler\Quotas\Funding\ConfigureFunding;
+use Tariffler\Quotas\Funding\FundingCalendar;
+use Tariffler\Quotas\Funding\GrantLedger;
 
 final readonly class BillingCommerceFulfillmentAdapter implements CommerceFulfillmentPort
 {
@@ -60,6 +67,7 @@ final readonly class BillingCommerceFulfillmentAdapter implements CommerceFulfil
             $proof = BillingRefundAuthorizationAdapter::proof($request->effectKey, AssignPlan::ACTION, $key, $input, $revision);
             $result = app(AssignPlan::class)->assign($space, $key, $request->planVersionId, $owner, $request->paidAt, null,
                 $revision, $proof->operationKey, $proof, $evidence, $context, fundingMode: $mode, includedBasis: $basis);
+
             return new FulfillmentReceipt($result->resultRef ?? throw new DomainException($result->rejection ?? 'Plan assignment failed.'));
         });
     }
@@ -68,6 +76,7 @@ final readonly class BillingCommerceFulfillmentAdapter implements CommerceFulfil
     {
         $owner = new Ref('edufy', $request->ownerType, $request->ownerId);
         $until = ($request->expiresAfterDays ?? 0) <= 0 ? null : $request->paidAt->modify('+'.$request->expiresAfterDays.' days');
+
         return $this->grant($request->effectKey, $owner, $owner->type === 'school' ? 'ai_topup' : 'ai_credits',
             'ai.credits', $request->creditsMinor, $request->paidAt, $until);
     }
@@ -85,7 +94,7 @@ final readonly class BillingCommerceFulfillmentAdapter implements CommerceFulfil
             $space = config('tariffler.space_id');
             $businessRef = TarifflerPoolRefRepository::businessRef($owner, $suffix);
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 73))', [$businessRef]);
-            if (!DB::table('bil_tariffler_pool_refs')->where('business_ref', $businessRef)->exists()) {
+            if (! DB::table('bil_tariffler_pool_refs')->where('business_ref', $businessRef)->exists()) {
                 $meterId = DB::table('trf_meters')->where(['space_id' => $space, 'meter_key' => $meter,
                     'version' => $meter === 'tutor.seconds' ? 'v1' : '1'])->soleValue('id');
                 $args = [$owner, $meterId, PoolMode::FiniteGrants, new FundingCalendar(new Ref('edufy', 'calendar', 'monthly'), '1', 'Europe/Moscow')];
@@ -95,13 +104,14 @@ final readonly class BillingCommerceFulfillmentAdapter implements CommerceFulfil
                     'owner_type' => $owner->type, 'owner_id' => $owner->externalId, 'meter_id' => $meterId]);
             }
             $pool = $this->pools->get($space, $owner, $suffix);
-            if (!DB::table('trf_meters')->where(['id' => $pool->meter_id, 'space_id' => $space,
+            if (! DB::table('trf_meters')->where(['id' => $pool->meter_id, 'space_id' => $space,
                 'meter_key' => $meter, 'version' => $meter === 'tutor.seconds' ? 'v1' : '1'])->exists()) {
                 throw new DomainException('Grant pool meter mismatch.');
             }
             $id = $this->grants->issue($pool->pool_uuid, $key, $owner, $quantity, $from, $until,
                 new Ref('edufy', 'order_line', $key), null, 200,
                 fn ($action, $resource, $revision, $input) => BillingRefundAuthorizationAdapter::proof($key, $action, $resource, $input, $revision));
+
             return new FulfillmentReceipt($id);
         });
     }
@@ -141,8 +151,10 @@ final readonly class BillingCommerceFulfillmentAdapter implements CommerceFulfil
     public function checkRenewalConsent(string $customerRef, string $paymentMethodRef): bool
     {
         $account = BilliumPaymentAdapter::billingProfile($customerRef)->billium_account_ref;
+
         return BilliumPaymentAdapter::forCheckout(function () use ($account, $paymentMethodRef) {
             $caller = app(CallerContext::class)->current();
+
             return app(CollectionConsentGuard::class)->currentAuthority(new CollectionScope($caller->sellerRef, $caller->environment),
                 $account, $paymentMethodRef)->active;
         });

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace ContentStudio\Application\Knowledge\Publication;
 
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ArchiveEntry
 {
@@ -14,9 +14,9 @@ final readonly class ArchiveEntry
     /** @param array<string, mixed> $payload */
     public function execute(string $entryId, ?string $actorId = null, array $payload = []): string
     {
-        OwnerAdmission::require('content.application.knowledge.publication.archiveentry.execute');
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.publication.archiveentry.execute', 'content');
 
-        return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'kb_entry.archive',
             subjectType: 'kb_entry',
             subjectId: $entryId,

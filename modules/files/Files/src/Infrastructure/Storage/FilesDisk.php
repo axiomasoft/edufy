@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Storage;
 
+use Aws\S3\S3Client;
 use Composer\InstalledVersions;
 use Files\Contracts\ConditionalFileWrite;
 use Files\Contracts\ConditionalWriteResult;
@@ -288,7 +289,10 @@ final class FilesDisk implements ConditionalFileWrite, ReadableFileBytes
 
     private function s3Disk(): AwsS3V3Adapter
     {
-        if (! InstalledVersions::isInstalled('league/flysystem-aws-s3-v3') || ! InstalledVersions::isInstalled('aws/aws-sdk-php')) {
+        if (! InstalledVersions::isInstalled('league/flysystem-aws-s3-v3')
+            || ! InstalledVersions::isInstalled('aws/aws-sdk-php')
+            || ! class_exists(\League\Flysystem\AwsS3V3\AwsS3V3Adapter::class)
+            || ! class_exists(S3Client::class)) {
             throw new RuntimeException('Files S3 storage is trigger-gated and requires league/flysystem-aws-s3-v3.');
         }
 

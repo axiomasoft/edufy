@@ -55,6 +55,7 @@ final readonly class RefundPreAuthorizationCoordinator
             'state' => 'frozen_pending_submit',
         ];
         DB::table('mkt_payment_refund_bindings')->insert($row);
+
         return $this->binding($request->reference)->sole();
     }
 

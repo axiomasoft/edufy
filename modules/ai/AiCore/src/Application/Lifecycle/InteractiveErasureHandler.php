@@ -8,11 +8,11 @@ use AiCore\Application\Ports\Platform\DataLifecycleRegistry;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -32,14 +32,14 @@ final readonly class InteractiveErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        OwnerAdmission::require('ai.application.lifecycle.interactiveerasurehandler.erase');
+        RuntimeOwnerAdmission::requireFor('ai.application.lifecycle.interactiveerasurehandler.erase', 'ai');
         $counts = [
             'sessions_anonymized' => 0,
             'vlm_derivatives_anonymized' => 0,
             'tasks_retained' => 0,
         ];
 
-        OwnerAdmission::resolve($this->registry, DataLifecycleRegistry::class)->forEachContext(function () use ($subjectUserId, $deadline, &$counts): void {
+        RuntimeOwnerAdmission::resolveCollaborator($this->registry, DataLifecycleRegistry::class)->forEachContext(function () use ($subjectUserId, $deadline, &$counts): void {
             if ($deadline !== null && microtime(true) >= $deadline) {
                 throw new LogicException('Erasure time budget exhausted; retry.');
             }

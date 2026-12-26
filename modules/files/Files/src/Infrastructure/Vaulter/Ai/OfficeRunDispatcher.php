@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Vaulter\Ai;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use SensitiveParameter;
+use Symfony\Component\HttpFoundation\Response;
+use Vaulter\Ai\Core\Contracts\CallContextResolver;
 use Vaulter\Ai\Core\Contracts\HostPolicy;
 use Vaulter\Ai\Core\Data\CallContext as AiCallContext;
 use Vaulter\Ai\Core\Data\OfficeRun;
+use Vaulter\Ai\Core\Enums\OfficeOperation;
 use Vaulter\Ai\Core\Exceptions\OfficeException;
+use Vaulter\Ai\Core\Persistence\Runs;
+use Vaulter\Ai\Core\Protocol\WireErrorMapper;
 
 final readonly class OfficeRunDispatcher
 {
@@ -78,17 +85,18 @@ final readonly class OfficeRunDispatcher
 final readonly class OfficeRunHttpController
 {
     public function __construct(
-        private \Vaulter\Ai\Core\Contracts\CallContextResolver $contexts,
-        private \Vaulter\Ai\Core\Persistence\Runs $runs,
+        private CallContextResolver $contexts,
+        private Runs $runs,
     ) {}
 
-    public function __invoke(\Illuminate\Http\Request $request): \Illuminate\Http\JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
         $input = $request->validate(['source_event_id' => 'required|uuid', 'prompt' => 'required|string|max:16384']);
+
         return $this->enqueue($this->contexts->resolve($request), $input);
     }
 
-    public function handle(\Illuminate\Http\Request $request, \Closure $next): \Symfony\Component\HttpFoundation\Response
+    public function handle(Request $request, \Closure $next): Response
     {
         $context = $this->contexts->resolve($request);
         $run = $context === null ? null : $this->runs->findInScope($context, (string) $request->route('id'));
@@ -97,18 +105,21 @@ final readonly class OfficeRunHttpController
         }
         abort_unless($run->effectiveSubject === $context->effectiveSubject, 403);
         abort_unless($context->profile === ($run->input['profile'] ?? $context->profile), 403);
+
         return $this->enqueue($context, ['run_id' => $run->runId, 'source_event_id' => $run->sourceEventId]);
     }
 
-    private function enqueue(?AiCallContext $context, array $payload): \Illuminate\Http\JsonResponse
+    private function enqueue(?AiCallContext $context, array $payload): JsonResponse
     {
         try {
             $run = app(EdufyResumableOfficeExecutor::class)->dispatchHttp($context ?? throw OfficeException::authenticationRequired(), $payload);
         } catch (OfficeException $failure) {
-            $mapper = app(\Vaulter\Ai\Core\Protocol\WireErrorMapper::class);
-            $response = $mapper->toResponse(\Vaulter\Ai\Core\Enums\OfficeOperation::Status, $failure->errorCode, 1);
+            $mapper = app(WireErrorMapper::class);
+            $response = $mapper->toResponse(OfficeOperation::Status, $failure->errorCode, 1);
+
             return response()->json(['error' => $failure->errorCode->value], $mapper->httpStatus($response));
         }
+
         return response()->json(['data' => ['run_id' => $run->runId, 'state' => $run->state]], 202);
     }
 }

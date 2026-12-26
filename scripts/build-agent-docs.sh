@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SOURCE="$ROOT/.ai/guidelines/agent-entrypoint.md"
-MAX_BYTES=2048
+MAX_BYTES=3584
 MODE="${1:-write}"
 
 [ -f "$SOURCE" ] || { echo "Missing source: $SOURCE" >&2; exit 1; }

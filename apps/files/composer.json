@@ -27,6 +27,7 @@
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/sdk": "dev-main",
         "edufy/wire": "dev-main",
         "guzzlehttp/guzzle": "^7.9 || ^8.0",
         "laravel/framework": "^13.8",
@@ -60,6 +61,7 @@
                     "edufy/kernel": "dev-main",
                     "edufy/outbox": "dev-main",
                     "edufy/runtime": "dev-main",
+                    "edufy/sdk": "dev-main",
                     "edufy/testing": "dev-main",
                     "edufy/wire": "dev-main"
                 }

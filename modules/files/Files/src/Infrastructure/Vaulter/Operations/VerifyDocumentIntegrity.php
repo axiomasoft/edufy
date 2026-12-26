@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
 use Files\Domain\Retention\StatutoryRetentionCalculator;
-use Illuminate\Database\Query\Builder;
 use Vaulter\Database\VaulterDatabase;
 use Vaulter\Drive\Access\OperationGuard;
 use Vaulter\Drive\Enums\Access\Ability;
@@ -86,14 +85,29 @@ final readonly class VerifyDocumentIntegrity
             $targets['revision'] = [$revision->id];
         }
 
-        return $this->database->connection()->table('att_legal_holds')
-            ->where(['drive_id' => $node->drive_id, 'tenant_id' => $node->tenant_id, 'status' => 'active'])
-            ->whereNull('released_at')->where(static fn (Builder $query) => $query->whereNull('hold_until')->orWhereRaw('clock_timestamp() < hold_until'))
-            ->where(static function (Builder $query) use ($targets): void {
-                foreach ($targets as $kind => $ids) {
-                    $query->orWhere(static fn (Builder $target) => $target->where('target_kind', $kind)->whereIn('target_id', $ids));
-                }
-            })->orderByRaw('hold_until DESC NULLS FIRST')->first(['hold_until']);
+        $db = $this->database->connection();
+        $nowDb = $db->selectOne('SELECT clock_timestamp() AS now_ts')->now_ts;
+        $matches = [];
+        foreach ($targets as $kind => $ids) {
+            if ($ids === []) {
+                continue;
+            }
+            $base = static fn () => $db->table('att_legal_holds')
+                ->where(['drive_id' => $node->drive_id, 'tenant_id' => $node->tenant_id, 'status' => 'active', 'target_kind' => $kind])
+                ->whereNull('released_at')
+                ->whereIn('target_id', $ids);
+            $forever = $base()->whereNull('hold_until')->first(['hold_until']);
+            if ($forever !== null) {
+                return $forever;
+            }
+            $active = $base()->where('hold_until', '>', $nowDb)->orderByDesc('hold_until')->first(['hold_until']);
+            if ($active !== null) {
+                $matches[] = $active;
+            }
+        }
+        usort($matches, static fn (object $a, object $b): int => strcmp((string) $b->hold_until, (string) $a->hold_until));
+
+        return $matches[0] ?? null;
     }
 
     public static function holdUntil(?object $hold): ?string

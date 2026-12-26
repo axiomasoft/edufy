@@ -26,11 +26,12 @@ BASE="$TMP/base"; mkdir -p "$BASE/tools"
     docs/architecture/decisions/service-cells.md "$BASE"/ \
   && find apps -maxdepth 2 -name service.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -mindepth 3 -maxdepth 3 -name composer.json -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
-  && find modules -path 'modules/*/*/src/Application/Ports/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
+  && find modules -path 'modules/*/*/src/Application/Ports/*' -name '*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -path 'modules/*/*/src/Contracts/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
   && find modules -path 'modules/*/*/src/Infrastructure/Unavailable/*.php' -print0 | xargs -0 -I{} cp --parents {} "$BASE"/ \
-  && find modules -path 'modules/*/*/src/*ServiceProvider.php' -print0 | xargs -0 -r cp --parents -t "$BASE"/ \
+  && find modules \( -path 'modules/*/*/src/*ServiceProvider.php' -o -path 'modules/*/*/src/Infrastructure/Providers/*ServiceProvider*.php' \) -print0 | xargs -0 -r cp --parents -t "$BASE"/ \
   && cp --parents modules/commerce/Marketplace/src/Domain/Market/Services/CourseCompleteness.php "$BASE"/ \
+  && cp --parents modules/ai/AiCore/src/Infrastructure/ControLLM/EdufyTarifflerQuotaDebitAdapter.php modules/ai/AiCore/src/Infrastructure/ControLLM/CommerceWireQuotaDebitAdapter.php "$BASE"/ \
   && { find modules -path 'modules/*/*/src/Infrastructure/Clients/*/*.php' -print0 | xargs -0 -r -I{} cp --parents {} "$BASE"/; true; })
 ln -s "$ROOT/tools/vendor" "$BASE/tools/vendor"
 # The N2 adapter fixtures are written into SchoolOrg's Unavailable tree; P4.3 retired its last real adapter there.
@@ -65,8 +66,8 @@ CUTOVER=contracts/_cutover/adr-007.json
 if [ "$selection" = all ]; then
 d=$(copy); expect "baseline copy passes" 0 '"errors":0' "$d"
 
-# ADR-007: 132 - 35 legacy + 4 transcript authority/visibility + 1 cleanup + content.passages.read = 103.
-d=$(copy); expect "domain metadata accepted" 0 '"operations":103,.*"errors":0' "$d"
+# Current owner catalog: 171 operations (exact identity match with apps/*/service.json provides.http).
+d=$(copy); expect "domain metadata accepted" 0 '"operations":171,.*"errors":0' "$d"
 
 # Independent oracle: the existing owner service declarations, never the catalog under test.
 # Compare exact identities as well as cardinality, so an equal-size substitution cannot pass.
@@ -84,7 +85,7 @@ inventory() {
     sort($expected); sort($actual);
     $added=array_values(array_diff($actual,$expected)); $removed=array_values(array_diff($expected,$actual));
     echo json_encode(["added"=>$added,"removed"=>$removed],JSON_UNESCAPED_SLASHES).PHP_EOL;
-    exit(count($expected)===103 && count(array_unique($expected))===103 && $actual===$expected ? 0 : 1);
+    exit(count($expected)===171 && count(array_unique($expected))===171 && $actual===$expected ? 0 : 1);
   ' "$ROOT" "$1"
 }
 d=$(copy)

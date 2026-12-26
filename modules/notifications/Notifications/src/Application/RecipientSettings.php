@@ -6,9 +6,9 @@ namespace Notifications\Application;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Notifications\Application\Ports\Platform\SettingsPort;
 use Notifications\Application\Ports\School\SchoolMembershipReader;
-use Notifications\Infrastructure\Composition\NotificationsAdmission;
 
 /** Исторический адресат получает системные defaults; чужой user scope не обходится. */
 final readonly class RecipientSettings
@@ -21,7 +21,7 @@ final readonly class RecipientSettings
 
     public function integer(string $key, string $recipientId): int
     {
-        NotificationsAdmission::require('notifications.settings.recipient');
+        RuntimeOwnerAdmission::requireFor('notifications.settings.recipient', 'notifications');
         $value = $this->resolve(key: $key, recipientId: $recipientId);
         if (! is_int($value)) {
             throw new \LogicException('Числовая настройка digest должна быть целым числом.');
@@ -32,12 +32,12 @@ final readonly class RecipientSettings
 
     public function resolve(string $key, string $recipientId): mixed
     {
-        NotificationsAdmission::require('notifications.settings.recipient');
-        $schoolId = NotificationsAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId();
-        if ($schoolId === null || in_array($schoolId, NotificationsAdmission::resolve($this->memberships, SchoolMembershipReader::class)->schoolIds(userId: $recipientId), true)) {
-            return NotificationsAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: $key, scopeIds: ['user' => $recipientId]);
+        RuntimeOwnerAdmission::requireFor('notifications.settings.recipient', 'notifications');
+        $schoolId = RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId();
+        if ($schoolId === null || in_array($schoolId, RuntimeOwnerAdmission::resolveCollaborator($this->memberships, SchoolMembershipReader::class)->schoolIds(userId: $recipientId), true)) {
+            return RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: $key, scopeIds: ['user' => $recipientId]);
         }
 
-        return NotificationsAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: fn (): mixed => NotificationsAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: $key));
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: fn (): mixed => RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: $key));
     }
 }

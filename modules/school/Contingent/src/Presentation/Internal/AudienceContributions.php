@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Contingent\Presentation\Internal;
 
 use Closure;
+use Contingent\Contracts\AudienceContributionsPort;
 use Edufy\Wire\Server\OperationRequest;
 use LogicException;
 
@@ -13,7 +14,7 @@ use LogicException;
  * this registry; the contributing module registers a resolver for its own selector from its provider, so Contingent never
  * depends on it. A selector without a contribution is unavailable (fail closed), never an empty audience.
  */
-final class AudienceContributions
+final class AudienceContributions implements AudienceContributionsPort
 {
     /** @var array<string, Closure(OperationRequest, ?string): list<string>> */
     private array $resolvers = [];

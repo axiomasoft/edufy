@@ -5,1017 +5,1220 @@
     "commerce.application.alerts.burnratealerts.afterConsume": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.alerts.lowbalancealerts.evaluate": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.entitlements.assignentitlement.execute": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.application.entitlements.resolveentitlement.isAgentEnabled": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.gate.computeavailablecredits.available": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.gate.escalateexpiredreservations.execute": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.application.gate.escalateexpiredreservations.schoolIdForSlot": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.application.gate.reservecredits.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.grants.applyplanchangegrant.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.grants.computegrantremainder.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.grants.resetgrants.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.cancelinvoice.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.invoicetransitionwriter.onCancel": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.invoicetransitionwriter.onIssue": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.invoicetransitionwriter.onPaid": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.invoicetransitionwriter.resolveAccount": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.issueinvoice.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.markinvoicepaid.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.invoices.sweepoverdueinvoices.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.ledger.appendentry.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.ledger.appendentry.insert": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.ledger.backfillledgerseq.apply": {
       "available": true,
       "owner": "commerce",
-      "reason": "Owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
+      "reason": "Owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.ledger.backfillledgerseq.inspect": {
       "available": true,
       "owner": "commerce",
-      "reason": "Owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
+      "reason": "Owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.ledger.backfillledgerseq.planForAccount": {
       "available": true,
       "owner": "commerce",
-      "reason": "Owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration"
+      "reason": "Owner-local ledger backfill on commerce's own bil_credit_entries, used by its own migration",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.ledger.creditledgerservice.inTransaction": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.ledger.manualledgerauthority.assertPlatformActor": {
       "available": true,
       "owner": "commerce",
-      "reason": "Manual ledger authority"
+      "reason": "Manual ledger authority",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.ledger.writecheckpoints.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.ledger.writecheckpoints.writeForAccount": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.payments.confirmpayment.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.payments.paymenttransitionwriter.resolveAccount": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.payments.paymenttransitionwriter.resolveCreditsForPayment": {
       "available": true,
       "owner": "commerce",
-      "reason": "Payments credits resolution"
+      "reason": "Payments credits resolution",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.payments.paymenttransitionwriter.transitionAction": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.payments.refundpayment.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.payments.registerpayment.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.payments.registerpayment.executeForBuyer": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.payments.registerpayment.executeForSchool": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.application.reconciliation.chainbreakincident.record": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.reconciliation.reconcilechain.anchor": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.reconciliation.reconcilechain.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.reconciliation.reconcilechain.reconcileAccount": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.run.composecoursetransition.publish": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.run.composecoursetransition.returnToDraft": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.topup.autotopupguard.allows": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.topup.autotopupguard.blocksTopup": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.topup.autotopupguard.disableAfterFailures": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.application.topup.autotopupguard.hasInflightAutoTopup": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.topup.runautotopup.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.webhooks.processwebhookevent.dispatch": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.webhooks.processwebhookevent.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.webhooks.processwebhookevent.recordFailure": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.webhooks.processwebhookevent.settleInvoice": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.application.webhooks.receiveproviderwebhook.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.billing.billium_cutover_qualification": {
       "available": false,
       "owner": "commerce",
-      "reason": "P5.4 production adapter pending integration acceptance."
+      "reason": "P5.4 production adapter pending integration acceptance.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.billing.receive_webhook": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.billing_profiles.read": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.billing_profiles.upsert": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant."
+      "reason": "Commerce-owned billing profile protocol. Requires a current actor credential and a scoped finance grant.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.billium.financial_session": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billium financial admission additionally requires independent host authority."
+      "reason": "Billium financial admission additionally requires independent host authority.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.business": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Owner business protocols and integration acceptance pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.console.assignentitlementcommand": {
       "available": false,
       "owner": "commerce",
-      "reason": "Console operation unavailable until owner schema and business protocol integration."
+      "reason": "Console operation unavailable until owner schema and business protocol integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.console.backfillledgerseqcommand": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.console.escalatereservationscommand": {
       "available": false,
       "owner": "commerce",
-      "reason": "Console operation unavailable until owner schema and business protocol integration."
+      "reason": "Console operation unavailable until owner schema and business protocol integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.console.processwebhookscommand": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.console.reconcilechaincommand": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.console.resetgrantscommand": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.console.runbillingdetectorscommand": {
       "available": false,
       "owner": "commerce",
-      "reason": "Console operation unavailable until owner schema and business protocol integration."
+      "reason": "Console operation unavailable until owner schema and business protocol integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.console.sweepoverduecommand": {
       "available": false,
       "owner": "commerce",
-      "reason": "Console operation unavailable until owner schema and business protocol integration."
+      "reason": "Console operation unavailable until owner schema and business protocol integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.console.writebalancecheckpointscommand": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.lifecycle.authorprofileerasurehandler.erase": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.domain.lifecycle.authorprofileretentionpolicy.purge": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.domain.lifecycle.livesessionerasurehandler.erase": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace erasure handlers"
+      "reason": "Marketplace erasure handlers",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.lifecycle.purchaseerasurehandler.ensureTombstone": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace erasure handlers"
+      "reason": "Marketplace erasure handlers",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.lifecycle.purchaseerasurehandler.erase": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace erasure handlers"
+      "reason": "Marketplace erasure handlers",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.live.actions.cancellivesession.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.live.actions.completelivesession.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.live.actions.schedulelivesession.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.live.actions.startlivesession.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.live.services.liveparticipantresolver.studentIdsForListing": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.live.services.livesessionguard.assertCanStart": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.live.services.livesessionguard.requiresRecording": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.live.services.recordingretentionhandler.purgeSessionRecording": {
       "available": true,
       "owner": "commerce",
-      "reason": "Recording retention purge on owner mkt_live_sessions/mkt_recording_destructions; Files id stays an opaque reference"
+      "reason": "Recording retention purge on owner mkt_live_sessions/mkt_recording_destructions; Files id stays an opaque reference",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.live.services.recordingretentionhandler.recordDestruction": {
       "available": true,
       "owner": "commerce",
-      "reason": "Recording retention purge on owner mkt_live_sessions/mkt_recording_destructions; Files id stays an opaque reference"
+      "reason": "Recording retention purge on owner mkt_live_sessions/mkt_recording_destructions; Files id stays an opaque reference",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.approvesubmission.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.approvesubmission.recorded": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.confirmpurchasepayment.handleByPaymentId": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.confirmpurchasepayment.recorded": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.publishlisting.recorded": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.purchaselisting.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.purchaselistingwriter.createFromPayload": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.recordauthorpayout.recordConfirmed": {
       "available": true,
       "owner": "commerce",
-      "reason": "Author payout recorded on owner mkt_author_ledger (idempotent by payout ref); identity facts via ports"
+      "reason": "Author payout recorded on owner mkt_author_ledger (idempotent by payout ref); identity facts via ports",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.refundpurchase.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.refundpurchase.recorded": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace live/refund/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.rejectsubmission.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.rejectsubmission.notes": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.rejectsubmission.rejected": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.rejectsubmission.requestChanges": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.relistlisting.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.relistlisting.openSubmission": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.removelisting.edge": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.revokepurchaseaccess.execute": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.domain.market.actions.sendlistingtomoderation.fire": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.sendlistingtomoderation.openSubmission": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.sendlistingtomoderation.resubmit": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.sendlistingtomoderation.withdraw": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.sendlistingtomoderation.withdrawRecorded": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.submitauthorforverification.archive": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.submitauthorforverification.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.suspendauthor.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.verifyauthor.recorded": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.verifyauthor.transition": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.actions.withdrawlisting.handle": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.machines.authorverificationmachine.profileIsComplete": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.models.mktauthorprofile.user": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.domain.market.models.mktpurchase.buyer": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.domain.market.models.mktpurchase.student": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.domain.market.models.mktsubmission.submitter": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.domain.market.policies.marketpolicy.moderator": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.policies.marketpolicy.moderatorIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.policies.marketpolicy.ownerId": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.authorledger.appendIdempotent": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.authorledger.existing": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.commissionresolver.applyListingCommissionRate": {
       "available": true,
       "owner": "commerce",
-      "reason": "Listing commission override on owner mkt_listings (INV99 snapshot)"
+      "reason": "Listing commission override on owner mkt_listings (INV99 snapshot)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.commissionresolver.assertAnnouncedRate": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commission rate check on owner mkt_commission_schedule"
+      "reason": "Commission rate check on owner mkt_commission_schedule",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.commissionresolver.resolveRate": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.domain.market.services.listingpublicationguard.authorVerified": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.listingpublicationguard.hasOpenReport": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.listingpublicationguard.latest": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.listingpublicationguard.listingIsComplete": {
       "available": true,
       "owner": "commerce",
-      "reason": "Course facts only via Learning CourseReader port; learning skeleton -> unavailable -> course listing blocked."
+      "reason": "Course facts only via Learning CourseReader port; learning skeleton -> unavailable -> course listing blocked.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.listingpublicationguard.readyForModeration": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.livepurchaseconsentgate.allows": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.marketnotice.authorStatus": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.marketnotice.authorSuspended": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.marketnotice.authorVerified": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.marketnotice.listingPublished": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.marketnotice.moderators": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.marketnotice.publish": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.marketprescreenrunner.recordStart": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.marketprescreenrunner.run": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.purchaseguard.adultThresholdYears": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.purchaseguard.buyerLinkedToStudent": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.purchaseguard.forCreate": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.purchaseguard.isBuyerAdult": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.domain.market.services.settlementstatement.closingBalance": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.domain.market.services.settlementstatement.entriesForAuthor": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.detectors.accountbalancemismatchdetector.accountIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.b2cbillingholderexposuredetector.accountIds": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.detectors.chainbreakdetector.accountIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.chainbreakdetector.hasChainBreak": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.consumewithoutreferencedetector.entryIds": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.detectors.duplicateplangrantdetector.entryIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.duplicatewebhookinboxdetector.webhookIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.grantexpiryoverburndetector.entryIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.issuedpurchasewhenprepaiddetector.invoiceIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.manualentryviolationdetector.entryIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.duplicateSaleIncomePurchaseIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.invalidBuyerPurchases": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.listingsWithMultipleOpenSubmissions": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.marketplaceinvariantdetectors.publishedWithoutApprovedSubmission": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace publication path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.detectors.orphanconsumeentrydetector.entryIds": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.detectors.refundedpaymentwithoutledgerdetector.paymentIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.accountIdForSchool": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce-owned entitlement read served by commerce.entitlements.check (tested)"
+      "reason": "Commerce-owned entitlement read served by commerce.entitlements.check (tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.accountIdsWithoutAiCreditsEntitlement": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.enabledAiCreditsEntitlements": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.findForAccount": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce-owned entitlement read served by commerce.entitlements.check (tested)"
+      "reason": "Commerce-owned entitlement read served by commerce.entitlements.check (tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.entitlements.entitlementrepository.upsert": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.gate.creditaccountresolverimpl.accountId": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.gate.overdueinvoicechecker.blocksNewAi": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.isolation.billingperimetermodellist.models": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing perimeter listing"
+      "reason": "Billing perimeter listing",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.ledger.accountrowlock.lock": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.balanceAt": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.chunkConsumeEntriesByReferenceType": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.consumeEntryId": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.entriesAfterCheckpoint": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.entriesFor": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.lastCheckpoint": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.schoolHolderId": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.ledger.ledgerqueryrepository.tailEntryCount": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.ledger.ledgertailquery.tail": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)"
+      "reason": "Commerce ledger write path used by commerce.reservations.capture (owner-local tables, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.lifecycle.livesessionstudentsubjectresolver.subjectUserIds": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace erasure handlers"
+      "reason": "Marketplace erasure handlers",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.lifecycle.mktliverecordingretentionpolicy.purge": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.market.authorstandingreader.isVerified": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.market.marketplacepaymentregistrar.registerPending": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.market.mktcommissionschedulestorerepository.insert": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.market.mktpartneragreementstorerepository.findVersion": {
       "available": true,
       "owner": "commerce",
-      "reason": "Payments credits resolution"
+      "reason": "Payments credits resolution",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.market.mktpartneragreementstorerepository.insert": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.market.mktpartneragreementstorerepository.recordAcceptance": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)"
+      "reason": "Billing owner operation on bil_* tables (capabilities enable-from-log)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.market.mktpurchasereadrepository.find": {
       "available": false,
       "owner": "commerce",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.infrastructure.market.mktpurchasereadrepository.idForPayment": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.market.mktpurchasestorerepository.insertPending": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.market.mktpurchasestorerepository.markPaidAt": {
       "available": true,
       "owner": "commerce",
-      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)"
+      "reason": "Marketplace purchase/live/transfer path (mkt_* owner tables; foreign facts via ports, tested)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.infrastructure.payments.invoicenumbergenerator.assertAssigned": {
       "available": true,
       "owner": "commerce",
-      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)"
+      "reason": "Billing owner operation on bil_* tables (path via tools/bin/capabilities)",
+      "evidence_tier": "contract_tested"
     },
     "commerce.marketplace.billium_cutover_qualification": {
       "available": false,
       "owner": "commerce",
-      "reason": "P5.4 production adapter pending integration acceptance."
+      "reason": "P5.4 production adapter pending integration acceptance.",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.migrations.execute": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce owner migrations install Billing and Marketplace objects, including Commerz, mkt_payment_group_allocations, mkt_payment_refund_bindings and mkt_order_line_fulfillments, as commerce_migrator."
+      "reason": "Commerce owner migrations install Billing and Marketplace objects, including Commerz, mkt_payment_group_allocations, mkt_payment_refund_bindings and mkt_order_line_fulfillments, as commerce_migrator.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.package.tariffler": {
       "available": true,
       "owner": "commerce",
-      "reason": "Pinned Tariffler providers, catalog and commerce-owned schema."
+      "reason": "Pinned Tariffler providers, catalog and commerce-owned schema.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.package_usage.settlement": {
       "available": true,
       "owner": "commerce",
-      "reason": "Commerce package usage admission and settlement bound to the account writer."
+      "reason": "Commerce package usage admission and settlement bound to the account writer.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.queue.delivery": {
       "available": false,
       "owner": "commerce",
-      "reason": "json_dispatcher_pending"
+      "reason": "json_dispatcher_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "commerce.quota.delegations.assign": {
       "available": true,
       "owner": "commerce",
-      "reason": "Actor-authorized Tariffler quota delegation command."
+      "reason": "Actor-authorized Tariffler quota delegation command.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.quota.delegations.sublimit": {
       "available": true,
       "owner": "commerce",
-      "reason": "Actor-authorized Tariffler quota delegation command."
+      "reason": "Actor-authorized Tariffler quota delegation command.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.quota.delegations.transfer": {
       "available": true,
       "owner": "commerce",
-      "reason": "Actor-authorized Tariffler quota delegation command."
+      "reason": "Actor-authorized Tariffler quota delegation command.",
+      "evidence_tier": "contract_tested"
     },
     "commerce.view.render": {
       "available": false,
       "owner": "commerce",
-      "reason": "compiled_view_seal_pending"
+      "reason": "compiled_view_seal_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "school.commerce.entitlement": {
       "available": false,
       "owner": "commerce",
-      "reason": "Readiness metadata only; no current executable entrypoint."
+      "reason": "Readiness metadata only; no current executable entrypoint.",
+      "evidence_tier": "bound_unavailable"
     }
   }
 }

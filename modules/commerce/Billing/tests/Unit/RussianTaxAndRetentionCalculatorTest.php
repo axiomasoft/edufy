@@ -44,6 +44,8 @@ use Billium\Rating\Contracts\TaxSnapshotPort;
 use Billium\Rating\Data\Tax\TaxCorrectionRequest;
 use Billium\Rating\Data\Tax\TaxResolutionRequest;
 use Billium\Rating\Data\Tax\TaxSnapshot;
+use Billium\Rating\Enums\TaxMode;
+use Billium\Rating\Enums\TaxSnapshotKind;
 use Billium\Rating\Internal\Canonical\CanonicalJson;
 use DateTimeImmutable;
 use DomainException;
@@ -61,8 +63,11 @@ use PHPUnit\Framework\TestCase;
 final class RussianTaxAndRetentionCalculatorTest extends TestCase
 {
     private const string SELLER = 'seller:edufy_platform';
+
     private ?Container $previousContainer;
+
     private ?Container $previousFacade;
+
     private Connection $connection;
 
     protected function setUp(): void
@@ -268,22 +273,22 @@ final class RussianTaxAndRetentionCalculatorTest extends TestCase
 
     public function test_rating_resolves_by_component_and_correction_preserves_verified_original_rate(): void
     {
-        $originals = new readonly class extends OriginalTaxSnapshotRepository {
+        $originals = new readonly class extends OriginalTaxSnapshotRepository
+        {
             public function __construct() {}
 
             public function findAndVerify(TaxCorrectionRequest $request): array
             {
                 return [new TaxSnapshot(
-                    'original', \Billium\Rating\Enums\TaxSnapshotKind::Standard, \Billium\Rating\Enums\TaxMode::Exclusive,
+                    'original', TaxSnapshotKind::Standard, TaxMode::Exclusive,
                     'RU', 'RU_VAT_20', '0.2000', new DateTimeImmutable('2019-01-01T00:00:00Z'),
                     new DateTimeImmutable('2025-12-31T00:00:00Z'), null, 'edufy.ru_tax_policy', 'ru-tax-2019', 'input', 'evidence',
                 ), 'digital_credits'];
             }
         };
         $adapter = new EdufyRatingTaxSnapshotAdapter(new RussianTaxCalculator, new RatingComponentTaxCategoryRepository, $originals,
-            static fn (string $seller, DateTimeImmutable $point, string $category): TaxComputationInput =>
-                new TaxComputationInput($seller, $point, $category, 'vat_exempt_edu_149',
-                    'standard', 'nk_rf_art_149_edu_license', 'Л-001'));
+            static fn (string $seller, DateTimeImmutable $point, string $category): TaxComputationInput => new TaxComputationInput($seller, $point, $category, 'vat_exempt_edu_149',
+                'standard', 'nk_rf_art_149_edu_license', 'Л-001'));
         $today = new DateTimeImmutable('2026-01-01T00:00:00Z');
         $education = $adapter->resolve(new TaxResolutionRequest(self::SELLER, 'test', 'account', 'RU', 'edu.licensed.math', 'RUB', $today, 'in'));
         $digital = $adapter->resolve(new TaxResolutionRequest(self::SELLER, 'test', 'account', 'RU', 'ai.credits.basic', 'RUB', $today, 'in'));

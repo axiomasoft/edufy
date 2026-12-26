@@ -10,9 +10,9 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
@@ -26,14 +26,14 @@ final readonly class SweepStaleRunsJob
 
     public function sweep(?string $schoolId = null): int
     {
-        OwnerAdmission::require('ai.application.jobs.sweepstalerunsjob.sweep');
-        $tenant = OwnerAdmission::resolve($this->tenant, TenantContext::class);
+        RuntimeOwnerAdmission::requireFor('ai.application.jobs.sweepstalerunsjob.sweep', 'ai');
+        $tenant = RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
         if ($schoolId === null) {
             $schoolId = $tenant->key()->type === 'school' ? $tenant->key()->id : throw new InvalidArgumentException('Stale execution sweep requires an explicit school.');
         }
 
         return $tenant->runFor(new TenantKey('school', $schoolId), function () use ($schoolId): int {
-            $minutes = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+            $minutes = RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(
                 key: 'ai.task_running_timeout_minutes',
                 scopeIds: ['school' => $schoolId],
             );

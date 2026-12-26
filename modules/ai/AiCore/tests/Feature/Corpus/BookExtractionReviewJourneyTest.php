@@ -9,16 +9,16 @@ use DomainException;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 it('enforces actor-to-learner binding, pre-top-k eligibility, and SQL transaction guard in AiCore corpus retrieval', function (): void {

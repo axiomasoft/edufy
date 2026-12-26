@@ -73,13 +73,21 @@ require_once __DIR__.'/BilliumSchemaGrantsAndRlsTest.php';
 final class BilliumDocumentsAndVaulterStorageTest extends TestCase
 {
     private const string SELLER = 'seller:edufy_platform';
+
     private const string ACTOR = '01950000-0000-7000-8000-00000000a001';
+
     private const string SCHOOL = '01950000-0000-7000-8000-00000000a002';
+
     private const string ACCOUNT = '01950000-0000-7000-8000-00000000a003';
+
     private const string STAGE = '01950000-0000-7000-8000-00000000a004';
+
     private const string NODE = '01950000-0000-7000-8000-000000001001';
+
     private const string REV1 = '01950000-0000-7000-8000-000000002001';
+
     private const string REV2 = '01950000-0000-7000-8000-000000002002';
+
     private const string BLOB = 'vaulter:01950000-0000-7000-8000-00000000b001';
 
     public function test_p51_and_p52_use_real_production_composition(): void
@@ -151,6 +159,7 @@ final class BilliumDocumentsAndVaulterStorageTest extends TestCase
                 ));
                 if ($id === 'missing-treasury') {
                     self::assertFalse($receipt->accepted);
+
                     continue;
                 }
                 self::assertTrue($receipt->accepted, $receipt->detail);
@@ -373,10 +382,19 @@ final class BilliumDocumentsAndVaulterStorageTest extends TestCase
     private function caller(): CallerContext
     {
         $caller = new Caller(self::SELLER, 'test', config('billium.installation_ref'), self::ACTOR);
-        $context = new readonly class($caller) implements CallerContext {
+        $context = new readonly class($caller) implements CallerContext
+        {
             public function __construct(private Caller $caller) {}
-            public function current(): Caller { return $this->caller; }
-            public function relayCaller(): Caller { return $this->caller; }
+
+            public function current(): Caller
+            {
+                return $this->caller;
+            }
+
+            public function relayCaller(): Caller
+            {
+                return $this->caller;
+            }
         };
         $this->app->instance(CallerContext::class, $context);
         $this->app->instance(DocumentRenderBindingStore::class, new DocumentRenderBindingStore($context));

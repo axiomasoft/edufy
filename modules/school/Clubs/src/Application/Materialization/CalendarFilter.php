@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Clubs\Application\Materialization;
 
 use Clubs\Application\Ports\School\ScheduleSource;
-use Clubs\Infrastructure\Composition\SchoolAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class CalendarFilter
 {
@@ -17,9 +17,9 @@ final readonly class CalendarFilter
             return false;
         }
 
-        SchoolAdmission::require('school.sessions.calendar');
+        RuntimeOwnerAdmission::requireFor('school.sessions.calendar', 'school');
 
-        foreach (SchoolAdmission::resolve($this->calendar, ScheduleSource::class)->calendar(date: $date) as $day) {
+        foreach (RuntimeOwnerAdmission::resolveCollaborator($this->calendar, ScheduleSource::class)->calendar(date: $date) as $day) {
             if ($day->classId === null && $day->grade === null && in_array($day->type, ['holiday', 'vacation'], true)) {
                 return true;
             }

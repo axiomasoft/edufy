@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use SchoolOrg\Contracts\ReportingCapture;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        app(\SchoolOrg\Contracts\ReportingCapture::class)->lockBeforeMutation();
+        app(ReportingCapture::class)->lockBeforeMutation();
         DB::unprepared(<<<'SQL'
 -- Preserve the original epoch/prefix. Retained staff rows are not a historical baseline.
 LOCK TABLE school.idt_school_staff IN SHARE ROW EXCLUSIVE MODE;
@@ -97,7 +98,7 @@ SQL);
 
     public function down(): void
     {
-        app(\SchoolOrg\Contracts\ReportingCapture::class)->lockBeforeMutation();
+        app(ReportingCapture::class)->lockBeforeMutation();
         DB::unprepared('LOCK TABLE school.idt_school_staff, school.idt_staff_capture_changes IN ACCESS EXCLUSIVE MODE');
         if (DB::table('school.idt_staff_capture_changes')->exists()) {
             throw new LogicException('Cannot remove used Contingent staff capture custody');

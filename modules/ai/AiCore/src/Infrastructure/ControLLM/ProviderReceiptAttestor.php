@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\ControLLM;
 
+use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
 use ControLLM\Contracts\Math\CanonicalJson;
 use LogicException;
 
-final class ProviderReceiptAttestor
+final class ProviderReceiptAttestor implements ReceiptAttestorPort
 {
     public function attest(string $ref, string $rawReceipt, string $attempt, string $reservationId, int $fence, array $breakdown): array
     {
@@ -19,6 +20,7 @@ final class ProviderReceiptAttestor
         }
         try {
             $transcript = CanonicalJson::encode(['controllm.provider_receipt.v1', $ref, $hash, $usage, $attempt, $reservationId, $fence]);
+
             return ['provider_receipt_ref' => $ref, 'raw_receipt_sha256' => $hash, 'usage_digest' => $usage,
                 'provider_attempt_id' => $attempt, 'attestation_signature' => base64_encode(sodium_crypto_sign_detached($transcript, $key))];
         } finally {

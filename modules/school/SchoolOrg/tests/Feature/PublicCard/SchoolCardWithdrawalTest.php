@@ -30,7 +30,7 @@ final class SchoolCardWithdrawalTest extends ServiceTestCase
         $school = School::factory()->create(['type_id' => $type->id, 'network_id' => $network->id, 'is_active' => true]);
         $schoolId = (string) $school->id;
 
-        $witness = new SyntheticPublicCardAuthorityWitness();
+        $witness = new SyntheticPublicCardAuthorityWitness;
         $witness->grantSchoolAdmin(self::ADMIN_A, $schoolId, ['publish', 'withdraw'], 'school-admin');
         $this->app->instance(PublicCardAuthorityPort::class, $witness);
 

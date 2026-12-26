@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Application\Prescreen;
 
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -15,7 +16,6 @@ use Moderation\Application\Ports\Ai\AgentRunner;
 use Moderation\Application\Ports\Ai\AgentRunRequest;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Contracts\PrescreenGate;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final readonly class PrescreenAdapter implements PrescreenGate
@@ -34,7 +34,7 @@ final readonly class PrescreenAdapter implements PrescreenGate
 
     public function screen(array $request): array
     {
-        OwnerAdmission::require('moderation.application.prescreen.prescreenadapter.screen');
+        RuntimeOwnerAdmission::requireFor('moderation.application.prescreen.prescreenadapter.screen', 'moderation');
         if (! isset($request['age_band']) || ! is_string($request['age_band']) || ! in_array($request['age_band'], self::AGE_BANDS, true)) {
             throw ValidationException::withMessages(['age_band' => ['age_band must be child, teen, adult, or unknown.']]);
         }
@@ -67,7 +67,7 @@ final readonly class PrescreenAdapter implements PrescreenGate
             $subjectType = $request['subject_type'] ?? null;
             $subjectId = $request['subject_id'] ?? null;
             $initiatedBy = $request['initiated_by'] ?? null;
-            $handle = OwnerAdmission::resolve($this->runner, AgentRunner::class)->run(request: new AgentRunRequest(
+            $handle = RuntimeOwnerAdmission::resolveCollaborator($this->runner, AgentRunner::class)->run(request: new AgentRunRequest(
                 agentCode: AgentCode::Moderation->value,
                 schoolId: $schoolId,
                 input: $input,
@@ -75,16 +75,16 @@ final readonly class PrescreenAdapter implements PrescreenGate
                 subjectId: is_string($subjectId) ? $subjectId : ($request['request_id'] ?? null),
                 initiatedBy: is_string($initiatedBy) ? $initiatedBy : null,
             ));
-            $output = OwnerAdmission::resolve($this->extractor, PrescreenVerdictExtractor::class)->extract(taskId: $handle->taskId, input: $input);
+            $output = RuntimeOwnerAdmission::resolveCollaborator($this->extractor, PrescreenVerdictExtractor::class)->extract(taskId: $handle->taskId, input: $input);
             $verdict = $output['verdict'] ?? null;
-            OwnerAdmission::resolve($this->mapper, VerdictMapper::class)->assertKnownVerdict(verdict: is_string($verdict) ? $verdict : null);
-            OwnerAdmission::resolve($this->crisisFork, CrisisFork::class)->maybeForkFromPrescreen(
+            RuntimeOwnerAdmission::resolveCollaborator($this->mapper, VerdictMapper::class)->assertKnownVerdict(verdict: is_string($verdict) ? $verdict : null);
+            RuntimeOwnerAdmission::resolveCollaborator($this->crisisFork, CrisisFork::class)->maybeForkFromPrescreen(
                 request: $request,
                 prescreenOutput: $output,
                 prescreenTaskId: $handle->taskId,
             );
 
-            $mapped = OwnerAdmission::resolve($this->mapper, VerdictMapper::class)->mapSync(response: [
+            $mapped = RuntimeOwnerAdmission::resolveCollaborator($this->mapper, VerdictMapper::class)->mapSync(response: [
                 'verdict' => $verdict ?? 'hold',
                 'content_out' => $output['content_out'] ?? null,
                 'case_id' => $output['case_id'] ?? null,
@@ -108,7 +108,7 @@ final readonly class PrescreenAdapter implements PrescreenGate
             return ['state' => 'held', 'unconfigured' => true];
         }
 
-        return OwnerAdmission::resolve($this->heldWithoutCase, HeldWithoutCase::class)->enqueue(request: [
+        return RuntimeOwnerAdmission::resolveCollaborator($this->heldWithoutCase, HeldWithoutCase::class)->enqueue(request: [
             ...$request,
             'original_body' => $originalBody,
             'request_id' => $request['request_id'] ?? (string) Str::uuid7(),
@@ -122,7 +122,7 @@ final readonly class PrescreenAdapter implements PrescreenGate
     private function agentEnabled(string $schoolId): bool
     {
         try {
-            return OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value);
+            return RuntimeOwnerAdmission::resolveCollaborator($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $schoolId, agentCode: AgentCode::Moderation->value);
         } catch (CapabilityUnavailable) {
             return false;
         }
@@ -132,6 +132,6 @@ final readonly class PrescreenAdapter implements PrescreenGate
     {
         $originalBody = is_string($resolution['original_body'] ?? null) ? $resolution['original_body'] : '';
 
-        return OwnerAdmission::resolve($this->mapper, VerdictMapper::class)->mapResolution(resolution: $resolution, originalBody: $originalBody);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->mapper, VerdictMapper::class)->mapResolution(resolution: $resolution, originalBody: $originalBody);
     }
 }

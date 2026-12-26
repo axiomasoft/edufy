@@ -3,23 +3,22 @@
 declare(strict_types=1);
 
 use DomainException;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
 use SchoolOrg\Application\FilesExport\ExportSchoolReportVersionToFiles;
 use SchoolOrg\Contracts\FilesExport\SchoolReportFilesExportPort;
 use SchoolOrg\Tests\Support\SyntheticP11SchoolFilesWitnesses;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 it('refuses renderer/audience mutation on same operation_id and rejects vetting status substitution in school tenant context', function (): void {

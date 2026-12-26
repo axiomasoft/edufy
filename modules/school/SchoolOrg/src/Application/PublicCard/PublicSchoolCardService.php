@@ -21,7 +21,9 @@ use SchoolOrg\Domain\Models\School;
 final readonly class PublicSchoolCardService
 {
     public const int MAX_REVISION = 9007199254740991;
+
     public const int MAX_TTL_SECONDS = 300;
+
     public const int MAX_SNAPSHOT_LIMIT = 100;
 
     public function __construct(

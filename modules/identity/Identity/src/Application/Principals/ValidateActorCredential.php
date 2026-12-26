@@ -83,6 +83,7 @@ final class ValidateActorCredential
             || $request['ttl_seconds'] < 30 || $request['ttl_seconds'] > 900) {
             return null;
         }
+
         return DB::transaction(function () use ($source, $caller, $schoolId, $permissions, $request): ?array {
             DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['async_run:'.$schoolId.':'.$request['run_id']]);
             $locked = ActorCredential::query()->whereKey($source->id)->lockForUpdate()->first();
@@ -112,6 +113,7 @@ final class ValidateActorCredential
                 'principal_revision' => $source->principal_revision, 'source_credential_id' => $source->id,
                 'authorization' => $scope, 'expires_at' => $expires, 'created_at' => $now,
             ]);
+
             return ['delegation_id' => $row->id, 'actor_credential' => $secret, 'credential_type' => $scope['type'],
                 'audience' => 'ai', 'school_id' => $schoolId, 'run_id' => $request['run_id'], 'account_id' => $row->account_id,
                 'operations' => $scope['operations'], 'expires_at' => $expires->toIso8601ZuluString()];
@@ -133,6 +135,7 @@ final class ValidateActorCredential
         if ($session === null || $row->expires_at->gt($session->expires_at)) {
             return null;
         }
+
         return ['account_id' => $row->account_id, 'session_revision' => $row->session_revision,
             'principal_revision' => $row->principal_revision, 'expires_at' => $row->expires_at->toIso8601ZuluString(),
             'credential_type' => 'async_run_delegation', 'school_id' => $schoolId, 'run_id' => $runId, 'operation' => $operation];
@@ -149,6 +152,7 @@ final class ValidateActorCredential
         if ($row->revoked_at === null) {
             $row->forceFill(['revoked_at' => now()])->save();
         }
+
         return ['delegation_id' => $id, 'run_id' => $runId, 'revoked' => true, 'revoked_at' => $row->revoked_at->toIso8601ZuluString()];
     }
 

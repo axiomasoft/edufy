@@ -544,7 +544,11 @@ function verifyProductionCompose(string $docker, array $manifests, string $envFi
         }
         foreach ($expected as $role => [$image, $manifest, $id]) {
             $schema = $manifest['db']['schema'];
-            if (($actual[$role]['image'] ?? null) !== $image) {
+            $roleImage = $actual[$role]['image'] ?? null;
+            $exchangeImage = $role === 'files-worker' ? ($environment['EDUFY_FILES_EXCHANGE_IMAGE'] ?? null) : null;
+            $imageAllowed = $roleImage === $image
+                || ($exchangeImage !== null && $roleImage === $exchangeImage && immutableImage($roleImage));
+            if (! $imageAllowed) {
                 throw new \RuntimeException("{$role}: Compose image differs from the admission receipt");
             }
             $roleEnv = $actual[$role]['environment'] ?? [];
@@ -562,7 +566,14 @@ function verifyProductionCompose(string $docker, array $manifests, string $envFi
                 throw new \RuntimeException("{$role}: Compose BFF environment includes DB_* settings");
             }
         }
-        if (array_diff_key($actual, $expected, ['pgsql' => true, 'redis' => true]) !== []) {
+        $satellites = ['vaulter-collab-hub', 'vaulter-sheets-runtime', 'vaulter-sheets-realtime'];
+        foreach ($satellites as $satellite) {
+            if (array_key_exists($satellite, $actual) && ! immutableImage($actual[$satellite]['image'] ?? null)) {
+                throw new \RuntimeException("{$satellite}: Compose image must be pinned to an immutable digest");
+            }
+        }
+        $allowedExtra = ['pgsql' => true, 'redis' => true] + array_fill_keys($satellites, true);
+        if (array_diff_key($actual, $expected, $allowedExtra) !== []) {
             throw new \RuntimeException('production Compose includes an unadmitted application role');
         }
         $verified = true;

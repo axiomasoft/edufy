@@ -1,6 +1,22 @@
 <?php
 
 declare(strict_types=1);
+use Billing\Infrastructure\Billium\Cutover\BilliumQualifiedMoneyAdapter;
+use Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck;
+use Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer;
+use Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery;
+use Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage;
+use Billing\Infrastructure\Billium\Fiscal\AtolFiscalDriver;
+use Billing\Infrastructure\Billium\Payments\BankTransferPaymentDriver;
+use Billing\Infrastructure\Billium\Payments\YooKassaAbsenceVerifier;
+use Billing\Infrastructure\Billium\Payments\YooKassaPaymentDriver;
+use Billing\Infrastructure\Billium\Runtime\EdufyBilliumEventPublisher;
+use Billing\Infrastructure\Billium\Runtime\EdufyCallerContext;
+use Billing\Infrastructure\Billium\Runtime\EdufyFinancialAuthorityEvidence;
+use Billing\Infrastructure\Billium\Runtime\EdufyFinancialSessionAdmission;
+use Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient;
+use Billing\Infrastructure\Billium\Tax\EdufyDocumentTaxSnapshotAdapter;
+use Billing\Infrastructure\Billium\Tax\EdufyRatingTaxSnapshotAdapter;
 
 /**
  * Эталон конфигурации хоста Edufy в apps/commerce/config/edufy-billing-host.php (P5.1–P5.4, v6.0).
@@ -244,33 +260,33 @@ return [
      */
     'bindings' => [
         // --- Stage P5.1: Runtime SPIs (регистрируются и проверяются в P5.1) ---
-        'caller_context' => \Billing\Infrastructure\Billium\Runtime\EdufyCallerContext::class,
-        'financial_session_admission' => \Billing\Infrastructure\Billium\Runtime\EdufyFinancialSessionAdmission::class,
-        'financial_session_authority_client' => \Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient::class,
-        'financial_authority_evidence' => \Billing\Infrastructure\Billium\Runtime\EdufyFinancialAuthorityEvidence::class,
-        'event_publisher' => \Billing\Infrastructure\Billium\Runtime\EdufyBilliumEventPublisher::class,
+        'caller_context' => EdufyCallerContext::class,
+        'financial_session_admission' => EdufyFinancialSessionAdmission::class,
+        'financial_session_authority_client' => FinancialSessionAuthorityClient::class,
+        'financial_authority_evidence' => EdufyFinancialAuthorityEvidence::class,
+        'event_publisher' => EdufyBilliumEventPublisher::class,
 
         // --- Stage P5.2: Tax & Documents SPIs (добавляются и проверяются в P5.2) ---
-        'rating_tax_snapshot' => \Billing\Infrastructure\Billium\Tax\EdufyRatingTaxSnapshotAdapter::class,
-        'document_tax_snapshot' => \Billing\Infrastructure\Billium\Tax\EdufyDocumentTaxSnapshotAdapter::class,
-        'document_renderer' => \Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer::class,
-        'document_storage' => \Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage::class,
-        'document_delivery' => \Billing\Infrastructure\Billium\Documents\EdufyEdoDocumentDelivery::class,
+        'rating_tax_snapshot' => EdufyRatingTaxSnapshotAdapter::class,
+        'document_tax_snapshot' => EdufyDocumentTaxSnapshotAdapter::class,
+        'document_renderer' => EdufyDocumentRenderer::class,
+        'document_storage' => VaulterDocumentStorage::class,
+        'document_delivery' => EdufyEdoDocumentDelivery::class,
 
         // --- Stage P5.3: Payments & 54-FZ Fiscal SPIs (добавляются и проверяются в P5.3) ---
         'payment_drivers' => [
-            'yookassa' => \Billing\Infrastructure\Billium\Payments\YooKassaPaymentDriver::class,
-            'bank_transfer' => \Billing\Infrastructure\Billium\Payments\BankTransferPaymentDriver::class,
+            'yookassa' => YooKassaPaymentDriver::class,
+            'bank_transfer' => BankTransferPaymentDriver::class,
         ],
         'absence_verifiers' => [
-            'yookassa' => \Billing\Infrastructure\Billium\Payments\YooKassaAbsenceVerifier::class,
+            'yookassa' => YooKassaAbsenceVerifier::class,
         ],
         'fiscal_drivers' => [
-            'atol' => \Billing\Infrastructure\Billium\Fiscal\AtolFiscalDriver::class,
+            'atol' => AtolFiscalDriver::class,
         ],
 
         // --- Stage P5.4: Cutover Qualification & Credit Capability SPIs (добавляются и проверяются в P5.4) ---
-        'cutover_qualification' => \Billing\Infrastructure\Billium\Cutover\BilliumQualifiedMoneyAdapter::class,
-        'credit_unit_capability_check' => \Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck::class,
+        'cutover_qualification' => BilliumQualifiedMoneyAdapter::class,
+        'credit_unit_capability_check' => CreditUnitCapabilityCheck::class,
     ],
 ];

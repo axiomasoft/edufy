@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use SchoolOrg\Contracts\SchoolAudienceReader;
 use SchoolOrg\Contracts\SchoolClassReader;
 use SchoolOrg\Contracts\SchoolReader;
+use SchoolOrg\Contracts\SchoolWireScope;
 
 /**
  * school.structure.read: the school, its classes (<= 200), one academic year and the highest active grade, as

@@ -6,7 +6,7 @@ namespace ContentStudio\Application\Content\Pipeline;
 
 use ContentStudio\Application\Content\Publication\ModulePublicationContext;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ContentModuleStateChanges
 {
@@ -25,10 +25,10 @@ final readonly class ContentModuleStateChanges
         $changes = ['status' => $target];
 
         if ($target === ContentModuleStatus::Published->value) {
-            if (OwnerAdmission::resolve($this->publicationContext, ModulePublicationContext::class)->manifestPayload === null) {
+            if (RuntimeOwnerAdmission::resolveCollaborator($this->publicationContext, ModulePublicationContext::class)->manifestPayload === null) {
                 throw new \LogicException('Манифест публикации не подготовлен.');
             }
-            $changes['production_manifest'] = OwnerAdmission::resolve($this->publicationContext, ModulePublicationContext::class)->manifestPayload;
+            $changes['production_manifest'] = RuntimeOwnerAdmission::resolveCollaborator($this->publicationContext, ModulePublicationContext::class)->manifestPayload;
         }
 
         return $changes;

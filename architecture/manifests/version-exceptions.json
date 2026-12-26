@@ -1,26 +1,29 @@
 {
-  "schema_version": 1,
-  "purpose": "Allowed third-party version differences between apps/*/composer.lock (tools/bin/workspace check, rule W7). Every entry names its reason and the iteration that removes it.",
-  "exceptions": {
-    "symfony/uid": {
-      "versions": [
-        "v7.4.21",
-        "v8.2.0"
-      ],
-      "services": {
-        "ai": "v7.4.21",
-        "content": "v7.4.21",
-        "government": "v7.4.21",
-        "identity": "v7.4.21",
-        "moderation": "v7.4.21",
-        "notifications": "v7.4.21",
-        "platform": "v7.4.21",
-        "public": "v7.4.21",
-        "school": "v7.4.21",
-        "student": "v7.4.21"
-      },
-      "reason": "The pinned agentools/sdk requires symfony/uid ^7.4 in AI. The listed app locks use 7.4.21, and Admin, Commerce, Community and Files resolve 8.2.0.",
-      "remove_in": "AgenTools SDK accepts Symfony uid 8 and the listed app locks align on that version"
-    }
-  }
+    "$schema": "../schemas/version-exceptions.schema.json",
+    "schema_version": 1,
+    "purpose": "Allowed third-party version differences between apps/*/composer.lock (tools/bin/workspace check, rule W7). Every entry names its reason and the iteration that removes it.",
+    "exceptions": {
+        "symfony/uid": {
+            "versions": [
+                "v7.4.21",
+                "v8.2.0"
+            ],
+            "services": {
+                "ai": "v7.4.21",
+                "content": "v7.4.21",
+                "government": "v7.4.21",
+                "identity": "v7.4.21",
+                "moderation": "v7.4.21",
+                "notifications": "v7.4.21",
+                "platform": "v7.4.21",
+                "public": "v7.4.21",
+                "school": "v7.4.21",
+                "student": "v7.4.21"
+            },
+            "reason": "The pinned agentools/sdk requires symfony/uid ^7.4 in AI. The listed app locks use 7.4.21, and Admin, Commerce, Community and Files resolve 8.2.0.",
+            "remove_in": "AgenTools SDK accepts Symfony uid 8 and the listed app locks align on that version"
+        }
+    },
+    "forbid_corex": true,
+    "forbid_dev_main": false
 }

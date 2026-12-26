@@ -8,7 +8,7 @@ use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
-use Social\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class SocialEvents
 {
@@ -20,10 +20,10 @@ final readonly class SocialEvents
      */
     public function publish(string $class, array $payload, string $actorId): void
     {
-        OwnerAdmission::require('community.application.socialevents.publish');
-        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new $class(
-            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+        RuntimeOwnerAdmission::requireFor('community.application.socialevents.publish', 'community');
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new $class(
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+            registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
             payload: $payload,
             actor: ['type' => 'user', 'id' => $actorId],
         ));

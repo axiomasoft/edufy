@@ -6,18 +6,19 @@ use DomainException;
 use Files\Application\ExactVersion\BindExactVersionFile;
 use Files\Contracts\ExactVersion\ExactVersionBindingPort;
 use Files\Tests\Support\SyntheticP11FilesWitnesses;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 it('rejects silent byte replacement on the same file_version_id and expired unaccepted upload intents', function (): void {

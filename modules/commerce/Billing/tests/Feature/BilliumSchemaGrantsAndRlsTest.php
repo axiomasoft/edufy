@@ -9,10 +9,10 @@ use Billium\Core\Contracts\Runner\OperationRunner;
 use Billium\Core\Contracts\Runtime\CallerContext;
 use Billium\Core\Data\Runner\OperationSpec;
 use Billium\Core\Data\Runtime\Caller;
+use Billium\Core\Database\RlsSessionContext;
 use Billium\Core\Enums\Modules\ModuleOperationClass;
 use Billium\Core\Enums\Runtime\FinancialMode;
 use Billium\Platform\Data\Installation\PlatformReceipt;
-use Billium\Core\Database\RlsSessionContext;
 use Billium\Platform\Data\Migration\RoutingScope;
 use Edufy\Runtime\Database\ConnectionHygiene;
 use Illuminate\Database\Connection;
@@ -35,12 +35,12 @@ final class BilliumPgFixture
         if (self::$env === []) {
             $run = getenv('TEST_RUN_ID');
             $name = $db->scalar('SELECT current_database()');
-            if (!$run || $name !== 'edufy_'.$run.'_test' || $db->scalar(
+            if (! $run || $name !== 'edufy_'.$run.'_test' || $db->scalar(
                 "SELECT shobj_description(oid,'pg_database') FROM pg_database WHERE datname=current_database()"
             ) !== 'edufy-test-run:'.$run) {
                 throw new LogicException('Billium integration fixture requires the current run-owned module database');
             }
-            if ((int) $db->scalar("SHOW server_version_num") < 190000) {
+            if ((int) $db->scalar('SHOW server_version_num') < 190000) {
                 throw new LogicException('Billium acceptance requires PostgreSQL 19');
             }
             if ($db->scalar("SELECT EXISTS (SELECT FROM pg_database WHERE NOT datistemplate AND datname <> 'postgres'
@@ -70,12 +70,12 @@ final class BilliumPgFixture
         }
         // RefreshDatabase can replace the service tables with administrator-owned copies.
         // Reinstall through the real migrator so its grants and RLS checks use service ownership.
-        if (!$schemaInstalled && $db->scalar(<<<'SQL'
+        if (! $schemaInstalled && $db->scalar(<<<'SQL'
             SELECT EXISTS (SELECT FROM pg_catalog.pg_class WHERE oid = to_regclass('commerce.migrations')
                 AND pg_catalog.pg_get_userbyid(relowner) = session_user)
             SQL)) {
             $run = getenv('TEST_RUN_ID');
-            if (!OwnerAdmission::guardedDatabaseOwner($db) || self::$env['EDUFY_DB_DATABASE'] !== 'edufy_'.$run.'_test') {
+            if (! OwnerAdmission::guardedDatabaseOwner($db) || self::$env['EDUFY_DB_DATABASE'] !== 'edufy_'.$run.'_test') {
                 throw new LogicException('Commerce reset requires the guarded module database owner');
             }
             self::$env['EDUFY_DB_DISPOSABLE'] = '1';
@@ -86,7 +86,7 @@ final class BilliumPgFixture
             }
             self::$migrated = false;
         }
-        if (!$schemaInstalled && !self::$migrated) {
+        if (! $schemaInstalled && ! self::$migrated) {
             self::command('migrate', 'all');
             // Subsequent RefreshDatabase cases must rebuild after committed service fixtures.
             RefreshDatabaseState::$migrated = false;
@@ -106,7 +106,7 @@ final class BilliumPgFixture
     public static function cleanInstall(callable $test): void
     {
         $db = DB::connection('pgsql');
-        if (!OwnerAdmission::guardedDatabaseOwner($db)) {
+        if (! OwnerAdmission::guardedDatabaseOwner($db)) {
             throw new LogicException('Clean install requires the guarded module database owner');
         }
         self::install(schemaInstalled: true);
@@ -138,6 +138,7 @@ final class BilliumPgFixture
     {
         $root = dirname(__DIR__, 5);
         $process = new Process([PHP_BINARY, $root.'/tools/bin/db', ...$args], $root, self::$env, timeout: 600);
+
         return $process->mustRun()->getOutput();
     }
 }
@@ -204,7 +205,7 @@ final class BilliumSchemaGrantsAndRlsTest extends TestCase
         $b = new Caller('seller:B', 'test', $installation, 'worker');
         $routes = [];
         $ratings = [];
-        foreach ([$a,$b] as $caller) {
+        foreach ([$a, $b] as $caller) {
             $key = (new RoutingScope($installation, 'test', $caller->sellerRef, 'p51'))->key();
             $routes[$caller->sellerRef] = $key;
             $ratings[$caller->sellerRef] = $this->sellerRows($owner, $caller, $installation);
@@ -215,30 +216,30 @@ final class BilliumSchemaGrantsAndRlsTest extends TestCase
                 'merchant_account_ref' => 'account', 'binding_revision' => '1', 'command_key' => 'key', 'payload_digest' => 'sha256:'.hash('sha256', $key)]);
             $owner->table('billium_outbox_command')->insert(['command_ref' => $key, 'business_ref' => 'p51', 'owner_module_id' => 'ledger',
                 'command_schema' => 'billium.command.v1', 'command_type' => 'p51', 'source_scope' => json_encode($scope),
-                'payload_digest' => 'sha256:'.str_repeat('a',64), 'payload' => '{}']);
+                'payload_digest' => 'sha256:'.str_repeat('a', 64), 'payload' => '{}']);
             $owner->table('billium_outbox_command_delivery')->insert(['event_id' => $key, 'destination_ref' => 'p51']);
             $owner->table('billium_usage_source_head')->insert(['seller_ref' => $caller->sellerRef, 'environment' => 'test', 'source_ref' => $installation]);
         }
         $owner->table('billium_installation_state')->insert(['installation_ref' => $installation]);
-        foreach ([$a,$b] as $caller) {
+        foreach ([$a, $b] as $caller) {
             $key = $routes[$caller->sellerRef];
-            $runtime->transaction(function (Connection $db) use ($caller,$key,$routes,$ratings,$installation): void {
+            $runtime->transaction(function (Connection $db) use ($caller, $key, $routes, $ratings, $installation): void {
                 RlsSessionContext::apply($db, $caller);
                 self::assertSame(0, $db->table('billium_authority_route')->count());
                 self::assertSame(0, $db->table('billium_intent_binding')->count());
                 RlsSessionContext::apply($db, $caller, ['billium.routing_scope_key' => $key]);
-                foreach (['billium_authority_route'=>'scope_key','billium_intent_binding'=>'scope_key',
-                    'billium_outbox_command'=>'command_ref','billium_outbox_command_delivery'=>'event_id'] as $table=>$column) {
+                foreach (['billium_authority_route' => 'scope_key', 'billium_intent_binding' => 'scope_key',
+                    'billium_outbox_command' => 'command_ref', 'billium_outbox_command_delivery' => 'event_id'] as $table => $column) {
                     self::assertSame([$key], $db->table($table)->whereIn($column, array_values($routes))->pluck($column)->all());
                 }
-                foreach (['billium_invoice'=>'invoice_ref','billium_document_legal'=>'legal_document_ref',
-                    'billium_document_delivery'=>'attempt_key','billium_rating_booking'=>'obligation_ref'] as $table=>$selector) {
-                    self::assertSame([$caller->sellerRef],$db->table($table)->where($selector,$installation)->pluck('seller_ref')->all());
+                foreach (['billium_invoice' => 'invoice_ref', 'billium_document_legal' => 'legal_document_ref',
+                    'billium_document_delivery' => 'attempt_key', 'billium_rating_booking' => 'obligation_ref'] as $table => $selector) {
+                    self::assertSame([$caller->sellerRef], $db->table($table)->where($selector, $installation)->pluck('seller_ref')->all());
                 }
-                self::assertSame([$ratings[$caller->sellerRef]],$db->table('billium_rating_rated_line')
-                    ->whereIn('basis_id',array_values($ratings))->pluck('basis_id')->all());
-                self::assertSame([$caller->sellerRef], $db->table('billium_usage_source_head')->where('source_ref',$installation)->pluck('seller_ref')->all());
-                self::assertSame(1, $db->table('billium_installation_state')->where('installation_ref',$installation)->count());
+                self::assertSame([$ratings[$caller->sellerRef]], $db->table('billium_rating_rated_line')
+                    ->whereIn('basis_id', array_values($ratings))->pluck('basis_id')->all());
+                self::assertSame([$caller->sellerRef], $db->table('billium_usage_source_head')->where('source_ref', $installation)->pluck('seller_ref')->all());
+                self::assertSame(1, $db->table('billium_installation_state')->where('installation_ref', $installation)->count());
                 self::assertGreaterThan(0, $db->table('billium_event_contract')->count());
                 RlsSessionContext::applyForValues($db, $installation.'-other', $caller->sellerRef, $caller->environment);
                 self::assertSame(0, $db->table('billium_installation_state')->where('installation_ref', $installation)->count());
@@ -254,9 +255,14 @@ final class BilliumSchemaGrantsAndRlsTest extends TestCase
         BilliumPgFixture::install();
         $db = DB::connection('commerce');
         $backend = $db->scalar('SELECT pg_backend_pid()');
-        $callers = new class implements CallerContext {
+        $callers = new class implements CallerContext
+        {
             public Caller $caller;
-            public function current(): Caller { return $this->caller; }
+
+            public function current(): Caller
+            {
+                return $this->caller;
+            }
         };
         $this->app->instance(CallerContext::class, $callers);
         $runner = app(OperationRunner::class);
@@ -265,10 +271,11 @@ final class BilliumSchemaGrantsAndRlsTest extends TestCase
             self::assertSame(0, $db->transactionLevel());
             $outcome = $runner->run(new OperationSpec('worker.scope', $seller, 'test', FinancialMode::RawCustody,
                 ModuleOperationClass::HistoricalRead, []), static function () use ($db, $backend, $seller): PlatformReceipt {
-                self::assertSame($backend, $db->scalar('SELECT pg_backend_pid()'));
-                self::assertSame($seller, $db->scalar("SELECT current_setting('billium.seller_ref')"));
-                return new PlatformReceipt('worker.scope', []);
-            });
+                    self::assertSame($backend, $db->scalar('SELECT pg_backend_pid()'));
+                    self::assertSame($seller, $db->scalar("SELECT current_setting('billium.seller_ref')"));
+
+                    return new PlatformReceipt('worker.scope', []);
+                });
             self::assertTrue($outcome->accepted);
             self::assertNull($db->scalar("SELECT NULLIF(current_setting('billium.seller_ref', true), '')"));
             self::assertNull($db->scalar("SELECT NULLIF(current_setting('billium.installation_ref', true), '')"));
@@ -282,40 +289,41 @@ final class BilliumSchemaGrantsAndRlsTest extends TestCase
         $db->table('billium_invoice')->insert($scope + ['installation_ref' => $caller->installationRef,
             'billing_account_ref' => $ref, 'currency' => 'RUB', 'invoice_ref' => $ref, 'customer_ref' => $ref]);
         $profile = $db->table('billium_document_profile')->insertGetId($scope + [
-            'profile_ref'=>$ref,'version'=>1,'jurisdiction_ref'=>'RU','supported_types'=>'["invoice"]',
-            'numbering_policy'=>'{}','tax_snapshot_schema'=>'v1','correction_policy'=>'{}','required_fields'=>'[]',
-            'retention_policy_ref'=>$ref,'seller_snapshot'=>'{}','is_complete'=>true,'profile_digest'=>$ref,'created_at'=>now(),
+            'profile_ref' => $ref, 'version' => 1, 'jurisdiction_ref' => 'RU', 'supported_types' => '["invoice"]',
+            'numbering_policy' => '{}', 'tax_snapshot_schema' => 'v1', 'correction_policy' => '{}', 'required_fields' => '[]',
+            'retention_policy_ref' => $ref, 'seller_snapshot' => '{}', 'is_complete' => true, 'profile_digest' => $ref, 'created_at' => now(),
         ]);
-        $basis = ['document_type'=>'invoice','economic_ref'=>$ref,'basis_revision'=>1,'basis_digest'=>$ref,
-            'profile_id'=>$profile,'profile_version'=>1,'currency'=>'RUB','buyer_snapshot'=>'{}',
-            'terms_snapshot'=>'{}','lines_snapshot'=>'[]'];
+        $basis = ['document_type' => 'invoice', 'economic_ref' => $ref, 'basis_revision' => 1, 'basis_digest' => $ref,
+            'profile_id' => $profile, 'profile_version' => 1, 'currency' => 'RUB', 'buyer_snapshot' => '{}',
+            'terms_snapshot' => '{}', 'lines_snapshot' => '[]'];
         $finalization = $db->table('billium_document_finalization')->insertGetId($scope + $basis + [
-            'finalization_ref'=>$ref,'profile_ref'=>$ref,'finalization_revision'=>1,'state'=>'draft','currency_exponent'=>2,
-            'tax_convention'=>'none_declared','rounding_mode'=>'half_up','discount_tax_order'=>'discount_before_tax',
-            'input_digest'=>$ref,'created_at'=>now(),'updated_at'=>now(),
+            'finalization_ref' => $ref, 'profile_ref' => $ref, 'finalization_revision' => 1, 'state' => 'draft', 'currency_exponent' => 2,
+            'tax_convention' => 'none_declared', 'rounding_mode' => 'half_up', 'discount_tax_order' => 'discount_before_tax',
+            'input_digest' => $ref, 'created_at' => now(), 'updated_at' => now(),
         ]);
         $legal = $db->table('billium_document_legal')->insertGetId($scope + $basis + [
-            'legal_document_ref'=>$ref,'document_revision'=>1,'series_ref'=>$ref,'period_key'=>'2027','sequence_number'=>1,
-            'legal_number'=>$ref,'status'=>'issued','finalization_id'=>$finalization,'approved_snapshot_digest'=>$ref,
-            'subtotal_minor'=>100,'tax_minor'=>0,'total_minor'=>100,'seller_snapshot'=>'{}','tax_snapshot'=>'{}',
-            'display_metadata'=>'{}','receipt_ref'=>$ref,'issued_at'=>now(),
+            'legal_document_ref' => $ref, 'document_revision' => 1, 'series_ref' => $ref, 'period_key' => '2027', 'sequence_number' => 1,
+            'legal_number' => $ref, 'status' => 'issued', 'finalization_id' => $finalization, 'approved_snapshot_digest' => $ref,
+            'subtotal_minor' => 100, 'tax_minor' => 0, 'total_minor' => 100, 'seller_snapshot' => '{}', 'tax_snapshot' => '{}',
+            'display_metadata' => '{}', 'receipt_ref' => $ref, 'issued_at' => now(),
         ]);
-        $db->table('billium_document_delivery')->insert($scope + ['legal_document_id'=>$legal,'attempt_key'=>$ref,
-            'channel'=>'test','status'=>'queued','created_at'=>now(),'updated_at'=>now()]);
-        $run = $db->table('billium_rating_run')->insertGetId($scope + ['run_ref'=>$ref,'occurrence_ref'=>$ref,
-            'billing_account_ref'=>$ref,'inputs_digest'=>$ref,'agreement_revision'=>'1','period_start_micros'=>1,
-            'period_end_micros'=>2,'frozen_inputs'=>'{}']);
-        $rated = $db->table('billium_rating_rated_basis')->insertGetId($scope + ['basis_ref'=>'rb_'.substr(hash('sha256',$ref),0,48),
-            'run_id'=>$run,'occurrence_ref'=>$ref,'kind'=>'original','currency'=>'RUB','currency_exponent'=>2,
-            'net_minor'=>100,'tax_minor'=>0,'gross_minor'=>100,'charge_kind'=>'charge','inputs_digest'=>$ref,'rated_digest'=>$ref]);
-        $db->table('billium_rating_booking')->insert($scope + ['basis_id'=>$rated,'outcome'=>'booked','obligation_ref'=>$ref,'obligation_basis_ref'=>$ref]);
-        $db->table('billium_rating_rated_line')->insert(['basis_id'=>$rated,'line_no'=>1,'component_ref'=>$ref,
-            'metric_ref'=>$ref,'metric_version'=>'1','price_ref'=>$ref,'price_version'=>1,'strategy_id'=>$ref,
-            'strategy_version'=>1,'terms_digest'=>$ref,'aggregate_snapshot_digest'=>$ref,'window_start_micros'=>1,
-            'window_end_micros'=>2,'quantity'=>1,'quantity_scale'=>0,'raw_amount'=>100,'commitment_adjustment'=>0,
-            'priced_amount'=>100,'rounding_stage'=>'line','rounding_mode'=>'half_up','rounding_policy_version'=>'1','exponent_version'=>'1',
-            'tax_snapshot_ref'=>$ref,'jurisdiction'=>'RU','tax_code'=>'none','tax_mode'=>'none','tax_rate'=>0,
-            'net_minor'=>100,'tax_minor'=>0,'gross_minor'=>100,'residual_minor'=>0,'intermediates'=>'{}','line_snapshot'=>'{}']);
+        $db->table('billium_document_delivery')->insert($scope + ['legal_document_id' => $legal, 'attempt_key' => $ref,
+            'channel' => 'test', 'status' => 'queued', 'created_at' => now(), 'updated_at' => now()]);
+        $run = $db->table('billium_rating_run')->insertGetId($scope + ['run_ref' => $ref, 'occurrence_ref' => $ref,
+            'billing_account_ref' => $ref, 'inputs_digest' => $ref, 'agreement_revision' => '1', 'period_start_micros' => 1,
+            'period_end_micros' => 2, 'frozen_inputs' => '{}']);
+        $rated = $db->table('billium_rating_rated_basis')->insertGetId($scope + ['basis_ref' => 'rb_'.substr(hash('sha256', $ref), 0, 48),
+            'run_id' => $run, 'occurrence_ref' => $ref, 'kind' => 'original', 'currency' => 'RUB', 'currency_exponent' => 2,
+            'net_minor' => 100, 'tax_minor' => 0, 'gross_minor' => 100, 'charge_kind' => 'charge', 'inputs_digest' => $ref, 'rated_digest' => $ref]);
+        $db->table('billium_rating_booking')->insert($scope + ['basis_id' => $rated, 'outcome' => 'booked', 'obligation_ref' => $ref, 'obligation_basis_ref' => $ref]);
+        $db->table('billium_rating_rated_line')->insert(['basis_id' => $rated, 'line_no' => 1, 'component_ref' => $ref,
+            'metric_ref' => $ref, 'metric_version' => '1', 'price_ref' => $ref, 'price_version' => 1, 'strategy_id' => $ref,
+            'strategy_version' => 1, 'terms_digest' => $ref, 'aggregate_snapshot_digest' => $ref, 'window_start_micros' => 1,
+            'window_end_micros' => 2, 'quantity' => 1, 'quantity_scale' => 0, 'raw_amount' => 100, 'commitment_adjustment' => 0,
+            'priced_amount' => 100, 'rounding_stage' => 'line', 'rounding_mode' => 'half_up', 'rounding_policy_version' => '1', 'exponent_version' => '1',
+            'tax_snapshot_ref' => $ref, 'jurisdiction' => 'RU', 'tax_code' => 'none', 'tax_mode' => 'none', 'tax_rate' => 0,
+            'net_minor' => 100, 'tax_minor' => 0, 'gross_minor' => 100, 'residual_minor' => 0, 'intermediates' => '{}', 'line_snapshot' => '{}']);
+
         return $rated;
     }
 
@@ -334,8 +342,8 @@ final class BilliumSchemaGrantsAndRlsTest extends TestCase
         );
         $db->shouldNotReceive('transaction', 'unprepared');
         try {
-            foreach ([['0','mine'], ['1',''], ['1','mine!'], ['1','mine'], ['1','mine'], ['1','mine'],
-                ['1','mine',false]] as $case) {
+            foreach ([['0', 'mine'], ['1', ''], ['1', 'mine!'], ['1', 'mine'], ['1', 'mine'], ['1', 'mine'],
+                ['1', 'mine', false]] as $case) {
                 [$flag,$run] = $case;
                 if (isset($case[2])) {
                     $this->app->setBasePath($base.'/absent-p51-catalog');
@@ -352,7 +360,7 @@ final class BilliumSchemaGrantsAndRlsTest extends TestCase
         } finally {
             DB::swap($manager);
             $this->app->setBasePath($base);
-            foreach (array_combine(['EDUFY_DB_DISPOSABLE','TEST_RUN_ID'],$old) as $name=>$value) {
+            foreach (array_combine(['EDUFY_DB_DISPOSABLE', 'TEST_RUN_ID'], $old) as $name => $value) {
                 putenv($value === false ? $name : $name.'='.$value);
             }
         }

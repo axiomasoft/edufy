@@ -89,6 +89,7 @@ final readonly class PaymentReconcileHandlers
             $invoice->status === 'void' || $profile->inn !== $payload['payer_inn'] || $payment !== null || $matches->count() > 1 => 'failed',
             default => 'pending',
         };
+
         return $this->record($request, $profile, $payment->operation_ref ?? null, $outcome);
     }
 

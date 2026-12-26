@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "09eb6a55f2945d5c32b58a89991db6a7",
+    "content-hash": "ec3881bada6d22cf17172ed3bf35716b",
     "packages": [
         {
             "name": "agentools/platform-core",
@@ -12,10 +12,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/agentools-platform/packages/agentools-core",
-                "reference": "2286caec913aaf3dca8e45bda0a52f469beb804c"
+                "reference": "e7f38fcefaedd73c853c88a436dada33d9bd0ddc"
             },
             "require": {
-                "php": ">=8.3"
+                "php": ">=8.4"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.2"
@@ -66,14 +66,17 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/agentools-platform/php",
-                "reference": "5141730091f38b3af799c7f76233f6680a5067ad"
+                "reference": "987ee0993124f324ab145c7997af1563101aa3b5"
             },
             "require": {
                 "ext-mbstring": "*",
                 "mmccook/php-json-canonicalization-scheme": "^1.0",
                 "opis/json-schema": "^2.6",
-                "php": ">=8.3",
+                "php": ">=8.4",
                 "symfony/uid": "^7.4"
+            },
+            "conflict": {
+                "paragonie/random_compat": "<9.99.99"
             },
             "require-dev": {
                 "infection/infection": "^0.35.4",
@@ -86,7 +89,7 @@
             "type": "library",
             "extra": {
                 "agentools": {
-                    "spec_rev": "2026-09",
+                    "spec_rev": "v1",
                     "declared_level": "L3"
                 }
             },
@@ -110,7 +113,6 @@
                     "/tests",
                     "/vendor",
                     "/tmp",
-                    "/.cursor",
                     "/.phpunit.result.cache"
                 ]
             },
@@ -139,7 +141,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/controllm/packages/core",
-                "reference": "204a5529de11b2a85ba8af3cd27ff5820dd48cef"
+                "reference": "d9faf5837b1cc4c695ee3812a1d30a228cfb6b26"
             },
             "require": {
                 "axiomasoft/controllm-contracts": "^0.1.0",
@@ -195,7 +197,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/controllm/packages/contracts",
-                "reference": "f2426d520488d113a7c09b2b3e93d1d6f153ca03"
+                "reference": "67925d00c8b7fbd53edae74a0db0b35b86556359"
             },
             "require": {
                 "axiomasoft/packman": "^0.1.2",
@@ -208,12 +210,7 @@
             "autoload": {
                 "psr-4": {
                     "ControLLM\\Contracts\\": "src/"
-                },
-                "classmap": [
-                    "src/Contracts/QuotaDebitPort.php",
-                    "src/Contracts/RateCardRepository.php",
-                    "src/Contracts/UsageNormalizer.php"
-                ]
+                }
             },
             "autoload-dev": {
                 "psr-4": {
@@ -1012,7 +1009,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/ai/AiCore",
-                "reference": "53ec9afc4da5f42c2ade9f61e4b28af2667f0c6d"
+                "reference": "bff4d907fd7e6dcf6a76d0b82f103ec827b9e443"
             },
             "require": {
                 "agentools/platform-core": "dev-main",
@@ -1022,16 +1019,21 @@
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
+                "edufy/sdk": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-bcmath": "*",
+                "ext-ctype": "*",
                 "ext-filter": "*",
+                "ext-intl": "*",
                 "ext-mbstring": "*",
                 "ext-sodium": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
                 "opis/json-schema": "^2.4.1",
                 "php": "^8.4",
-                "ramsey/uuid": "^4.10"
+                "ramsey/uuid": "^4.10",
+                "symfony/console": "^8.1",
+                "symfony/http-kernel": "^8.1"
             },
             "require-dev": {
                 "fakerphp/faker": "^1.23",
@@ -1092,7 +1094,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/kernel",
-                "reference": "5342e9b2b2279c1becacde0293c3ede47196a4e7"
+                "reference": "2c9a4f1308be28736d4d64bb1a8f62f96447c1fc"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -1134,7 +1136,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/outbox",
-                "reference": "9b5d15d60a50ddfd642e3528ba87f48d0865b821"
+                "reference": "a3d88d0af9df93a12261c8f9e5ea7d7ce562018d"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -1167,7 +1169,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "2e4a1bb5ed26ec1db77d9c0aa74c70014db3d41f"
+                "reference": "dccd273b8c1a2b26d32145ad9982cfaf28b61af1"
             },
             "require": {
                 "axiomasoft/packman": "^0.1.2",
@@ -1205,12 +1207,47 @@
             }
         },
         {
+            "name": "edufy/sdk",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../packages/sdk",
+                "reference": "a76164ea82a031317d8677147e9b83bd24268a48"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "ext-json": "*",
+                "php": "^8.4 || ^8.5 || ^8.6"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Edufy\\Sdk\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Edufy\\Sdk\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Edufy Ring 1 zero-I/O product SDK: module manifests, PHP 8.6 operation attributes, operation and event contracts, pure value objects.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "edufy/wire",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "../../packages/wire",
-                "reference": "320d8d9c8dbdf84124c4bd3d956890da8c4e4a07"
+                "reference": "bc8730a9f85d9d50659b04bd7e91742dc8c78548"
             },
             "require": {
                 "ext-ctype": "*",
@@ -4795,16 +4832,16 @@
         },
         {
             "name": "symfony/http-foundation",
-            "version": "v8.2.0",
+            "version": "v8.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-foundation.git",
-                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48"
+                "reference": "1508356a5d5a6c23f99137da09ade1b4221eacc4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1685f3e33f16f0114c3232f470da627090d9ce48",
-                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48",
+                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1508356a5d5a6c23f99137da09ade1b4221eacc4",
+                "reference": "1508356a5d5a6c23f99137da09ade1b4221eacc4",
                 "shasum": ""
             },
             "require": {
@@ -4853,7 +4890,7 @@
             "description": "Defines an object-oriented layer for the HTTP specification",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/http-foundation/tree/v8.2.0"
+                "source": "https://github.com/symfony/http-foundation/tree/v8.2.2"
             },
             "funding": [
                 {
@@ -4873,8 +4910,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:09:33+00:00",
-            "published-time": "2026-11-28T12:13:01+00:00"
+            "time": "2026-12-16T07:35:04+00:00",
+            "published-time": "2026-12-16T08:39:52+00:00"
         },
         {
             "name": "symfony/http-kernel",
@@ -7413,7 +7450,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/testing",
-                "reference": "543541a329c66605094e391f17d4819df25b7f70"
+                "reference": "580a186385d5baef863e4977ca8085fdaf8947a5"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -10850,6 +10887,7 @@
         "edufy/kernel": 20,
         "edufy/outbox": 20,
         "edufy/runtime": 20,
+        "edufy/sdk": 20,
         "edufy/testing": 20,
         "edufy/wire": 20
     },
@@ -10858,7 +10896,9 @@
     "platform": {
         "php": "~8.6.0",
         "ext-bcmath": "*",
+        "ext-ctype": "*",
         "ext-filter": "*",
+        "ext-intl": "*",
         "ext-mbstring": "*",
         "ext-sodium": "*"
     },

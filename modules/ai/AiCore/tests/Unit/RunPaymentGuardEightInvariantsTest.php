@@ -8,6 +8,8 @@ use AiCore\AiCoreServiceProvider;
 use AiCore\Application\Cost\LeafCostLedgerService;
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
+use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
 use AiCore\Application\Run\AiTaskRunWriter;
 use AiCore\Application\Run\ReconcileRunPayments;
 use AiCore\Application\Run\ReserveRunIntent;
@@ -39,13 +41,21 @@ use PHPUnit\Framework\TestCase;
 final class RunPaymentGuardEightInvariantsTest extends TestCase
 {
     private const SCHOOL = '11111111-1111-4111-8111-111111111111';
+
     private RunPaymentGuard $guard;
+
     private SettleRunExecution $settle;
+
     private AiTask $task;
+
     private AiRunIntent $intent;
+
     private AiRunExecution $execution;
+
     private Container $previous;
+
     private mixed $resolver;
+
     private mixed $facades;
 
     protected function setUp(): void
@@ -53,7 +63,8 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
         $this->previous = Container::getInstance();
         $this->resolver = Model::getConnectionResolver();
         $this->facades = Facade::getFacadeApplication();
-        $app = new class extends Container {
+        $app = new class extends Container
+        {
             public function bootstrapPath(string $file): string
             {
                 return dirname(__DIR__, 5).'/apps/ai/bootstrap/'.$file;
@@ -108,7 +119,8 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
         $this->execution = AiRunExecution::query()->firstOrFail();
         $this->guard = new RunPaymentGuard;
         DB::table('cllm_metering_records')->insert(['call_id' => 'intent', 'external_reservation_ref' => 'hold', 'state' => 'unknown']);
-        $app->instance(ReservationCoordinator::class, new class {
+        $app->instance(ReservationCoordinator::class, new class
+        {
             public function settleConservatively(string $id, string $reason): void
             {
                 TestCase::assertSame(0, DB::transactionLevel());
@@ -118,6 +130,8 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
                 DB::table('cllm_metering_records')->where('call_id', $id)->update(['state' => 'settled_conservative']);
             }
         });
+        $app->bind(MeteredQuotaDebitPort::class, static fn () => $app->make(EdufyTarifflerQuotaDebitAdapter::class));
+        $app->bind(ReceiptAttestorPort::class, static fn () => $app->make(ProviderReceiptAttestor::class));
         $this->settle = new SettleRunExecution($this->createStub(CommerceReservations::class),
             $this->createStub(StateMachinePort::class), new AiTaskRunWriter);
     }
@@ -333,7 +347,8 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
         $this->reserve(true);
         $this->execution->update(['state' => AiRunExecution::UNCERTAIN, 'started_at' => now()->subHour()]);
         $coordinator = app(ReservationCoordinator::class);
-        app()->instance(ReservationCoordinator::class, new class {
+        app()->instance(ReservationCoordinator::class, new class
+        {
             public function settleConservatively(string $id, string $reason): void
             {
                 throw new LogicException('Owner rejected timeout');
@@ -373,7 +388,8 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
         $this->execution->update(['started_at' => now()->subHour()]);
         $this->intent->update(['state' => 'authorized', 'settlement_action' => 'capture', 'settlement_operation_id' => 'run',
             'settlement_outcome' => 'pending']);
-        app()->instance(ReservationCoordinator::class, new class($this->settle) {
+        app()->instance(ReservationCoordinator::class, new class($this->settle)
+        {
             public function __construct(private SettleRunExecution $settle) {}
 
             public function settleConservatively(string $id, string $reason): void
@@ -417,7 +433,8 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
         $this->execution->update(['provider_reservation_id' => 'hold', 'provider_attempt' => 'exec:call:1', 'dispatch_fence' => 7]);
         $this->intent->update(['true_up' => json_encode(['reason' => 'missing_leaf_facts',
             'refund_minor' => '10000', 'refund_key' => 'timeout-refund:run'])]);
-        $wire = new class {
+        $wire = new class
+        {
             public array $requests = [];
 
             public function statusV2(string $key, array $payload): WireResult
@@ -443,7 +460,8 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
             }
         };
         app()->instance(EdufyTarifflerQuotaDebitAdapter::class, $wire);
-        app()->instance(ProviderReceiptAttestor::class, new class {
+        app()->instance(ProviderReceiptAttestor::class, new class
+        {
             public function attest(string $key, string $deadline, string $attempt, string $reservation, int $fence, array $usage): array
             {
                 return ['provider_receipt_ref' => $key, 'provider_attempt_id' => $attempt];
@@ -525,7 +543,8 @@ final class RunPaymentGuardEightInvariantsTest extends TestCase
             'result' => ['text' => '{"message":"Шаг 1. Ответ: 42"}']]);
         $keys = sodium_crypto_sign_keypair();
         config(['aicore.receipt_signing_secret' => base64_encode(sodium_crypto_sign_secretkey($keys))]);
-        $wire = new class {
+        $wire = new class
+        {
             public array $requests = [];
 
             public function releaseV2(string $key, array $payload): WireResult

@@ -1,141 +1,153 @@
 {
-  "id": "school",
-  "display_name": "school-core",
-  "domain": "education",
-  "criticality": "tier-1",
-  "data": {
-    "classifications": [
-      "pii",
-      "minors",
-      "academic"
-    ]
-  },
-  "kind": "owner",
-  "modules": [
-    "SchoolOrg",
-    "Contingent",
-    "Timetable",
-    "Journal",
-    "Analytics",
-    "Clubs"
-  ],
-  "skeleton_modules": [],
-  "suites_absent": [
-    "Contingent:unit",
-    "Timetable:unit"
-  ],
-  "db": {
-    "schema": "school",
-    "sql_capabilities": [],
-    "sql_capability_consumes": [
-      "K1",
-      "K2"
-    ]
-  },
-  "processes": {
-    "http": {},
-    "worker": {
-      "queues": [
-        "school"
-      ]
+    "id": "school",
+    "display_name": "school-core",
+    "domain": "education",
+    "criticality": "tier-1",
+    "data": {
+        "classifications": [
+            "pii",
+            "minors",
+            "academic"
+        ]
     },
-    "scheduler": {},
-    "console": {}
-  },
-  "provides": {
-    "http": [
-      "school.actor_context.resolve",
-      "school.aggregates.read",
-      "school.assisted_processes.act",
-      "school.assisted_processes.action_status",
-      "school.assisted_processes.read",
-      "school.audience.resolve",
-      "school.billing_profile.read",
-      "school.club_membership.change",
-      "school.club_membership.read",
-      "school.enrollment.activate",
-      "school.enrollment.verify",
-      "school.facts.read",
-      "school.parent_visibility.check",
-      "school.structure.read",
-      "school.tenants.census",
-      "school.tenants.read",
-      "school.visibility.check"
+    "kind": "owner",
+    "modules": [
+        "SchoolOrg",
+        "Contingent",
+        "Timetable",
+        "Journal",
+        "Analytics",
+        "Clubs"
     ],
-    "events": [
-      "analytics.school_facts.published",
-      "clubs.attendance.recorded",
-      "clubs.membership.changed",
-      "clubs.sessions.materialized",
-      "clubs.staff_verification.resolved",
-      "clubs.staff_verification.updated",
-      "contingent.class_enrollment.reassigned",
-      "contingent.class_group_membership.changed",
-      "contingent.education_form.changed",
-      "contingent.enrollment.activated",
-      "contingent.leave.granted",
-      "contingent.leave.returned",
-      "contingent.promotion.applied",
-      "contingent.school_enrollment.closed",
-      "contingent.school_enrollment.opened",
-      "contingent.staff_verification.resolved",
-      "contingent.transfer.completed",
-      "journal.absence.marked",
-      "journal.behavior.recorded",
-      "journal.dispute.resolved",
-      "journal.homework.issued",
-      "journal.homework.returned",
-      "journal.lesson.amended",
-      "journal.lesson.cancelled",
-      "journal.mark.corrected",
-      "journal.mark.published",
-      "school.billing_profile.changed",
-      "schoolorg.school.creation_audited"
-    ]
-  },
-  "consumes": {
-    "http": [
-      "ai.at_risk_students_reader.count_below_threshold",
-      "ai.parent_digest_artifact_reader.for_task",
-      "ai.runs.decide",
-      "ai.runs.read",
-      "ai.runs.request",
-      "commerce.credit_accounts.resolve",
-      "commerce.entitlements.check_many",
-      "commerce.ledger.read",
-      "files.archive_attachments.archive",
-      "files.archive_attachments.archive_file_if_archived",
-      "files.archive_attachments.release_expired",
-      "files.attach_file.attach",
-      "files.crm_vault.ensure_folder",
-      "files.downloads.authorize",
-      "files.has_attachment.has_attachment",
-      "files.replace_attachments.replace",
-      "government.territories.read",
-      "identity.global_grants.evaluate",
-      "identity.global_grants.holders",
-      "identity.guardianship.read",
-      "identity.principal.resolve",
-      "moderation.case_status.read",
-      "moderation.prescreen.request",
-      "moderation.sanctions.changes",
-      "moderation.sanctions.check",
-      "moderation.sanctions.platform_changes",
-      "moderation.sanctions.platform_snapshot",
-      "moderation.sanctions.snapshot",
-      "notifications.intents.submit",
-      "platform.lifecycle_school_directory.read",
-      "platform.settings.snapshot_v2",
-      "public.enrollment_funnel_reader.pending_request_count"
+    "skeleton_modules": [],
+    "suites_absent": [
+        "Contingent:unit",
+        "Timetable:unit"
     ],
-    "events": [
-      "gov.school.jurisdiction_changed",
-      "moderation.appeal.resolved",
-      "moderation.sanction.expired",
-      "moderation.sanction.issued",
-      "moderation.sanction.revoked",
-      "platform.settings.snapshot_changed",
-      "showcase.enrollment.activated"
-    ]
-  }
+    "db": {
+        "schema": "school",
+        "sql_capabilities": [],
+        "sql_capability_consumes": [
+            "K1",
+            "K2"
+        ]
+    },
+    "processes": {
+        "http": {},
+        "worker": {
+            "queues": [
+                "school"
+            ]
+        },
+        "scheduler": {},
+        "console": {}
+    },
+    "provides": {
+        "http": [
+            "school.actor_context.resolve",
+            "school.aggregates.read",
+            "school.assisted_processes.act",
+            "school.assisted_processes.action_status",
+            "school.assisted_processes.read",
+            "school.audience.resolve",
+            "school.billing_profile.read",
+            "school.club_membership.change",
+            "school.club_membership.read",
+            "school.enrollment.activate",
+            "school.enrollment.verify",
+            "school.facts.read",
+            "school.parent_visibility.check",
+            "school.structure.read",
+            "school.tenants.census",
+            "school.tenants.read",
+            "school.visibility.check"
+        ],
+        "events": [
+            "analytics.school_facts.published",
+            "clubs.attendance.recorded",
+            "clubs.membership.changed",
+            "clubs.sessions.materialized",
+            "clubs.staff_verification.resolved",
+            "clubs.staff_verification.updated",
+            "contingent.class_enrollment.reassigned",
+            "contingent.class_group_membership.changed",
+            "contingent.education_form.changed",
+            "contingent.enrollment.activated",
+            "contingent.leave.granted",
+            "contingent.leave.returned",
+            "contingent.promotion.applied",
+            "contingent.school_enrollment.closed",
+            "contingent.school_enrollment.opened",
+            "contingent.staff_verification.resolved",
+            "contingent.transfer.completed",
+            "journal.absence.marked",
+            "journal.behavior.recorded",
+            "journal.dispute.resolved",
+            "journal.homework.issued",
+            "journal.homework.returned",
+            "journal.lesson.amended",
+            "journal.lesson.cancelled",
+            "journal.mark.corrected",
+            "journal.mark.published",
+            "school.billing_profile.changed",
+            "schoolorg.school.creation_audited"
+        ]
+    },
+    "consumes": {
+        "http": [
+            "ai.at_risk_students_reader.count_below_threshold",
+            "ai.parent_digest_artifact_reader.for_task",
+            "ai.runs.decide",
+            "ai.runs.read",
+            "ai.runs.request",
+            "commerce.credit_accounts.resolve",
+            "commerce.entitlements.check_many",
+            "commerce.ledger.read",
+            "files.archive_attachments.archive",
+            "files.archive_attachments.archive_file_if_archived",
+            "files.archive_attachments.release_expired",
+            "files.attach_file.attach",
+            "files.crm_vault.ensure_folder",
+            "files.downloads.authorize",
+            "files.has_attachment.has_attachment",
+            "files.replace_attachments.replace",
+            "government.territories.read",
+            "identity.global_grants.evaluate",
+            "identity.global_grants.holders",
+            "identity.guardianship.read",
+            "identity.principal.resolve",
+            "moderation.case_status.read",
+            "moderation.prescreen.request",
+            "moderation.sanctions.changes",
+            "moderation.sanctions.check",
+            "moderation.sanctions.platform_changes",
+            "moderation.sanctions.platform_snapshot",
+            "moderation.sanctions.snapshot",
+            "notifications.intents.submit",
+            "platform.lifecycle_school_directory.read",
+            "platform.settings.snapshot_v2",
+            "public.enrollment_funnel_reader.pending_request_count"
+        ],
+        "events": [
+            "gov.school.jurisdiction_changed",
+            "moderation.appeal.resolved",
+            "moderation.sanction.expired",
+            "moderation.sanction.issued",
+            "moderation.sanction.revoked",
+            "platform.settings.snapshot_changed",
+            "showcase.enrollment.activated"
+        ]
+    },
+    "runtime": {
+        "php": "^8.6",
+        "dont_discover": [
+            "*"
+        ],
+        "discover_events": false,
+        "packman_auto_load_migrations": false,
+        "octane_forbidden": true,
+        "forbidden_packages": [
+            "axiomasoft/corex"
+        ]
+    }
 }

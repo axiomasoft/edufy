@@ -8,6 +8,7 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
+use SchoolOrg\Contracts\SchoolWireScope;
 use SchoolOrg\Domain\Models\School;
 
 final readonly class BillingProfileHandlers

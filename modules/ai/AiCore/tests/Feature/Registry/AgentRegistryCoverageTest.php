@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use AiCore\Contracts\AgentRegistry;
 use AiCore\Database\Seeders\AiAgentsSeeder;
+use AiCore\Domain\Enums\AgentCode;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Tests\Support\AiPolicy;
 use Edufy\Testing\ServiceTestCase;
@@ -60,7 +61,7 @@ describe('registry persistence', function (): void {
         $registryCodes = collect(app(AgentRegistry::class)->all())->pluck('code')->sort()->values()->all();
         $databaseCodes = AiAgent::query()->orderBy('code')->pluck('code')->all();
 
-        expect($registryCodes)->toHaveCount(count(\AiCore\Domain\Enums\AgentCode::cases()))
+        expect($registryCodes)->toHaveCount(count(AgentCode::cases()))
             ->and($databaseCodes)->toBe($registryCodes);
     });
 });

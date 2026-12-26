@@ -7,7 +7,7 @@ namespace Tests\Fixtures;
 use App\Workspace\StudentActorProof;
 use App\Workspace\StudentAssistedProcessRelayPort;
 
-require_once dirname(__DIR__, 2).'/app/Workspace/bootstrap.php';
+require_once dirname(__DIR__, 2).'/src/Workspace/Core/bootstrap.php';
 
 /**
  * SYNTHETIC test witness for Student BFF package-assisted parent and school process views and confirmed actions (P10 / I34, I45).

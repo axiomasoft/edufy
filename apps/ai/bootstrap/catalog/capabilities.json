@@ -5,592 +5,710 @@
     "ai.application.compliance.crossborderinteractivegate.authorize": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.compliance.crossborderinteractivegate.representativeConsented": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.compliance.crossborderreport.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Native compliance dossier report on AI-owned assessment/notification rows; no external provider acceptance"
+      "reason": "Native compliance dossier report on AI-owned assessment/notification rows; no external provider acceptance",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.compliance.dispatchinteractivetransfer.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.compliance.recordrknnotification.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests (pass 2)"
+      "reason": "Exercised by AiCore owner tests (pass 2)",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.compliance.registerrecipientassessment.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.crisis.applycrisisinboxreceipt.handle": {
       "available": true,
       "owner": "ai",
-      "reason": "Source-bound native Notifications receipt; owning crisis/source/school validation before local timestamp and inbox ACK"
+      "reason": "Source-bound native Notifications receipt; owning crisis/source/school validation before local timestamp and inbox ACK",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.crisis.escalatecrisisnotification.execute": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.application.crisis.reviewcrisisevent.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Native crisis review with current owning policy"
+      "reason": "Native crisis review with current owning policy",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.crisis.reviewcrisisevent.pendingQueue": {
       "available": true,
       "owner": "ai",
-      "reason": "Native crisis review queue preserves source assertions"
+      "reason": "Native crisis review queue preserves source assertions",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.dictation.confirmdictation.confirm": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-local capability ai.application.dictation.confirmdictation.confirm; availability flag retained."
+      "reason": "Owner-local capability ai.application.dictation.confirmdictation.confirm; availability flag retained.",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.dictation.startdictation.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Voice admission validates owner capability and native session/student before provider IO"
+      "reason": "Voice admission validates owner capability and native session/student before provider IO",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.abortsession.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Native saved session actor before transition and idempotent return"
+      "reason": "Native saved session actor before transition and idempotent return",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.abortsession.transitionAction": {
       "available": true,
       "owner": "ai",
-      "reason": "Native saved session actor before transition and idempotent return"
+      "reason": "Native saved session actor before transition and idempotent return",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.closesession.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Durable local closure intent and native actor custody"
+      "reason": "Durable local closure intent and native actor custody",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.closesession.recordGuardHit": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.application.interactive.closesession.transitionAction": {
       "available": true,
       "owner": "ai",
-      "reason": "Durable local closure intent and native actor custody"
+      "reason": "Durable local closure intent and native actor custody",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.consent.interactiveconsentgate.assertBaseConsent": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-local capability ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling; availability flag retained."
+      "reason": "Owner-local capability ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling; availability flag retained.",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.consent.interactiveconsentgate.enforceActive": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-local capability ai.application.interactive.consent.interactiveconsentgate.enforceActive; availability flag retained."
+      "reason": "Owner-local capability ai.application.interactive.consent.interactiveconsentgate.enforceActive; availability flag retained.",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.consent.resolveconsentceiling.maximum": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.consent.resolveconsentceiling.platform": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.finalizesessionclosure.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Native durable session worker with explicit owner fact doubles; no external principal grant"
+      "reason": "Native durable session worker with explicit owner fact doubles; no external principal grant",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.media.degrademode.forNetwork": {
       "available": true,
       "owner": "ai",
-      "reason": "Native adjacent media degradation; AI-owned sessions and normal state machine audit"
+      "reason": "Native adjacent media degradation; AI-owned sessions and normal state machine audit",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.media.resolvestartmode.requestedVariant": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.media.upgrademode.restore": {
       "available": true,
       "owner": "ai",
-      "reason": "Native adjacent media restoration; current consent and owner-selected library facts"
+      "reason": "Native adjacent media restoration; current consent and owner-selected library facts",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.processsessionclosure.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Native durable session worker with explicit owner fact doubles; no external principal grant"
+      "reason": "Native durable session worker with explicit owner fact doubles; no external principal grant",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.readcrisisevent.readReviewQueue": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.recordvlmresult.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-local capability ai.application.interactive.recordvlmresult.execute; availability flag retained."
+      "reason": "Owner-local capability ai.application.interactive.recordvlmresult.execute; availability flag retained.",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.startsession.createFromTransition": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.interactive.startsession.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.jobs.sweepidlesessionsjob.sweep": {
       "available": true,
       "owner": "ai",
-      "reason": "Native local expiry with deferred session closure worker"
+      "reason": "Native local expiry with deferred session closure worker",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.jobs.sweepstalerunsjob.sweep": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests (pass 2)"
+      "reason": "Exercised by AiCore owner tests (pass 2)",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.lifecycle.interactiveerasurehandler.erase": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.application.maintenance.ensuretaskpartitions.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler."
+      "reason": "Owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler.",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.maintenance.ensuretaskpartitions.partitionExists": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler."
+      "reason": "Owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler.",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.profile.consentexclusionreview.overdue": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.application.profile.consentexclusionreview.pending": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.application.profile.consentexclusionreview.queue": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.application.profile.consentexclusionreview.resolve": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.application.profile.consentexclusionreview.targets": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.application.profile.readknowledgeaggregate.forStudent": {
       "available": true,
       "owner": "ai",
-      "reason": "Native person aggregate over AI-owned rows; explicit nonempty school origins and no per-topic export"
+      "reason": "Native person aggregate over AI-owned rows; explicit nonempty school origins and no per-topic export",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.reconciliation.creditspendreport.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Native school-scoped report over bounded current Commerce facts; no money writes"
+      "reason": "Native school-scoped report over bounded current Commerce facts; no money writes",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.reconciliation.reconcilecreditbijection.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-approved legacy audit/operator only; explicit school/account; no money writes"
+      "reason": "Owner-approved legacy audit/operator only; explicit school/account; no money writes",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.registry.resolveeffectiveautonomy.resolve": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.aitaskevents.publish": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.aitaskrunwriter.create": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner task lifecycle"
+      "reason": "Owner task lifecycle",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.aitaskrunwriter.recordMetering": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.aitaskrunwriter.transitionAction": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.aitaskrunwriter.writeOutput": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.aitaskrunwriter.writePayload": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner task lifecycle"
+      "reason": "Owner task lifecycle",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.cancelagentrun.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests (pass 2)"
+      "reason": "Exercised by AiCore owner tests (pass 2)",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.completeagentrun.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.confirmagentrun.confirm": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-local capability ai.application.run.confirmagentrun.confirm; availability flag retained."
+      "reason": "Owner-local capability ai.application.run.confirmagentrun.confirm; availability flag retained.",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.confirmagentrun.reject": {
       "available": true,
       "owner": "ai",
-      "reason": "Native task rejection with durable execution; local owner transition only"
+      "reason": "Native task rejection with durable execution; local owner transition only",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.resolvesubjectscope.lookupOwnedSubject": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.startagentrun.dispatchLlm": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.startagentrun.findActiveTask": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.application.run.startagentrun.run": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.business": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Owner business protocols and integration acceptance pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.console.creditspendreportcommand": {
       "available": true,
       "owner": "ai",
-      "reason": "Platform operator report requires explicit school/account; current Commerce owner read, no ledger mutation"
+      "reason": "Platform operator report requires explicit school/account; current Commerce owner read, no ledger mutation",
+      "evidence_tier": "contract_tested"
     },
     "ai.console.crossborderreportcommand": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.console.ensureaipartitionscommand": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler."
+      "reason": "Owner-local maintenance (DDL) operation; runs only under the <schema>_maintenance credential (tools/bin/db maintenance), PostgreSQL denies it to runtime/scheduler.",
+      "evidence_tier": "contract_tested"
     },
     "ai.console.evaltutorcommand": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.console.reconcilecreditscommand": {
       "available": true,
       "owner": "ai",
-      "reason": "Explicit school/account audit only, global scheduled repair retired"
+      "reason": "Explicit school/account audit only, global scheduled repair retired",
+      "evidence_tier": "contract_tested"
     },
     "ai.console.runaidetectorscommand": {
       "available": false,
       "owner": "ai",
-      "reason": "Console operation unavailable until owner schema and business protocol integration."
+      "reason": "Console operation unavailable until owner schema and business protocol integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.console.sweepaisessionscommand": {
       "available": false,
       "owner": "ai",
-      "reason": "Console operation unavailable until owner schema and business protocol integration."
+      "reason": "Console operation unavailable until owner schema and business protocol integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.console.sweepaitaskscommand": {
       "available": true,
       "owner": "ai",
-      "reason": "Native stale execution quarantine; no automatic timeout/money/slot release"
+      "reason": "Native stale execution quarantine; no automatic timeout/money/slot release",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.billing.eloquentagentdefaultstatereader.find": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.billing.eloquentslotreservationrepository.deleteByTaskId": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.billing.eloquentslotreservationrepository.expiredWithoutEscalation": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.billing.eloquentslotreservationrepository.explainAggregatePlan": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.billing.eloquentslotreservationrepository.insert": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.billing.eloquentslotreservationrepository.markEscalated": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.billing.eloquentslotreservationrepository.sumActiveEstimates": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.crisis.crisisauditreader.find": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.crisis.crisisauditreader.readEvent": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests (pass 2)"
+      "reason": "Exercised by AiCore owner tests (pass 2)",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.crisis.crisisauditreader.readFragment": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles"
+      "reason": "Exercised by AiCore owner tests with InteractiveWorld/CommerceEntitlements doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.crisis.crisisreporterimpl.report": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.crisis.crisisslametrics.slaMinutes": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.activeslotequivalencedetector.prescreenTaskIdsHoldingSlot": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests (pass 2)"
+      "reason": "Exercised by AiCore owner tests (pass 2)",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.activeslotequivalencedetector.taskIdsWithoutSubjectSlot": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.awaitingconfirmationsweepviolationdetector.taskIds": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.creditaccountxorviolationdetector.taskIds": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.crisisawaitingconfirmationdetector.taskIds": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.crisiseventwithoutnotificationdetector.eventIds": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests (pass 2)"
+      "reason": "Exercised by AiCore owner tests (pass 2)",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.duplicateactivesubjectdetector.taskIds": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.partialconsumeledgerdetector.taskIds": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.publishedwithoutentitlementdetector.lessonSummaryIds": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests (pass 2)"
+      "reason": "Exercised by AiCore owner tests (pass 2)",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.publishedwithoutentitlementdetector.recommendationIds": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.detectors.unconfirmeddomainattestationdetector.unattestedIds": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.detectors.withdrawnsubjectactiverundetector.taskIds": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.erasure.aierasurehandler.erase": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.lifecycle.aisessionretentionpolicy.purge": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.lifecycle.aitaskpayloadretentionpolicy.purge": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.lifecycle.aivlmresultretentionpolicy.purge": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.lifecycle.aivlmsessionsubjectresolver.subjectUserIds": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.lifecycle.consentrevocationhandler.assertProfileUpdatesAllowed": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.lifecycle.crisisretentionpolicy.purge": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.lifecycle.derivedartifactsretentionpolicy.purge": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.lifecycle.knowledgemapretentionpolicy.purge": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner integration pending; business protocols are unavailable."
+      "reason": "Owner integration pending; business protocols are unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.persistence.agenttaskreaderimpl.isAttested": {
       "available": true,
       "owner": "ai",
-      "reason": "Capture before attestation"
+      "reason": "Capture before attestation",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.persistence.agenttaskreaderimpl.isAwaitingConfirmation": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.persistence.agenttaskreaderimpl.isCancellable": {
       "available": true,
       "owner": "ai",
-      "reason": "Local cancellation readiness shares terminal provider/payment fences"
+      "reason": "Local cancellation readiness shares terminal provider/payment fences",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.persistence.agenttaskreaderimpl.output": {
       "available": true,
       "owner": "ai",
-      "reason": "Paid output guard"
+      "reason": "Paid output guard",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.persistence.agenttaskreaderimpl.status": {
       "available": true,
       "owner": "ai",
-      "reason": "Native current-school task status read for the durable runner; no foreign lookup"
+      "reason": "Native current-school task status read for the durable runner; no foreign lookup",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.persistence.aitaskwriteguard.assertAllowed": {
       "available": true,
       "owner": "ai",
-      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles"
+      "reason": "Exercised by AiCore owner tests after SchoolRef/UserRef doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.persistence.atriskstudentsreaderimpl.countBelowThreshold": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.infrastructure.persistence.knowledgemapstorerepository.upsert": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner-local capability ai.infrastructure.persistence.knowledgemapstorerepository.upsert; availability flag retained."
+      "reason": "Owner-local capability ai.infrastructure.persistence.knowledgemapstorerepository.upsert; availability flag retained.",
+      "evidence_tier": "contract_tested"
     },
     "ai.infrastructure.persistence.parentdigestartifactreaderimpl.forTask": {
       "available": false,
       "owner": "ai",
-      "reason": "Owner schema and business operation unavailable pending owner integration."
+      "reason": "Owner schema and business operation unavailable pending owner integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.migrations.execute": {
       "available": true,
       "owner": "ai",
-      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)",
+      "evidence_tier": "contract_tested"
     },
     "ai.package.agentools": {
       "available": false,
       "owner": "ai",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "Package source absent; owning business slice remains unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.package.controllm": {
       "available": true,
       "owner": "ai",
-      "reason": "AiCore owns ControLLM metering and rate cards in the ai schema."
+      "reason": "AiCore owns ControLLM metering and rate cards in the ai schema.",
+      "evidence_tier": "contract_tested"
     },
     "ai.package.loqum": {
       "available": false,
       "owner": "ai",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "Package source absent; owning business slice remains unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.platform.lifecycle_school_directory.read": {
       "available": true,
       "owner": "ai",
-      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup.",
+      "evidence_tier": "contract_tested"
     },
     "ai.policies.crisiseventpolicy.canAccess": {
       "available": true,
       "owner": "ai",
-      "reason": "Current crisis object authorization with owning AI policy and explicit Identity doubles"
+      "reason": "Current crisis object authorization with owning AI policy and explicit Identity doubles",
+      "evidence_tier": "contract_tested"
     },
     "ai.queue.delivery": {
       "available": false,
       "owner": "ai",
-      "reason": "json_dispatcher_pending"
+      "reason": "json_dispatcher_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "ai.view.render": {
       "available": false,
       "owner": "ai",
-      "reason": "compiled_view_seal_pending"
+      "reason": "compiled_view_seal_pending",
+      "evidence_tier": "bound_unavailable"
     }
   }
 }

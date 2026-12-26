@@ -5,47 +5,66 @@ declare(strict_types=1);
 namespace Marketplace\Presentation\Internal;
 
 use Billing\Contracts\Segments\CanonicalRef;
+use Closure;
 use Commerz\Catalog\Projection\Contracts\StorefrontProjection;
 use Commerz\Catalog\Projection\Data\ListStorefrontProducts;
+use Commerz\Context\CommerceContext;
 use Commerz\Context\Contracts\ContextResolver;
-use Commerz\Identity\{CustomerRef, IdempotencyKey, SellableRef};
+use Commerz\Identity\CustomerRef;
+use Commerz\Identity\IdempotencyKey;
+use Commerz\Identity\SellableRef;
 use Commerz\Money\Money;
-use Commerz\Ports\Delivery\Data\Address;
-use Commerz\Sales\Carts\Data\{SelectDelivery, SetCartAddress};
-use Commerz\Sales\Carts\Enums\AddressRole;
 use Commerz\Outbox\Contracts\Outbox;
 use Commerz\Outbox\Data\IntegrationEvent;
+use Commerz\Ports\Delivery\Data\Address;
+use Commerz\Ports\Sellables\Contracts\Sellables;
 use Commerz\Sales\Carts\Contracts\Carts;
-use Commerz\Sales\Carts\Data\{AddCartLine, CartId, CreateCart};
+use Commerz\Sales\Carts\Data\AddCartLine;
+use Commerz\Sales\Carts\Data\CartId;
+use Commerz\Sales\Carts\Data\CreateCart;
+use Commerz\Sales\Carts\Data\SelectDelivery;
+use Commerz\Sales\Carts\Data\SetCartAddress;
+use Commerz\Sales\Carts\Enums\AddressRole;
 use Commerz\Sales\Checkout\Contracts\Checkout;
 use Commerz\Sales\Checkout\Data\PlaceOrder;
-use Edufy\Wire\Client\{CallContext, PrincipalClient};
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\PrincipalClient;
 use Edufy\Wire\ErrorCode;
-use Edufy\Wire\Server\{HandlerRegistry, HandlerResult, OperationRequest};
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
+use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireException;
+use Fiber;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Marketplace\Infrastructure\Commerz\Sellables\EdufyMarketplaceSellableProvider;
-use Fiber;
-use WeakMap;
-use Closure;
-use Commerz\Context\CommerceContext;
-use Commerz\Ports\Sellables\Contracts\Sellables;
-use Marketplace\Contracts\Purchase\{PurchaseAdmissionDecision, PurchaseAdmissionPort, PurchaseAdmissionRequest};
-use Marketplace\Infrastructure\Commerz\SchoolChannelIsolationGuard;
+use Marketplace\Contracts\Purchase\PurchaseAdmissionDecision;
+use Marketplace\Contracts\Purchase\PurchaseAdmissionPort;
+use Marketplace\Contracts\Purchase\PurchaseAdmissionRequest;
 use Marketplace\Infrastructure\Commerz\EdufyCommerceContextResolver;
+use Marketplace\Infrastructure\Commerz\SchoolChannelIsolationGuard;
+use Marketplace\Infrastructure\Commerz\Sellables\EdufyMarketplaceSellableProvider;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Tenant\Contracts\Runtime\TenantRuntime;
-use Tenant\Data\Context\{IsolationIdentity, ProfileRef, Purpose, Selection};
+use Tenant\Data\Context\IsolationIdentity;
+use Tenant\Data\Context\ProfileRef;
+use Tenant\Data\Context\Purpose;
+use Tenant\Data\Context\Selection;
+use WeakMap;
 
 final class StorefrontHandlers
 {
     /** @var WeakMap<OperationRequest, string> */
     private WeakMap $actors;
+
     /** @var WeakMap<OperationRequest, CommerceContext> */
     private WeakMap $contexts;
+
     /** @var WeakMap<OperationRequest, array<string, PurchaseAdmissionDecision>> */
     private WeakMap $decisions;
+
     /** @var WeakMap<object, array{OperationRequest, bool}> Request and recording mode for each executing fiber. */
     private WeakMap $active;
 
@@ -58,11 +77,12 @@ final class StorefrontHandlers
         $this->active = new WeakMap;
     }
 
-    public function __invoke(\Illuminate\Http\Request $request, \Edufy\Wire\Server\WireKernel $kernel): \Illuminate\Http\JsonResponse
+    public function __invoke(Request $request, WireKernel $kernel): JsonResponse
     {
         $headers = array_map(static fn (array $values): string => $values[0] ?? '', $request->headers->all());
         $response = $kernel->handle($request->method(), $request->getPathInfo(), $headers, $request->getContent());
-        return new \Illuminate\Http\JsonResponse($response->body, $response->status, $response->headers);
+
+        return new JsonResponse($response->body, $response->status, $response->headers);
     }
 
     public function bind(HandlerRegistry $registry): void
@@ -76,8 +96,10 @@ final class StorefrontHandlers
     /** Capture only purchase decisions. Sales still rereads current catalog prices and validates the cart under lock. */
     public static function admissionPort(PurchaseAdmissionPort $inner): PurchaseAdmissionPort
     {
-        return new readonly class($inner) implements PurchaseAdmissionPort {
+        return new readonly class($inner) implements PurchaseAdmissionPort
+        {
             public function __construct(private PurchaseAdmissionPort $inner) {}
+
             public function admit(PurchaseAdmissionRequest $request): PurchaseAdmissionDecision
             {
                 return app(StorefrontHandlers::class)->decision($this->inner, $request);
@@ -88,7 +110,7 @@ final class StorefrontHandlers
     public function decision(PurchaseAdmissionPort $inner, PurchaseAdmissionRequest $request): PurchaseAdmissionDecision
     {
         $active = $this->active[Fiber::getCurrent() ?? $this] ?? null;
-        if ($active === null || !$active[0]->operation->isCommand()) {
+        if ($active === null || ! $active[0]->operation->isCommand()) {
             return $inner->admit($request);
         }
 
@@ -97,6 +119,7 @@ final class StorefrontHandlers
         if ($recording) {
             return $this->decisions[$operation][$key] = $inner->admit($request);
         }
+
         return $this->decisions[$operation][$key] ?? new PurchaseAdmissionDecision(false, 'purchase_authority_changed');
     }
 
@@ -143,6 +166,7 @@ final class StorefrontHandlers
             'platform' => Selection::central($profile),
             default => throw new WireException(ErrorCode::Forbidden),
         };
+
         return app(TenantRuntime::class)->run($selection, new Purpose('marketplace:storefront'), function () use ($r, $publicCatalog, $publicSchool, $work) {
             try {
                 $this->contexts[$r] = match (true) {
@@ -156,6 +180,7 @@ final class StorefrontHandlers
                 }
                 throw $error;
             }
+
             return $work();
         });
     }
@@ -186,7 +211,7 @@ final class StorefrontHandlers
         $refs = array_map(static fn ($line) => SellableRef::fromString($line['sellable_ref']), $p['lines'] ?? []);
         if (isset($p['cart_id'])) {
             $cart = app(Carts::class)->find(new CartId($p['cart_id']));
-            if ($cart->customer === null || !$customer->equals($cart->customer) || !$cart->channel->equals($base->channel)) {
+            if ($cart->customer === null || ! $customer->equals($cart->customer) || ! $cart->channel->equals($base->channel)) {
                 throw new WireException(ErrorCode::Forbidden);
             }
             $groups = $cart->customerGroups;
@@ -207,15 +232,17 @@ final class StorefrontHandlers
             ['owner' => 'identity', 'type' => 'platform', 'id' => null, 'purpose' => 'principals.validate'],
             actorCredential: $r->actorCredential));
         $id = $principal->facts['account_id'] ?? null;
-        if ($principal->denied() || !is_string($id) || !Str::isUuid($id)) {
+        if ($principal->denied() || ! is_string($id) || ! Str::isUuid($id)) {
             throw new WireException(ErrorCode::Forbidden);
         }
+
         return $this->actors[$r] = $id;
     }
 
     public function customer(OperationRequest $r): CustomerRef
     {
         $id = $this->actors[$r] ?? $this->authorize($r);
+
         return CustomerRef::fromString(CanonicalRef::commerzUserRef($id));
     }
 
@@ -256,7 +283,7 @@ final class StorefrontHandlers
             $cart = isset($p['cart_id']) ? $carts->find(new CartId($p['cart_id']))
                 : $carts->create(new CreateCart($context->withCustomer($customer, isset($p['student_id'])
                     ? [EdufyMarketplaceSellableProvider::studentGroup($p['student_id'])] : [])));
-            if (!$cart->channel->equals($context->channel) || $cart->customer === null || !$customer->equals($cart->customer)) {
+            if (! $cart->channel->equals($context->channel) || $cart->customer === null || ! $customer->equals($cart->customer)) {
                 throw new WireException(ErrorCode::Forbidden);
             }
             if ($verb === 'checkout') {
@@ -288,6 +315,7 @@ final class StorefrontHandlers
                 ], $cart->lines)];
             }
         }
+
         return new HandlerResult(['result' => $result]);
     }
 }

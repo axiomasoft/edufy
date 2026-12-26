@@ -9,8 +9,8 @@ use Edufy\Kernel\Events\DomainEvent;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
-use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MessengerEvents
 {
@@ -23,10 +23,10 @@ final readonly class MessengerEvents
     public function publish(string $class, array $payload, string $actorId, ?string $eventId = null,
         ?DateTimeImmutable $occurredAt = null): void
     {
-        OwnerAdmission::require('community.application.messengerevents.publish');
-        $events = OwnerAdmission::resolve($this->events, EventBus::class);
-        $tenant = OwnerAdmission::resolve($this->tenant, TenantContext::class);
-        $registry = OwnerAdmission::resolve($this->registry, EventRegistry::class);
+        RuntimeOwnerAdmission::requireFor('community.application.messengerevents.publish', 'community');
+        $events = RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class);
+        $tenant = RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
+        $registry = RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class);
         if (! $events instanceof EventBus || ! $tenant instanceof TenantContext || ! $registry instanceof EventRegistry) {
             throw new LogicException('MESSENGER_EVENT_OWNER_COMPOSITION_REQUIRED');
         }

@@ -10,8 +10,11 @@ use DomainException;
 use Files\Application\Uploads\UploadRejected;
 use Files\Domain\Models\File;
 use Files\Domain\Models\UploadIntent;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 use Vaulter\Database\VaulterDatabase;
+use Vaulter\Media\Content\ImmutableContentIdentity;
 use Vaulter\Media\Content\ScanInput;
 use Vaulter\Media\Contracts\Cas\BlobPins;
 use Vaulter\Media\Contracts\Cas\BlobStore;
@@ -20,9 +23,6 @@ use Vaulter\Media\Contracts\Cas\ContentStore;
 use Vaulter\Media\Contracts\Cas\StagedObject;
 use Vaulter\Media\Enums\Cas\ScanVerdict;
 use Vaulter\Media\Exceptions\Cas\BlobUnavailableException;
-use Illuminate\Support\Facades\DB;
-use RuntimeException;
-use Vaulter\Media\Content\ImmutableContentIdentity;
 use Vaulter\Media\ValueObjects\Cas\BlobScope;
 use Vaulter\ValueObjects\Operations\ScopeRef;
 
@@ -47,22 +47,25 @@ final readonly class VaulterFileCustody
         if ($this->database->connection() !== DB::connection() || DB::transactionLevel() !== 0) {
             throw new DomainException('Files custody requires the owner connection outside a transaction.');
         }
+
         return $this->tenant->forIntent($intent, function () use ($intent, $bytes, $persist): File {
             $tenant = $this->tenant->current();
             $scope = BlobScope::tenant($tenant);
-            for ($attempt = 1; ; ++$attempt) {
+            for ($attempt = 1; ; $attempt++) {
                 $staged = $this->stage($bytes);
                 try {
-                    if (!hash_equals($intent->sha256, $staged->sha256()) || $intent->size_bytes !== $staged->sizeBytes()) {
+                    if (! hash_equals($intent->sha256, $staged->sha256()) || $intent->size_bytes !== $staged->sizeBytes()) {
                         throw new UploadRejected('mismatch');
                     }
                     $version = $this->scan($staged, $intent, $tenant, $scope);
                     $blob = $this->blobs->commitStaged($staged, $scope, $this->disk);
+
                     return $this->database->transaction(function () use ($blob, $persist, $version): File {
                         $file = $persist($blob->id, $this->scanner->key(), $version);
                         if ($file->wasRecentlyCreated) {
                             $this->pins->pin($blob, self::PIN_OWNER, $file->id);
                         }
+
                         return $file;
                     });
                 } catch (BlobUnavailableException $error) {
@@ -83,9 +86,10 @@ final readonly class VaulterFileCustody
             throw new RuntimeException('Cannot open upload stream.');
         }
         try {
-            if (fwrite($stream, $bytes) !== strlen($bytes) || !rewind($stream)) {
+            if (fwrite($stream, $bytes) !== strlen($bytes) || ! rewind($stream)) {
                 throw new RuntimeException('Cannot stage complete upload.');
             }
+
             return $this->store->stage($stream);
         } finally {
             fclose($stream);
@@ -111,7 +115,7 @@ final readonly class VaulterFileCustody
         if ($result->verdict === ScanVerdict::Infected) {
             DB::transaction(function () use ($intent): void {
                 $locked = UploadIntent::query()->lockForUpdate()->findOrFail($intent->id);
-                if (!File::query()->whereKey($locked->id)->exists()) {
+                if (! File::query()->whereKey($locked->id)->exists()) {
                     $locked->forceFill(['rejection_reason' => 'virus_detected'])->save();
                 }
             });
@@ -120,6 +124,7 @@ final readonly class VaulterFileCustody
         if ($result->verdict !== ScanVerdict::Clean) {
             throw new FileScannerUnavailable(null, $result->reason ?? 'scanner_unavailable');
         }
+
         return $version;
     }
 

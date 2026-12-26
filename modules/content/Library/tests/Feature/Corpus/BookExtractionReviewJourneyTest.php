@@ -9,16 +9,16 @@ use Library\Contracts\CorpusReleasePort;
 use Library\Tests\Support\SyntheticP11LibraryCorpusWitness;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 it('rejects answer-key or unreviewed fragments and enforces SQL transaction guard in Library', function (): void {

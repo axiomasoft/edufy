@@ -8,7 +8,7 @@ use AiCore\Contracts\CrisisReportData;
 use AiCore\Contracts\CrisisReporter;
 use AiCore\Domain\Enums\CrisisSourceType;
 use AiCore\Domain\Sessions\Models\AiSession;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 /**
  * Кризис-ветка интерактивной сессии. Согласия не читает: отзыв или отсутствие
@@ -31,15 +31,15 @@ final readonly class CrisisFork
     {
         $trigger = $this->latestChild(turns: $turns);
         if ($trigger !== null && is_string($session->school_id) && $session->school_id !== '') {
-            $assessment = OwnerAdmission::resolve($this->classifier, InteractiveRiskClassifier::class)->classify(text: $trigger->text);
+            $assessment = RuntimeOwnerAdmission::resolveCollaborator($this->classifier, InteractiveRiskClassifier::class)->classify(text: $trigger->text);
             if ($assessment->flagged && $assessment->category !== null) {
-                OwnerAdmission::resolve($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
+                RuntimeOwnerAdmission::resolveCollaborator($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
                     studentId: $session->student_id,
                     schoolId: $session->school_id,
                     triggerSource: 'ai_session',
                     category: $assessment->category,
                     actionTaken: 'notify_staff',
-                    transcriptFragment: OwnerAdmission::resolve($this->fragments, BuildTranscriptFragment::class)->build(turns: $turns, triggerRef: $trigger->ref),
+                    transcriptFragment: RuntimeOwnerAdmission::resolveCollaborator($this->fragments, BuildTranscriptFragment::class)->build(turns: $turns, triggerRef: $trigger->ref),
                     confidence: $assessment->confidence,
                     sourceType: CrisisSourceType::AiSession->value,
                     sourceRef: mb_substr($trigger->ref, 0, 40),
@@ -50,7 +50,7 @@ final readonly class CrisisFork
 
         $answer = $generate();
 
-        return OwnerAdmission::resolve($this->output, OutputSafetyFilter::class)->screen(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->output, OutputSafetyFilter::class)->screen(
             text: $answer,
             session: $session,
             sourceRef: 'answer',

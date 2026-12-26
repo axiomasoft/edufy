@@ -18,7 +18,7 @@ final class RetryableTransactionException extends RuntimeException
         string $message,
         ?Throwable $previous = null,
     ) {
-        if (!in_array($sqlState, self::RETRYABLE_SQLSTATES, true)) {
+        if (! in_array($sqlState, self::RETRYABLE_SQLSTATES, true)) {
             throw new \InvalidArgumentException('Unsupported PostgreSQL retry state.');
         }
         parent::__construct($message, 0, $previous);

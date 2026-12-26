@@ -35,12 +35,12 @@ final readonly class LegalHoldLockService
         string $appliedBy,
         string $operationId,
     ): array {
-        if (!in_array($targetKind, ['drive', 'subtree', 'node', 'file', 'revision'], true)
-            || !in_array($reason, ['statutory_accounting_402fz', 'litigation_hold', 'regulatory_audit'], true)) {
+        if (! in_array($targetKind, ['drive', 'subtree', 'node', 'file', 'revision'], true)
+            || ! in_array($reason, ['statutory_accounting_402fz', 'litigation_hold', 'regulatory_audit'], true)) {
             throw new UnprocessableEntityHttpException('invalid_legal_hold');
         }
 
-        if (!Str::isUuid($driveId) || !Str::isUuid($targetId) || !Str::isUuid($operationId)
+        if (! Str::isUuid($driveId) || ! Str::isUuid($targetId) || ! Str::isUuid($operationId)
             || $appliedBy === '' || strlen($appliedBy) > 128) {
             throw new UnprocessableEntityHttpException('invalid_legal_hold_binding');
         }
@@ -54,8 +54,8 @@ final readonly class LegalHoldLockService
             throw new UnprocessableEntityHttpException('invalid_drive_hold_target');
         }
         $accounting = in_array($documentCategory, self::ACCOUNTING_CATEGORIES, true);
-        if ((!$accounting && !in_array($documentCategory, ['general', 'crm_contract'], true))
-            || ($reason === 'statutory_accounting_402fz' && !$accounting)
+        if ((! $accounting && ! in_array($documentCategory, ['general', 'crm_contract'], true))
+            || ($reason === 'statutory_accounting_402fz' && ! $accounting)
             || ($accounting && $reportingYear === null)
             || ($reportingYear !== null && ($reportingYear < 2000 || $reportingYear > 2200))) {
             throw new UnprocessableEntityHttpException('invalid_legal_hold_retention');

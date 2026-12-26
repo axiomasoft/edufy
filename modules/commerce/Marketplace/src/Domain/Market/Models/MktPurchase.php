@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Models;
 
-use Billing\Domain\Models\Payment;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\PersonalData;
 use Edufy\Kernel\StateMachine\HasStateMachine;
@@ -61,12 +60,6 @@ final class MktPurchase extends Model
     public function listing(): BelongsTo
     {
         return $this->belongsTo(related: MktListing::class, foreignKey: 'listing_id');
-    }
-
-    /** @return BelongsTo<Payment, $this> */
-    public function payment(): BelongsTo
-    {
-        return $this->belongsTo(related: Payment::class, foreignKey: 'payment_id');
     }
 
     protected static function newFactory(): MktPurchaseFactory

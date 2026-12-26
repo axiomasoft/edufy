@@ -6,12 +6,13 @@ namespace Billing\Infrastructure\Tariffler;
 
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\AtomicIdempotencyRegistry;
-use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\Server\RetryableTransactionException;
 use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\WireException;
+use Illuminate\Database\Connection;
 use Illuminate\Database\PostgresConnection;
 use LogicException;
 use PDOException;
@@ -52,9 +53,10 @@ final class CommerceWireReserveHandler
      * The prepared DTO belongs to its issuing service instance and survives whole-transaction retries.
      *
      * @template T of object
-     * @param \Closure(OperationRequest): T $prepare
-     * @param \Closure(PostgresConnection, T): HandlerResult $execute
-     * @param \Closure(): \Illuminate\Database\Connection $connection
+     *
+     * @param  \Closure(OperationRequest): T  $prepare
+     * @param  \Closure(PostgresConnection, T): HandlerResult  $execute
+     * @param  \Closure(): Connection  $connection
      */
     public static function bindParticipant(HandlerRegistry $handlers, string $operation, \Closure $authorize,
         \Closure $connection, \Closure $prepare, \Closure $execute): void
@@ -62,9 +64,10 @@ final class CommerceWireReserveHandler
         $plans = new WeakMap;
         $handlers->bind(operationId: $operation, handler: static function (OperationRequest $request) use ($connection, $plans, $execute) {
             $db = $connection();
-            if (! $db instanceof PostgresConnection || $db->transactionLevel() !== 1 || !isset($plans[$request])) {
+            if (! $db instanceof PostgresConnection || $db->transactionLevel() !== 1 || ! isset($plans[$request])) {
                 throw new LogicException('Prepared usage requires the Wire command transaction.');
             }
+
             return $execute($db, $plans[$request]);
         }, authorize: $authorize, prepare: static function (OperationRequest $request) use ($connection, $plans, $prepare) {
             if ($connection()->transactionLevel() !== 0) {

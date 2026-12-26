@@ -19,18 +19,25 @@ final class SchoolReportProcessTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string SCHOOL_A = '01960000-0000-7000-8000-000000000701';
+
     private const string CLASS_A = '01960000-0000-7000-8000-000000000702';
+
     private const string YEAR_A = '01960000-0000-7000-8000-000000000703';
+
     private const string TERM_A = '01960000-0000-7000-8000-000000000704';
+
     private const string HOMEROOM_A = '01960000-0000-7000-8000-000000000705';
+
     private const string REVIEWER_B = '01960000-0000-7000-8000-000000000706';
+
     private const string DIRECTOR_C = '01960000-0000-7000-8000-000000000707';
+
     private const string TEACHER_NEW = '01960000-0000-7000-8000-000000000708';
 
     #[Test]
     public function manages_report_work_items_idempotent_overdue_reminders_outside_locks_and_reassignment(): void
     {
-        $witness = new SyntheticSchoolProcessWitness();
+        $witness = new SyntheticSchoolProcessWitness;
         $witness->grantProcessActor(self::HOMEROOM_A, self::SCHOOL_A, 'class_term_report', ['start', 'complete_work_item', 'remind']);
         $witness->grantProcessActor(self::DIRECTOR_C, self::SCHOOL_A, 'class_term_report', ['remind', 'reassign']);
         $this->app->instance(SchoolProcessAuthorityPort::class, $witness);

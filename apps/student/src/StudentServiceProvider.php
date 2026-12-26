@@ -26,7 +26,7 @@ final class StudentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        require_once dirname(__DIR__).'/app/Workspace/bootstrap.php';
+        require_once dirname(__DIR__).'/src/Workspace/Core/bootstrap.php';
 
         $this->app->scoped(StudentWireRelay::class, fn () => new StudentWireRelay(
             fn (string $owner): WireClient => $this->app->make('student.wire.'.$owner),

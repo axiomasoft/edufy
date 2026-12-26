@@ -14,9 +14,7 @@ use DomainException;
  * SYNTHETIC test witness for P10 (I34, I45):
  * Confirmed Actions downstream effects, H07 homework decision separation, and package-assisted parent/school views.
  */
-final class SyntheticP10ActionsWitnesses implements
-    AssistedProcessProposalPort,
-    ConfirmedActionEffectPort
+final class SyntheticP10ActionsWitnesses implements AssistedProcessProposalPort, ConfirmedActionEffectPort
 {
     public const string WITNESS_KIND = 'SYNTHETIC_ACTIONS_ASSISTED_PROCESS_P10_WITNESS';
 

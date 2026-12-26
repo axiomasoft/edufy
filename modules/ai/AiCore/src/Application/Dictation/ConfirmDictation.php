@@ -13,10 +13,10 @@ use AiCore\Domain\Enums\TchReportStatus;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\TchReport;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -37,10 +37,10 @@ final readonly class ConfirmDictation
         ?string $kind = null,
         ?string $studentId = null,
     ): void {
-        OwnerAdmission::require('ai.application.dictation.confirmdictation.confirm');
+        RuntimeOwnerAdmission::requireFor('ai.application.dictation.confirmdictation.confirm', 'ai');
         DB::transaction(function () use ($taskId, $actorId, $routeTo, $text, $kind): void {
             $task = AiTask::query()->whereKey($taskId)->lockForUpdate()->firstOrFail();
-            TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $task->school_id);
+            TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $task->school_id);
             if ($routeTo !== null && $routeTo !== 'tch_reports') {
                 throw new DictationRouteUnavailable(route: $routeTo);
             }
@@ -65,7 +65,7 @@ final readonly class ConfirmDictation
                 throw new DictationRouteUnavailable(route: $route);
             }
 
-            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+            RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
                 edge: 'task.confirm',
                 subjectType: 'ai_task',
                 subjectId: $taskId,
@@ -87,12 +87,12 @@ final readonly class ConfirmDictation
                 ]);
             }
 
-            OwnerAdmission::resolve($this->complete, CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $actorId);
+            RuntimeOwnerAdmission::resolveCollaborator($this->complete, CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $actorId);
         });
     }
 
     public function reject(string $taskId, string $actorId, string $reason): void
     {
-        OwnerAdmission::resolve($this->confirmation, TaskConfirmation::class)->reject(taskId: $taskId, actorId: $actorId, reason: $reason);
+        RuntimeOwnerAdmission::resolveCollaborator($this->confirmation, TaskConfirmation::class)->reject(taskId: $taskId, actorId: $actorId, reason: $reason);
     }
 }

@@ -7,6 +7,7 @@ namespace Journal\Infrastructure\Ai;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Homework\HomeworkAiIntent;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Ports\Ai\AgentRunner;
 use Journal\Application\Ports\Ai\AgentRunRequest;
 use Journal\Application\Ports\Ai\AgentTaskReader;
@@ -14,7 +15,6 @@ use Journal\Contracts\AiCheckPort;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Journal\Policies\JournalPolicy;
 use LogicException;
 use Throwable;
 

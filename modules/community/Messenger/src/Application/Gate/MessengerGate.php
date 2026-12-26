@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Gate;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Messenger\Application\Policies\AgeGate;
 use Messenger\Application\Policies\ConnectionPolicyResolver;
 use Messenger\Application\Ports\Identity\ParentRelationshipReader;
@@ -22,7 +23,6 @@ use Messenger\Contracts\MessengerHistoryResult;
 use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Contracts\MessengerPort;
 use Messenger\Domain\Enums\MessagePermission;
-use Messenger\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final readonly class MessengerGate
@@ -57,11 +57,11 @@ final readonly class MessengerGate
 
     public function authorizeConnection(GateConnectionContext $context): GateDecision
     {
-        OwnerAdmission::require('community.application.gate.messengergate.authorizeConnection');
+        RuntimeOwnerAdmission::requireFor('community.application.gate.messengergate.authorizeConnection', 'community');
         $vettedClubLeaderToStudent = $context->actorRole === 'club_leader'
             && $context->targetRole === 'student'
             && $context->clubId !== null
-            && OwnerAdmission::resolve($this->clubLeadership, ClubLeadership::class)->canLead(userId: $context->actorUserId, clubId: $context->clubId);
+            && RuntimeOwnerAdmission::resolveCollaborator($this->clubLeadership, ClubLeadership::class)->canLead(userId: $context->actorUserId, clubId: $context->clubId);
 
         if ($context->actorRole === 'club_leader' && $context->targetRole === 'student') {
             if (! $vettedClubLeaderToStudent) {
@@ -70,7 +70,7 @@ final readonly class MessengerGate
 
             $permission = MessagePermission::OwnClubOnly;
         } else {
-            $policyDecision = OwnerAdmission::resolve($this->policies, ConnectionPolicyResolver::class)->resolve(
+            $policyDecision = RuntimeOwnerAdmission::resolveCollaborator($this->policies, ConnectionPolicyResolver::class)->resolve(
                 schoolId: $context->schoolId,
                 actorRole: $context->actorRole,
                 targetRole: $context->targetRole,
@@ -80,7 +80,7 @@ final readonly class MessengerGate
                 return $policyDecision;
             }
 
-            $permission = OwnerAdmission::resolve($this->policies, ConnectionPolicyResolver::class)->effectivePermission(
+            $permission = RuntimeOwnerAdmission::resolveCollaborator($this->policies, ConnectionPolicyResolver::class)->effectivePermission(
                 schoolId: $context->schoolId,
                 actorRole: $context->actorRole,
                 targetRole: $context->targetRole,
@@ -91,8 +91,8 @@ final readonly class MessengerGate
             }
         }
 
-        $ageDecision = OwnerAdmission::resolve($this->ageGate, AgeGate::class)->check(
-            minTargetAge: OwnerAdmission::resolve($this->policies, ConnectionPolicyResolver::class)->minTargetAge(
+        $ageDecision = RuntimeOwnerAdmission::resolveCollaborator($this->ageGate, AgeGate::class)->check(
+            minTargetAge: RuntimeOwnerAdmission::resolveCollaborator($this->policies, ConnectionPolicyResolver::class)->minTargetAge(
                 schoolId: $context->schoolId,
                 actorRole: $context->actorRole,
                 targetRole: $context->targetRole,
@@ -105,7 +105,7 @@ final readonly class MessengerGate
         }
 
         if ($context->actorRole === 'parent') {
-            $confirmed = OwnerAdmission::resolve($this->parentLinks, ParentRelationshipReader::class)->childrenAmong(
+            $confirmed = RuntimeOwnerAdmission::resolveCollaborator($this->parentLinks, ParentRelationshipReader::class)->childrenAmong(
                 parentId: $context->actorUserId,
                 studentIds: [$context->targetUserId],
             );
@@ -116,7 +116,7 @@ final readonly class MessengerGate
         }
 
         if ($context->targetRole === 'parent' && $context->relatedStudentId !== null) {
-            $parents = OwnerAdmission::resolve($this->parentLinks, ParentRelationshipReader::class)->parentsForStudents(studentIds: [$context->relatedStudentId]);
+            $parents = RuntimeOwnerAdmission::resolveCollaborator($this->parentLinks, ParentRelationshipReader::class)->parentsForStudents(studentIds: [$context->relatedStudentId]);
             $linkedParents = $parents[$context->relatedStudentId] ?? [];
 
             if (! in_array($context->targetUserId, $linkedParents, true)) {
@@ -162,7 +162,7 @@ final readonly class MessengerGate
             ));
         }
 
-        return OwnerAdmission::resolve($this->driver, MessengerPort::class)->createChannel(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->driver, MessengerPort::class)->createChannel(
             kind: $kind,
             schoolId: $actorContext->schoolId,
             memberUserIds: $memberUserIds,
@@ -186,7 +186,7 @@ final readonly class MessengerGate
             channelKind: ChannelKind::Direct,
         ));
 
-        return OwnerAdmission::resolve($this->driver, MessengerPort::class)->direct(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->driver, MessengerPort::class)->direct(
             firstUserId: $context->actorUserId,
             secondUserId: $peerUserId,
             schoolId: $context->schoolId,
@@ -196,12 +196,12 @@ final readonly class MessengerGate
     public function addMember(GateConnectionContext $context, MessengerChannelRef $channelRef): void
     {
         $this->assertAllowed(context: $context);
-        OwnerAdmission::resolve($this->driver, MessengerPort::class)->addMember(channelRef: $channelRef, userId: $context->targetUserId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->driver, MessengerPort::class)->addMember(channelRef: $channelRef, userId: $context->targetUserId);
     }
 
     public function removeMember(MessengerChannelRef $channelRef, string $userId): void
     {
-        OwnerAdmission::resolve($this->driver, MessengerPort::class)->removeMember(channelRef: $channelRef, userId: $userId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->driver, MessengerPort::class)->removeMember(channelRef: $channelRef, userId: $userId);
     }
 
     /**
@@ -214,7 +214,7 @@ final readonly class MessengerGate
         ?array $attachments = null,
         ?string $clientMessageId = null,
     ): MessengerMessageRef {
-        return OwnerAdmission::resolve($this->driver, MessengerPort::class)->send(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->driver, MessengerPort::class)->send(
             channelRef: $channelRef,
             senderId: $senderId,
             body: $body,
@@ -225,22 +225,22 @@ final readonly class MessengerGate
 
     public function delete(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $scope): void
     {
-        OwnerAdmission::resolve($this->driver, MessengerPort::class)->delete(channelRef: $channelRef, messageRef: $messageRef, scope: $scope);
+        RuntimeOwnerAdmission::resolveCollaborator($this->driver, MessengerPort::class)->delete(channelRef: $channelRef, messageRef: $messageRef, scope: $scope);
     }
 
     public function hide(MessengerChannelRef $channelRef, MessengerMessageRef $messageRef, string $moderatorUserId): void
     {
-        OwnerAdmission::resolve($this->driver, MessengerPort::class)->hide(channelRef: $channelRef, messageRef: $messageRef, moderatorUserId: $moderatorUserId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->driver, MessengerPort::class)->hide(channelRef: $channelRef, messageRef: $messageRef, moderatorUserId: $moderatorUserId);
     }
 
     public function history(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
-        return OwnerAdmission::resolve($this->driver, MessengerPort::class)->history(channelRef: $channelRef, cursor: $cursor, limit: $limit);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->driver, MessengerPort::class)->history(channelRef: $channelRef, cursor: $cursor, limit: $limit);
     }
 
     public function reviewHistory(MessengerChannelRef $channelRef, ?string $cursor = null, int $limit = 50): MessengerHistoryResult
     {
-        return OwnerAdmission::resolve($this->driver, MessengerPort::class)->reviewHistory(channelRef: $channelRef, cursor: $cursor, limit: $limit);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->driver, MessengerPort::class)->reviewHistory(channelRef: $channelRef, cursor: $cursor, limit: $limit);
     }
 
     private function assertAllowed(GateConnectionContext $context): void
@@ -254,7 +254,7 @@ final readonly class MessengerGate
 
     private function checkScope(GateConnectionContext $context, MessagePermission $permission): GateDecision
     {
-        OwnerAdmission::require('community.application.gate.messengergate.checkScope');
+        RuntimeOwnerAdmission::requireFor('community.application.gate.messengergate.checkScope', 'community');
         if ($permission === MessagePermission::OwnClassOnly) {
             if ($context->classId === null || $context->targetRole !== 'student'
                 || ! $this->actorLinkedToStudentClass(context: $context)) {
@@ -269,7 +269,7 @@ final readonly class MessengerGate
         }
 
         if ($context->targetRole === 'student' && in_array($context->actorRole, self::ADULT_ROLES, true)) {
-            if (! OwnerAdmission::resolve($this->studentAge, StudentAgeReader::class)->ageBand(userId: $context->targetUserId)->isMinor()) {
+            if (! RuntimeOwnerAdmission::resolveCollaborator($this->studentAge, StudentAgeReader::class)->ageBand(userId: $context->targetUserId)->isMinor()) {
                 return GateDecision::allow();
             }
 
@@ -289,9 +289,9 @@ final readonly class MessengerGate
 
     private function hasLegitimateAdultChildRelationship(GateConnectionContext $context, MessagePermission $permission): bool
     {
-        OwnerAdmission::require('community.application.gate.messengergate.hasLegitimateAdultChildRelationship');
+        RuntimeOwnerAdmission::requireFor('community.application.gate.messengergate.hasLegitimateAdultChildRelationship', 'community');
         if ($context->actorRole === 'parent') {
-            return OwnerAdmission::resolve($this->parentLinks, ParentRelationshipReader::class)->childrenAmong(
+            return RuntimeOwnerAdmission::resolveCollaborator($this->parentLinks, ParentRelationshipReader::class)->childrenAmong(
                 parentId: $context->actorUserId,
                 studentIds: [$context->targetUserId],
             ) !== [];
@@ -310,18 +310,18 @@ final readonly class MessengerGate
 
     private function actorLinkedToStudentClass(GateConnectionContext $context): bool
     {
-        OwnerAdmission::require('community.application.gate.messengergate.actorLinkedToStudentClass');
+        RuntimeOwnerAdmission::requireFor('community.application.gate.messengergate.actorLinkedToStudentClass', 'community');
         if ($context->classId === null || $context->schoolId === null) {
             return false;
         }
 
-        $class = OwnerAdmission::resolve($this->classes, SchoolClassReader::class)->get(classId: $context->classId, schoolId: $context->schoolId);
+        $class = RuntimeOwnerAdmission::resolveCollaborator($this->classes, SchoolClassReader::class)->get(classId: $context->classId, schoolId: $context->schoolId);
 
         if ($class === null || $class->schoolId !== $context->schoolId || ! $class->isActive) {
             return false;
         }
 
-        if (! OwnerAdmission::resolve($this->students, JournalStudentReader::class)->enrolled(
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->students, JournalStudentReader::class)->enrolled(
             studentId: $context->targetUserId,
             date: now()->toDateString(),
             schoolId: $context->schoolId,
@@ -330,31 +330,31 @@ final readonly class MessengerGate
             return false;
         }
 
-        if (OwnerAdmission::resolve($this->classTeaching, ClassTeachingReader::class)->teaches(userId: $context->actorUserId, classId: $context->classId, schoolId: $context->schoolId)) {
+        if (RuntimeOwnerAdmission::resolveCollaborator($this->classTeaching, ClassTeachingReader::class)->teaches(userId: $context->actorUserId, classId: $context->classId, schoolId: $context->schoolId)) {
             return true;
         }
 
-        $membership = OwnerAdmission::resolve($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $context->actorUserId, schoolId: $context->schoolId);
+        $membership = RuntimeOwnerAdmission::resolveCollaborator($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $context->actorUserId, schoolId: $context->schoolId);
 
         return in_array($context->classId, $membership->homeroomClassIds, true);
     }
 
     private function actorLinkedToStudentClub(GateConnectionContext $context): bool
     {
-        OwnerAdmission::require('community.application.gate.messengergate.actorLinkedToStudentClub');
+        RuntimeOwnerAdmission::requireFor('community.application.gate.messengergate.actorLinkedToStudentClub', 'community');
         if ($context->clubId === null || $context->schoolId === null) {
             return false;
         }
 
-        if (! OwnerAdmission::resolve($this->clubMembers, ClubMembershipReader::class)->belongsToSchool(clubId: $context->clubId, schoolId: $context->schoolId)) {
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->clubMembers, ClubMembershipReader::class)->belongsToSchool(clubId: $context->clubId, schoolId: $context->schoolId)) {
             return false;
         }
 
-        if (! OwnerAdmission::resolve($this->clubLeadership, ClubLeadership::class)->canLead(userId: $context->actorUserId, clubId: $context->clubId)) {
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->clubLeadership, ClubLeadership::class)->canLead(userId: $context->actorUserId, clubId: $context->clubId)) {
             return false;
         }
 
-        return OwnerAdmission::resolve($this->clubMembers, ClubMembershipReader::class)->isActiveMember(studentId: $context->targetUserId, clubId: $context->clubId);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->clubMembers, ClubMembershipReader::class)->isActiveMember(studentId: $context->targetUserId, clubId: $context->clubId);
     }
 
     private function inferTargetRole(string $userId, string $fallback): string

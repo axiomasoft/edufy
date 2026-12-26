@@ -6,10 +6,10 @@ namespace Billing\Application\Webhooks;
 
 use Billing\Domain\Enums\WebhookStatus;
 use Billing\Domain\Models\PaymentWebhook;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Str;
 use LogicException;
 
@@ -27,15 +27,15 @@ final readonly class ReceiveProviderWebhook
      */
     public function execute(string $provider, array $headers, array $payload): array
     {
-        OwnerAdmission::require('commerce.billing.receive_webhook');
-        if (! OwnerAdmission::resolve($this->providers, PaymentProviderManager::class)->acceptsWebhooks()) {
+        RuntimeOwnerAdmission::requireFor('commerce.billing.receive_webhook', 'commerce');
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->providers, PaymentProviderManager::class)->acceptsWebhooks()) {
             throw new LogicException('Payment provider driver is not configured.');
         }
 
         /** @var array{duplicate: bool, webhook_id: ?string} $result */
-        OwnerAdmission::require('commerce.application.webhooks.receiveproviderwebhook.execute');
-        $result = OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($provider, $headers, $payload): array {
-            $verified = OwnerAdmission::resolve($this->providers, PaymentProviderManager::class)->verifyWebhook(provider: $provider, headers: $headers, payload: $payload);
+        RuntimeOwnerAdmission::requireFor('commerce.application.webhooks.receiveproviderwebhook.execute', 'commerce');
+        $result = RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($provider, $headers, $payload): array {
+            $verified = RuntimeOwnerAdmission::resolveCollaborator($this->providers, PaymentProviderManager::class)->verifyWebhook(provider: $provider, headers: $headers, payload: $payload);
 
             $webhookId = (string) Str::uuid7();
 

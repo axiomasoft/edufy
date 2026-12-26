@@ -10,6 +10,7 @@ use Government\Domain\Models\GovSchoolContingentSnapshot;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
 use Illuminate\Support\Facades\DB;
 use LogicException;
+use Opis\JsonSchema\Validator;
 
 /**
  * Multi-page Source Sessions v2 consumer implementation of AnnualReportSource (H03 / M4-M9).
@@ -388,7 +389,7 @@ final class GovernmentAnnualReportSource implements AnnualReportSource
             ? app(PayloadSchemaValidator::class)
             : PayloadSchemaValidator::fromSchemaJson(
                 (string) file_get_contents(dirname((string) (new \ReflectionClass(PayloadSchemaValidator::class))->getFileName()).'/contingent_payload.schema.json'),
-                new \Opis\JsonSchema\Validator,
+                new Validator,
             ));
         $validatedPayload = $validator->assertValid([]);
 

@@ -104,6 +104,73 @@ $files = [
         }
 
         PHP,
+    "src/{$name}ModuleManifest.php" => <<<PHP
+        <?php
+
+        declare(strict_types=1);
+
+        namespace {$name};
+
+        use Edufy\\Sdk\\ModuleManifest;
+
+        final readonly class {$name}ModuleManifest implements ModuleManifest
+        {
+            public function moduleSlug(): string
+            {
+                return '{$kebab}';
+            }
+
+            public function serviceId(): string
+            {
+                return '{$service}';
+            }
+
+            public function composerPackage(): string
+            {
+                return 'edufy/{$kebab}';
+            }
+
+            /** @return list<string> */
+            public function ownedSchemas(): array
+            {
+                return ['{$service}'];
+            }
+
+            /** @return list<class-string> */
+            public function operationClasses(): array
+            {
+                return [];
+            }
+
+            public function eventConsumers(): array
+            {
+                return [];
+            }
+
+            /** @return class-string|null */
+            public function serviceProviderClass(): ?string
+            {
+                return {$name}ServiceProvider::class;
+            }
+
+            public function entityTypeContributors(): array
+            {
+                return [];
+            }
+
+            public function permissionCatalogContributors(): array
+            {
+                return [];
+            }
+
+            public function settingsContributors(): array
+            {
+                return [];
+            }
+        }
+
+        PHP,
+    'tests/owner-boundaries.json' => "{\"tests\":[],\"canonical_accounts\":[]}\n",
     "tests/Unit/{$name}ServiceProviderTest.php" => <<<PHP
         <?php
 

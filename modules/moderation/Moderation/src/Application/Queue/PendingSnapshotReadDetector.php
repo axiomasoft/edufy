@@ -8,12 +8,12 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Audit\AuditKey;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Database\Eloquent\Model;
 use Moderation\Application\Ports\Identity\PrivacyReviewAuthority;
 use Moderation\Application\Ports\Platform\AuditReadFeed;
 use Moderation\Domain\Models\HeldContent;
 use Moderation\Domain\Models\Report;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final readonly class PendingSnapshotReadDetector
@@ -24,10 +24,10 @@ final readonly class PendingSnapshotReadDetector
     /** @return list<AuditKey> Actual read events with invalid historical authorization evidence. */
     public function violations(string $actorId, ?string $schoolId): array
     {
-        OwnerAdmission::require('moderation.application.queue.pendingsnapshotreaddetector.violations');
-        OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
+        RuntimeOwnerAdmission::requireFor('moderation.application.queue.pendingsnapshotreaddetector.violations', 'moderation');
+        RuntimeOwnerAdmission::resolveCollaborator($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId, platformOnly: true);
         $inspect = function (): array {
-            $entries = OwnerAdmission::resolve($this->feed, AuditReadFeed::class)->forAction(action: ReadPendingSnapshot::ACTION);
+            $entries = RuntimeOwnerAdmission::resolveCollaborator($this->feed, AuditReadFeed::class)->forAction(action: ReadPendingSnapshot::ACTION);
             // Same tenant scope and invalid-uuid failure as per-event find().
             $cases = $this->modelsByKey(Report::class, array_map(static fn (array $entry): ?string => $entry['record']->scopeId, $entries));
             $snapshots = $this->modelsByKey(HeldContent::class, array_map(static fn (array $entry): ?string => $entry['record']->objectId, $entries));
@@ -67,7 +67,7 @@ final readonly class PendingSnapshotReadDetector
             return $invalid;
         };
 
-        return $schoolId === null ? $inspect() : OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $inspect);
+        return $schoolId === null ? $inspect() : RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $inspect);
     }
 
     /**

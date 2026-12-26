@@ -9,7 +9,7 @@ use DateTimeZone;
 use Edufy\Kernel\Tenancy\TenantContextResolver;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\Tenancy\EdufyScopedContextResolver;
-use Files\FilesDocumentActivity;
+use Files\Infrastructure\FilesDocumentActivity;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\Query\Builder;
@@ -65,7 +65,7 @@ final readonly class EncryptedDocumentStreamGrantService
         if ($ttlSeconds < 1 || $ttlSeconds > 300) {
             throw new InvalidArgumentException('files.grants.ttl_exceeds_300s');
         }
-        if ($ctx->actor->isSystem() || (string) $ctx->actor->ref()->id !== $actorId || !Str::isUuid($actorId)) {
+        if ($ctx->actor->isSystem() || (string) $ctx->actor->ref()->id !== $actorId || ! Str::isUuid($actorId)) {
             throw new AccessDeniedHttpException;
         }
         if ($callerService === '' || strlen($callerService) > 64 || $purpose === '' || strlen($purpose) > 64) {
@@ -122,7 +122,8 @@ final readonly class EncryptedDocumentStreamGrantService
             return $this->withGrantTenant($token, fn () => $this->database->transaction(
                 function () use ($token, $actorId, $callerService): array {
                     $db = $this->database->connection();
-                    $grants = $this->grants($token, $actorId, $callerService)->whereRaw('clock_timestamp() < expires_at');
+                    $nowDb = $db->selectOne('SELECT clock_timestamp() AS ts')->ts;
+                    $grants = $this->grants($token, $actorId, $callerService)->where('expires_at', '>', $nowDb);
                     $grant = (clone $grants)->first() ?? throw new AccessDeniedHttpException;
 
                     [$drive, $node, $revision] = $this->lockTarget($grant->tenant_id, $grant->drive_id, $grant->node_id, $grant->revision_id);

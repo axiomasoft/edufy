@@ -167,12 +167,12 @@ final class TarifflerCatalogSeeder extends Seeder
 
             public function estimate(array $upperBounds, array $params): string
             {
-                throw new \LogicException('Occupancy does not use additive estimation.');
+                throw new LogicException('Occupancy does not use additive estimation.');
             }
 
             public function measure(array $confirmedBreakdown, array $params): string
             {
-                throw new \LogicException('Occupancy does not use additive measurement.');
+                throw new LogicException('Occupancy does not use additive measurement.');
             }
         };
     }

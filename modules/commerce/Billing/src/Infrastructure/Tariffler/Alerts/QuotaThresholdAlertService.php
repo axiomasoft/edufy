@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Tariffler\Alerts;
 
+use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Billium\Relay\DeliveryStore;
+use Billing\Infrastructure\Tariffler\Evaluators\EdufyAiCreditsPolicyEvaluator;
 use DomainException;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
 use Tariffler\Quotas\Funding\MinorUnits;
@@ -38,10 +42,9 @@ final class QuotaThresholdAlertService
             WHERE p.quota IS NOT NULL GROUP BY win.starts_at, p.account_id, p.mode, p.quota, a.holder_type, a.holder_id
             SQL, [$space, $window, $space, $space, $window]);
         foreach ($rows as $row) {
-            $scope = in_array($row->holder_type, ['school', ...\Billing\Domain\Models\CreditAccount::SCHOOL_HOLDER_TYPES], true)
-                ? new \Edufy\Kernel\Tenancy\TenantKey('school', $row->holder_id) : \Edufy\Kernel\Tenancy\TenantKey::platform();
-            app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor($scope, fn () =>
-                $this->evaluate($row->account_id, $window, $row->quota, $row->consumed, $row->mode, $row->period_start));
+            $scope = in_array($row->holder_type, ['school', ...CreditAccount::SCHOOL_HOLDER_TYPES], true)
+                ? new TenantKey('school', $row->holder_id) : TenantKey::platform();
+            app(TenantContext::class)->runFor($scope, fn () => $this->evaluate($row->account_id, $window, $row->quota, $row->consumed, $row->mode, $row->period_start));
         }
     }
 
@@ -49,8 +52,8 @@ final class QuotaThresholdAlertService
     {
         MinorUnits::validate($granted);
         MinorUnits::validate($consumed);
-        if (!in_array($mode, \Billing\Infrastructure\Tariffler\Evaluators\EdufyAiCreditsPolicyEvaluator::OVERAGE_MODES, true)
-            || !Uuid::isValid($account) || !Uuid::isValid($window)) {
+        if (! in_array($mode, EdufyAiCreditsPolicyEvaluator::OVERAGE_MODES, true)
+            || ! Uuid::isValid($account) || ! Uuid::isValid($window)) {
             throw new DomainException('invalid_quota_alert');
         }
         if ($granted === '0') {
@@ -64,7 +67,7 @@ final class QuotaThresholdAlertService
             $db->transaction(function () use ($db, $account, $window, $threshold, $granted, $consumed, $mode, $periodStart) {
                 $identity = [$account, $window, $threshold];
                 $id = Uuid::uuid5(Uuid::NAMESPACE_URL, json_encode($identity, JSON_THROW_ON_ERROR))->toString();
-                if (!$db->table('trf_delivery_receipts')->insertOrIgnore(['space_id' => config('tariffler.space_id'),
+                if (! $db->table('trf_delivery_receipts')->insertOrIgnore(['space_id' => config('tariffler.space_id'),
                     'consumer_key' => 'billing.quota_threshold.v2', 'event_id' => $id])) {
                     return;
                 }

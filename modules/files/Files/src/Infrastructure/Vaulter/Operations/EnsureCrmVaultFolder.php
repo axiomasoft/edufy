@@ -7,24 +7,25 @@ namespace Files\Infrastructure\Vaulter\Operations;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
 use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
+use Illuminate\Support\Str;
 use Vaulter\Database\VaulterDatabase;
 use Vaulter\Drive\Access\OperationGuard;
 use Vaulter\Drive\Access\Roles\RoleRegistry;
+use Vaulter\Drive\Access\ValueObjects\Subject;
 use Vaulter\Drive\Actions\Nodes\CreateFolderAction;
 use Vaulter\Drive\Content\ScanPolicyResolver;
 use Vaulter\Drive\Data\Access\GrantInput;
 use Vaulter\Drive\Data\Nodes\CreateFolderInput;
 use Vaulter\Drive\Enums\Access\Ability;
 use Vaulter\Drive\Enums\NodeKind;
-use Vaulter\Drive\Support\NodeName;
-use Vaulter\Drive\Repositories\Changes\ChangeHeadRepository;
 use Vaulter\Drive\Models\Drive;
 use Vaulter\Drive\Operations\DriveContext;
 use Vaulter\Drive\Profiles\ProfileRegistry;
 use Vaulter\Drive\Repositories\Access\GrantStoreRepository;
+use Vaulter\Drive\Repositories\Changes\ChangeHeadRepository;
 use Vaulter\Drive\Repositories\DriveStoreRepository;
 use Vaulter\Drive\Repositories\NodeStoreRepository;
-use Vaulter\Drive\Access\ValueObjects\Subject;
+use Vaulter\Drive\Support\NodeName;
 use Vaulter\ValueObjects\Access\Actor;
 
 final readonly class EnsureCrmVaultFolder
@@ -61,8 +62,8 @@ final readonly class EnsureCrmVaultFolder
             'school-materials' => ['school', 'ministry'],
         };
         $reference ??= $types[0].':'.$tenant;
-        if (!preg_match('/\A([a-z_]+):([a-f0-9-]{36})\z/', $reference, $parts)
-            || !\Illuminate\Support\Str::isUuid($parts[2]) || !in_array($parts[1], $types, true)
+        if (! preg_match('/\A([a-z_]+):([a-f0-9-]{36})\z/', $reference, $parts)
+            || ! Str::isUuid($parts[2]) || ! in_array($parts[1], $types, true)
             || ($parts[1] !== 'billing_account' && $parts[2] !== $tenant)) {
             throw new WireException(ErrorCode::Forbidden);
         }
@@ -104,7 +105,7 @@ final readonly class EnsureCrmVaultFolder
             ->whereIn('profile', ['billing-legal-docs', 'crm-school-vault', 'school-materials'])
             ->whereNotIn('status', ['deleted', 'deleting'])->first();
         if ($drive === null || (str_contains($drive->owner_type, ':')
-            ? !str_ends_with($drive->owner_type, ':'.$environment) : $environment !== 'live')) {
+            ? ! str_ends_with($drive->owner_type, ':'.$environment) : $environment !== 'live')) {
             throw new WireException(ErrorCode::Forbidden);
         }
 
@@ -143,7 +144,7 @@ final readonly class EnsureCrmVaultFolder
     {
         $policy = $this->profiles->get($profile)->getUploadPolicy();
         if ($size < 1 || ($policy->maxFileSize !== null && $size > $policy->maxFileSize)
-            || ($policy->allowedMimeTypes !== [] && !in_array($mime, $policy->allowedMimeTypes, true))
+            || ($policy->allowedMimeTypes !== [] && ! in_array($mime, $policy->allowedMimeTypes, true))
             || preg_match('~[/\\\\\x00-\x1f\x7f]~', $name) === 1 || in_array(trim($name), ['', '.', '..'], true)) {
             throw new WireException(ErrorCode::Invalid, [['reason' => 'files.upload_policy_rejected']]);
         }

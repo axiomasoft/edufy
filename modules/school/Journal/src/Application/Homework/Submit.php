@@ -10,6 +10,7 @@ use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Runtime\CapabilityUnavailable;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Marks\JournalEvents;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\AiCheckPort;
 use Journal\Contracts\JournalException;
@@ -17,7 +18,6 @@ use Journal\Contracts\SubmissionWriter;
 use Journal\Domain\Events\HomeworkSubmitted;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Journal\Policies\JournalPolicy;
 
 final readonly class Submit implements SubmissionWriter
 {

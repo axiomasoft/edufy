@@ -65,7 +65,7 @@ final class BilliumCutoverFenceCommand extends Command
     }
 
     /**
-     * @param callable(string, array<string, mixed>): array<string, mixed> $admin
+     * @param  callable(string, array<string, mixed>): array<string, mixed>  $admin
      * @return array<string, mixed>
      */
     public static function transition(string $mode, callable $admin): array
@@ -159,8 +159,8 @@ final class BilliumCutoverFenceCommand extends Command
      * Owner-only Unix socket, one newline-delimited request/reply per call. Never accept
      * counters via CLI, cached files or the seller data plane.
      *
-     * @param array<string, string> $request
-     * @param array<string, mixed> $params
+     * @param  array<string, string>  $request
+     * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
     private static function admin(string $socket, array $request, array $params): array

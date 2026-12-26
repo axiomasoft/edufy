@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
+use Billing\Contracts\Segments\VerifiedAuthorPort;
+use Billing\Infrastructure\Providers\QuotaHierarchyAuthority;
 use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
 use Billing\Infrastructure\Tariffler\CommerceWireReserveHandler;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\EdufyCoverageEvidence;
 use Billing\Infrastructure\Tariffler\PreparedTarifflerReservePort;
-use Billing\Contracts\Segments\VerifiedAuthorPort;
+use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
 use Billing\Presentation\Internal\BatchEntitlementHandlers;
 use Billing\Presentation\Internal\ReservationHandlers;
 use DateTimeImmutable;
 use Edufy\Outbox\Relay;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -30,6 +33,7 @@ use Edufy\Wire\WireException;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Database\PostgresConnection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Assert;
@@ -38,11 +42,13 @@ use ReflectionMethod;
 use Tariffler\Core\Access\DecideAccess;
 use Tariffler\Core\Access\PolicyView;
 use Tariffler\Core\Contracts\AuthorityVerifier;
-use Tariffler\Core\Storage\CatalogStore;
 use Tariffler\Core\Data\AccessQuery;
+use Tariffler\Core\Data\CanonicalJson;
 use Tariffler\Core\Data\CommandIdentity;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Core\Enums\CommandResultCode;
+use Tariffler\Core\Storage\CatalogStore;
+use Tariffler\Quotas\Data\PreapprovedBasis;
 use Tariffler\Quotas\Data\UsageFact;
 use Tariffler\Quotas\Funding\GrantLedger;
 use Tariffler\Quotas\Usage\CorrectUsage;
@@ -234,8 +240,8 @@ final class MultiLevelQuotaDelegationAndSpilloverTest extends ServiceTestCase
                 self::assertSame([1, 2], [$f->prepared, $f->attempts]);
                 $replay = $f->reserve('1', $operation);
                 self::assertSame('true', $replay->headers['Edufy-Idempotent-Replay']);
-                self::assertSame(\Tariffler\Core\Data\CanonicalJson::encode($f->ok($ok)),
-                    \Tariffler\Core\Data\CanonicalJson::encode($f->ok($replay)));
+                self::assertSame(CanonicalJson::encode($f->ok($ok)),
+                    CanonicalJson::encode($f->ok($replay)));
                 self::assertSame(1, $f->prepared);
             }
         }
@@ -272,21 +278,37 @@ final class MultiLevelQuotaDelegationAndSpilloverTest extends ServiceTestCase
 final class DelegationFixture
 {
     public readonly TarifflerP61Fixture $owner;
+
     public string $root;
+
     public string $assignment;
+
     public string $context;
+
     public AccessQuery $query;
+
     public array $fault = [];
+
     public ?string $region = null;
+
     public ?string $network = null;
+
     public ?string $staleSchool = null;
+
     public bool $tutorVerified = true;
+
     public int $attempts = 0;
+
     public int $prepared = 0;
+
     public ?\Closure $onLockTimeout = null;
+
     private readonly string $from;
+
     private readonly string $meter;
+
     private readonly ContractCatalog $catalog;
+
     private const TOKEN = 'commerce-delegation-fixture-internal-token';
 
     public function __construct(bool $schoolSpace = false)
@@ -295,7 +317,8 @@ final class DelegationFixture
         $this->owner->install($schoolSpace);
         $this->from = (new DateTimeImmutable('-1 minute'))->format(DATE_ATOM);
         $this->meter = DB::table('trf_meters')->where(['space_id' => config('tariffler.space_id'), 'meter_key' => 'ai.credits'])->value('id');
-        $tutors = new readonly class($this) implements VerifiedAuthorPort {
+        $tutors = new readonly class($this) implements VerifiedAuthorPort
+        {
             public function __construct(private DelegationFixture $fixture) {}
 
             public function isVerifiedAuthorForUser(string $userId): bool
@@ -305,8 +328,8 @@ final class DelegationFixture
         };
         $authority = new EdufyAuthorityVerifier($this->ownerClient(...), $tutors, app(EdufyCoverageEvidence::class));
         app()->instance(EdufyAuthorityVerifier::class, $authority);
-        app()->instance(AuthorityVerifier::class, new \Billing\QuotaHierarchyAuthority($authority, $authority, app(EdufyCoverageEvidence::class),
-            $tutors, app(\Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository::class)));
+        app()->instance(AuthorityVerifier::class, new QuotaHierarchyAuthority($authority, $authority, app(EdufyCoverageEvidence::class),
+            $tutors, app(TarifflerPoolRefRepository::class)));
         $this->catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');
         config(['commerce.wire.credentials' => [$this->credential(['commerce.tariffs.manage', 'commerce.quota.delegations.assign',
             'commerce.quota.delegations.sublimit', 'commerce.quota.delegations.transfer'])]]);
@@ -322,6 +345,7 @@ final class DelegationFixture
     private function send(WireKernel $kernel, string $operation, string $path, array $payload, ?string $id = null, int $revision = 0): WireResponse
     {
         $id ??= (string) Str::uuid7();
+
         return $kernel->handle('POST', $path, ['authorization' => 'Bearer '.self::TOKEN], json_encode([
             'operation_id' => $id, 'correlation_id' => $id, 'causation_id' => null, 'actor_credential' => 'fixture',
             'expected_revision' => $revision, 'scope' => ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => substr($operation, 9)],
@@ -332,12 +356,14 @@ final class DelegationFixture
     public function ok(WireResponse $response): array
     {
         Assert::assertSame(200, $response->status, $response->json());
+
         return json_decode($response->json(), true, flags: JSON_THROW_ON_ERROR)['data']['result'];
     }
 
     public function command(string $verb, array $payload, int $revision = 0): WireResponse
     {
         $id = 'commerce.quota.delegations.'.$verb;
+
         return $this->send(app(WireKernel::class), $id, $this->catalog->operation($id)->path, $payload + ['owner_ref' => $this->root,
             'assignment_id' => $this->assignment, 'service_context' => $this->context, 'effective_at' => $this->from], revision: $revision);
     }
@@ -357,7 +383,7 @@ final class DelegationFixture
         $basis = new Ref('edufy', $type, $subject);
         DB::table('trf_stream_windows')->insert(['space_id' => config('tariffler.space_id'), 'id' => (string) Str::uuid7(),
             'export_partition' => $this->assignment, 'period_ref' => $this->assignment, 'starts_at' => $this->from,
-            'ends_at' => (new DateTimeImmutable('+1 day'))->format(DATE_ATOM), 'basis_refs' => \Tariffler\Core\Data\CanonicalJson::encode([$basis])]);
+            'ends_at' => (new DateTimeImmutable('+1 day'))->format(DATE_ATOM), 'basis_refs' => CanonicalJson::encode([$basis])]);
     }
 
     public function ministry(string $quantity): string
@@ -365,6 +391,7 @@ final class DelegationFixture
         $this->assignRoot('ministry:'.$this->owner->ministry, 'b2g_ministry');
         $id = $this->ok($this->command('assign', ['action' => 'ministry_year', 'quantity_minor' => $quantity]))['id'];
         Assert::assertSame(12, DB::table('bil_tariffler_grant_receipts')->where('pool_uuid', $id)->count());
+
         return $id;
     }
 
@@ -374,6 +401,7 @@ final class DelegationFixture
         if (str_starts_with($this->root, 'ministry:')) {
             $p += ['school_id' => $school ?? $this->owner->school, 'spillover' => $spillover];
         }
+
         return $p;
     }
 
@@ -391,8 +419,7 @@ final class DelegationFixture
     {
         $id = (string) Str::uuid7();
         $db = DB::connection('pgsql');
-        $db->table('identity.users')->insert(['id' => $this->owner->actor, 'name' => 'Verifier',
-            'email' => $this->owner->actor.'@example.test', 'password' => 'unused']);
+        OwnerRuntimeFixture::seedIdentityUser($db, $this->owner->actor, 'Verifier', $this->owner->actor.'@example.test');
         DB::connection('commerce')->table('bil_legal_entities')->insert(['id' => $id, 'owner_type' => 'school', 'owner_id' => $this->owner->school,
             'entity_kind' => 'state_budget_institution', 'legal_name' => 'P6.2 school', 'inn' => '7701234567', 'kpp' => '770101001',
             'tax_regime' => 'osno', 'status' => 'verified', 'verified_by' => $this->owner->actor, 'verified_at' => now()]);
@@ -409,7 +436,7 @@ final class DelegationFixture
     {
         // These SPI exercises have no public v2 wire contracts until P6.3.
         $dir = storage_path('framework/testing/p62-wire');
-        if (!is_dir($dir.'/commerce/http/v1')) {
+        if (! is_dir($dir.'/commerce/http/v1')) {
             mkdir($dir.'/commerce/http/v1', 0777, true);
             symlink($this->catalog->contractsDir.'/_shared', $dir.'/_shared');
             $ops = [];
@@ -424,6 +451,7 @@ final class DelegationFixture
             }
             file_put_contents($base.'operations.json', json_encode(['owner' => 'commerce', 'operations' => $ops]));
         }
+
         return new ContractCatalog($dir);
     }
 
@@ -432,7 +460,7 @@ final class DelegationFixture
         if (($this->fault[0] ?? null) !== $site || $this->fault[2] === 0) {
             return;
         }
-        --$this->fault[2];
+        $this->fault[2]--;
         if ($site === 'after_prepare') {
             exit(73);
         }
@@ -454,7 +482,7 @@ final class DelegationFixture
         $registry = new RetryableAtomicIdempotencyRegistry(new PostgresIdempotencyRegistry(
             function (string $sql, array $args): array {
                 if (str_contains($sql, 'pg_advisory_xact_lock')) {
-                    ++$this->attempts;
+                    $this->attempts++;
                     $this->failAt('lock');
                     if ($this->onLockTimeout !== null) {
                         DB::statement("SET LOCAL lock_timeout = '25ms'");
@@ -468,22 +496,25 @@ final class DelegationFixture
                         }
                     }
                 }
+
                 return DB::connection()->select($sql, $args, false);
             }, fn () => DB::transactionLevel() > 0, fn ($run) => DB::transaction($run),
             'bil_wire_commands', 'commerce', failFastOnContention: false));
         $bind($handlers, $op, $registry);
         $kernel = new WireKernel($catalog, 'commerce', new CredentialStore('commerce', [$this->credential([$op])], false), $handlers, $registry);
+
         return $this->send($kernel, $op, '/fixture/'.$verb, $payload, $operation);
     }
 
     public function reserve(string $maximum, ?string $id = null): WireResponse
     {
         $query = $this->query;
+
         return $this->usage('reserve', ['maximum' => $maximum, 'meter' => $this->meter, 'query' => ReserveUsage::input($query, $this->meter, $maximum)],
             function ($handlers, $op, $registry) use ($query): void {
                 $h = new CommerceWireReserveHandler(app(PreparedTarifflerReservePort::class), $registry, static function () {
                     $db = DB::connection();
-                    if (!$db instanceof \Illuminate\Database\PostgresConnection) {
+                    if (! $db instanceof PostgresConnection) {
                         throw new \LogicException('Reservation requires PostgreSQL');
                     }
 
@@ -495,11 +526,12 @@ final class DelegationFixture
                         if ($receipt->command->resultCode !== CommandResultCode::Succeeded) {
                             throw new WireException(ErrorCode::Conflict, [['reason' => $receipt->reason ?? 'reserve_rejected']]);
                         }
+
                         return new HandlerResult(['result' => ['id' => $receipt->reservationId, 'version' => $receipt->stateVersion,
                             'fence' => $receipt->fence]]);
                     });
                 $handlers->bind($op, $h->handle(...), fn () => $query->actor->key(), function ($r, $hash, $binding) use ($h) {
-                    ++$this->prepared;
+                    $this->prepared++;
                     $h->prepare($r, $hash, $binding);
                     $this->failAt('after_prepare');
                     if ($this->staleSchool !== null) {
@@ -523,12 +555,14 @@ final class DelegationFixture
             CommerceWireReserveHandler::bindParticipant($handlers, $op, fn () => $this->query->actor->key(), fn () => DB::connection(),
                 function ($r) use ($action, $input, $prepare) {
                     $id = $this->identity($action, $r->operationId, $input);
+
                     return app(EdufyAuthorityVerifier::class)->forCommand($id, fn () => $prepare($id));
                 }, function ($db, $plan) use ($execute) {
                     $result = $execute($db, $plan);
                     if ($result->command->resultCode !== CommandResultCode::Succeeded) {
                         throw new WireException(ErrorCode::Conflict, [['reason' => $result->reason ?? 'rejected']]);
                     }
+
                     return new HandlerResult(['result' => $result->command->resultBody]);
                 });
         });
@@ -550,6 +584,7 @@ final class DelegationFixture
         $result = $this->ok($this->effect('settle', SettleUsage::SETTLE, SettleUsage::settleInput(...$args),
             fn ($id) => $settle->prepareSettle($id, ...$args), $settle->executePreparedSettle(...)));
         Assert::assertSame($actual, $result['included']);
+
         return [$fact, $result['digest']];
     }
 
@@ -569,9 +604,10 @@ final class DelegationFixture
         $now = new DateTimeImmutable;
         $fact = new UsageFact(new Ref('edufy', 'service', 'ai'), (string) Str::uuid7(), null, $this->meter, 'credit', '1',
             $now->modify('-1 second'), $now, new Ref('edufy', 'test', 'record'));
-        $basis = new \Tariffler\Quotas\Data\PreapprovedBasis((string) Str::uuid7(), '0', false, true);
+        $basis = new PreapprovedBasis((string) Str::uuid7(), '0', false, true);
         $settle = app(SettleUsage::class);
         $args = [$this->query, $basis, $fact];
+
         return $this->effect('record', SettleUsage::RECORD, SettleUsage::recordInput(...$args),
             fn ($id) => $settle->prepareRecord($id, ...$args), $settle->executePreparedRecord(...));
     }
@@ -580,7 +616,7 @@ final class DelegationFixture
     {
         $catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');
         $client = new Client(['handler' => function (RequestInterface $request) {
-            \PHPUnit\Framework\Assert::assertSame(0, DB::transactionLevel());
+            Assert::assertSame(0, DB::transactionLevel());
             $call = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
             $path = $request->getUri()->getPath();
             $id = $this->owner->actor;

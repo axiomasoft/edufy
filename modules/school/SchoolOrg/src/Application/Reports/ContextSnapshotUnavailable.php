@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SchoolOrg\Application\Reports;
 
-use DomainException;
+use SchoolOrg\Contracts\ContextSnapshotUnavailableException;
 
 /** Stable non-payload reason. SQL/outage failures propagate and never reuse an earlier positive. */
-final class ContextSnapshotUnavailable extends DomainException {}
+final class ContextSnapshotUnavailable extends ContextSnapshotUnavailableException {}

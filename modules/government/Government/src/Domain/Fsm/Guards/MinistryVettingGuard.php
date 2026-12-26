@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Government\Domain\Fsm\Guards;
 
 use Carbon\CarbonImmutable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\Identity\AccountReader;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Contracts\VettingOwnerFacts;
 use Government\Domain\Models\MinistryStaffVerification;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Str;
 
 final readonly class MinistryVettingGuard
@@ -37,21 +37,21 @@ final readonly class MinistryVettingGuard
      */
     public function creation(array $payload): bool
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
 
         return $this->basis($payload) && is_string($payload['user_id'] ?? null) && Str::isUuid($payload['user_id'])
             && is_string($payload['ministry_id'] ?? null) && Str::isUuid($payload['ministry_id'])
             && app(VettingOwnerFacts::class)->exists($payload['user_id'],
-                fn (): bool => GovernmentAdmission::resolve($this->accounts, AccountReader::class)->exists(userId: $payload['user_id']))
+                fn (): bool => RuntimeOwnerAdmission::resolveCollaborator($this->accounts, AccountReader::class)->exists(userId: $payload['user_id']))
             && ! MinistryStaffVerification::query()->where('user_id', $payload['user_id'])->where('ministry_id', $payload['ministry_id'])
                 ->whereNotIn('status', ['approved', 'rejected', 'withdrawn'])->exists();
     }
 
     public function expiry(string $requested): string
     {
-        GovernmentAdmission::require('government.vetting.guard_expiry');
+        RuntimeOwnerAdmission::requireFor('government.vetting.guard_expiry', null);
         $months = app(VettingOwnerFacts::class)->appointmentMonths(
-            fn (): mixed => GovernmentAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'gov.appointment_max_months'));
+            fn (): mixed => RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'gov.appointment_max_months'));
         if (! is_int($months) || $months < 1 || $months > 60) {
             throw new \LogicException('Invalid ministry appointment maximum.');
         }

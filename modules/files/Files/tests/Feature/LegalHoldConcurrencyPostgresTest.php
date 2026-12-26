@@ -107,7 +107,7 @@ final class LegalHoldConcurrencyPostgresTest extends VaulterDrivePostgresCase
 
     public function contend(array $fixture, string $action, string $kind, string $operation): void
     {
-        if (!FilesRunDatabase::admits(DB::connection())) {
+        if (! FilesRunDatabase::admits(DB::connection())) {
             throw new \LogicException('Concurrency fixtures require the same marked run-owned database.');
         }
 

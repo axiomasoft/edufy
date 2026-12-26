@@ -13,7 +13,6 @@ use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
 use Billing\Infrastructure\Billium\Payments\YooKassaAbsenceVerifier;
 use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
 use Billing\Infrastructure\Billium\Runtime\EdufyCallerContext;
-use Billing\Infrastructure\Billium\Runtime\EdufyFinancialAuthorityEvidence;
 use Billing\Infrastructure\Billium\Runtime\FinancialSessionAuthorityClient;
 use Billing\Infrastructure\BilliumRust\AcquisitionSagaReconciler;
 use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade;
@@ -26,8 +25,12 @@ use Billium\Core\Configuration\BilliumOptions;
 use Billium\Core\Contracts\Runner\OperationRunner;
 use Billium\Core\Contracts\Runner\TransactionContext;
 use Billium\Core\Contracts\Runtime\CallerContext;
+use Billium\Core\Contracts\Runtime\FinancialSessionAdmission;
 use Billium\Core\Data\Runner\OperationSpec;
 use Billium\Core\Data\Runner\StoredOutcome;
+use Billium\Core\Data\Runtime\Caller;
+use Billium\Core\Data\Runtime\FinancialAdmissionToken;
+use Billium\Core\Database\BilliumSchema;
 use Billium\Documents\Contracts\DocumentRenderer;
 use Billium\Documents\Data\RenderDocumentInput;
 use Billium\Documents\Data\RenderedArtifact;
@@ -40,7 +43,6 @@ use Billium\Execution\Data\CapabilitySnapshot;
 use Billium\Execution\Data\DispatchRequest;
 use Billium\Execution\Data\DispatchTicket;
 use Billium\Execution\Data\ExecutionScope;
-use Billium\Execution\Data\FrozenBinding;
 use Billium\Execution\Data\Fiscal\FiscalCallbackEnvelope;
 use Billium\Execution\Data\Fiscal\FiscalCallbackVerification;
 use Billium\Execution\Data\Fiscal\FiscalDriverCapabilities;
@@ -48,6 +50,7 @@ use Billium\Execution\Data\Fiscal\FiscalDriverResult;
 use Billium\Execution\Data\Fiscal\FiscalIntentRecord;
 use Billium\Execution\Data\Fiscal\FiscalLookupRequest;
 use Billium\Execution\Data\Fiscal\FiscalRegisterRequest;
+use Billium\Execution\Data\FrozenBinding;
 use Billium\Execution\Data\MaterialSnapshot;
 use Billium\Execution\Data\MerchantRevision;
 use Billium\Execution\Data\MerchantRevisionPolicy;
@@ -69,7 +72,6 @@ use Billium\Execution\Internal\Merchants\DatabaseMerchantRegistry;
 use Billium\Execution\Internal\Storage\DatabaseExecutionStore;
 use Billium\Execution\Internal\Storage\ExecutionCodec;
 use Billium\Execution\Internal\Storage\ExecutionTables;
-use Billium\Execution\Internal\Storage\MerchantRevisionStorage;
 use Billium\Laravel\DocumentsClient;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\ReceiptRecoveryClient;
@@ -85,9 +87,14 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response as Psr7Response;
 use Illuminate\Container\Container;
+use Illuminate\Database\Connection;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\SQLiteConnection;
+use Illuminate\Foundation\Application;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
@@ -95,6 +102,7 @@ use Illuminate\Support\Facades\Http;
 use PDO;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\RequestInterface;
 use Tariffler\Core\Data\Ref as TarifflerRef;
 use Tenant\Contracts\Runtime\TenantRuntime;
 use Tenant\Data\Context\ContextState;
@@ -105,10 +113,12 @@ use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
 use Tenant\Data\Runtime\FrameToken;
 use Tenant\Data\Verification\BindingExpectation;
+use Tenant\Exceptions\Context\ScopeRequired;
 
 final class PullHostSpiWorkerTest extends TestCase
 {
     private ?Container $previousContainer = null;
+
     private ?\Illuminate\Contracts\Foundation\Application $previousFacadeApp = null;
 
     protected function setUp(): void
@@ -456,6 +466,7 @@ final class PullHostSpiWorkerTest extends TestCase
                     $tasks[] = ['task_id' => $id, 'kind' => str_starts_with($id, 'render_') ? 'render_document' : 'dispatch_payment',
                         'lease_token' => 'tok_'.$id, 'authority_epoch' => 1, 'payload' => ['execution_id' => 'exec_'.$id]];
                 }
+
                 return $this->signedJson($pair, ['seller_ref' => $seller, 'journal_seq' => '43', 'tasks' => $tasks]);
             }
 
@@ -597,7 +608,7 @@ final class PullHostSpiWorkerTest extends TestCase
         $history = [];
         $mock = new MockHandler([
             // First task succeeds: valid immutable storage confirmation (matching exact rendered sha256/size).
-            function (\Psr\Http\Message\RequestInterface $req) use ($nodeId, $revisionId, $blobUuid) {
+            function (RequestInterface $req) use ($nodeId, $revisionId, $blobUuid) {
                 $body = json_decode((string) $req->getBody(), true, flags: JSON_THROW_ON_ERROR);
                 $payload = $body['payload'];
                 $rawBytes = base64_decode($payload['content_base64'], true);
@@ -1907,15 +1918,34 @@ final class PullHostSpiWorkerTest extends TestCase
                     return match ($revisionRef) {
                         'rev:yk:1' => $this->ykRev,
                         'rev:atol:1' => $this->atolRev,
-                        default => throw new \DomainException('Unexpected merchant revision.'),
+                        default => throw new DomainException('Unexpected merchant revision.'),
                     };
                 }
 
-                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->ykRev; }
-                public function capabilities(string $snapshotRef): CapabilitySnapshot { return $this->ykCap; }
-                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->forAdmission($scope, $revisionRef); }
-                public function active(ExecutionScope $scope, string $driverId): MerchantRevision { return $driverId === 'yookassa' ? $this->ykRev : $this->atolRev; }
-                public function recordRevision(\Billium\Core\Contracts\Runner\TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void { throw new \LogicException('unused'); }
+                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision
+                {
+                    return $this->ykRev;
+                }
+
+                public function capabilities(string $snapshotRef): CapabilitySnapshot
+                {
+                    return $this->ykCap;
+                }
+
+                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision
+                {
+                    return $this->forAdmission($scope, $revisionRef);
+                }
+
+                public function active(ExecutionScope $scope, string $driverId): MerchantRevision
+                {
+                    return $driverId === 'yookassa' ? $this->ykRev : $this->atolRev;
+                }
+
+                public function recordRevision(TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void
+                {
+                    throw new \LogicException('unused');
+                }
             };
 
             // Sign credential & material dossiers for BOTH YooKassa (new/refund) and ATOL (new/refund/lookup).
@@ -2846,7 +2876,7 @@ final class PullHostSpiWorkerTest extends TestCase
         $pdo = $db->getPdo();
         // Register PostgreSQL's set_config() on SQLite so real RlsSessionContext::apply() and ExecutionTables::withScope() execute!
         $pdo->sqliteCreateFunction('set_config', static fn (string $k, string $v, mixed $local): string => $v, 3);
-        $schema = \Billium\Core\Database\BilliumSchema::DEFAULT_NAME;
+        $schema = BilliumSchema::DEFAULT_NAME;
         $pdo->exec("ATTACH DATABASE ':memory:' AS {$schema}");
         $pdo->exec(<<<SQL
             CREATE TABLE {$schema}.billium_execution_merchant_revision (
@@ -2965,8 +2995,8 @@ final class PullHostSpiWorkerTest extends TestCase
         $callerContext = new class($runtime, $financialCaller, $db, $txLevelsObserved, $authenticatedSellers) implements CallerContext
         {
             /**
-             * @param list<int> $txLevels
-             * @param list<string> $sellers
+             * @param  list<int>  $txLevels
+             * @param  list<string>  $sellers
              */
             public function __construct(
                 private TenantRuntime $tenant,
@@ -2976,7 +3006,7 @@ final class PullHostSpiWorkerTest extends TestCase
                 public array &$sellers,
             ) {}
 
-            public function current(): \Billium\Core\Data\Runtime\Caller
+            public function current(): Caller
             {
                 $state = $this->tenant->current();
                 $prepared = $this->checkout->prepared($state);
@@ -2994,11 +3024,11 @@ final class PullHostSpiWorkerTest extends TestCase
                 $seller = match ($state->kind) {
                     'active' => 'seller:'.$state->context->identity->namespace.':'.$state->context->identity->id,
                     'central' => 'seller:edufy_platform',
-                    default => throw new \Tenant\Exceptions\Context\ScopeRequired,
+                    default => throw new ScopeRequired,
                 };
                 $this->sellers[] = $seller;
 
-                return new \Billium\Core\Data\Runtime\Caller(
+                return new Caller(
                     $seller,
                     'test',
                     'edufy-test',
@@ -3010,11 +3040,11 @@ final class PullHostSpiWorkerTest extends TestCase
             }
         };
 
-        $dbManager = new class($db) extends \Illuminate\Database\DatabaseManager
+        $dbManager = new class($db) extends DatabaseManager
         {
             public function __construct(private SQLiteConnection $conn) {}
 
-            public function connection($name = null): \Illuminate\Database\Connection
+            public function connection($name = null): Connection
             {
                 return $this->conn;
             }
@@ -3034,9 +3064,9 @@ final class PullHostSpiWorkerTest extends TestCase
 
             public function assertCurrent(TransactionContext $context, ?string $moduleId = null): void {}
         };
-        $admission = new class implements \Billium\Core\Contracts\Runtime\FinancialSessionAdmission
+        $admission = new class implements FinancialSessionAdmission
         {
-            public function currentToken(string $installationRef): ?\Billium\Core\Data\Runtime\FinancialAdmissionToken
+            public function currentToken(string $installationRef): ?FinancialAdmissionToken
             {
                 return null;
             }
@@ -3713,12 +3743,36 @@ final class PullHostSpiWorkerTest extends TestCase
             $merchants3 = new readonly class($merchantRev) implements MerchantRegistry
             {
                 public function __construct(private MerchantRevision $rev) {}
-                public function forAdmission(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
-                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->rev; }
-                public function capabilities(string $snapshotRef): CapabilitySnapshot { throw new \LogicException('unused'); }
-                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->rev; }
-                public function active(ExecutionScope $scope, string $driverId): MerchantRevision { return $this->rev; }
-                public function recordRevision(\Billium\Core\Contracts\Runner\TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void { throw new \LogicException('unused'); }
+
+                public function forAdmission(ExecutionScope $scope, string $revisionRef): MerchantRevision
+                {
+                    return $this->rev;
+                }
+
+                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision
+                {
+                    return $this->rev;
+                }
+
+                public function capabilities(string $snapshotRef): CapabilitySnapshot
+                {
+                    throw new \LogicException('unused');
+                }
+
+                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision
+                {
+                    return $this->rev;
+                }
+
+                public function active(ExecutionScope $scope, string $driverId): MerchantRevision
+                {
+                    return $this->rev;
+                }
+
+                public function recordRevision(TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void
+                {
+                    throw new \LogicException('unused');
+                }
             };
 
             $worker3 = new PullHostSpiWorker(
@@ -3892,8 +3946,8 @@ final class PullHostSpiWorkerTest extends TestCase
         $callerContext = new class($runtime, $financialCaller, $db, $txLevelsObserved, $authenticatedSellers) implements CallerContext
         {
             /**
-             * @param list<int> $txLevels
-             * @param list<string> $sellers
+             * @param  list<int>  $txLevels
+             * @param  list<string>  $sellers
              */
             public function __construct(
                 private TenantRuntime $tenant,
@@ -3903,7 +3957,7 @@ final class PullHostSpiWorkerTest extends TestCase
                 public array &$sellers,
             ) {}
 
-            public function current(): \Billium\Core\Data\Runtime\Caller
+            public function current(): Caller
             {
                 $state = $this->tenant->current();
                 $prepared = $this->checkout->prepared($state);
@@ -3920,7 +3974,7 @@ final class PullHostSpiWorkerTest extends TestCase
                     : 'seller:'.$state->context->identity->namespace.':'.$state->context->identity->id;
                 $this->sellers[] = $sellerRef;
 
-                return new \Billium\Core\Data\Runtime\Caller(
+                return new Caller(
                     $sellerRef,
                     'test',
                     'edufy-test',
@@ -3932,11 +3986,11 @@ final class PullHostSpiWorkerTest extends TestCase
             }
         };
 
-        $dbManager = new class($db) extends \Illuminate\Database\DatabaseManager
+        $dbManager = new class($db) extends DatabaseManager
         {
             public function __construct(private SQLiteConnection $sqlite) {}
 
-            public function connection($name = null): \Illuminate\Database\Connection
+            public function connection($name = null): Connection
             {
                 return $this->sqlite;
             }
@@ -3949,13 +4003,16 @@ final class PullHostSpiWorkerTest extends TestCase
         $options = new BilliumOptions(connection: 'commerce', schema: $schema);
         $runner = new class implements OperationRunner
         {
-            public function run(OperationSpec $spec, \Closure $operation): StoredOutcome { throw new \LogicException('unused'); }
+            public function run(OperationSpec $spec, Closure $operation): StoredOutcome
+            {
+                throw new \LogicException('unused');
+            }
 
             public function assertCurrent(TransactionContext $context, ?string $moduleId = null): void {}
         };
-        $admission = new class implements \Billium\Core\Contracts\Runtime\FinancialSessionAdmission
+        $admission = new class implements FinancialSessionAdmission
         {
-            public function currentToken(string $installationRef): ?\Billium\Core\Data\Runtime\FinancialAdmissionToken
+            public function currentToken(string $installationRef): ?FinancialAdmissionToken
             {
                 return null;
             }
@@ -3975,8 +4032,15 @@ final class PullHostSpiWorkerTest extends TestCase
                 return $this->inner->forAdmission($scope, $revisionRef);
             }
 
-            public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->inner->historical($scope, $operationRef); }
-            public function capabilities(string $snapshotRef): CapabilitySnapshot { return $this->inner->capabilities($snapshotRef); }
+            public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision
+            {
+                return $this->inner->historical($scope, $operationRef);
+            }
+
+            public function capabilities(string $snapshotRef): CapabilitySnapshot
+            {
+                return $this->inner->capabilities($snapshotRef);
+            }
         };
 
         $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x53", 32));
@@ -4186,7 +4250,7 @@ final class PullHostSpiWorkerTest extends TestCase
             }
             if (($body['command']['operation'] ?? null) === 'issueCreditNote') {
                 $creditNoteSent = true;
-                throw new \Illuminate\Http\Client\ConnectionException('Lost credit-note acknowledgement');
+                throw new ConnectionException('Lost credit-note acknowledgement');
             }
             self::fail('Unexpected reconciler op: '.json_encode($body));
         })->preventStrayRequests();
@@ -4776,6 +4840,7 @@ final class PullHostSpiWorkerTest extends TestCase
             $sign = static function (array $changes = []) use ($certificate, $absenceKey): AbsenceCertificate {
                 $unsigned = new AbsenceCertificate(...($changes + get_object_vars($certificate)));
                 $mac = hash_hmac('sha256', YooKassaAbsenceVerifier::canonicalSigningPayload($unsigned, $unsigned->binding), $absenceKey);
+
                 return new AbsenceCertificate(...(['signatureDigest' => 'hmac-sha256:'.$mac] + get_object_vars($unsigned)));
             };
             $absenceCert = $sign();
@@ -5046,12 +5111,35 @@ final class PullHostSpiWorkerTest extends TestCase
             {
                 public function __construct(private MerchantRevision $atolRev) {}
 
-                public function forAdmission(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->atolRev; }
-                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision { return $this->atolRev; }
-                public function capabilities(string $snapshotRef): CapabilitySnapshot { throw new \LogicException('unused'); }
-                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision { return $this->atolRev; }
-                public function active(ExecutionScope $scope, string $driverId): MerchantRevision { return $this->atolRev; }
-                public function recordRevision(\Billium\Core\Contracts\Runner\TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void { throw new \LogicException('unused'); }
+                public function forAdmission(ExecutionScope $scope, string $revisionRef): MerchantRevision
+                {
+                    return $this->atolRev;
+                }
+
+                public function historical(ExecutionScope $scope, string $operationRef): MerchantRevision
+                {
+                    return $this->atolRev;
+                }
+
+                public function capabilities(string $snapshotRef): CapabilitySnapshot
+                {
+                    throw new \LogicException('unused');
+                }
+
+                public function byRevision(ExecutionScope $scope, string $revisionRef): MerchantRevision
+                {
+                    return $this->atolRev;
+                }
+
+                public function active(ExecutionScope $scope, string $driverId): MerchantRevision
+                {
+                    return $this->atolRev;
+                }
+
+                public function recordRevision(TransactionContext $ctx, MerchantRevision $revision, CapabilitySnapshot $capabilities): void
+                {
+                    throw new \LogicException('unused');
+                }
             };
             foreach (['new', 'refund', 'lookup'] as $purpose) {
                 $this->writeSignedDossier($dir, $authorityKey, 'credential', [
@@ -5322,6 +5410,7 @@ final class PullHostSpiWorkerTest extends TestCase
                         ]],
                     ]);
                 }
+
                 // Intentionally OMIT `state` from signed completion response!
                 return $this->signedJson($serverPair, [
                     'seller_ref' => $envelope['seller_ref'],
@@ -5407,7 +5496,7 @@ final class PullHostSpiWorkerTest extends TestCase
                 $envelope = json_decode($request->header('X-Billium-Envelope')[0], true, flags: JSON_THROW_ON_ERROR);
                 $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
                 if (($body['query']['operation'] ?? null) === 'listLegalDocuments') {
-                    throw new \Illuminate\Http\Client\ConnectionException('Network still down during immediate probe');
+                    throw new ConnectionException('Network still down during immediate probe');
                 }
                 if ($body['command']['operation'] === 'leaseHostTasks') {
                     return $this->signedJson($serverPair, [
@@ -5423,7 +5512,7 @@ final class PullHostSpiWorkerTest extends TestCase
                         ]],
                     ]);
                 }
-                throw new \Illuminate\Http\Client\ConnectionException('Lost render completion acknowledgement');
+                throw new ConnectionException('Lost render completion acknowledgement');
             })->preventStrayRequests();
             $lostAckTransport = $this->makeTransport($lostAckHttp, $serverPair);
             $lostAckStats = (new PullHostSpiWorker(
@@ -5708,7 +5797,7 @@ final class PullHostSpiWorkerTest extends TestCase
 
     private static function deferredCaller(?CallerContext &$context): Closure
     {
-        return static function () use (&$context): \Billium\Core\Data\Runtime\Caller {
+        return static function () use (&$context): Caller {
             return ($context ?? throw new \LogicException('Caller context is not ready.'))->current();
         };
     }
@@ -5742,7 +5831,7 @@ final class PullHostSpiWorkerTest extends TestCase
                     ));
                 $this->stack[] = $state;
 
-                return new FrameToken();
+                return new FrameToken;
             }
 
             public function run(Selection $selection, Purpose $purpose, Closure $callback): mixed
@@ -5767,7 +5856,7 @@ final class PullHostSpiWorkerTest extends TestCase
     /** @param array<string, mixed> $extraConfig */
     private function bootMinimalFacades(Factory $httpFactory, SQLiteConnection $db, array $extraConfig = []): void
     {
-        $app = new \Illuminate\Foundation\Application();
+        $app = new Application;
         $app->instance('env', 'testing');
         $app->instance('http', $httpFactory);
         $app->instance('config', new class($extraConfig)
@@ -5821,7 +5910,7 @@ final class PullHostSpiWorkerTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      * @return array{intent: FiscalIntentRecord, merchantRevision: MerchantRevision, credentials: ResolvedCredentials, route: FiscalRoute}
      */
     private function sampleFiscalContext(string $seller, array $payload): array
@@ -6040,7 +6129,7 @@ final class PullHostSpiWorkerTest extends TestCase
     }
 
     /** @param array<string, mixed> $payload */
-    private function signedJson(string $serverPair, array $payload, int $status = 200, string $contentType = 'application/json'): \GuzzleHttp\Promise\PromiseInterface
+    private function signedJson(string $serverPair, array $payload, int $status = 200, string $contentType = 'application/json'): PromiseInterface
     {
         $canonical = (new JCS)->canonicalizeValue($payload);
         $sig = sodium_crypto_sign_detached($canonical, sodium_crypto_sign_secretkey($serverPair));

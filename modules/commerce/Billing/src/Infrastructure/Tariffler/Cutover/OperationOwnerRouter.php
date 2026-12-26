@@ -20,7 +20,7 @@ final class OperationOwnerRouter
             $query->where('id', $ref);
         } else {
             [$type, $id] = array_pad(explode(':', $ref, 2), 2, '');
-            if (!Str::isUuid($id)) {
+            if (! Str::isUuid($id)) {
                 throw new DomainException('invalid_account_ref');
             }
             $query->whereIn('holder_type', match ($type) {
@@ -35,6 +35,7 @@ final class OperationOwnerRouter
         if (isset($type) && $this->holder($account)->type !== ($type === 'family' ? 'parent' : $type)) {
             throw new DomainException('account_holder_mismatch');
         }
+
         return $account;
     }
 
@@ -49,12 +50,14 @@ final class OperationOwnerRouter
                 ->whereIn('owner_type', ['parent', 'tutor'])->distinct()->soleValue('owner_type'),
             default => throw new DomainException('unknown_account_holder'),
         };
+
         return new Ref('edufy', $type, $account->holder_id);
     }
 
     public function forReserve(string $ref): string
     {
         $writer = CutoverJournal::entry($this->account($ref)->id)?->writer_owner ?? config('tariffler.cutover.default_mode');
+
         return $writer === 'shadow' ? 'legacy' : $writer;
     }
 

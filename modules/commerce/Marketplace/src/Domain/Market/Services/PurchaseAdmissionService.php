@@ -16,11 +16,11 @@ use Marketplace\Domain\Market\Models\MktListing;
 final readonly class PurchaseAdmissionService implements PurchaseAdmissionPort
 {
     /**
-     * @param Closure(string): bool $isBuyerAdult
-     * @param Closure(string): ?int $ageYears
-     * @param Closure(string, string): bool $linksParentToStudent
-     * @param Closure(): LivePurchaseConsentGate $consent
-     * @param Closure(PurchaseAdmissionRequest): bool $eligibleForPack
+     * @param  Closure(string): bool  $isBuyerAdult
+     * @param  Closure(string): ?int  $ageYears
+     * @param  Closure(string, string): bool  $linksParentToStudent
+     * @param  Closure(): LivePurchaseConsentGate  $consent
+     * @param  Closure(PurchaseAdmissionRequest): bool  $eligibleForPack
      */
     public function __construct(
         private Closure $isBuyerAdult,

@@ -26,8 +26,8 @@ final class DatabasePaymentOrderTargetResolver implements PaymentOrderTargetReso
             ->whereColumn('l.order_id', 'f.order_id')->where('f.order_id', $refund->order_id)
             ->where('f.order_line_id', $ids->first())->lockForUpdate()
             ->first(['f.*', 'l.seller_ref', 'l.tax_lines']);
-        if ($line === null || (!str_starts_with($line->sellable_ref, 'edufy.ai_pack:')
-            && !str_starts_with($line->sellable_ref, 'edufy.tutor_pack:'))) {
+        if ($line === null || (! str_starts_with($line->sellable_ref, 'edufy.ai_pack:')
+            && ! str_starts_with($line->sellable_ref, 'edufy.tutor_pack:'))) {
             throw new RefundTargetNotFoundException('refund_grant_target_not_found');
         }
 

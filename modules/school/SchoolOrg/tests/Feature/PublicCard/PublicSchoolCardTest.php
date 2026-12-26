@@ -23,6 +23,7 @@ final class PublicSchoolCardTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string ADMIN_A = '01960000-0000-7000-8000-000000001001';
+
     private const string DIRECTOR_B = '01960000-0000-7000-8000-000000001002';
 
     #[Test]
@@ -33,7 +34,7 @@ final class PublicSchoolCardTest extends ServiceTestCase
         $school = School::factory()->create(['type_id' => $type->id, 'network_id' => $network->id, 'name' => 'Private Internal Name', 'is_active' => true]);
         $schoolId = (string) $school->id;
 
-        $witness = new SyntheticPublicCardAuthorityWitness();
+        $witness = new SyntheticPublicCardAuthorityWitness;
         $witness->grantSchoolAdmin(self::ADMIN_A, $schoolId, ['publish', 'withdraw'], 'school-admin');
         $witness->grantSchoolAdmin(self::DIRECTOR_B, $schoolId, ['publish', 'withdraw'], 'director');
         $this->app->instance(PublicCardAuthorityPort::class, $witness);

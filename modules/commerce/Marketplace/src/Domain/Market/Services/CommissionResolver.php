@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Services;
 
 use Carbon\CarbonImmutable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Marketplace\Domain\Market\Models\MktCommissionScheduleEntry;
 use Marketplace\Domain\Market\Models\MktListing;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class CommissionResolver
 {
@@ -39,7 +39,7 @@ final readonly class CommissionResolver
     public function assertAnnouncedRate(string $commissionRate): void
     {
         $now = Carbon::now('UTC');
-        OwnerAdmission::require('commerce.domain.market.services.commissionresolver.assertAnnouncedRate');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.commissionresolver.assertAnnouncedRate', 'commerce');
         $exists = MktCommissionScheduleEntry::query()
             ->where('commission_rate', $commissionRate)
             ->where('effective_at', '<=', $now)
@@ -55,7 +55,7 @@ final readonly class CommissionResolver
     public function applyListingCommissionRate(string $listingId, string $commissionRate): void
     {
         $this->assertAnnouncedRate(commissionRate: $commissionRate);
-        OwnerAdmission::require('commerce.domain.market.services.commissionresolver.applyListingCommissionRate');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.commissionresolver.applyListingCommissionRate', 'commerce');
         MktListing::query()->whereKey($listingId)->update(['commission_rate' => $commissionRate]);
     }
 
@@ -66,7 +66,7 @@ final readonly class CommissionResolver
         }
 
         $now = $at ?? CarbonImmutable::now('UTC');
-        OwnerAdmission::require('commerce.domain.market.services.commissionresolver.resolveRate');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.commissionresolver.resolveRate', 'commerce');
         $scheduled = MktCommissionScheduleEntry::query()
             ->where('effective_at', '<=', $now)
             ->orderByDesc('effective_at')

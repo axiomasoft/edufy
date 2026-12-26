@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Vaulter\Ai;
 
-use SensitiveParameter;
 use DateTimeImmutable;
+use Files\Infrastructure\Vaulter\Gating\OfficeHttpContext;
+use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
+use SensitiveParameter;
+use Vaulter\Ai\Core\Contracts\RunContextResolver;
+use Vaulter\Ai\Core\Data\CallContext;
+use Vaulter\Ai\Core\Exceptions\OfficeException;
+use Vaulter\Database\VaulterDatabase;
 
 final readonly class RunDelegationRecord
 {
-
     public function __construct(
         public string $delegationId,
         public string $tenantId,
@@ -84,10 +90,9 @@ final class TurnRetryInputConflictException extends RuntimeException {}
 
 interface VaulterAiTurnAttemptStore
 {
-    public function rememberContext(\Vaulter\Ai\Core\Data\CallContext $context, string $runId): void;
+    public function rememberContext(CallContext $context, string $runId): void;
 
     public function allocatedSeq(string $tenantId, string $runId, string $sourceEventId): int;
-
 
     public function allocateOrGetTurnSeq(string $tenantId, string $runId, string $sourceEventId): int;
 
@@ -119,7 +124,7 @@ interface VaulterAiTurnAttemptStore
 
 final readonly class EncryptedRunDelegationStore implements RunDelegationStore
 {
-    public function __construct(private \Vaulter\Database\VaulterDatabase $database, private \Illuminate\Contracts\Encryption\Encrypter $cipher) {}
+    public function __construct(private VaulterDatabase $database, private Encrypter $cipher) {}
 
     public function put(RunDelegationRecord $record): RunDelegationRecord
     {
@@ -127,6 +132,7 @@ final readonly class EncryptedRunDelegationStore implements RunDelegationStore
         $data['expiresAt'] = $record->expiresAt->format(DATE_ATOM);
         $data['mintedAt'] = $record->mintedAt->format(DATE_ATOM);
         $ciphertext = $this->cipher->encrypt(json_encode($data, JSON_THROW_ON_ERROR), false);
+
         return $this->database->transaction(function ($db) use ($record, $ciphertext) {
             $key = ['tenant_id' => $record->tenantId, 'run_id' => $record->runId];
             $rows = $db->table('v_ai_run_delegations');
@@ -142,6 +148,7 @@ final readonly class EncryptedRunDelegationStore implements RunDelegationStore
                 return $stored;
             }
             $query->update(['encrypted_record' => $ciphertext]);
+
             return $record;
         });
     }
@@ -168,6 +175,7 @@ final readonly class EncryptedRunDelegationStore implements RunDelegationStore
             if ($remove) {
                 $query->delete();
             }
+
             return $record;
         });
     }
@@ -180,16 +188,17 @@ final readonly class EncryptedRunDelegationStore implements RunDelegationStore
         }
         $data['expiresAt'] = new DateTimeImmutable($data['expiresAt']);
         $data['mintedAt'] = new DateTimeImmutable($data['mintedAt']);
+
         return new RunDelegationRecord(...$data);
     }
 }
 
 /** Cursor and input identity are committed under the same run-row lock. */
-final readonly class DatabaseTurnAttempts implements VaulterAiTurnAttemptStore, \Vaulter\Ai\Core\Contracts\RunContextResolver
+final readonly class DatabaseTurnAttempts implements RunContextResolver, VaulterAiTurnAttemptStore
 {
-    public function __construct(private \Vaulter\Database\VaulterDatabase $database) {}
+    public function __construct(private VaulterDatabase $database) {}
 
-    public function rememberContext(\Vaulter\Ai\Core\Data\CallContext $context, string $runId): void
+    public function rememberContext(CallContext $context, string $runId): void
     {
         $fields = [
             'tenantId' => $context->tenantId, 'projectScope' => $context->projectScope,
@@ -201,26 +210,28 @@ final readonly class DatabaseTurnAttempts implements VaulterAiTurnAttemptStore, 
             ->update(['host_context' => json_encode($fields, JSON_THROW_ON_ERROR)]));
     }
 
-    public function resolve(string $tenantId, string $runId): ?\Vaulter\Ai\Core\Data\CallContext
+    public function resolve(string $tenantId, string $runId): ?CallContext
     {
         $json = $this->database->transaction(fn ($db) => $db->table('v_ai_run_delegations')
             ->where(['tenant_id' => $tenantId, 'run_id' => $runId])->value('host_context'));
         if ($json !== null) {
             $fields = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-            $fields['actor'] = \Files\Infrastructure\Vaulter\Gating\OfficeHttpContext::account($fields['effectiveSubject']);
-            return new \Vaulter\Ai\Core\Data\CallContext(...$fields);
+            $fields['actor'] = OfficeHttpContext::account($fields['effectiveSubject']);
+
+            return new CallContext(...$fields);
         }
         // Queue redelivery after terminal cleanup still needs a context for the package's terminal-state check.
         $run = $this->database->transaction(fn ($db) => $db->table('v_ai_runs')->where(['tenant_id' => $tenantId, 'run_id' => $runId])
             ->whereIn('state', ['completed', 'rejected', 'cancelled'])->first(['project_scope', 'effective_subject', 'profile_revision']));
-        return $run === null ? null : new \Vaulter\Ai\Core\Data\CallContext($tenantId, $run->project_scope, $run->effective_subject,
+
+        return $run === null ? null : new CallContext($tenantId, $run->project_scope, $run->effective_subject,
             policyRevision: $run->profile_revision);
     }
 
     public function allocatedSeq(string $tenantId, string $runId, string $sourceEventId): int
     {
         return $this->withTurns($tenantId, $runId, static fn ($turns) => $turns[$sourceEventId]['seq']
-            ?? throw \Vaulter\Ai\Core\Exceptions\OfficeException::preconditionFailed('vaulter_ai.missing_turn_seq'));
+            ?? throw OfficeException::preconditionFailed('vaulter_ai.missing_turn_seq'));
     }
 
     public function allocateOrGetTurnSeq(string $tenantId, string $runId, string $sourceEventId): int
@@ -234,6 +245,7 @@ final readonly class DatabaseTurnAttempts implements VaulterAiTurnAttemptStore, 
     {
         return $this->withTurns($identity->tenantId, $identity->runId, static function ($turns) use ($identity) {
             $row = $turns[$identity->sourceEventId] ?? [];
+
             return ($row['seq'] ?? null) === $identity->turnSeq && isset($row['attempt'])
                 ? new StoredTurnAttempt(...$row['attempt']) : null;
         });
@@ -251,6 +263,7 @@ final readonly class DatabaseTurnAttempts implements VaulterAiTurnAttemptStore, 
                 throw new TurnRetryInputConflictException('AI task changed on retry.');
             }
             $row['taskId'] = $taskId;
+
             return $row;
         });
     }
@@ -268,6 +281,7 @@ final readonly class DatabaseTurnAttempts implements VaulterAiTurnAttemptStore, 
                 $row['recordedInputTokens'] = $recordedInputTokens;
                 $row['recordedOutputTokens'] = $recordedOutputTokens;
             }
+
             return $row;
         });
     }
@@ -279,11 +293,12 @@ final readonly class DatabaseTurnAttempts implements VaulterAiTurnAttemptStore, 
             if (($turn['seq'] ?? null) !== $identity->turnSeq) {
                 throw new TurnRetryInputConflictException('Turn was not allocated for this source event.');
             }
-            $row = $turn['attempt'] ?? (array) new StoredTurnAttempt((string) \Illuminate\Support\Str::uuid7(), $digest);
-            if (!hash_equals($row['inputDigest'], $digest)) {
+            $row = $turn['attempt'] ?? (array) new StoredTurnAttempt((string) Str::uuid7(), $digest);
+            if (! hash_equals($row['inputDigest'], $digest)) {
                 throw new TurnRetryInputConflictException('Turn input changed on retry.');
             }
             $turn['attempt'] = $change($row);
+
             return new StoredTurnAttempt(...$turn['attempt']);
         });
     }
@@ -298,6 +313,7 @@ final readonly class DatabaseTurnAttempts implements VaulterAiTurnAttemptStore, 
             if ($turns !== $original) {
                 $query->update(['turns' => json_encode((object) $turns, JSON_THROW_ON_ERROR)]);
             }
+
             return $result;
         });
     }

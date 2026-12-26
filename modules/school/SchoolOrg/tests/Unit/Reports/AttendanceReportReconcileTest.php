@@ -13,7 +13,7 @@ final class AttendanceReportReconcileTest extends TestCase
     #[Test]
     public function merged_account_aliases_are_preserved_for_separation_of_duties_checks(): void
     {
-        $witness = new SyntheticReportGovernanceWitness();
+        $witness = new SyntheticReportGovernanceWitness;
         $witness->grantActor(
             actorId: 'director-canonical',
             schoolId: 'school-1',

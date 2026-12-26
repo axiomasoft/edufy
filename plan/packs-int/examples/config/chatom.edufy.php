@@ -1,6 +1,10 @@
 <?php
 
 declare(strict_types=1);
+use Chatom\Forum\ForumSpaceProvider;
+use Illuminate\Database\Eloquent\Model;
+use Messenger\Infrastructure\Chatom\ChatomTenantContext;
+use Messenger\Infrastructure\Chatom\PrincipalActorProvider;
 
 /**
  * Эталон конфигурации Chatom (90f17f453 + Packman 0.1.2 + Reverb) в apps/community/config/chatom.php (P8.1–P8.2).
@@ -40,9 +44,9 @@ return [
 
     'actors' => [
         'providers' => [
-            \Messenger\Infrastructure\Chatom\PrincipalActorProvider::class,
+            PrincipalActorProvider::class,
         ],
-        'user_model' => \Illuminate\Database\Eloquent\Model::class,
+        'user_model' => Model::class,
     ],
 
     'table_names' => [],
@@ -72,7 +76,7 @@ return [
 
     // Список ChatSpaceProvider FQCN (выживает после `php artisan config:cache`).
     'spaces' => [
-        \Chatom\Forum\ForumSpaceProvider::class,
+        ForumSpaceProvider::class,
     ],
 
     // null сохраняет встроенный default space (таблицы chatom_*).
@@ -134,7 +138,7 @@ return [
     ],
 
     'tenancy' => [
-        'context' => \Messenger\Infrastructure\Chatom\ChatomTenantContext::class,
+        'context' => ChatomTenantContext::class,
     ],
 
     'http' => [

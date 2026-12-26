@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Commerz\Schema\CommerzSchemaSets;
-use Illuminate\Database\Connection;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;

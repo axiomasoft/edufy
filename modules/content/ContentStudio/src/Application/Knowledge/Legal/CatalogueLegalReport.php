@@ -6,7 +6,7 @@ namespace ContentStudio\Application\Knowledge\Legal;
 
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Enums\KbLegalStatus;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class CatalogueLegalReport
@@ -14,7 +14,7 @@ final readonly class CatalogueLegalReport
     /** @return list<array{legal_status: string, source_count: int, published_entry_count: int}> */
     public function byLegalStatus(): array
     {
-        OwnerAdmission::require('content.application.knowledge.legal.cataloguelegalreport.byLegalStatus');
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.legal.cataloguelegalreport.byLegalStatus', 'content');
         $publishedCounts = DB::table('kb_entries')
             ->select('source_id', DB::raw('count(*) as published_entry_count'))
             ->where('status', KbEntryStatus::Published->value)
@@ -43,7 +43,7 @@ final readonly class CatalogueLegalReport
 
     public function violatingPublishedEntryCount(): int
     {
-        OwnerAdmission::require('content.application.knowledge.legal.cataloguelegalreport.violatingPublishedEntryCount');
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.legal.cataloguelegalreport.violatingPublishedEntryCount', 'content');
 
         return (int) DB::table('kb_entries as e')
             ->join('kb_sources as s', 's.id', '=', 'e.source_id')

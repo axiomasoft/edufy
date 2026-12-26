@@ -876,7 +876,7 @@ final class CommerceWireReserveHandler
         callable $maximumFactory,
         callable $toHandlerResult,
     ) {
-        $this->preparedPlans = new WeakMap();
+        $this->preparedPlans = new WeakMap;
         $this->activeConnection = $activeConnection(...);
         $this->queryFactory = $queryFactory(...);
         $this->identityFactory = $identityFactory(...);

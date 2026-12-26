@@ -95,7 +95,7 @@ final class TenantHttpAndQueueBoundaryTest extends TestCase
             $terminated[] = $keys->key()->id;
         });
         $a = Request::create('/first');
-        $selections[$a] = Selection::tenant(new IsolationIdentity('school', self::A), $profile, [new ExtensionRef(Decoder::TYPE, 1, true, ['portalId' => 'first'])]);
+        $selections[$a] = Selection::tenant(new IsolationIdentity('school', self::A), $profile, [new ExtensionRef(Decoder::type(), 1, true, ['portalId' => 'first'])]);
         self::assertSame(500, $boundary->handle($a)->getStatusCode());
         self::assertTrue($firstReached);
         $this->assertClean($app);
@@ -105,7 +105,7 @@ final class TenantHttpAndQueueBoundaryTest extends TestCase
         $this->assertClean($app);
         $regional = Request::create('/region');
         $selections[$regional] = Selection::single(new IsolationIdentity('ministry', self::B), [
-            new ExtensionRef(Decoder::TYPE, 1, true, ['regionId' => self::B, 'networkId' => self::A, 'billingMode' => 'self_pay']),
+            new ExtensionRef(Decoder::type(), 1, true, ['regionId' => self::B, 'networkId' => self::A, 'billingMode' => 'self_pay']),
         ]);
         ob_start();
         try {
@@ -142,7 +142,7 @@ final class TenantHttpAndQueueBoundaryTest extends TestCase
         });
         $observed = [];
         $app->instance('edufy.queue.handlers', ['test:handler' => [
-            'producer' => 'test:producer', 'purposes' => ['test:queue'], 'extensions' => [Decoder::TYPE.'/1'],
+            'producer' => 'test:producer', 'purposes' => ['test:queue'], 'extensions' => [Decoder::type().'/1'],
             'admit' => static function (array $data) use ($app): void {
                 self::assertSame($data['expected'], $app->make(TenantContextResolver::class)->key()->id);
             },
@@ -176,7 +176,7 @@ final class TenantHttpAndQueueBoundaryTest extends TestCase
             $reference = new ContextReference(['schema' => 'tenant.context/1', 'mode' => 'tenant', 'namespace' => 'school',
                 'isolationId' => $id, 'profileId' => 'laravel-scoped', 'profileVersion' => 1, 'resourceRef' => 'edufy:scoped',
                 'incarnation' => '1', 'routeRevision' => '1',
-                'extensions' => $id === self::A ? [['type' => Decoder::TYPE, 'version' => 1, 'required' => true, 'refs' => $refs]] : []]);
+                'extensions' => $id === self::A ? [['type' => Decoder::type(), 'version' => 1, 'required' => true, 'refs' => $refs]] : []]);
             $intent = $dispatcher->freezeTenant($reference, new Purpose('test:queue'));
             try {
                 $dispatcher->enqueue($intent, new ScalarJob('test:producer', 'test:handler', ['expected' => $id], $connection));

@@ -19,6 +19,7 @@ use Billium\Laravel\Wire\SignedTransport;
 use Closure;
 use DateTimeImmutable;
 use DomainException;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\SQLiteConnection;
 use Illuminate\Http\Client\ConnectionException;
@@ -2052,7 +2053,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
                 $affected = parent::affectingStatement($query, $bindings);
                 // Intercept RIGHT AFTER Step 2 `intent_declared` UPDATE commits (affected=1, version->3),
                 // BEFORE the facade's subsequent SELECT reload!
-                if (!$this->fired
+                if (! $this->fired
                     && $affected === 1
                     && str_contains($query, 'UPDATE bil_acquisitions SET state = ?')
                     && ($bindings[0] ?? null) === 'intent_declared'
@@ -2141,7 +2142,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
             public function affectingStatement($query, $bindings = []): int
             {
                 $affected = parent::affectingStatement($query, $bindings);
-                if (!$this->fired
+                if (! $this->fired
                     && $affected === 1
                     && str_contains($query, 'UPDATE bil_acquisitions SET state = ?')
                     && ($bindings[0] ?? null) === 'intent_declared'
@@ -2607,7 +2608,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
     }
 
     /** @param array<string, mixed> $payload */
-    private function signedJson(string $serverPair, array $payload, int $status = 200, string $contentType = 'application/json'): \GuzzleHttp\Promise\PromiseInterface
+    private function signedJson(string $serverPair, array $payload, int $status = 200, string $contentType = 'application/json'): PromiseInterface
     {
         $canonical = (new JCS)->canonicalizeValue($payload);
         $sig = sodium_crypto_sign_detached($canonical, sodium_crypto_sign_secretkey($serverPair));

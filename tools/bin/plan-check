@@ -1,0 +1,37 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/plan-check
+ *
+ * Verifies plans/ACTIVE.md points to an existing plan file and plan/EXECUTION.md is present.
+ */
+$root = dirname(__DIR__, 2);
+$errors = [];
+
+$active = $root.'/plans/ACTIVE.md';
+if (! is_file($active)) {
+    $errors[] = 'Missing plans/ACTIVE.md';
+} else {
+    $content = (string) file_get_contents($active);
+    if (preg_match('/\*\*Active plan\*\*:\s*`([^`]+)`/', $content, $m) === 1) {
+        $planPath = $m[1];
+        if ($planPath !== 'none' && ! is_file($root.'/'.$planPath)) {
+            $errors[] = "Active plan file missing: {$planPath}";
+        }
+    } else {
+        $errors[] = 'plans/ACTIVE.md missing **Active plan** pointer';
+    }
+}
+
+if (! is_file($root.'/plan/EXECUTION.md')) {
+    $errors[] = 'Missing plan/EXECUTION.md';
+}
+
+foreach ($errors as $error) {
+    fwrite(STDOUT, 'ERROR '.$error."\n");
+}
+fwrite(STDOUT, $errors === [] ? "plan-check: OK\n" : 'plan-check: '.count($errors)." violation(s)\n");
+exit($errors === [] ? 0 : 1);

@@ -11,9 +11,9 @@ use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\Platform\RetentionDays;
 use Government\Domain\Models\MinistryStaff;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 
 final class MinistryStaffRetentionHandler
@@ -58,8 +58,8 @@ final readonly class MinistryStaffRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        GovernmentAdmission::require('government.lifecycle.staff_retention');
-        $days = GovernmentAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey());
+        RuntimeOwnerAdmission::requireFor('government.lifecycle.staff_retention', null);
+        $days = RuntimeOwnerAdmission::resolveCollaborator($this->retention, RetentionDays::class)->days(key: $this->settingKey());
         if ($days <= 0) {
             return new RetentionResult;
         }
@@ -80,7 +80,7 @@ final readonly class MinistryStaffErasureHandler implements ErasureHandler
 {
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        GovernmentAdmission::require('government.lifecycle.staff_erasure');
+        RuntimeOwnerAdmission::requireFor('government.lifecycle.staff_erasure', null);
         $deleted = MinistryStaff::query()
             ->where(column: 'user_id', operator: '=', value: $subjectUserId)
             ->delete();

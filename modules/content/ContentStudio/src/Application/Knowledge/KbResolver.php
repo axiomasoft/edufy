@@ -12,7 +12,7 @@ use ContentStudio\Contracts\KbResolvedEntry;
 use ContentStudio\Contracts\KbResolverPort;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryMode;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Database\Eloquent\Collection;
 use LogicException;
 
@@ -25,12 +25,12 @@ final readonly class KbResolver implements KbResolverPort
 
     public function resolve(string $topicId, KbContext $context): KbResolution
     {
-        OwnerAdmission::require('content.application.knowledge.kbresolver.resolve');
-        $levels = OwnerAdmission::resolve($this->scopeLevels, ScopeLevelRegistry::class)->activeLevelsFor(resolver: 'kb');
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.kbresolver.resolve', 'content');
+        $levels = RuntimeOwnerAdmission::resolveCollaborator($this->scopeLevels, ScopeLevelRegistry::class)->activeLevelsFor(resolver: 'kb');
         $carrierToLevel = $this->carrierIndex(levels: $levels);
         $platformKey = $this->platformKey(levels: $levels);
         $contextScopes = $this->contextScopes(levels: $levels, scopeIds: $context->scopeIds);
-        $published = OwnerAdmission::resolve($this->candidates, KbCandidateQuery::class)->publishedForTopic(topicId: $topicId, studentAge: $context->studentAge, schoolId: app(KbReadAuthority::class)->schoolFor($levels, $context->scopeIds));
+        $published = RuntimeOwnerAdmission::resolveCollaborator($this->candidates, KbCandidateQuery::class)->publishedForTopic(topicId: $topicId, studentAge: $context->studentAge, schoolId: app(KbReadAuthority::class)->schoolFor($levels, $context->scopeIds));
         $applicable = $published
             ->filter(fn (KbEntry $entry): bool => $this->matchesGeo(entry: $entry, contextScopes: $contextScopes))
             ->values();

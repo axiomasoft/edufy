@@ -6,7 +6,7 @@ namespace AiCore\Application\Profile;
 
 use AiCore\Contracts\KnowledgeAggregate;
 use AiCore\Domain\Models\KnowledgeMapEntry;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ReadKnowledgeAggregate
@@ -14,7 +14,7 @@ final readonly class ReadKnowledgeAggregate
     public function forStudent(string $studentId): KnowledgeAggregate
     {
         /** @var object{discipline_count:int,topic_count:int,avg_mastery:float|null,total_sessions:int|null,total_errors:int|null}|null $row */
-        OwnerAdmission::require('ai.application.profile.readknowledgeaggregate.forStudent');
+        RuntimeOwnerAdmission::requireFor('ai.application.profile.readknowledgeaggregate.forStudent', 'ai');
         $row = DB::query()
             ->from((new KnowledgeMapEntry)->getTable())
             ->where('student_id', $studentId)

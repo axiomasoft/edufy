@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Social\Application\Posts;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Social\Application\Ports\Identity\ConsentScope;
 use Social\Application\Ports\Identity\ConsentService;
 use Social\Application\Ports\School\SchoolAudience;
 use Social\Application\SocialGateException;
 use Social\Domain\Enums\PostMetaKind;
 use Social\Domain\Models\PostMeta;
-use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PostMetaService
 {
@@ -33,7 +33,7 @@ final readonly class PostMetaService
             depictedStudentIds: $depictedStudentIds,
         );
 
-        OwnerAdmission::require('community.application.posts.postmetaservice.createWithPost');
+        RuntimeOwnerAdmission::requireFor('community.application.posts.postmetaservice.createWithPost', 'community');
 
         return PostMeta::query()->create([
             'sockit_post_ref' => $sockitPostRef,
@@ -72,9 +72,9 @@ final readonly class PostMetaService
      */
     public function assertMediaPublicationConsents(array $studentIds, ?string $schoolId): void
     {
-        OwnerAdmission::require('community.application.posts.postmetaservice.assertMediaPublicationConsents');
+        RuntimeOwnerAdmission::requireFor('community.application.posts.postmetaservice.assertMediaPublicationConsents', 'community');
         foreach ($studentIds as $studentId) {
-            $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
+            $consent = RuntimeOwnerAdmission::resolveCollaborator($this->consents, ConsentService::class)->current(
                 studentId: $studentId,
                 type: 'media_publication',
                 scope: ConsentScope::School,
@@ -89,7 +89,7 @@ final readonly class PostMetaService
 
     public function assertAboutStudentMembership(string $aboutStudentId, ?string $schoolId): void
     {
-        OwnerAdmission::require('community.application.posts.postmetaservice.assertAboutStudentMembership');
+        RuntimeOwnerAdmission::requireFor('community.application.posts.postmetaservice.assertAboutStudentMembership', 'community');
         if ($schoolId === null) {
             throw new SocialGateException('about_student_id requires a school context.');
         }

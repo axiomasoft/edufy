@@ -17,6 +17,7 @@ use Billium\Laravel\Wire\SignedTransport;
 use DateTimeImmutable;
 use DomainException;
 use Illuminate\Database\SQLiteConnection;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -28,13 +29,16 @@ use stdClass;
 final class PaymentReconcileProjectionFenceTest extends TestCase
 {
     private const string SELLER = 'seller:edufy_platform';
+
     private const array INPUT = [
         'invoice_ref' => 'inv', 'bank_statement_doc_id' => 'statement', 'value_date' => '2026-12-01',
         'currency' => 'RUB', 'payer_inn' => '123', 'amount_minor' => 100, 'mode' => 'bank_transfer_confirm',
     ];
 
     private SQLiteConnection $db;
+
     private EdufyBilliumRustConfig $config;
+
     private object $profile;
 
     protected function setUp(): void
@@ -133,6 +137,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         $consumer = new BilliumProjectionConsumer($this->db, $this->config, function ($seller, $after, $limit) use (&$offsets) {
             self::assertSame([self::SELLER, 100, 0], [$seller, $limit, $this->db->transactionLevel()]);
             $offsets[] = $after;
+
             return ['events' => [$this->event(5)]];
         });
         self::assertSame(3, $consumer->consume(self::SELLER));
@@ -204,7 +209,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         foreach ([['failed', 3], ['pending', 5], ['succeeded', 5], ['failed', null]] as [$status, $seq]) {
             self::assertSame('pending_projection', $this->reconcile(static fn () => ['status' => $status, 'as_of_seq' => $seq]));
         }
-        self::assertSame('pending_projection', $this->reconcile(static fn () => throw new \Illuminate\Http\Client\ConnectionException));
+        self::assertSame('pending_projection', $this->reconcile(static fn () => throw new ConnectionException));
         self::assertSame('pending_projection', $this->reconcile(static fn () => ['status' => 'failed', 'as_of_seq' => 5],
             fn () => $this->db->table('commerce.bil_acquisitions')->increment('version')));
         self::assertSame('manual_review', $this->reconcile(static fn () => ['status' => 'failed', 'as_of_seq' => 5],

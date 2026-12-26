@@ -1,0 +1,69 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/manifest-compile --all | --cell=<service> | --check [--write]
+ *
+ * Deterministic AOT compiler reading `*ModuleManifest.php` across all modules and emitting
+ * canonical `architecture/generated/compiled-manifests.json` with RFC 8785 JCS SHA-256 digest.
+ */
+$root = dirname(__DIR__, 2);
+require_once $root.'/tools/vendor/autoload.php';
+
+use Edufy\Sdk\ModuleManifest;
+use EdufyTools\Manifest\SdkManifestBridge;
+
+$args = array_slice($argv, 1);
+$checkMode = in_array('--check', $args, true);
+$serviceFilter = null;
+foreach ($args as $arg) {
+    if (str_starts_with($arg, '--cell=')) {
+        $serviceFilter = substr($arg, strlen('--cell='));
+    }
+}
+
+$bridge = new SdkManifestBridge;
+$files = $bridge->discoverManifestFiles($root, $serviceFilter);
+$manifests = [];
+
+foreach ($files as $file) {
+    $code = (string) file_get_contents($file);
+    if (preg_match('/namespace\s+([^;]+);/', $code, $nm) !== 1 || preg_match('/class\s+([A-Za-z0-9_]+)/', $code, $cm) !== 1) {
+        fwrite(STDERR, "manifest-compile: cannot parse namespace/class in {$file}\n");
+        exit(1);
+    }
+    require_once $file;
+    $fqcn = trim($nm[1]).'\\'.trim($cm[1]);
+    $instance = new $fqcn;
+    if (! $instance instanceof ModuleManifest) {
+        fwrite(STDERR, "manifest-compile: {$fqcn} must implement Edufy\\Sdk\\ModuleManifest\n");
+        exit(1);
+    }
+    $manifests[] = $instance;
+}
+
+$compiled = $bridge->compileManifests($manifests);
+$outPath = $serviceFilter !== null
+    ? $root."/architecture/generated/compiled-manifests-{$serviceFilter}.json"
+    : $root.'/architecture/generated/compiled-manifests.json';
+$encoded = json_encode($compiled, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+
+if ($checkMode) {
+    $existing = is_file($outPath) ? (string) file_get_contents($outPath) : null;
+    if ($existing !== $encoded) {
+        fwrite(STDOUT, "ERROR manifest-compile: {$outPath} is stale or missing; run php tools/bin/manifest-compile --all\n");
+        exit(1);
+    }
+    fwrite(STDOUT, 'manifest-compile --check: OK ('.count($manifests).' modules, '.$compiled['manifest_hash'].")\n");
+    exit(0);
+}
+
+$dir = dirname($outPath);
+if (! is_dir($dir)) {
+    mkdir($dir, 0755, true);
+}
+file_put_contents($outPath, $encoded);
+fwrite(STDOUT, 'manifest-compile: wrote '.substr($outPath, strlen($root) + 1).' ('.count($manifests).' modules, '.$compiled['manifest_hash'].")\n");
+exit(0);

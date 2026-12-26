@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use SchoolOrg\Contracts\ReportingCapture;
 
 return new class extends Migration
 {
@@ -14,7 +15,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        app(\SchoolOrg\Contracts\ReportingCapture::class)->lockBeforeMutation();
+        app(ReportingCapture::class)->lockBeforeMutation();
         if (DB::selectOne("SELECT to_regprocedure('school.idt_staff_capture_begin()') IS NOT NULL AS installed")->installed) {
             throw new LogicException('Remove dependent staff capture before its School reporting registration');
         }
@@ -23,7 +24,7 @@ return new class extends Migration
 
     private function registration(bool $staff): void
     {
-        app(\SchoolOrg\Contracts\ReportingCapture::class)->lockBeforeMutation();
+        app(ReportingCapture::class)->lockBeforeMutation();
         $relations = $staff
             ? "'idt_school_enrollments', 'idt_student_enrollments', 'idt_school_staff'"
             : "'idt_school_enrollments', 'idt_student_enrollments'";

@@ -9,7 +9,7 @@ use AiCore\Domain\Sessions\Enums\VlmTriggerType;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\Models\AiVlmResult;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Validation\ValidationException;
 
 final readonly class RecordVlmResult
@@ -29,13 +29,13 @@ final readonly class RecordVlmResult
             throw ValidationException::withMessages(['image_hash' => ['Требуется SHA-256 без содержимого изображения.']]);
         }
 
-        OwnerAdmission::require('ai.application.interactive.recordvlmresult.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.recordvlmresult.execute', 'ai');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         if ($session->status !== AiSessionStatus::Active) {
             throw ValidationException::withMessages(['session' => ['VLM-хинт принимается только в активной сессии.']]);
         }
 
-        $guarded = OwnerAdmission::resolve($this->guard, SocraticOutputGuard::class)->guard(output: $hint);
+        $guarded = RuntimeOwnerAdmission::resolveCollaborator($this->guard, SocraticOutputGuard::class)->guard(output: $hint);
         $message = $guarded['output']['message'] ?? $guarded['output']['hint'] ?? null;
 
         return AiVlmResult::query()->create([

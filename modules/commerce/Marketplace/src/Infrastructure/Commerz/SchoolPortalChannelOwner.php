@@ -36,7 +36,6 @@ final class SchoolPortalChannelOwner extends OwnerFrameSqlExemption
     {
         return $table === 'mkt_school_portals' && $sql === self::LOOKUP
             && count($bindings) === 1 && Str::isUuid($bindings[0])
-            && array_any($frames, static fn (array $frame): bool =>
-                ($frame['class'] ?? null) === self::class && $frame['function'] === 'forChannel');
+            && array_any($frames, static fn (array $frame): bool => ($frame['class'] ?? null) === self::class && $frame['function'] === 'forChannel');
     }
 }

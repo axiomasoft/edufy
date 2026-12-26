@@ -42,9 +42,18 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 base=""; suites=0; keep=0; full=0; only=""; dry=0; item_base=""; item_requested=0
-suites_for=""; suites_for_requested=0; only_requested=0
+suites_for=""; suites_for_requested=0; only_requested=0; gate_mode=""; receipt_out=""
 for a in "$@"; do
   case "$a" in
+    --mode=*)
+      gate_mode="${a#--mode=}"
+      case "$gate_mode" in
+        local|pr-fast) ;;
+        pre-signoff) suites=1 ;;
+        full|nightly) suites=1; full=1 ;;
+        *) echo "gate: invalid --mode=$gate_mode (expected local|pr-fast|pre-signoff|full|nightly)" >&2; exit 64 ;;
+      esac ;;
+    --receipt-out=*) receipt_out="${a#--receipt-out=}" ;;
     --suites) suites=1 ;;
     --suites-for=*) suites_for="${a#--suites-for=}"; suites_for_requested=1 ;;
     --full) suites=1; full=1 ;;

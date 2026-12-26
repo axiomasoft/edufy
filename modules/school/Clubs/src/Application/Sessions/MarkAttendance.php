@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Clubs\Application\Sessions;
 
+use Clubs\Application\Policies\ClubAttendancePolicy;
 use Clubs\Contracts\ClubAttendanceWriter;
 use Clubs\Domain\Enums\ClubAttendanceStatus;
 use Clubs\Domain\Events\ClubAttendanceRecorded;
 use Clubs\Domain\Models\ClubAttendance;
 use Clubs\Domain\Models\ClubSession;
-use Clubs\Infrastructure\Composition\SchoolAdmission;
-use Clubs\Policies\ClubAttendancePolicy;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -27,20 +27,20 @@ final readonly class MarkAttendance implements ClubAttendanceWriter
             throw new LogicException('Статус посещаемости секции невалиден.');
         }
 
-        SchoolAdmission::require('school.sessions.attendance');
+        RuntimeOwnerAdmission::requireFor('school.sessions.attendance', 'school');
 
         return DB::transaction(function () use ($sessionId, $studentId, $status, $actorId, $comment): string {
             $session = ClubSession::query()->lockForUpdate()->findOrFail($sessionId);
             if ($session->status->value === 'cancelled') {
                 throw new LogicException('Нельзя отмечать посещаемость отменённого занятия.');
             }
-            SchoolAdmission::resolve($this->policy, ClubAttendancePolicy::class)->authorize(actorId: $actorId, session: $session, studentId: $studentId);
+            RuntimeOwnerAdmission::resolveCollaborator($this->policy, ClubAttendancePolicy::class)->authorize(actorId: $actorId, session: $session, studentId: $studentId);
             $attendance = ClubAttendance::query()->create([
                 'session_id' => $sessionId, 'school_id' => $session->school_id, 'student_id' => $studentId,
                 'status' => $status, 'comment' => $comment, 'marked_by' => $actorId,
             ]);
-            SchoolAdmission::resolve($this->events, EventBus::class)->publish(new ClubAttendanceRecorded(
-                tenant: SchoolAdmission::resolve($this->tenant, TenantContext::class), registry: SchoolAdmission::resolve($this->registry, EventRegistry::class),
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new ClubAttendanceRecorded(
+                tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
                 payload: ['attendance_id' => $this->stringId($attendance->getKey()), 'session_id' => $sessionId, 'student_id' => $studentId],
                 actor: ['type' => 'user', 'id' => $actorId],
             ));

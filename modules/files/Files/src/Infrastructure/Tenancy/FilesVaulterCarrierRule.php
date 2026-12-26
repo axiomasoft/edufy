@@ -12,6 +12,8 @@ use Files\Infrastructure\Vaulter\VaulterFileBytes;
 use Files\Infrastructure\Vaulter\VaulterQueueHandler;
 use Illuminate\Database\Connection;
 use LogicException;
+use Vaulter\Collaboration\Revocation\PermissionVersions;
+use Vaulter\Drive\Access\AccessResolver;
 use Vaulter\Events\Outbox\OutboxStore;
 use Vaulter\Events\Outbox\OutboxWriter;
 use Vaulter\Media\Cas\BlobPinStore;
@@ -100,14 +102,12 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
         $runtimeLogin = $connection->getConfig('username') === 'files_runtime'
             || (app()->environment('testing') && FilesRunDatabase::admits($connection));
         $ancestorRead = preg_match('/^\s*with\s+recursive\b/i', $sql) === 1
-            && array_any($frames, static fn (array $frame): bool =>
-                ($frame['class'] ?? null) === \Vaulter\Drive\Access\AccessResolver::class && $frame['function'] === 'ancestorChain');
+            && array_any($frames, static fn (array $frame): bool => ($frame['class'] ?? null) === AccessResolver::class && $frame['function'] === 'ancestorChain');
         $scoped = $connection->transactionLevel() > 0
             || (($ancestorRead || preg_match('/^\s*select\b/i', $sql) === 1)
-                && array_any($frames, static fn (array $frame): bool =>
-                    (($frame['class'] ?? null) === VaulterQueueHandler::class && $frame['function'] === 'dispatchScan')
+                && array_any($frames, static fn (array $frame): bool => (($frame['class'] ?? null) === VaulterQueueHandler::class && $frame['function'] === 'dispatchScan')
                     || (($frame['class'] ?? null) === EdufyVaulterTenantResolver::class && $frame['function'] === 'withinSchoolSession')));
-        if (!$runtimeLogin || !$scoped
+        if (! $runtimeLogin || ! $scoped
             || $connection->scalar("SELECT current_setting('vaulter.tenant_id', true)") !== $resolver->current()) {
             throw new LogicException('Files Vaulter SQL requires the active Files tenant scope.');
         }
@@ -125,6 +125,7 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
                 || isset(self::SATELLITE_PARENTS[$table]) || in_array($table, self::UUID_TENANT_TABLES, true) || $table === 'v_idempotency_keys'
                 || $this->usesParent($table, $sql, $callers),
         };
+
         return $allowed ?: throw new LogicException('Vaulter parent or worker context is required.');
     }
 
@@ -133,21 +134,24 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
         if ($resolver->toDomainTenantRef() === 'platform:installation' && app()->runningInConsole()) {
             return true;
         }
-        if (array_any($frames, static fn ($f) => ($f['class'] ?? '') === \Vaulter\Collaboration\Revocation\PermissionVersions::class
+        if (array_any($frames, static fn ($f) => ($f['class'] ?? '') === PermissionVersions::class
             && ($f['function'] ?? '') === 'current') && preg_match('/^\s*select\b/i', $sql)) {
             $drive = $bindings[0] ?? '';
-            $verified = is_string($drive) && str_starts_with($drive, 'drive:') && in_array('global', $bindings, true)
-                && $db->table('v_drives')->where('tenant_id', $resolver->current())->whereRaw('id::text = ?', [substr($drive, 6)])->exists();
+            $driveUuid = is_string($drive) && str_starts_with($drive, 'drive:') ? substr($drive, 6) : '';
+            $verified = $driveUuid !== '' && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $driveUuid) === 1
+                && in_array('global', $bindings, true)
+                && $db->table('v_drives')->where('tenant_id', $resolver->current())->where('id', $driveUuid)->exists();
             if ($verified) {
                 $db->selectOne("SELECT set_config('files.permission_drive', ?, ?)", [substr($drive, 6), $db->transactionLevel() > 0 ? 'true' : 'false']);
             }
+
             return $verified;
         }
 
         // All other package reads and writes use a single tenant-owned scope. Raw
         // queries cannot widen it to include the shared global counter.
-        return in_array(\Vaulter\Collaboration\Revocation\PermissionVersions::class, array_column($frames, 'class'), true)
-            && !in_array('global', $bindings, true) && !str_contains(strtolower($sql), 'global');
+        return in_array(PermissionVersions::class, array_column($frames, 'class'), true)
+            && ! in_array('global', $bindings, true) && ! str_contains(strtolower($sql), 'global');
     }
 
     private function usesParent(string $table, string $sql, array $callers): bool
@@ -160,7 +164,6 @@ final class FilesVaulterCarrierRule implements TenantSqlCarrierRule
         // Host queries name the parent. Package relations may select the child by its
         // FK after scoping the parent. PostgreSQL checks that FK for either call path.
         return preg_match('/\b(?:from|join)\s+(?:"?files"?\.)?"?'.$parent.'"?\b/i', $sql) === 1
-            || array_any($callers, static fn (string $caller): bool =>
-                str_starts_with($caller, 'Vaulter\\Drive\\') || str_starts_with($caller, 'Vaulter\\Documents\\'));
+            || array_any($callers, static fn (string $caller): bool => str_starts_with($caller, 'Vaulter\\Drive\\') || str_starts_with($caller, 'Vaulter\\Documents\\'));
     }
 }

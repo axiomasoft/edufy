@@ -4,25 +4,26 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Internal;
 
+use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
+use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
+use Billing\Infrastructure\Tariffler\EdufyCoverageEvidence;
 use Billing\Infrastructure\Tariffler\Quotas\MinistryQuotaDelegationService;
 use Billing\Infrastructure\Tariffler\Quotas\ParentFamilyPoolService;
 use Billing\Infrastructure\Tariffler\Quotas\PrivateSchoolSelfPayService;
 use Billing\Infrastructure\Tariffler\Quotas\SchoolInternalSublimitService;
 use Billing\Infrastructure\Tariffler\Quotas\SchoolTopupSpilloverService;
-use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
-use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\TarifflerGrantReceiptRepository;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
-use Billing\Infrastructure\Tariffler\EdufyCoverageEvidence;
 use DateTimeImmutable;
-use Tariffler\Core\Access\AuthorityHeads;
-use Tariffler\Core\Data\AccessQuery;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
+use Illuminate\Database\PostgresConnection;
 use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
+use Tariffler\Core\Access\AuthorityHeads;
+use Tariffler\Core\Data\AccessQuery;
 use Tariffler\Core\Data\AdminProof;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Core\Enums\FundingMode;
@@ -61,13 +62,16 @@ final class QuotaDelegationHandlers
                 || $request->scope['purpose'] !== substr($request->operation->id, 9)) {
                 throw new WireException(ErrorCode::Forbidden);
             }
+
             return $actor;
         }
         if ($owner->type === 'ministry' && $request->scope['type'] === 'school'
             && ($assign || $request->operation->id === 'commerce.quota.delegations.sublimit')) {
             $school = new Ref('edufy', 'school', $request->payload['school_id']);
+
             return $this->authority->authorizeManagement($request, $school);
         }
+
         return $this->authority->authorizeManagement($request, $owner);
     }
 
@@ -108,9 +112,9 @@ final class QuotaDelegationHandlers
         $space = config('tariffler.space_id');
         $expires = new DateTimeImmutable('+60 seconds');
         $operation = $request->operationId;
-        $proof = static function (string $action, string $resource, int $revision, array $input, string $occurrence = '')
-            use ($actor, $source, $space, $expires, $operation): AdminProof {
+        $proof = static function (string $action, string $resource, int $revision, array $input, string $occurrence = '') use ($actor, $source, $space, $expires, $operation): AdminProof {
             $key = (string) Uuid::uuid5($operation, $action.'/'.$resource.'/'.$occurrence);
+
             return new AdminProof($actor, $source, $space, $action, $resource, $key,
                 AdminProof::digest($actor, $source, $space, $action, $resource, $key, $revision, $input), $expires);
         };
@@ -136,8 +140,8 @@ final class QuotaDelegationHandlers
         $space = config('tariffler.space_id');
         DB::table('trf_spaces')->where('id', $space)->lockForUpdate()->firstOrFail();
         $db = DB::connection();
-        if (!$db instanceof \Illuminate\Database\PostgresConnection) {
-            throw new \LogicException("Quota delegation requires PostgreSQL.");
+        if (! $db instanceof PostgresConnection) {
+            throw new \LogicException('Quota delegation requires PostgreSQL.');
         }
         if ($heads !== [] && $this->heads->check($db, $space, $heads, $request->operation->id,
             new DateTimeImmutable, lock: true) !== null) {
@@ -161,11 +165,9 @@ final class QuotaDelegationHandlers
 
         $calendar = self::calendar('monthly');
         $ensure = fn (Ref $ref, string $suffix = 'ai_credits', string $meter = 'ai.credits',
-            PoolMode $mode = PoolMode::FiniteGrants, ?string $capacity = null): string =>
-            $this->pools->ensure($space, $ref, $suffix, $meter, $mode, $calendar, $proof, $capacity);
+            PoolMode $mode = PoolMode::FiniteGrants, ?string $capacity = null): string => $this->pools->ensure($space, $ref, $suffix, $meter, $mode, $calendar, $proof, $capacity);
         $evidence = new Ref('edufy', 'wire_command', $request->operationId);
-        $issue = fn ($pool, $occurrence, $ref, $quantity, $start, $end, $schedule, $priority) =>
-            $this->grants->issue($pool, $occurrence, $ref, $quantity, $start, $end, $evidence, $schedule, $priority, $proof);
+        $issue = fn ($pool, $occurrence, $ref, $quantity, $start, $end, $schedule, $priority) => $this->grants->issue($pool, $occurrence, $ref, $quantity, $start, $end, $evidence, $schedule, $priority, $proof);
 
         $action = $p['action'] ?? substr($request->operation->id, strlen('commerce.quota.delegations.'));
         if ($action === 'transfer') {
@@ -200,11 +202,12 @@ final class QuotaDelegationHandlers
                 $exists = DB::table('trf_pool_bindings')->where(['space_id' => $space, 'assignment_id' => $p['assignment_id'],
                     'coverage_selector' => 'direct', 'scope_ref' => $owner->key(), 'pool_id' => $pool->pool_uuid])
                     ->whereRaw('upper_inf(known) AND valid @> ?::timestamptz', [CatalogStore::timestamp($from)])->exists();
-                if (!$exists) {
+                if (! $exists) {
                     $this->limits->bind($p['assignment_id'], $owner, $owner, 'direct', $pool, $from, null, $calendar, [], 0, $proof);
                 }
             }
         }
+
         return new HandlerResult(['result' => ['id' => $id]]);
     }
 
@@ -243,12 +246,13 @@ final class QuotaDelegationHandlers
             $poolOwner = ($p['funding'] ?? 'shared_sublimit') === 'tranche' ? $school : $owner;
             $binding = $this->pools->get($space, $poolOwner);
             $edge = new CoverageEdge($p['assignment_id'], $parent, $child, $relationship, $p['service_context'], 'ai.credits',
-                priority: 100, delegable: !in_array($child->type, ['student', 'tutor'], true), includedBasis: $owner,
+                priority: 100, delegable: ! in_array($child->type, ['student', 'tutor'], true), includedBasis: $owner,
                 overageBasis: $secondary === [] ? null : $school, payer: $secondary === [] ? null : $school);
             // The public CAS follows the binding. Limit-only revisions do not replace the coverage edge.
             $edgeRevision = (int) DB::table('trf_coverages')->where(['space_id' => $space, 'coverage_key' => $selector])->max('revision');
             $this->limits->delegate($selector, $edge, $from, $edgeRevision, $proof);
         }
+
         return $this->limits->bind($p['assignment_id'], $owner, $child, $selector, $binding,
             $from, $p['limit_minor'], $p['cadence'] === 'daily' ? null : self::calendar($p['cadence']), $secondary, $revision, $proof);
     }
@@ -260,7 +264,7 @@ final class QuotaDelegationHandlers
         if ($parent == $school) {
             return;
         }
-        if (!in_array($parent->type, ['teacher', 'class'], true)) {
+        if (! in_array($parent->type, ['teacher', 'class'], true)) {
             throw new WireException(ErrorCode::Forbidden);
         }
         $reachable = DB::scalar("WITH RECURSIVE branch(node) AS (
@@ -270,7 +274,7 @@ final class QuotaDelegationHandlers
         ) SELECT EXISTS (SELECT FROM branch WHERE node = ?::jsonb)", [
             $school->key(), $space, $p['assignment_id'], CatalogStore::timestamp($from), $parent->key(),
         ]);
-        if (!$reachable) {
+        if (! $reachable) {
             throw new WireException(ErrorCode::Forbidden);
         }
     }
@@ -285,7 +289,7 @@ final class QuotaDelegationHandlers
                 }
             }
             $chain[] = $school;
-            for ($i = 1; $i < count($chain); ++$i) {
+            for ($i = 1; $i < count($chain); $i++) {
                 if ($from == $chain[$i - 1] && $to == $chain[$i]) {
                     return $to == $school ? self::relationship('ministry_delegation', $school, $owner)
                         : self::relationship('quota_hierarchy', $from, $to);

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Vaulter\Ai;
 
-use Edufy\Wire\Client\WireResult;
-use SensitiveParameter;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Wire\Client\CallContext as WireCallContext;
 use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Client\WireResult;
 use Files\Application\Ports\Identity\RunDelegationPort;
+use SensitiveParameter;
 use Throwable;
 use Vaulter\Ai\Core\Exceptions\OfficeException;
 
@@ -222,6 +222,7 @@ final readonly class FilesRunDelegationCredentialProvider implements ActorCreden
                 }
             }
         }
+
         return $winner;
     }
 

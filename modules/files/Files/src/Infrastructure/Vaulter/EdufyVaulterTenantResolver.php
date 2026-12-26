@@ -19,7 +19,7 @@ use Vaulter\Contracts\Tenancy\ResolvesOwnerTenant;
 use Vaulter\Contracts\Tenancy\TenantResolver;
 use Vaulter\Database\VaulterDatabase;
 
-final class EdufyVaulterTenantResolver implements TenantResolver, ResolvesOwnerTenant
+final class EdufyVaulterTenantResolver implements ResolvesOwnerTenant, TenantResolver
 {
     private ?TenantKey $owner = null;
 
@@ -88,9 +88,10 @@ final class EdufyVaulterTenantResolver implements TenantResolver, ResolvesOwnerT
             return $this->uuid(new TenantKey($owner->scope_type, $owner->scope_id));
         }
         $id = $owner->getAttribute('tenant_id') ?? $owner->getAttribute('school_id');
-        if (!is_string($id) || !Str::isUuid($id)) {
+        if (! is_string($id) || ! Str::isUuid($id)) {
             throw new ScopeRequired;
         }
+
         return strtolower($id);
     }
 
@@ -100,10 +101,11 @@ final class EdufyVaulterTenantResolver implements TenantResolver, ResolvesOwnerT
             return $this->owner;
         }
         $key = $this->context->currentOrNull();
-        if ($key !== null && !$key->isPlatform()) {
+        if ($key !== null && ! $key->isPlatform()) {
             return $key;
         }
         $state = $this->runtime->current();
+
         return match ($state->kind) {
             'active' => new TenantKey($state->context->identity->namespace, $state->context->identity->id),
             // Entering a central runtime frame requires an explicit Purpose.
@@ -115,9 +117,10 @@ final class EdufyVaulterTenantResolver implements TenantResolver, ResolvesOwnerT
     private function uuid(TenantKey $key): string
     {
         $id = $key->isPlatform() ? config('files.vaulter.edufy_platform_tenant_uuid') : $key->id;
-        if (!is_string($id) || strlen($id) !== 36 || !Str::isUuid($id)) {
+        if (! is_string($id) || strlen($id) !== 36 || ! Str::isUuid($id)) {
             throw new LogicException('Vaulter tenant host key must be a UUID.');
         }
+
         return EdufyScopedContextResolver::toVaulterHostUuid($key, $id);
     }
 }

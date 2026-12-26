@@ -15,6 +15,8 @@ use Files\Application\Prepare\PrepareAttachments;
 use Files\Application\Uploads\AcceptBytes;
 use Files\Application\Uploads\CreateUpload;
 use Files\Infrastructure\Vaulter\Ai;
+use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
+use Files\Infrastructure\Vaulter\Gating\RequireTenantVaulterFeatureMiddleware;
 use Files\Infrastructure\Vaulter\Gating\TenantFeatureEntitlementPort;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
@@ -207,7 +209,8 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
             $row->{(string) $column}->v = $formulaLikeText;
         }
         $export = $exchange('export', CanonicalJson::encode($data));
-        return app(\Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver::class)->withinSchoolSession(static function () use ($input, $school, $subject, $imported, $export): array {
+
+        return app(EdufyVaulterTenantResolver::class)->withinSchoolSession(static function () use ($input, $school, $subject, $imported, $export): array {
             $drive = Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']);
             $context = DriveContext::for($drive, $subject($input['actor']), CallContext::uuid());
             $docs = app(DocumentsManager::class)->forContext($context);
@@ -239,7 +242,7 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
         $request = Request::create('/crm/rooms');
         $request->attributes->set('edufy_actor_ref', $input['guest']);
         app()->instance('request', $request);
-        $gate = app(\Files\Infrastructure\Vaulter\Gating\RequireTenantVaulterFeatureMiddleware::class);
+        $gate = app(RequireTenantVaulterFeatureMiddleware::class);
         $response = $gate->handle($request, static function () use ($input, $school, $subject, $vaulterTx) {
             $drive = $vaulterTx(fn () => Drive::query()->where('tenant_id', $school)->findOrFail($input['drive']));
             $owner = DriveContext::for($drive, $subject($input['actor']), CallContext::uuid());
@@ -286,7 +289,7 @@ $result = app(TenantContext::class)->runFor(new TenantKey('school', $school), st
 
             return response()->json($result);
         }, 'vaulter.collab.realtime', 'vaulter.sheets.realtime');
-        if (!$response->isSuccessful()) {
+        if (! $response->isSuccessful()) {
             throw new LogicException('The CRM guest could not enter the collaboration route: '.$response->getStatusCode());
         }
 

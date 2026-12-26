@@ -16,7 +16,7 @@ final readonly class ResolvedActorSegment
     public ActorSegment $segment;
 
     /** @param array<string, string> $hierarchyRefs
-     *  @param list<string> $proofSource
+     * @param  list<string>  $proofSource
      */
     public function __construct(
         public CanonicalRef $subjectRef,
@@ -32,7 +32,7 @@ final readonly class ResolvedActorSegment
     public function toSelection(ProfileRef $profile): Selection
     {
         $identity = new IsolationIdentity($this->tenantKey->type, $this->tenantKey->id ?? 'installation');
-        $extensions = [new ExtensionRef(EdufyHierarchyExtensionDecoder::TYPE, 1, true, $this->hierarchyRefs)];
+        $extensions = [new ExtensionRef(EdufyHierarchyExtensionDecoder::type(), 1, true, $this->hierarchyRefs)];
 
         return $this->tenantKey->isPlatform()
             ? Selection::single($identity, $extensions)

@@ -7,6 +7,7 @@
         "php": "~8.6.0",
         "ext-ctype": "*",
         "ext-filter": "*",
+        "ext-mbstring": "*",
         "agentools/chatom": "dev-main",
         "agentools/platform-core": "dev-main",
         "agentools/sdk": "dev-main",
@@ -27,6 +28,7 @@
         "edufy/messenger": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/sdk": "dev-main",
         "edufy/social": "dev-main",
         "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
@@ -56,6 +58,7 @@
                     "edufy/kernel": "dev-main",
                     "edufy/outbox": "dev-main",
                     "edufy/runtime": "dev-main",
+                    "edufy/sdk": "dev-main",
                     "edufy/testing": "dev-main",
                     "edufy/wire": "dev-main"
                 }

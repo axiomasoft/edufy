@@ -18,6 +18,7 @@ final class BillingBilliumCarrierRule implements TenantSqlCarrierRule
         foreach (config('edufy-billing-host.rls.scope_groups') as $group) {
             array_push($tables, ...($group['tables'] ?? array_keys($group['parents'])));
         }
+
         return $tables;
     }
 
@@ -29,6 +30,7 @@ final class BillingBilliumCarrierRule implements TenantSqlCarrierRule
             && in_array($login, ['commerce_migrator', 'commerce_maintenance'], true);
         if ($maintenance || $migration) {
             OwnerAdmission::require('commerce.migrations.execute');
+
             return true;
         }
         if ($connection->getName() === config('billium.connection') && $connection->transactionLevel() > 0

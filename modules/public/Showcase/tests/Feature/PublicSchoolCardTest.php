@@ -18,6 +18,7 @@ final class PublicSchoolCardTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string SCHOOL_A = '01960000-0000-7000-8000-000000002001';
+
     private const string PUBLIC_REF_A = '01960000-0000-7000-8000-000000002002';
 
     /**
@@ -49,7 +50,7 @@ final class PublicSchoolCardTest extends ServiceTestCase
     #[Test]
     public function projects_reference_only_event_via_owner_read_and_renders_whitelisted_anonymous_card(): void
     {
-        $witness = new SyntheticPublicSchoolCardOwnerWitness();
+        $witness = new SyntheticPublicSchoolCardOwnerWitness;
         $now = CarbonImmutable::parse('2026-11-07T12:00:00Z');
         $witness->putPublishedCard(self::SCHOOL_A, self::PUBLIC_REF_A, 1, 'Школа № 1', $now->addMinutes(4));
         $this->app->instance(PublicSchoolCardOwnerPort::class, $witness);

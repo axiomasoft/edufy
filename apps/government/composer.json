@@ -13,6 +13,7 @@
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/sdk": "dev-main",
         "edufy/wire": "dev-main",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
@@ -41,6 +42,7 @@
                     "edufy/kernel": "dev-main",
                     "edufy/outbox": "dev-main",
                     "edufy/runtime": "dev-main",
+                    "edufy/sdk": "dev-main",
                     "edufy/testing": "dev-main",
                     "edufy/wire": "dev-main"
                 }

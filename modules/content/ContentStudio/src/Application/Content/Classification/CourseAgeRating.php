@@ -8,13 +8,13 @@ use ContentStudio\Application\Content\Publication\ModuleReadAuthority;
 use ContentStudio\Domain\Content\Enums\AgeRating;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModule;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class CourseAgeRating
 {
     public function of(string $courseId): ?AgeRating
     {
-        OwnerAdmission::require('content.application.content.classification.courseagerating.of');
+        RuntimeOwnerAdmission::requireFor('content.application.content.classification.courseagerating.of', 'content');
         $ratings = CntModule::query()
             ->where('course_id', $courseId)
             ->where('status', ContentModuleStatus::Published->value)

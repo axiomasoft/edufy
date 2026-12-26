@@ -20,9 +20,29 @@ use Tenant\Laravel\Data\ScopeDescriptor;
 
 final readonly class EdufyScopedContextResolver implements ContextResolver
 {
-    public const NAMESPACES = ['school', 'ministry', 'club', 'person'];
-
     public function __construct(private string $serviceId, private string $storageBase) {}
+
+    /** @return array<string, mixed> */
+    private static function bindings(): array
+    {
+        /** @var array<string, mixed>|null $config */
+        static $config = null;
+        if ($config === null) {
+            $loaded = require dirname(__DIR__, 2).'/config/runtime-tenancy.php';
+            $config = is_array($loaded) ? $loaded : [];
+        }
+
+        return $config;
+    }
+
+    /** @return list<string> */
+    public static function namespaces(): array
+    {
+        /** @var list<string> $namespaces */
+        $namespaces = self::bindings()['namespaces'] ?? [];
+
+        return $namespaces;
+    }
 
     public static function isUuid(string $value): bool
     {
@@ -31,7 +51,7 @@ final readonly class EdufyScopedContextResolver implements ContextResolver
 
     public static function tenantKey(?IsolationIdentity $identity): TenantKey
     {
-        if ($identity === null || ! in_array($identity->namespace, self::NAMESPACES, true) || ! self::isUuid($identity->id)) {
+        if ($identity === null || ! in_array($identity->namespace, self::namespaces(), true) || ! self::isUuid($identity->id)) {
             throw new TenantFailure('denied');
         }
 
@@ -47,7 +67,7 @@ final readonly class EdufyScopedContextResolver implements ContextResolver
     {
         $uuid = strtolower($key->id ?? $platformTenantUuid);
         if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/D', $uuid) !== 1) {
-            throw new InvalidArgumentException('edufy_invalid_host_uuid');
+            throw new InvalidArgumentException((string) (self::bindings()['invalid_host_uuid_code'] ?? 'invalid_host_uuid'));
         }
 
         return $uuid;
@@ -62,8 +82,9 @@ final readonly class EdufyScopedContextResolver implements ContextResolver
         $key = self::tenantKey($selection->identity);
         $root = "{$this->storageBase}/tenants/{$key->type}/{$key->id}";
         $scope = new ScopeDescriptor("{$this->serviceId}:{$key->type}:{$key->id}:", "$root/durable", "$root/ephemeral", "$root/sessions");
+        $bindingRef = (string) (self::bindings()['binding_resource_ref'] ?? 'runtime:scoped');
         $isolation = new IsolationContext($selection->mode, $selection->identity, $selection->expectedProfile,
-            $selection->expectedBinding ?? new BindingExpectation('edufy:scoped', '1', '1'), $selection->extensions);
+            $selection->expectedBinding ?? new BindingExpectation($bindingRef, '1', '1'), $selection->extensions);
 
         return new ResolvedIsolation(ContextState::active($isolation), new FacetBindings(['tenant:resource' => $scope]));
     }

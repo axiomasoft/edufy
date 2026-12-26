@@ -1,6 +1,22 @@
 <?php
 
 declare(strict_types=1);
+use Social\Infrastructure\SocKit\EdufySocKitActorResolver;
+use Social\Infrastructure\SocKit\EdufySocKitAudiencePolicy;
+use Social\Infrastructure\SocKit\EdufySocKitAudienceResolver;
+use Social\Infrastructure\SocKit\EdufySocKitContourResolver;
+use Social\Infrastructure\SocKit\EdufySocKitGroupMembership;
+use Social\Infrastructure\SocKit\EdufySocKitRoleAuthorizer;
+use Social\Infrastructure\SocKit\EdufySocKitTargetResolver;
+use Social\Infrastructure\SocKit\EdufySocKitTenantResolver;
+use Social\Infrastructure\SocKit\Panels\EdufySocialPanelProvider;
+use Social\Infrastructure\SocKit\Surfaces\ClassCommunitySurfaceProvider;
+use Social\Infrastructure\SocKit\Surfaces\ClubSurfaceProvider;
+use Social\Infrastructure\SocKit\Surfaces\EdufySocialSurfaceProvider;
+use Social\Infrastructure\SocKit\Surfaces\PlatformAnnouncementsSurfaceProvider;
+use Social\Infrastructure\SocKit\Surfaces\SchoolCommunitySurfaceProvider;
+use Social\Infrastructure\SocKit\Surfaces\SchoolPublicSurfaceProvider;
+use Social\Infrastructure\SocKit\Surfaces\SubjectSurfaceProvider;
 
 // The community connection inherits Laravel's pgsql endpoint, including its loopback default.
 $host = (string) env('DB_HOST', '127.0.0.1');
@@ -36,17 +52,17 @@ return [
     ],
 
     'panels' => [
-        \Social\Infrastructure\SocKit\Panels\EdufySocialPanelProvider::class,
+        EdufySocialPanelProvider::class,
     ],
 
     'surfaces' => [
-        \Social\Infrastructure\SocKit\Surfaces\EdufySocialSurfaceProvider::class,
-        \Social\Infrastructure\SocKit\Surfaces\ClassCommunitySurfaceProvider::class,
-        \Social\Infrastructure\SocKit\Surfaces\SchoolCommunitySurfaceProvider::class,
-        \Social\Infrastructure\SocKit\Surfaces\ClubSurfaceProvider::class,
-        \Social\Infrastructure\SocKit\Surfaces\SubjectSurfaceProvider::class,
-        \Social\Infrastructure\SocKit\Surfaces\SchoolPublicSurfaceProvider::class,
-        \Social\Infrastructure\SocKit\Surfaces\PlatformAnnouncementsSurfaceProvider::class,
+        EdufySocialSurfaceProvider::class,
+        ClassCommunitySurfaceProvider::class,
+        SchoolCommunitySurfaceProvider::class,
+        ClubSurfaceProvider::class,
+        SubjectSurfaceProvider::class,
+        SchoolPublicSurfaceProvider::class,
+        PlatformAnnouncementsSurfaceProvider::class,
     ],
 
     'modules' => [
@@ -62,14 +78,14 @@ return [
     ],
 
     'resolvers' => [
-        'tenant' => \Social\Infrastructure\SocKit\EdufySocKitTenantResolver::class,
-        'actor' => \Social\Infrastructure\SocKit\EdufySocKitActorResolver::class,
-        'contour' => \Social\Infrastructure\SocKit\EdufySocKitContourResolver::class,
-        'audience' => \Social\Infrastructure\SocKit\EdufySocKitAudienceResolver::class,
-        'authorizer' => \Social\Infrastructure\SocKit\EdufySocKitRoleAuthorizer::class,
-        'groups' => \Social\Infrastructure\SocKit\EdufySocKitGroupMembership::class,
-        'surface_policy' => \Social\Infrastructure\SocKit\EdufySocKitAudiencePolicy::class,
-        'targets' => \Social\Infrastructure\SocKit\EdufySocKitTargetResolver::class,
+        'tenant' => EdufySocKitTenantResolver::class,
+        'actor' => EdufySocKitActorResolver::class,
+        'contour' => EdufySocKitContourResolver::class,
+        'audience' => EdufySocKitAudienceResolver::class,
+        'authorizer' => EdufySocKitRoleAuthorizer::class,
+        'groups' => EdufySocKitGroupMembership::class,
+        'surface_policy' => EdufySocKitAudiencePolicy::class,
+        'targets' => EdufySocKitTargetResolver::class,
     ],
 
     'privacy' => [

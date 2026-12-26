@@ -8,16 +8,16 @@ use Closure;
 use Edufy\Kernel\StateMachine\NamedTransition;
 use Edufy\Runtime\ServiceCatalog;
 use Journal\Application\Marks\JournalEvents;
+use Journal\Contracts\SubmissionPolicyPort;
 use Journal\Domain\Events\HomeworkReturned;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
-use Journal\Policies\JournalPolicy;
 use LogicException;
 
 final readonly class SubmissionMachine
 {
-    public function __construct(private JournalPolicy|Closure|null $policy = null, private JournalEvents|Closure|null $events = null) {}
+    public function __construct(private SubmissionPolicyPort|Closure|null $policy = null, private JournalEvents|Closure|null $events = null) {}
 
     /**
      * @param  Closure(): self  $resolve  Resolve scoped collaborators at execution, not provider boot.
@@ -108,12 +108,12 @@ final readonly class SubmissionMachine
         $this->events()->publish(class: HomeworkReturned::class, payload: ['submission_id' => $snapshot['id'], 'assignment_id' => $snapshot['assignment_id'], 'mark_id' => $snapshot['mark_id'], 'student_id' => $snapshot['student_id']], actorId: $snapshot['reviewed_by']);
     }
 
-    private function policy(): JournalPolicy
+    private function policy(): SubmissionPolicyPort
     {
         ServiceCatalog::requireCapability('school.journal.submission.policy');
         $dependency = $this->policy;
 
-        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(JournalPolicy::class));
+        return $dependency instanceof Closure ? $dependency() : ($dependency ?? app(SubmissionPolicyPort::class));
     }
 
     private function events(): JournalEvents

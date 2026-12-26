@@ -37,11 +37,11 @@ final readonly class ListDriveNodes
                 ?? throw new WireException(ErrorCode::NotFound);
             $this->access->authorize($context, Ability::View, $parent);
             $cursor = $payload['cursor'] ?? null;
-            if ($cursor !== null && !Str::isUuid($cursor)) {
+            if ($cursor !== null && ! Str::isUuid($cursor)) {
                 throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/cursor', 'reason' => 'invalid_cursor']]);
             }
             $query = $parent->children()->whereIn('kind', ['folder', 'file', 'document'])
-                ->when(!($payload['include_trashed'] ?? false), static fn ($query) => $query->whereNull('trashed_at'))
+                ->when(! ($payload['include_trashed'] ?? false), static fn ($query) => $query->whereNull('trashed_at'))
                 ->when($cursor !== null, static fn ($query) => $query->where('id', '>', $cursor));
             $visible = [];
             foreach ($query->lazyById(100)->chunk(100) as $nodes) {

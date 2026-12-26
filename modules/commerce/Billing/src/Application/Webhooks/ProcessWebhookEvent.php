@@ -13,9 +13,9 @@ use Billing\Domain\Enums\WebhookStatus;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
 use Billing\Domain\Models\PaymentWebhook;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -33,8 +33,8 @@ final readonly class ProcessWebhookEvent
 
     public function execute(string $webhookId): void
     {
-        OwnerAdmission::require('commerce.application.webhooks.processwebhookevent.execute');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($webhookId): void {
+        RuntimeOwnerAdmission::requireFor('commerce.application.webhooks.processwebhookevent.execute', 'commerce');
+        RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($webhookId): void {
             try {
                 DB::transaction(function () use ($webhookId): void {
                     $webhook = PaymentWebhook::query()->lockForUpdate()->findOrFail($webhookId);
@@ -44,7 +44,7 @@ final readonly class ProcessWebhookEvent
                     }
 
                     $this->dispatch(webhook: $webhook);
-                    OwnerAdmission::resolve($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'processed');
+                    RuntimeOwnerAdmission::resolveCollaborator($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'processed');
                     $this->markProcessed(webhook: $webhook);
                 });
             } catch (Throwable $exception) {
@@ -75,7 +75,7 @@ final readonly class ProcessWebhookEvent
             throw new PermanentWebhookException("Unsupported webhook event type [{$eventType}].");
         }
 
-        OwnerAdmission::require('commerce.application.webhooks.processwebhookevent.dispatch');
+        RuntimeOwnerAdmission::requireFor('commerce.application.webhooks.processwebhookevent.dispatch', 'commerce');
         $payment = Payment::query()
             ->where('provider', $webhook->provider)
             ->where('external_id', $externalPaymentId)
@@ -96,14 +96,14 @@ final readonly class ProcessWebhookEvent
 
         if ($kind === 'failed') {
             if ($payment->status === PaymentStatus::Pending) {
-                OwnerAdmission::resolve($this->confirmPayment, ConfirmPayment::class)->execute(paymentId: $paymentId, succeeded: false);
+                RuntimeOwnerAdmission::resolveCollaborator($this->confirmPayment, ConfirmPayment::class)->execute(paymentId: $paymentId, succeeded: false);
             }
 
             return;
         }
 
         if ($payment->status === PaymentStatus::Succeeded) {
-            OwnerAdmission::resolve($this->refundPayment, RefundPayment::class)->execute(paymentId: $paymentId);
+            RuntimeOwnerAdmission::resolveCollaborator($this->refundPayment, RefundPayment::class)->execute(paymentId: $paymentId);
         }
     }
 
@@ -134,32 +134,32 @@ final readonly class ProcessWebhookEvent
         $paymentId = $this->paymentId(payment: $payment);
 
         if ($payment->status === PaymentStatus::Pending) {
-            OwnerAdmission::resolve($this->confirmPayment, ConfirmPayment::class)->execute(paymentId: $paymentId, succeeded: true);
+            RuntimeOwnerAdmission::resolveCollaborator($this->confirmPayment, ConfirmPayment::class)->execute(paymentId: $paymentId, succeeded: true);
             $payment->refresh();
         } elseif (in_array($payment->status, [PaymentStatus::Failed, PaymentStatus::Refunded], true)) {
             throw new PermanentWebhookException('Succeeded webhook cannot apply to a '.$payment->status->value.' payment.');
         }
 
         app()->instance('billing.webhook.current_payment_id', $paymentId);
-        OwnerAdmission::resolve($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'payment');
+        RuntimeOwnerAdmission::resolveCollaborator($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'payment');
         app()->forgetInstance('billing.webhook.current_payment_id');
 
         $invoiceId = $payment->getAttribute('invoice_id');
         if (! is_string($invoiceId) || $invoiceId === '') {
-            OwnerAdmission::resolve($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'invoice');
-            OwnerAdmission::resolve($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'ledger');
+            RuntimeOwnerAdmission::resolveCollaborator($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'invoice');
+            RuntimeOwnerAdmission::resolveCollaborator($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'ledger');
 
             return;
         }
 
-        OwnerAdmission::resolve($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'invoice');
+        RuntimeOwnerAdmission::resolveCollaborator($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'invoice');
         $this->settleInvoice(invoiceId: $invoiceId);
-        OwnerAdmission::resolve($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'ledger');
+        RuntimeOwnerAdmission::resolveCollaborator($this->observer, WebhookProcessingObserver::class)->afterStep(step: 'ledger');
     }
 
     private function settleInvoice(string $invoiceId): void
     {
-        OwnerAdmission::require('commerce.application.webhooks.processwebhookevent.settleInvoice');
+        RuntimeOwnerAdmission::requireFor('commerce.application.webhooks.processwebhookevent.settleInvoice', 'commerce');
         $invoice = Invoice::query()->whereKey($invoiceId)->lockForUpdate()->firstOrFail();
         $status = $invoice->status;
 
@@ -171,7 +171,7 @@ final readonly class ProcessWebhookEvent
             throw new PermanentWebhookException("Invoice [{$invoiceId}] cannot be settled from [{$status->value}].");
         }
 
-        OwnerAdmission::resolve($this->markInvoicePaid, MarkInvoicePaid::class)->execute(invoiceId: $invoiceId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->markInvoicePaid, MarkInvoicePaid::class)->execute(invoiceId: $invoiceId);
     }
 
     private function markProcessed(PaymentWebhook $webhook): void
@@ -186,7 +186,7 @@ final readonly class ProcessWebhookEvent
 
     private function recordFailure(string $webhookId, Throwable $error): void
     {
-        OwnerAdmission::require('commerce.application.webhooks.processwebhookevent.recordFailure');
+        RuntimeOwnerAdmission::requireFor('commerce.application.webhooks.processwebhookevent.recordFailure', 'commerce');
         DB::transaction(function () use ($webhookId, $error): void {
             $webhook = PaymentWebhook::query()->lockForUpdate()->find($webhookId);
             if ($webhook === null || $webhook->status === WebhookStatus::Processed) {

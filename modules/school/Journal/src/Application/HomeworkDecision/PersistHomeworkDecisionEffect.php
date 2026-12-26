@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Journal\Application\Homework\ResolveSubmissionTerm;
 use Journal\Application\Marks\CurrentMarkWriter;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Ports\Ai\AgentTaskReader;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkInput;
@@ -16,7 +17,6 @@ use Journal\Contracts\MarkWriter;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
-use Journal\Policies\JournalPolicy;
 
 final readonly class PersistHomeworkDecisionEffect
 {

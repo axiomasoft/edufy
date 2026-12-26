@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use SchoolOrg\Contracts\ReportingCapture;
 
 return new class extends Migration
 {
     public function up(): void
     {
-        app(\SchoolOrg\Contracts\ReportingCapture::class)->lockBeforeMutation();
+        app(ReportingCapture::class)->lockBeforeMutation();
         DB::unprepared(<<<'SQL'
 -- Installation preserves the existing prefix and creates no retrospective baseline.
 LOCK TABLE school.idt_school_enrollments, school.idt_student_enrollments IN SHARE ROW EXCLUSIVE MODE;
@@ -111,7 +112,7 @@ SQL);
 
     public function down(): void
     {
-        app(\SchoolOrg\Contracts\ReportingCapture::class)->lockBeforeMutation();
+        app(ReportingCapture::class)->lockBeforeMutation();
         DB::unprepared('LOCK TABLE school.idt_school_enrollments, school.idt_student_enrollments, school.idt_enrollment_capture_changes IN ACCESS EXCLUSIVE MODE');
         if (DB::table('school.idt_enrollment_capture_changes')->exists()) {
             throw new LogicException('Cannot remove used Contingent enrollment capture custody');

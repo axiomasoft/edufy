@@ -14,7 +14,10 @@ use LogicException;
 use PHPUnit\Framework\Attributes\Test;
 use SchoolOrg\Application\Reports\AttendanceReportGovernanceService;
 use SchoolOrg\Application\Reports\InvalidAttendanceReport;
+use SchoolOrg\Contracts\AttendanceRosterReadAdmission;
 use SchoolOrg\Contracts\ClassTermContext;
+use SchoolOrg\Contracts\ClassTermSelection;
+use SchoolOrg\Contracts\GroupMembershipIntervalsUnavailable;
 use SchoolOrg\Contracts\ReportAuthorityPort;
 use SchoolOrg\Contracts\ReportPolicyPort;
 use SchoolOrg\Tests\Support\SyntheticReportGovernanceWitness;
@@ -24,9 +27,13 @@ final class AttendanceReportAdmissionTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string SCHOOL_A = '01960000-0000-7000-8000-000000000101';
+
     private const string CLASS_A = '01960000-0000-7000-8000-000000000102';
+
     private const string YEAR_A = '01960000-0000-7000-8000-000000000103';
+
     private const string TERM_A = '01960000-0000-7000-8000-000000000104';
+
     private const string ACTOR_A = '01960000-0000-7000-8000-000000000105';
 
     #[Test]
@@ -45,7 +52,7 @@ final class AttendanceReportAdmissionTest extends ServiceTestCase
     #[Test]
     public function rejects_body_flags_wrong_audience_delegation_and_transaction_wrapped_authority_io(): void
     {
-        $witness = new SyntheticReportGovernanceWitness();
+        $witness = new SyntheticReportGovernanceWitness;
         $witness->grantActor(self::ACTOR_A, self::SCHOOL_A, ['create', 'read']);
         $this->app->instance(ReportAuthorityPort::class, $witness);
         $this->app->instance(ReportPolicyPort::class, $witness);
@@ -91,15 +98,15 @@ final class AttendanceReportAdmissionTest extends ServiceTestCase
     #[Test]
     public function independent_source_admissions_do_not_escalate_across_roster_membership_or_session(): void
     {
-        $witness = new SyntheticReportGovernanceWitness();
+        $witness = new SyntheticReportGovernanceWitness;
         $witness->sourceAdmissions['roster'] = true;
         $this->app->instance(ReportAuthorityPort::class, $witness);
         $this->app->instance(ReportPolicyPort::class, $witness);
-        $this->app->bind(\SchoolOrg\Contracts\AttendanceRosterReadAdmission::class, fn () => $witness);
+        $this->app->bind(AttendanceRosterReadAdmission::class, fn () => $witness);
 
         $service = $this->app->make(AttendanceReportGovernanceService::class);
         $ctx = new ClassTermContext(
-            selection: new \SchoolOrg\Contracts\ClassTermSelection(
+            selection: new ClassTermSelection(
                 schoolId: self::SCHOOL_A,
                 classId: self::CLASS_A,
                 academicYearId: self::YEAR_A,
@@ -118,7 +125,7 @@ final class AttendanceReportAdmissionTest extends ServiceTestCase
         $service->assertIndependentSourceAdmission('roster', self::ACTOR_A, $ctx);
 
         // Group membership and session admissions remain independent & unavailable
-        $this->expectException(\SchoolOrg\Contracts\GroupMembershipIntervalsUnavailable::class);
+        $this->expectException(GroupMembershipIntervalsUnavailable::class);
         $this->expectExceptionMessage('report_group_membership_read_admission_unavailable');
         $service->assertIndependentSourceAdmission('group_membership', self::ACTOR_A, $ctx);
     }

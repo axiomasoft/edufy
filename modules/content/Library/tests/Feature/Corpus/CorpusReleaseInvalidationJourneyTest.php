@@ -2,21 +2,22 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\DB;
 use Library\Application\ResolveCorpusRelease;
 use Library\Contracts\CorpusReleasePort;
 use Library\Tests\Support\SyntheticP11LibraryCorpusWitness;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 it('refuses stale source_revision reads and marks corrected corpus releases as invalidated_corrected', function (): void {

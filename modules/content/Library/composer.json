@@ -5,6 +5,7 @@
     "license": "proprietary",
     "require": {
         "edufy/runtime": "dev-main",
+        "edufy/sdk": "dev-main",
         "laravel/framework": "^13.8",
         "php": "^8.4"
     },

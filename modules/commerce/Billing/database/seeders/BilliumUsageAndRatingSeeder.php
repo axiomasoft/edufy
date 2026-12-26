@@ -5,24 +5,37 @@ declare(strict_types=1);
 namespace Billing\Database\Seeders;
 
 use Billium\Collection\Contracts\DunningPolicyService;
-use Billium\Collection\Data\{CollectionScope, DunningPolicyStepDefinition, RegisterDunningPolicyVersion};
-use Billium\Collection\Enums\{CollectionChannel, DeclineCategory};
+use Billium\Collection\Data\CollectionScope;
+use Billium\Collection\Data\DunningPolicyStepDefinition;
+use Billium\Collection\Data\RegisterDunningPolicyVersion;
+use Billium\Collection\Enums\CollectionChannel;
+use Billium\Collection\Enums\DeclineCategory;
 use Billium\Contracts\Contracts\Codec;
 use Billium\Contracts\Data\Envelopes\MetricVersion;
+use Billium\Contracts\Exceptions\ProblemException;
 use Billium\Core\Contracts\Runtime\CallerContext;
-use Billium\Core\Database\RlsSessionContext;
 use Billium\Core\Data\Runtime\Caller;
+use Billium\Core\Database\RlsSessionContext;
 use Billium\Rating\Contracts\PriceVersionStore;
-use Billium\Rating\Data\Pricing\{FixedTerms, GraduatedTerms, PerUnitTerms, PriceVersion, QuantityRules, Tier};
-use Billium\Rating\Enums\{IncrementMode, RoundingMode, RoundingStage, StrategyId};
+use Billium\Rating\Data\Pricing\FixedTerms;
+use Billium\Rating\Data\Pricing\GraduatedTerms;
+use Billium\Rating\Data\Pricing\PerUnitTerms;
+use Billium\Rating\Data\Pricing\PriceVersion;
+use Billium\Rating\Data\Pricing\QuantityRules;
+use Billium\Rating\Data\Pricing\Tier;
+use Billium\Rating\Enums\IncrementMode;
+use Billium\Rating\Enums\RoundingMode;
+use Billium\Rating\Enums\RoundingStage;
+use Billium\Rating\Enums\StrategyId;
 use Billium\Rating\Internal\Canonical\CanonicalJson;
 use Billium\Schedule\Contracts\OccurrenceService;
 use Billium\Schedule\Data\Commands\ApplyScheduleRevision;
-use Billium\Schedule\Data\{PeriodPolicy, ScheduleRevisionTerms};
-use DateTimeImmutable;
+use Billium\Schedule\Data\PeriodPolicy;
+use Billium\Schedule\Data\ScheduleRevisionTerms;
 use Billium\Usage\Contracts\Usage;
 use Billium\Usage\Data\SourceFinalityContract;
 use Billium\Usage\Enums\LatePolicy;
+use DateTimeImmutable;
 use DomainException;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -75,7 +88,7 @@ final class BilliumUsageAndRatingSeeder extends Seeder
         $body['digest'] = $codec->digest($body);
         try {
             return $codec->decode($codec->canonicalize($body));
-        } catch (\Billium\Contracts\Exceptions\ProblemException $error) {
+        } catch (ProblemException $error) {
             throw new DomainException('Billium 2027-01 rejected metric '.$name.' ('.($gauge ?? 'additive_sum').')', previous: $error);
         }
     }
@@ -107,7 +120,7 @@ final class BilliumUsageAndRatingSeeder extends Seeder
                 'finality_contract_ref' => $contract->contractRef, 'finality_contract_version' => 1, 'cross_source_identity_policy' => 'shared'];
             $policies = $db->table('commerce.billium_usage_aggregation_policy');
             $policies->insertOrIgnore($policy);
-            if (!$policies->where($policy)->exists()) {
+            if (! $policies->where($policy)->exists()) {
                 throw new DomainException('usage_aggregation_policy_conflict');
             }
         });
@@ -117,7 +130,7 @@ final class BilliumUsageAndRatingSeeder extends Seeder
     {
         $rates = config('edufy-billing-host.rating');
         foreach (['credit_block_rub', 'seat_rub', 'discounted_seat_rub', 'base_rub'] as $key) {
-            if (!is_string($rates[$key]) || !preg_match('/^\d+(\.\d{1,2})?$/D', $rates[$key])) {
+            if (! is_string($rates[$key]) || ! preg_match('/^\d+(\.\d{1,2})?$/D', $rates[$key])) {
                 throw new DomainException('Missing approved RUB price: '.$key);
             }
         }

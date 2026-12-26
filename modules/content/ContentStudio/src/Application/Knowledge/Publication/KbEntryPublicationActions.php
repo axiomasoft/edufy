@@ -6,10 +6,10 @@ namespace ContentStudio\Application\Knowledge\Publication;
 
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Knowledge\KbCacheInvalidator;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class KbEntryPublicationActions
@@ -27,7 +27,7 @@ final readonly class KbEntryPublicationActions
      */
     public function runSubmitPrescreen(array $snapshot, array $payload): bool
     {
-        $outcome = OwnerAdmission::resolve($this->submitContext, KbSubmitPrescreenContext::class)->outcome;
+        $outcome = RuntimeOwnerAdmission::resolveCollaborator($this->submitContext, KbSubmitPrescreenContext::class)->outcome;
 
         return app(KbPublicationBinding::class)->matches($snapshot, $outcome);
     }
@@ -38,7 +38,7 @@ final readonly class KbEntryPublicationActions
      */
     public function submitTarget(array $snapshot, array $payload): string
     {
-        $outcome = OwnerAdmission::resolve($this->submitContext, KbSubmitPrescreenContext::class)->outcome;
+        $outcome = RuntimeOwnerAdmission::resolveCollaborator($this->submitContext, KbSubmitPrescreenContext::class)->outcome;
 
         return $outcome === null ? KbEntryStatus::PendingModeration->value : $outcome->targetStatus;
     }
@@ -49,7 +49,7 @@ final readonly class KbEntryPublicationActions
      */
     public function submitAction(array $snapshot, array $payload): null
     {
-        $outcome = OwnerAdmission::resolve($this->submitContext, KbSubmitPrescreenContext::class)->outcome;
+        $outcome = RuntimeOwnerAdmission::resolveCollaborator($this->submitContext, KbSubmitPrescreenContext::class)->outcome;
         if ($outcome?->verdict === 'allow') {
             app(KbPublicationBinding::class)->accept($outcome);
         }
@@ -63,12 +63,12 @@ final readonly class KbEntryPublicationActions
      */
     public function preparePublish(array $snapshot, array $payload): null
     {
-        OwnerAdmission::require('content.application.knowledge.publication.kbentrypublicationactions.preparePublish');
-        $outcome = OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->prescreen;
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.publication.kbentrypublicationactions.preparePublish', 'content');
+        $outcome = RuntimeOwnerAdmission::resolveCollaborator($this->publishContext, KbPublishContext::class)->prescreen;
         if ($outcome === null) {
             throw new \LogicException('KB publication requires a current prescreen.');
         }
-        OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->basisId = app(KbPublicationBinding::class)->accept($outcome);
+        RuntimeOwnerAdmission::resolveCollaborator($this->publishContext, KbPublishContext::class)->basisId = app(KbPublicationBinding::class)->accept($outcome);
         // Serialize the shared display-version lane without remote/cache IO.
         DB::select('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', ['kb.publish:'.$snapshot['topic_id']]);
         $scopeQuery = KbEntry::query()
@@ -85,7 +85,7 @@ final readonly class KbEntryPublicationActions
             ->first();
 
         if ($previous !== null) {
-            OwnerAdmission::resolve($this->archiveEntry, ArchiveEntry::class)->execute(
+            RuntimeOwnerAdmission::resolveCollaborator($this->archiveEntry, ArchiveEntry::class)->execute(
                 entryId: $previous->id,
                 actorId: is_string($payload['_actor_id'] ?? null) ? $payload['_actor_id'] : null,
             );
@@ -94,9 +94,9 @@ final readonly class KbEntryPublicationActions
         $maxVersion = $this->integerValue((clone $scopeQuery)->max('version'), 0);
 
         if ($previous !== null) {
-            OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version = $maxVersion + 1;
+            RuntimeOwnerAdmission::resolveCollaborator($this->publishContext, KbPublishContext::class)->version = $maxVersion + 1;
         } else {
-            OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version = max($this->integerValue($snapshot['version'] ?? null, 1), 1);
+            RuntimeOwnerAdmission::resolveCollaborator($this->publishContext, KbPublishContext::class)->version = max($this->integerValue($snapshot['version'] ?? null, 1), 1);
         }
         app(AuditPort::class)->write(new AuditRecord(
             action: 'kb_entry.publication_bound', actorId: $payload['_actor_id'], schoolId: $outcome->basis->school_id,
@@ -104,10 +104,10 @@ final readonly class KbEntryPublicationActions
                 'basis_id' => $outcome->basis->id, 'object_revision' => $outcome->basis->object_revision,
                 'content_hash' => $outcome->basis->request['content_hash'], 'verdict_id' => $outcome->result['prescreen_id'],
                 'policy_version' => $outcome->result['policy_version'],
-                'display_version' => OwnerAdmission::resolve($this->publishContext, KbPublishContext::class)->version,
+                'display_version' => RuntimeOwnerAdmission::resolveCollaborator($this->publishContext, KbPublishContext::class)->version,
             ],
         ));
-        OwnerAdmission::resolve($this->cacheInvalidator, KbCacheInvalidator::class)->touchTopic(topicId: $this->requiredString($snapshot, 'topic_id'));
+        RuntimeOwnerAdmission::resolveCollaborator($this->cacheInvalidator, KbCacheInvalidator::class)->touchTopic(topicId: $this->requiredString($snapshot, 'topic_id'));
 
         return null;
     }
@@ -119,7 +119,7 @@ final readonly class KbEntryPublicationActions
     public function archiveAction(array $snapshot, array $payload): null
     {
         if (($snapshot['status'] ?? null) === KbEntryStatus::Published->value) {
-            OwnerAdmission::resolve($this->cacheInvalidator, KbCacheInvalidator::class)->touchTopic(topicId: $this->requiredString($snapshot, 'topic_id'));
+            RuntimeOwnerAdmission::resolveCollaborator($this->cacheInvalidator, KbCacheInvalidator::class)->touchTopic(topicId: $this->requiredString($snapshot, 'topic_id'));
         }
 
         return null;

@@ -7,22 +7,43 @@ namespace Billing\Tests\Feature;
 use Billing\Contracts\CreditAccountAuthorityPort;
 use Billing\Contracts\Cutover\BilliumCutoverQualificationPort;
 use Billing\Database\Seeders\BilliumUsageAndRatingSeeder;
-use Billing\Infrastructure\Billium\Cutover\{BilliumQualifiedMoneyAdapter, CreditUnitCapabilityCheck, UnsupportedMonetaryCurrencyException};
+use Billing\Infrastructure\Billium\Cutover\BilliumQualifiedMoneyAdapter;
+use Billing\Infrastructure\Billium\Cutover\CreditUnitCapabilityCheck;
+use Billing\Infrastructure\Billium\Cutover\UnsupportedMonetaryCurrencyException;
 use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
-use Billium\Contracts\Data\{Currency, Money};
+use Billium\Collection\Contracts\CollectionConsentGuard;
+use Billium\Contracts\Data\Currency;
+use Billium\Contracts\Data\Money;
 use Billium\Contracts\Exceptions\ProblemException;
-use Billium\Core\Contracts\Runtime\{CallerContext, FinancialSessionAdmission};
+use Billium\Core\Contracts\Runtime\CallerContext;
+use Billium\Core\Contracts\Runtime\EventPublisher;
+use Billium\Core\Contracts\Runtime\FinancialAuthorityEvidence;
+use Billium\Core\Contracts\Runtime\FinancialSessionAdmission;
 use Billium\Core\Data\Runtime\Caller;
-use Billium\Core\Tests\Support\{FixedSessionAdmission, ObservationFactory, SimulatedFinancialAuthorityEvidence};
-use Billium\Ledger\Contracts\{Ledger, ObservationApplier};
+use Billium\Core\Tests\Support\FixedSessionAdmission;
+use Billium\Core\Tests\Support\ObservationFactory;
+use Billium\Core\Tests\Support\SimulatedFinancialAuthorityEvidence;
+use Billium\Documents\Contracts\DocumentRenderer;
+use Billium\Documents\Contracts\DocumentStorage;
+use Billium\Documents\Contracts\DocumentTaxSnapshotPort;
+use Billium\Execution\Contracts\Fiscal\FiscalDrivers;
+use Billium\Execution\Contracts\PaymentDrivers;
+use Billium\Execution\Contracts\ProviderAbsenceVerifier;
+use Billium\Ledger\Contracts\Ledger;
+use Billium\Ledger\Contracts\ObservationApplier;
 use Billium\Ledger\Data\Obligations\RecordObligation;
 use Billium\Ledger\Data\Runtime\BillingAccountScope;
 use Billium\Ledger\Data\Settlements\DeclareSettlementIntent;
 use Billium\Platform\Contracts\Installation\Installation;
 use Billium\Rating\Contracts\PriceVersionStore;
+use Billium\Rating\Contracts\TaxSnapshotPort;
+use Billium\Usage\Contracts\UsageAttribution;
 use Composer\InstalledVersions;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Illuminate\Database\RecordsNotFoundException;
-use Illuminate\Support\Facades\{Artisan, DB, File};
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
@@ -32,7 +53,9 @@ require_once __DIR__.'/BilliumSchemaGrantsAndRlsTest.php';
 trait BilliumCommerceScenario
 {
     private Caller $caller;
+
     private string $directory;
+
     private string $fixtureOwner;
 
     private function startFinancialSession(string $seller, bool $schemaInstalled = false): void
@@ -53,10 +76,19 @@ trait BilliumCommerceScenario
             'edufy-billing-host.rating' => ['credit_block_rub' => '10000.00', 'seat_rub' => '100', 'discounted_seat_rub' => '80', 'base_rub' => '1000']]);
         $this->caller = new Caller($seller, 'test', config('billium.installation_ref'), (string) Str::uuid(),
             ['embedded-commerz', 'tariffler']);
-        $this->app->instance(CallerContext::class, new readonly class($this->caller) implements CallerContext {
+        $this->app->instance(CallerContext::class, new readonly class($this->caller) implements CallerContext
+        {
             public function __construct(private Caller $caller) {}
-            public function current(): Caller { return $this->caller; }
-            public function relayCaller(): Caller { return $this->caller; }
+
+            public function current(): Caller
+            {
+                return $this->caller;
+            }
+
+            public function relayCaller(): Caller
+            {
+                return $this->caller;
+            }
         });
         $support = InstalledVersions::getInstallPath('axiomasoft/billium-core').'/tests/Support/';
         foreach (['FixedSessionAdmission', 'SimulatedFinancialAuthorityEvidence', 'ObservationFactory'] as $fixture) {
@@ -81,9 +113,8 @@ trait BilliumCommerceScenario
     private function canonicalActor(): string
     {
         $id = (string) Str::uuid();
-        DB::connection($this->fixtureOwner)->table('identity.users')->insert([
-            'id' => $id, 'name' => 'P54 test actor', 'email' => $id.'@example.test', 'password' => 'unused',
-        ]);
+        OwnerRuntimeFixture::seedIdentityUser(DB::connection($this->fixtureOwner), $id, 'P54 test actor', $id.'@example.test');
+
         return $id;
     }
 
@@ -94,6 +125,7 @@ trait BilliumCommerceScenario
         $signature = hash_hmac('sha256', EdufyMerchantCredentials::json($claims), file_get_contents($this->directory.'/billing.authority.key'));
         $file = $this->directory.'/'.$kind.'-'.$digest.'.json';
         file_put_contents($file, json_encode(compact('claims', 'signature'), JSON_THROW_ON_ERROR));
+
         return $file;
     }
 
@@ -110,6 +142,7 @@ trait BilliumCommerceScenario
             'partitionRef' => $operation,
         ]);
         app(ObservationApplier::class)->apply(ObservationFactory::json($observation));
+
         return $observation->evidenceRef;
     }
 }
@@ -124,22 +157,22 @@ final class BilliumCutoverProductionBindingTest extends TestCase
         foreach ([
             'caller_context' => CallerContext::class, 'financial_session_admission' => FinancialSessionAdmission::class,
             'financial_session_authority_client' => $bindings['financial_session_authority_client'],
-            'financial_authority_evidence' => \Billium\Core\Contracts\Runtime\FinancialAuthorityEvidence::class,
-            'event_publisher' => \Billium\Core\Contracts\Runtime\EventPublisher::class,
-            'rating_tax_snapshot' => \Billium\Rating\Contracts\TaxSnapshotPort::class,
-            'document_tax_snapshot' => \Billium\Documents\Contracts\DocumentTaxSnapshotPort::class,
-            'document_storage' => \Billium\Documents\Contracts\DocumentStorage::class, 'document_renderer' => \Billium\Documents\Contracts\DocumentRenderer::class,
+            'financial_authority_evidence' => FinancialAuthorityEvidence::class,
+            'event_publisher' => EventPublisher::class,
+            'rating_tax_snapshot' => TaxSnapshotPort::class,
+            'document_tax_snapshot' => DocumentTaxSnapshotPort::class,
+            'document_storage' => DocumentStorage::class, 'document_renderer' => DocumentRenderer::class,
             'document_delivery' => $bindings['document_delivery'], 'cutover_qualification' => BilliumCutoverQualificationPort::class,
             'credit_unit_capability_check' => CreditUnitCapabilityCheck::class, 'credit_account_authority' => CreditAccountAuthorityPort::class,
-            'usage_attribution' => \Billium\Usage\Contracts\UsageAttribution::class, 'collection_consent' => \Billium\Collection\Contracts\CollectionConsentGuard::class,
+            'usage_attribution' => UsageAttribution::class, 'collection_consent' => CollectionConsentGuard::class,
         ] as $key => $contract) {
             self::assertInstanceOf($bindings[$key], app($contract));
         }
         foreach (['yookassa', 'bank_transfer'] as $driver) {
-            self::assertInstanceOf($bindings['payment_drivers'][$driver], app(\Billium\Execution\Contracts\PaymentDrivers::class)->resolve($driver, $driver.'.v1'));
+            self::assertInstanceOf($bindings['payment_drivers'][$driver], app(PaymentDrivers::class)->resolve($driver, $driver.'.v1'));
         }
-        self::assertInstanceOf($bindings['absence_verifiers']['yookassa'], app(\Billium\Execution\Contracts\ProviderAbsenceVerifier::class));
-        self::assertInstanceOf($bindings['fiscal_drivers']['atol'], app(\Billium\Execution\Contracts\Fiscal\FiscalDrivers::class)->resolve('atol', 'atol.v5'));
+        self::assertInstanceOf($bindings['absence_verifiers']['yookassa'], app(ProviderAbsenceVerifier::class));
+        self::assertInstanceOf($bindings['fiscal_drivers']['atol'], app(FiscalDrivers::class)->resolve('atol', 'atol.v5'));
         $port = app(BilliumCutoverQualificationPort::class);
         self::assertInstanceOf(BilliumQualifiedMoneyAdapter::class, $port);
         foreach (['XCR', 'credit'] as $currency) {
@@ -233,7 +266,7 @@ final class BilliumCutoverProductionBindingTest extends TestCase
             PHP], base_path(), input: json_encode([config('database.connections.commerce'), $account, $this->caller], JSON_THROW_ON_ERROR), timeout: 20);
         $started = false;
         DB::listen(function ($event) use ($worker, &$started): void {
-            if ($started || !str_starts_with($event->sql, 'update "commerce"."bil_monetary_qualification_heads"')) {
+            if ($started || ! str_starts_with($event->sql, 'update "commerce"."bil_monetary_qualification_heads"')) {
                 return;
             }
             $started = true;

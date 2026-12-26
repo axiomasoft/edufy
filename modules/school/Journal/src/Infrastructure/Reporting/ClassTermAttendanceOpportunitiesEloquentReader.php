@@ -6,8 +6,8 @@ namespace Journal\Infrastructure\Reporting;
 
 use Carbon\CarbonImmutable;
 use Contingent\Contracts\ClassRosterIntervalsReader;
+use Contingent\Contracts\EnrollmentLeaveSnapshotReader;
 use Contingent\Contracts\RosterIntervalsUnavailable;
-use Contingent\Domain\Models\EnrollmentLeave;
 use DateTimeImmutable;
 use DateTimeZone;
 use Edufy\Kernel\Tenancy\TenantContext;
@@ -54,6 +54,7 @@ final readonly class ClassTermAttendanceOpportunitiesEloquentReader implements C
         private AttendanceSessionReadAdmission $sessionAdmission,
         private AttendanceObligationPolicy $obligationPolicy,
         private ReportingCapture $capture,
+        private ?EnrollmentLeaveSnapshotReader $leaveReader = null,
     ) {}
 
     public function observe(
@@ -182,30 +183,19 @@ final readonly class ClassTermAttendanceOpportunitiesEloquentReader implements C
                         }
                     }
 
-                    $leaves = [];
-                    foreach (array_chunk($schoolEnrollmentIds, 200) as $batch) {
-                        $base = EnrollmentLeave::query()->useWritePdo()
-                            ->where('school_id', $context->selection->schoolId)
-                            ->whereIn('enrollment_id', $batch)
-                            ->where('starts_at', '<=', $endsOn)
-                            ->select(['id', 'enrollment_id', 'school_id', 'starts_at', 'planned_until', 'ended_at', 'reason', 'created_at', 'updated_at']);
-                        foreach ([(clone $base)->whereNull('ended_at'), (clone $base)->where('ended_at', '>=', $startsOn)] as $branch) {
-                            foreach ($branch->orderBy('id')->limit($rowLimit - count($leaves) + 1)->get() as $row) {
-                                $attrs = $row->getAttributes();
-                                foreach ($attrs as $key => $value) {
-                                    $attrs[$key] = $value === null ? null : (in_array($key, ['created_at', 'updated_at'], true) ? $this->instant((string) $value) : (string) $value);
-                                }
-                                $leaves[$attrs['id']] = $attrs;
-                            }
-                            if (count($leaves) > $rowLimit) {
-                                throw new AttendanceOpportunitiesUnavailable('leave_scan_limit');
-                            }
-                        }
-                    }
+                    $leaves = ($this->leaveReader ?? app(EnrollmentLeaveSnapshotReader::class))->readForWindow(
+                        schoolId: $context->selection->schoolId,
+                        schoolEnrollmentIds: $schoolEnrollmentIds,
+                        startsOn: $startsOn,
+                        endsOn: $endsOn,
+                        rowLimit: $rowLimit,
+                        formatInstant: fn (string $value): string => $this->instant($value),
+                        overflowExceptionClass: AttendanceOpportunitiesUnavailable::class,
+                        overflowReason: 'leave_scan_limit',
+                    );
                     ksort($attendanceRows, SORT_STRING);
-                    ksort($leaves, SORT_STRING);
 
-                    return [array_values($attendanceRows), array_values($leaves), $this->instant((string) $observed)];
+                    return [array_values($attendanceRows), $leaves, $this->instant((string) $observed)];
                 },
             );
 

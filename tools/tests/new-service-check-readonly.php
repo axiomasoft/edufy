@@ -237,7 +237,7 @@ try {
     }
     $runtime = readJson($workspace.'/packages/runtime/composer.json');
     $messenger = readJson($workspace.'/modules/community/Messenger/composer.json');
-    unset($messenger['require']['axiomasoft/chatom']);
+    unset($messenger['require']['axiomasoft/chatom'], $messenger['require']['agentools/chatom'], $messenger['require']['agentools/platform-core'], $messenger['require']['agentools/sdk']);
     foreach (['forum', 'poll', 'voice-message'] as $feature) {
         $messenger['require']['axiomasoft/chatom-'.$feature] = '^1.0';
     }
@@ -245,7 +245,11 @@ try {
 
     foreach (['admin', 'community'] as $id) {
         $app = 'apps/'.$id;
-        $put($app.'/service.json', file_get_contents(root().'/'.$app.'/service.json'));
+        $serviceJson = readJson(root().'/'.$app.'/service.json');
+        if ($id === 'community') {
+            $serviceJson['runtime_packages'] = array_values(array_diff($serviceJson['runtime_packages'] ?? [], ['agentools/chatom', 'agentools/platform-core', 'agentools/sdk']));
+        }
+        $put($app.'/service.json', encodeJson($serviceJson));
         $chassisDependency = $id === 'admin' ? 'axiomasoft/packman-panels' : 'axiomasoft/packman';
         $runtimeFixture = $runtime;
         $runtimeFixture['require'][$chassisDependency] = '^0.1.2';

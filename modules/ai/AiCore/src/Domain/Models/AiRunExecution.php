@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AiCore\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $prompt
  * @property array|null $result
  * @property string|null $reason
- * @property \Carbon\CarbonImmutable|null $started_at
+ * @property CarbonImmutable|null $started_at
  * @property string|null $provider_attempt
  * @property string|null $provider_receipt
  * @property int|null $dispatch_fence

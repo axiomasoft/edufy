@@ -8,6 +8,7 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Moderation\Application\Ports\Ai\CrisisReportData;
@@ -15,7 +16,6 @@ use Moderation\Application\Ports\Ai\CrisisReporter;
 use Moderation\Application\Ports\Ai\CrisisSourceType;
 use Moderation\Domain\Enums\ReportReason;
 use Moderation\Domain\Models\Report;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final readonly class ManualCrisisEscalation
@@ -29,7 +29,7 @@ final readonly class ManualCrisisEscalation
 
     public function fromDangerReport(Report $report, ?string $studentId, ?string $transcript = null, ?bool $preparedAiFailed = null): void
     {
-        OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.fromDangerReport');
+        RuntimeOwnerAdmission::requireFor('moderation.application.crisis.manualcrisisescalation.fromDangerReport', 'moderation');
         if ($report->reason !== ReportReason::Danger) {
             return;
         }
@@ -73,7 +73,7 @@ final readonly class ManualCrisisEscalation
 
     private function withoutAi(Report $report, string $triggerSource): void
     {
-        OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
+        RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(new AuditRecord(
             action: 'moderation.crisis.manual_without_ai', schoolId: $report->school_id,
             objectType: 'mod_reports', objectId: (string) $report->id,
             payload: ['trigger_source' => $triggerSource],
@@ -82,7 +82,7 @@ final readonly class ManualCrisisEscalation
 
     public function fromModeratorCrisisDecision(Report $report, ?string $studentId, ?string $transcript, string $actorId): void
     {
-        OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision');
+        RuntimeOwnerAdmission::requireFor('moderation.application.crisis.manualcrisisescalation.fromModeratorCrisisDecision', 'moderation');
         $this->report(
             report: $report,
             studentId: $studentId,
@@ -99,7 +99,7 @@ final readonly class ManualCrisisEscalation
         string $triggerSource,
         CrisisSourceType $sourceType,
     ): void {
-        OwnerAdmission::require('moderation.application.crisis.manualcrisisescalation.report');
+        RuntimeOwnerAdmission::requireFor('moderation.application.crisis.manualcrisisescalation.report', 'moderation');
         $schoolId = $report->school_id;
         if (! is_string($schoolId) || $schoolId === '') {
             throw new LogicException('Crisis escalation requires a school-bound report.');
@@ -107,7 +107,7 @@ final readonly class ManualCrisisEscalation
 
         app(RecordManualCrisisSignal::class)->execute($report, $triggerSource);
 
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($report, $studentId, $schoolId, $transcript, $triggerSource, $sourceType): void {
+        RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($report, $studentId, $schoolId, $transcript, $triggerSource, $sourceType): void {
             try {
                 $resolvedStudentId = $studentId ?? (is_string($report->reportable_id) ? $report->reportable_id : null);
                 if (! is_string($resolvedStudentId) || $resolvedStudentId === '') {
@@ -129,7 +129,7 @@ final readonly class ManualCrisisEscalation
         string $triggerSource,
         CrisisSourceType $sourceType,
     ): void {
-        OwnerAdmission::resolve($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
+        RuntimeOwnerAdmission::resolveCollaborator($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
             studentId: $resolvedStudentId,
             schoolId: $schoolId,
             triggerSource: $triggerSource,
@@ -141,7 +141,7 @@ final readonly class ManualCrisisEscalation
             sourceId: (string) $report->id,
             sourceRef: is_string($report->reportable_ref) && $report->reportable_ref !== ''
                 ? $report->reportable_ref
-                : OwnerAdmission::resolve($this->sources, CrisisSourceResolver::class)->resolveRef(request: ['content_ref' => (string) $report->id]),
+                : RuntimeOwnerAdmission::resolveCollaborator($this->sources, CrisisSourceResolver::class)->resolveRef(request: ['content_ref' => (string) $report->id]),
         ));
     }
 }

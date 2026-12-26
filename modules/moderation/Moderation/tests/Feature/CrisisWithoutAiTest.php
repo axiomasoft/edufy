@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature;
 
-use Illuminate\Database\QueryException;
 use Edufy\Testing\CommittedDatabase;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
 use Moderation\Application\Ports\Platform\AuditReadFeed;

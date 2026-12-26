@@ -75,6 +75,7 @@ return new class extends Migration
 
         // RefreshDatabase migrates as the owner of the guarded module-suite database.
         $run = getenv('TEST_RUN_ID');
+
         return app()->environment('testing') && getenv('EDUFY_TEST_DATABASE') === 'guarded'
             && is_string($run) && preg_match('/\A[a-z][a-z0-9_]{0,31}\z/', $run)
             && DB::scalar(<<<'SQL'

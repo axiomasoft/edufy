@@ -17,6 +17,7 @@ final class SchoolCardWithdrawalTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string SCHOOL_A = '01960000-0000-7000-8000-000000002101';
+
     private const string PUBLIC_REF_A = '01960000-0000-7000-8000-000000002102';
 
     /**
@@ -47,7 +48,7 @@ final class SchoolCardWithdrawalTest extends ServiceTestCase
     #[Test]
     public function enforces_monotonic_tombstone_out_of_order_delivery_same_revision_conflict_quarantine_and_bounded_rebuild(): void
     {
-        $witness = new SyntheticPublicSchoolCardOwnerWitness();
+        $witness = new SyntheticPublicSchoolCardOwnerWitness;
         $now = CarbonImmutable::parse('2026-11-07T12:00:00Z');
         $this->app->instance(PublicSchoolCardOwnerPort::class, $witness);
 

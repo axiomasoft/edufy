@@ -8,11 +8,11 @@ use AiCore\Domain\Events\AiSessionClosed;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\SessionControl;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class AbortSession
 {
@@ -25,7 +25,7 @@ final readonly class AbortSession
 
     public function execute(string $sessionId, ?string $actorId = null, string $reason = 'aborted'): void
     {
-        OwnerAdmission::require('ai.application.interactive.abortsession.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.abortsession.execute', 'ai');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         if (! SessionControl::allows($actorId, $session->toArray())) {
             throw new \LogicException('Session control requires its saved initiating actor.');
@@ -34,7 +34,7 @@ final readonly class AbortSession
             return;
         }
 
-        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'session.abort',
             subjectType: 'ai_session',
             subjectId: $sessionId,
@@ -49,16 +49,16 @@ final readonly class AbortSession
      */
     public function transitionAction(array $snapshot, array $payload): null
     {
-        OwnerAdmission::require('ai.application.interactive.abortsession.transitionAction');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.abortsession.transitionAction', 'ai');
         $session = AiSession::query()->whereKey($this->sessionId(snapshot: $snapshot))->firstOrFail();
         $session->forceFill([
             'ended_at' => now(),
             'duration_sec' => (int) max(0, $session->started_at?->diffInSeconds(now()) ?? 0),
         ])->save();
         $actorId = $session->initiated_by;
-        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new AiSessionClosed(
-            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: OwnerAdmission::resolve($this->eventRegistry, EventRegistry::class),
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new AiSessionClosed(
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+            registry: RuntimeOwnerAdmission::resolveCollaborator($this->eventRegistry, EventRegistry::class),
             payload: ['session_id' => $session->id, 'status' => 'aborted'],
             actor: $actorId === null ? ['type' => 'system', 'id' => null] : ['type' => 'user', 'id' => $actorId],
         ));

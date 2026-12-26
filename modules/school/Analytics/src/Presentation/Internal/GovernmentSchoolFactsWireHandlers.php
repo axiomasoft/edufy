@@ -7,7 +7,7 @@ namespace Analytics\Presentation\Internal;
 use Analytics\Contracts\GovernmentSchoolFactsFeed;
 use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
-use SchoolOrg\Presentation\Internal\SchoolWireScope;
+use SchoolOrg\Contracts\SchoolWireScope;
 
 /**
  * school.government_school_facts.* (consumer: government). Answered only in the scope of the school the facts

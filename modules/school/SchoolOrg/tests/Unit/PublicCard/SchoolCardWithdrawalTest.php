@@ -13,7 +13,7 @@ final class SchoolCardWithdrawalTest extends TestCase
     #[Test]
     public function non_admin_roles_and_commit_time_revocations_are_rejected(): void
     {
-        $witness = new SyntheticPublicCardAuthorityWitness();
+        $witness = new SyntheticPublicCardAuthorityWitness;
         $witness->grantSchoolAdmin('director-1', 'school-1', ['publish', 'withdraw'], 'director');
         $witness->grantSchoolAdmin('admin-revoked', 'school-1', ['publish', 'withdraw'], 'school-admin', 1, true);
 

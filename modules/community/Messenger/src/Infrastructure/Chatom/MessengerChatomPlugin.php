@@ -21,7 +21,7 @@ use Packman\Plugins\Contracts\Registry\ExtensionPlugin;
 use Packman\Plugins\Data\Plugin\PluginManifest;
 use Packman\Plugins\Laravel\PluginRegistrar as PackmanPluginRegistrar;
 
-final class MessengerChatomPlugin implements ExtensionPlugin, ChatomExtension
+final class MessengerChatomPlugin implements ChatomExtension, ExtensionPlugin
 {
     public const string HIDE = 'messenger.hide';
 

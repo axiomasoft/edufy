@@ -6,8 +6,8 @@ namespace Government\Domain\Showcase\Services;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\Platform\SettingsPort;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 
 /**
  * Two-level aggregate suppression for gov vitrine (internal platform risk measure, not a legal norm).
@@ -26,10 +26,10 @@ final class AggregateSuppressor
 
     public function effectiveThreshold(): int
     {
-        GovernmentAdmission::require('government.aggregate.settings');
+        RuntimeOwnerAdmission::requireFor('government.aggregate.settings', null);
 
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function (): int {
-            $value = GovernmentAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'gov.aggregate_suppression_k', scopeIds: []);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function (): int {
+            $value = RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'gov.aggregate_suppression_k', scopeIds: []);
             if (! is_int($value) && ! (is_string($value) && is_numeric($value))) {
                 return 0;
             }
@@ -48,7 +48,7 @@ final class AggregateSuppressor
         mixed $attendanceRate,
         mixed $avgMark,
     ): array {
-        GovernmentAdmission::require('government.aggregate.settings');
+        RuntimeOwnerAdmission::requireFor('government.aggregate.settings', null);
         $k = $this->effectiveThreshold();
 
         $total = $this->primarySuppressCount(value: $studentsActiveCount, threshold: $k);

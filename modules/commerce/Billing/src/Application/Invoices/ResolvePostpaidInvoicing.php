@@ -6,9 +6,9 @@ namespace Billing\Application\Invoices;
 
 use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Domain\LegacyMorphTypes;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ResolvePostpaidInvoicing
 {
@@ -20,10 +20,10 @@ final readonly class ResolvePostpaidInvoicing
     /** @return array{postpaid_invoicing: bool} */
     public function payloadForSchool(string $schoolId): array
     {
-        OwnerAdmission::require('commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool');
+        RuntimeOwnerAdmission::requireFor('commerce.application.invoices.resolvepostpaidinvoicing.payloadForSchool', 'commerce');
 
         return [
-            'postpaid_invoicing' => OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn (): bool => (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+            'postpaid_invoicing' => RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), fn (): bool => (bool) RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(
                 key: 'billing.postpaid_invoicing',
                 scopeIds: ['school' => $schoolId],
             )),
@@ -44,7 +44,7 @@ final readonly class ResolvePostpaidInvoicing
     /** @param array<string, mixed> $snapshot */
     private function schoolIdFromCustomer(array $snapshot): ?string
     {
-        OwnerAdmission::require('commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer');
+        RuntimeOwnerAdmission::requireFor('commerce.application.invoices.resolvepostpaidinvoicing.schoolIdFromCustomer', 'commerce');
         $customerType = $snapshot['customer_type'] ?? null;
         $customerId = $snapshot['customer_id'] ?? null;
         if (! is_string($customerType) || ! is_string($customerId)) {

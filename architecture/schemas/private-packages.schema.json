@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/private-packages.schema.json",
+  "title": "EdufyPrivatePackagesManifest",
+  "type": "object",
+  "required": ["schema_version", "checkout_root", "repositories"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "checkout_root": { "type": "string", "minLength": 1 },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "url", "commit", "packages"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "minLength": 1 },
+          "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "packages": { "type": "array", "minItems": 1 }
+        }
+      }
+    }
+  }
+}

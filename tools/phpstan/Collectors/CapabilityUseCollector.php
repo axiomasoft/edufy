@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace EdufyTools\PhpStan\Collectors;
 
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Edufy\Runtime\ServiceCatalog;
 use PhpParser\Node;
 use PhpParser\Node\Expr\CallLike;
@@ -31,9 +32,11 @@ final class CapabilityUseCollector implements Collector
         if ($class === CapabilityUnavailable::class && ($node instanceof New_ || $method === 'for')) {
             $kind = 'unavailable_throw';
             $param = 'operation';
-        } elseif (($class === ServiceCatalog::class && $method === 'requireCapability') || (str_ends_with($class, '\\OwnerAdmission') && $method === 'require')) {
+        } elseif (($class === ServiceCatalog::class && $method === 'requireCapability')
+            || (str_ends_with($class, '\\OwnerAdmission') && $method === 'require')
+            || ($class === RuntimeOwnerAdmission::class && $method === 'requireFor')) {
             $kind = 'owner_require';
-            $param = $method === 'require' ? 'capability' : 'id';
+            $param = $method === 'requireCapability' ? 'id' : 'capability';
         } else {
             return null;
         }

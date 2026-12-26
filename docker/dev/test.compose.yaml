@@ -1,0 +1,17 @@
+# Disposable test-project override for compose.dev.yaml (isolated ports & subnet).
+services:
+  postgres:
+    ports: !override
+      - '127.0.0.1:55441:5432'
+  redis:
+    ports: !override
+      - '127.0.0.1:16379:6379'
+  edge-proxy:
+    ports: !override
+      - '127.0.0.1:18088:8080'
+
+networks:
+  edufy-dev-net:
+    ipam:
+      config:
+        - subnet: 10.238.15.0/24

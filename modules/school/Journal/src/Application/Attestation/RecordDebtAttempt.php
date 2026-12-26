@@ -7,11 +7,11 @@ namespace Journal\Application\Attestation;
 use Carbon\CarbonImmutable;
 use Contingent\Contracts\StudentEducationLifecycle;
 use Illuminate\Support\Facades\DB;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\AbsenceEpisode;
 use Journal\Domain\Models\AcademicDebt;
 use Journal\Domain\Models\AcademicDebtAttempt;
-use Journal\Policies\JournalPolicy;
 
 final readonly class RecordDebtAttempt
 {

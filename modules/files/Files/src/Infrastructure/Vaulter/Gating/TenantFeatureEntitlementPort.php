@@ -94,10 +94,11 @@ final class TenantFeatureEntitlementPort
         foreach ($missing as $key) {
             $entry = $features[$key] ?? null;
             $outcome = $entry['outcome'] ?? null;
-            if (!in_array($outcome, ['allow', 'deny'], true)) {
+            if (! in_array($outcome, ['allow', 'deny'], true)) {
                 if ($throwOnUnavailable) {
                     throw OfficeException::temporarilyUnavailable('commerce.entitlements_unavailable');
                 }
+
                 continue;
             }
             $out[$key] = $this->cache[$cacheKey][$key] = [
@@ -106,6 +107,7 @@ final class TenantFeatureEntitlementPort
                 'evaluated_attributes' => is_array($entry['evaluated_attributes'] ?? null) ? $entry['evaluated_attributes'] : [],
             ];
         }
+
         return $out;
     }
 }

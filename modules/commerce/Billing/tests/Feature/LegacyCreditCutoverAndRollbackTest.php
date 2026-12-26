@@ -4,19 +4,24 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
-use Billing\Infrastructure\Tariffler\Cutover\{CutoverJournal, LegacyCreditBalanceMigrator, OperationOwnerRouter};
 use Billing\Application\Reservations\SettleReservation;
+use Billing\Infrastructure\Tariffler\Cutover\CutoverJournal;
+use Billing\Infrastructure\Tariffler\Cutover\LegacyCreditBalanceMigrator;
+use Billing\Infrastructure\Tariffler\Cutover\OperationOwnerRouter;
 use Billing\Infrastructure\Tariffler\TarifflerPoolRefRepository;
 use DateTimeImmutable;
 use DomainException;
-use Edufy\Kernel\Tenancy\{TenantContext, TenantKey};
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Quotas\Enums\PoolMode;
-use Tariffler\Quotas\Funding\{FundingCalendar, GrantLedger};
+use Tariffler\Quotas\Funding\FundingCalendar;
+use Tariffler\Quotas\Funding\GrantLedger;
 
 require_once __DIR__.'/TarifflerCatalogAndAuthorityTest.php';
 
@@ -98,6 +103,7 @@ final class LegacyCreditCutoverAndRollbackTest extends ServiceTestCase
             $source = new Ref('edufy', 'purchase', (string) Str::uuid7());
             $issue = function (string $amount, ?DateTimeImmutable $expires = null) use ($fixture, $pool, $owner, $source, $ledger) {
                 $args = [(string) Str::uuid7(), $owner, '1', $amount, new DateTimeImmutable('-2 days'), $expires, $source];
+
                 return TarifflerPoolRefRepository::result($ledger->issueGrant(
                     $fixture->proof(GrantLedger::ISSUE_GRANT, $pool, 0, GrantLedger::issueInput(...$args)), ...$args));
             };
@@ -129,13 +135,13 @@ final class LegacyCreditCutoverAndRollbackTest extends ServiceTestCase
             $attempted = false;
             $contender = DB::connection('commerce::direct');
             DB::listen(static function ($query) use ($contender, $migrated, &$blocked, &$attempted) {
-                if ($attempted || !str_contains($query->sql, 'sum(delta_granted)')) {
+                if ($attempted || ! str_contains($query->sql, 'sum(delta_granted)')) {
                     return;
                 }
                 $attempted = true;
                 try {
                     $contender->transaction(fn () => $contender->table('trf_grants')->where('id', $migrated)->lock('for update nowait')->sole());
-                } catch (\Illuminate\Database\QueryException $error) {
+                } catch (QueryException $error) {
                     if ($error->getCode() !== '55P03') {
                         throw $error;
                     }
@@ -179,12 +185,14 @@ final class LegacyCreditCutoverAndRollbackTest extends ServiceTestCase
     {
         $fixture = new TarifflerP61Fixture;
         $fixture->install();
+
         return $this->platform(function () use ($type, $alias, $fixture) {
             $holder = new Ref('edufy', $alias, (string) Str::uuid7());
             $id = (string) Str::uuid7();
             DB::table('bil_credit_accounts')->insert(['id' => $id, 'holder_type' => $type, 'holder_id' => $holder->externalId, 'balance' => '123.4500']);
             $pool = app(TarifflerPoolRefRepository::class)->ensure(config('tariffler.space_id'), $holder, 'ai_credits', 'ai.credits',
                 PoolMode::FiniteGrants, new FundingCalendar(new Ref('edufy', 'calendar', 'monthly'), '1', 'UTC'), $fixture->proof(...));
+
             return [$id, $holder, $pool, $fixture];
         });
     }

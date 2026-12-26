@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Files\Tests\Feature;
 
+use Carbon\CarbonImmutable;
 use Closure;
+use ControLLM\Contracts\Data\CreditPolicy;
+use ControLLM\Contracts\Data\RateCardEntry;
+use ControLLM\Contracts\Data\RateCardSnapshot;
+use ControLLM\Contracts\Signing\Ed25519SnapshotSigner;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -19,6 +24,7 @@ use Files\Tests\Support\FixedActor;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -33,24 +39,51 @@ use Tenant\Data\Context\ProfileRef;
 use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
 use Vaulter\Ai\Core\Contracts\HostPolicy;
+use Vaulter\Ai\Core\Contracts\LlmPort;
+use Vaulter\Ai\Core\Contracts\Office;
 use Vaulter\Ai\Core\Data\CallContext as OfficeContext;
 use Vaulter\Ai\Core\Data\HostProfile;
+use Vaulter\Ai\Core\Data\ResourceEntry;
 use Vaulter\Ai\Core\Enums\ApprovalMode;
 use Vaulter\Ai\Core\Enums\OfficeOperation;
+use Vaulter\Ai\Core\Enums\ResourceType;
 use Vaulter\Ai\Core\Exceptions\OfficeException;
 use Vaulter\Ai\Core\Jobs\ResumeOfficeRun;
+use Vaulter\Ai\Core\Operations\RunStateReducer;
+use Vaulter\Ai\Core\Operations\StepCommitCoordinator;
 use Vaulter\Ai\Core\Persistence\Runs;
+use Vaulter\Ai\Documents\Schema\AiDocumentsSchema;
+use Vaulter\Collaboration\Persistence\CommandActor;
+use Vaulter\Collaboration\Persistence\CommandJournal;
+use Vaulter\Collaboration\Revocation\ControlConsumer;
 use Vaulter\Collaboration\Revocation\ControlTransport;
 use Vaulter\Collaboration\Revocation\PermissionVersions;
+use Vaulter\Configuration\DatabaseOptions;
+use Vaulter\Database\VaulterDatabase;
 use Vaulter\Documents\DocumentsManager;
+use Vaulter\Documents\Enums\Documents\DocumentWriteMode;
+use Vaulter\Drive\Enums\Events\DriveEventType;
 use Vaulter\Drive\Models\Drive;
 use Vaulter\Drive\Operations\DriveContext;
 use Vaulter\EditorPro\Exchange\Contracts\DocxExchangeRuntime;
 use Vaulter\EditorPro\Review\Enums\PinReason;
 use Vaulter\EditorPro\Review\Repositories\RevisionPinRepository;
+use Vaulter\Events\Outbox\DeliveryControl;
+use Vaulter\Events\Outbox\OutboxEnvelope;
 use Vaulter\Sheets\Content\WorkbookCodec;
 use Vaulter\Sheets\Contracts\WorkbookExchangeRuntime;
+use Vaulter\Sheets\Contracts\WorkbookOperations;
+use Vaulter\Sheets\Contracts\WorkbookRuntime;
+use Vaulter\Sheets\Data\WorkbookCommand;
+use Vaulter\Sheets\Exchange\ExchangeActorScope;
 use Vaulter\Sheets\Exchange\ExchangeWire;
+use Vaulter\Sheets\Exchange\WorkbookExchange;
+use Vaulter\Sheets\Jobs\RunWorkbookCommand;
+use Vaulter\Sheets\Jobs\RunWorkbookExchange;
+use Vaulter\Sheets\Realtime\WorkbookRoomSession;
+use Vaulter\Sheets\Runtime\CanonicalJson;
+use Vaulter\Sheets\Support\HostKeyIdentity;
+use Vaulter\ValueObjects\Access\Actor;
 
 require_once __DIR__.'/DocumentVaultWireTest.php';
 
@@ -58,8 +91,11 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
 {
     private const FEATURES = ['vaulter.ai.documents', 'vaulter.ai.sheets', 'vaulter.collab.realtime',
         'vaulter.editor_pro.review', 'vaulter.sheets.realtime'];
+
     private string $fixtureRoot;
+
     private ContractCatalog $fixture;
+
     private ?Process $roomServices = null;
 
     protected function setUp(): void
@@ -109,8 +145,10 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
             if ($op->id === 'ai.runs.events.read') {
                 Ai\EdufyControLlmPort::assertEventCursor($wire);
             }
+
             return Create::promiseFor($wire);
         }]);
+
         return new WireClient($catalog, new OwnerEndpoint('files', $owner, 'http://fixture', str_repeat('x', 40), true), http: $http);
     }
 
@@ -128,6 +166,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                     'reason' => 'plan_entitled', 'evaluated_attributes' => new stdClass,
                 ];
             }
+
             return $response;
         }));
     }
@@ -161,7 +200,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
 
     public function test_boot_installed_schema_matches_the_exact_files_carriers(): void
     {
-        app(\Vaulter\Ai\Documents\Schema\AiDocumentsSchema::class)->assertSameConnectionAsCore();
+        app(AiDocumentsSchema::class)->assertSameConnectionAsCore();
         self::assertFalse(config('packman.schema.auto_load_migrations'));
         $expected = array_values(array_filter((new FilesVaulterCarrierRule)->tables(), fn ($t) => str_starts_with($t, 'v_')));
         self::assertCount(74, array_diff($expected, ['v_ai_run_delegations']));
@@ -170,12 +209,13 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         $name = DB::connection()->getName();
         config(['database.connections.p35_alias' => config('database.connections.'.$name), 'vaulter-ai.database.connection' => 'p35_alias']);
         $this->expectException(\RuntimeException::class);
-        app(\Vaulter\Ai\Documents\Schema\AiDocumentsSchema::class)->assertSameConnectionAsCore();
+        app(AiDocumentsSchema::class)->assertSameConnectionAsCore();
     }
 
     private function materialsDrive(): string
     {
         $result = $this->success($this->wire('files.documents.store_immutable', $this->payload(profile: 'school-materials')));
+
         return $result['drive_id'];
     }
 
@@ -224,7 +264,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         foreach ($values as $col => $value) {
             self::assertSame("'".$value, $row->{(string) $col}->v);
         }
-        $command = app(\Vaulter\Sheets\Contracts\WorkbookRuntime::class)->exchange((object) [
+        $command = app(WorkbookRuntime::class)->exchange((object) [
             'version' => 1, 'request_id' => CallContext::uuid(), 'operation' => 'apply',
             'base' => (object) ['generation' => 0, 'position' => 1, 'sha256' => hash('sha256', $workbook)],
             'profile_id' => WorkbookCodec::PROFILE, 'workbook' => $data, 'commands' => [(object) [
@@ -232,7 +272,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
             ]],
         ]);
         self::assertTrue($command->ok);
-        $workbook = \Vaulter\Sheets\Runtime\CanonicalJson::encode($command->workbook);
+        $workbook = CanonicalJson::encode($command->workbook);
         $xlsx = $this->exchange('export', 'xlsx', $workbook);
         self::assertStringStartsWith('PK', $xlsx);
         $export = $this->exchange('export', 'csv', $this->exchange('import', 'xlsx', $xlsx));
@@ -260,10 +300,13 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
             } else {
                 self::assertSame('identity.principals.revoke_delegation', $op->id);
             }
+
             return $response;
         });
         $this->inSchool(function () use ($school, $actor, $identity, &$now) {
-            $clock = static function () use (&$now) { return $now; };
+            $clock = static function () use (&$now) {
+                return $now;
+            };
             $credentials = new Ai\FilesRunDelegationCredentialProvider(app(Ai\RunDelegationStore::class), $identity, $clock);
             $turns = app(Ai\VaulterAiTurnAttemptStore::class);
             $policy = $this->createStub(HostPolicy::class);
@@ -292,14 +335,17 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                 if ($op->id === 'ai.runs.request') {
                     self::assertSame('school_lesson', $request->payload->request->service_context);
                     self::assertSame($run->runId, $request->payload->request->input->run_id);
+
                     return $op->examples['response'];
                 }
                 self::assertSame($run->runId, $request->payload->run_id);
                 $cursors[] = $request->payload->after_seq;
+
                 return $op->examples[$request->payload->after_seq > 0 ? 'response_page_2_completed' : 'response'];
             });
             $base = new Ai\EdufyControLlmPort($this->transport('ai', function ($op, $req) {
                 self::assertObjectNotHasProperty('service_context', $req->payload->request);
+
                 return $this->fixture->operation($op->id)->examples['response'];
             }, app(ContractCatalog::class)), $turns, $credentials, $turn, $school, $actor);
             $digest = $base->computeFullInputDigest($messages, $tools, $profile);
@@ -349,38 +395,38 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
 
     private function assertQueuedWorkbook(DriveContext $context, string $node): void
     {
-        $operations = app(\Vaulter\Sheets\Contracts\WorkbookOperations::class);
+        $operations = app(WorkbookOperations::class);
         $before = $operations->catalog($context, $node);
         $marker = $before['marker'];
         $sheet = $before['workbook']->native->sheetOrder[0];
-        $command = new \Vaulter\Sheets\Data\WorkbookCommand(CallContext::uuid(), 'exact_base', $marker->generation, $before['etag'],
+        $command = new WorkbookCommand(CallContext::uuid(), 'exact_base', $marker->generation, $before['etag'],
             [(object) ['kind' => 'set_number', 'sheet_id' => $sheet, 'row' => 1, 'column' => 1, 'expected' => null, 'value' => 42]]);
         self::assertSame('committed', $operations->commit($context, $node, $command)['state']);
         $row = $this->within(fn () => DB::table('v_sheets_commands')->where('command_id', $command->id)->first());
         self::assertSame($this->school, $row->tenant_id);
         self::assertSame(FixedActor::ACCOUNT, $row->subject_id);
-        $scope = \Vaulter\Sheets\Exchange\ExchangeActorScope::from($context)->columns();
+        $scope = ExchangeActorScope::from($context)->columns();
         foreach ($scope as $column => $value) {
             self::assertSame($value, $row->{$column});
         }
-        self::assertFalse(\Vaulter\Sheets\Support\HostKeyIdentity::matches($scope['subject_id'], null));
-        self::assertFalse(\Vaulter\Sheets\Support\HostKeyIdentity::matches($scope['tenant_id'], null));
-        app()->call([new \Vaulter\Sheets\Jobs\RunWorkbookCommand($row->id), 'handle']);
+        self::assertFalse(HostKeyIdentity::matches($scope['subject_id'], null));
+        self::assertFalse(HostKeyIdentity::matches($scope['tenant_id'], null));
+        app()->call([new RunWorkbookCommand($row->id), 'handle']);
         self::assertSame('committed', $operations->status($context, $node, $command->id)['state']);
 
         $marker = $operations->catalog($context, $node)['marker'];
-        $exchanges = app(\Vaulter\Sheets\Exchange\WorkbookExchange::class);
+        $exchanges = app(WorkbookExchange::class);
         Queue::fake();
         $job = $exchanges->register($context, $node, (object) ['request_key' => CallContext::uuid(), 'kind' => 'export', 'format' => 'csv',
             'source' => (object) ['generation' => $marker->generation, 'position' => $marker->position]])['job'];
         $id = $job['exchange_id'];
-        Queue::assertPushed(\Vaulter\Sheets\Jobs\RunWorkbookExchange::class, fn ($job) => $job->record === $id);
+        Queue::assertPushed(RunWorkbookExchange::class, fn ($job) => $job->record === $id);
         foreach (['v_sheets_exchange_jobs' => 'id', 'v_sheets_exchange_admissions' => 'job_id'] as $table => $key) {
             $row = $this->within(fn () => DB::table($table)->where($key, $id)->first());
             self::assertSame($this->school, $row->tenant_id);
             self::assertSame(FixedActor::ACCOUNT, $row->subject_id);
         }
-        app()->call([new \Vaulter\Sheets\Jobs\RunWorkbookExchange($id), 'handle']);
+        app()->call([new RunWorkbookExchange($id), 'handle']);
         self::assertSame('succeeded', $exchanges->status($context, $node, $id)['state']);
     }
 
@@ -413,8 +459,8 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         $server->start();
         $deadline = microtime(true) + 20;
         foreach ([9030, 9031, 9032, 9033, 9034, 9035] as $port) {
-            while (!($socket = @stream_socket_client("tcp://127.0.0.1:$port", timeout: 0.2))) {
-                if (!$server->isRunning() || microtime(true) >= $deadline) {
+            while (! ($socket = @stream_socket_client("tcp://127.0.0.1:$port", timeout: 0.2))) {
+                if (! $server->isRunning() || microtime(true) >= $deadline) {
                     self::fail('Room fixture failed to start on port '.$port.': '.$server->getErrorOutput());
                 }
                 usleep(50_000);
@@ -437,18 +483,18 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
             $this->app->instance('request', $request);
             $middleware = new Gating\RequireTenantVaulterFeatureMiddleware($gates);
             $response = $middleware->handle($request, function () use ($drive, $ca) {
-                $user = new \Illuminate\Foundation\Auth\User;
+                $user = new User;
                 $user->setKeyType('string');
                 $user->setIncrementing(false);
                 $user->forceFill(['id' => FixedActor::ACCOUNT]);
                 $model = $this->within(fn () => Drive::findOrFail($drive));
-                $context = DriveContext::for($model, \Vaulter\ValueObjects\Access\Actor::user($user), CallContext::uuid());
+                $context = DriveContext::for($model, Actor::user($user), CallContext::uuid());
                 $docs = app(DocumentsManager::class)->forContext($context);
                 $sheet = $docs->create('Room workbook', 'vaulter/spreadsheet');
                 $this->assertQueuedWorkbook($context, $sheet->id);
-                $rooms = app(\Vaulter\Sheets\Realtime\WorkbookRoomSession::class);
-                $catalog = app(\Vaulter\Sheets\Contracts\WorkbookOperations::class)->catalog($context, $sheet->id);
-                $rooms->switchProfile($context, $sheet->id, \Vaulter\Documents\Enums\Documents\DocumentWriteMode::Journal, $catalog['etag']);
+                $rooms = app(WorkbookRoomSession::class);
+                $catalog = app(WorkbookOperations::class)->catalog($context, $sheet->id);
+                $rooms->switchProfile($context, $sheet->id, DocumentWriteMode::Journal, $catalog['etag']);
                 $sheetSession = $rooms->issue($context, $sheet->id);
                 self::assertSame('univer-sheets', $sheetSession->protocol);
                 self::assertStringStartsWith(rtrim(config('vaulter-sheets.realtime.url'), '/').'/v1/rooms/', $sheetSession->endpoint);
@@ -505,9 +551,9 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                         $bindings = DB::table('v_collaboration_client_ids')->where('tenant_id', $this->school)
                             ->where('writer_kind', 'browser')->get();
                         self::assertNotEmpty($bindings);
-                        $scope = new \Vaulter\Collaboration\Persistence\CommandActor($context->actor->ref(), $this->school,
+                        $scope = new CommandActor($context->actor->ref(), $this->school,
                             'drive:'.$drive, 'user:'.FixedActor::ACCOUNT, $drive, $node->id);
-                        $journal = app(\Vaulter\Collaboration\Persistence\CommandJournal::class);
+                        $journal = app(CommandJournal::class);
                         $key = CallContext::uuid();
                         $journal->register($scope, $key, CallContext::uuid(), hash('sha256', 'integration'), $session->generation,
                             $session->schemaVersion, 0, ['operation' => 'integration']);
@@ -516,14 +562,14 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                     });
                     $this->within(fn () => DB::table('v_node_grants')->where('tenant_id', $this->school)
                         ->where('subject_id', FixedActor::ACCOUNT)->delete());
-                    $event = new \Vaulter\Events\Outbox\OutboxEnvelope(CallContext::uuid(), 1,
-                        \Vaulter\Drive\Enums\Events\DriveEventType::GrantRevoked->value, false, $this->school, 'drive',
-                        $drive, 'node', $node->id, 1, \Carbon\CarbonImmutable::now(),
+                    $event = new OutboxEnvelope(CallContext::uuid(), 1,
+                        DriveEventType::GrantRevoked->value, false, $this->school, 'drive',
+                        $drive, 'node', $node->id, 1, CarbonImmutable::now(),
                         ['drive_id' => $drive, 'data' => ['subject' => ['type' => $user->getMorphClass(), 'id' => FixedActor::ACCOUNT]]]);
                     self::assertSame('redis', app(ControlTransport::class)->name());
-                    $consumer = app(\Vaulter\Collaboration\Revocation\ControlConsumer::class);
-                    $consumer->consume($event, new \Vaulter\Events\Outbox\DeliveryControl(
-                        app(\Vaulter\Database\VaulterDatabase::class), app(\Vaulter\Configuration\DatabaseOptions::class),
+                    $consumer = app(ControlConsumer::class);
+                    $consumer->consume($event, new DeliveryControl(
+                        app(VaulterDatabase::class), app(DatabaseOptions::class),
                         $event->eventId, $consumer->id(), 1, null));
                     self::assertSame(0, $probe->wait(), $probe->getErrorOutput());
                     // The hub hides inaccessible documents. The row itself must still exist.
@@ -534,22 +580,24 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                         $probe->stop();
                     }
                 }
+
                 return response('ok');
             }, 'vaulter.collab.realtime', 'vaulter.sheets.realtime');
             self::assertSame(200, $response->getStatusCode());
         });
     }
+
     public function test_verified_rate_card_proves_monetary_limit_and_rejects_tampering(): void
     {
         $date = new DateTimeImmutable('-1 minute');
         $keypair = sodium_crypto_sign_keypair();
-        $rate = new \ControLLM\Contracts\Data\RateCardSnapshot(cardId: 'ru-school-standard-2026',
+        $rate = new RateCardSnapshot(cardId: 'ru-school-standard-2026',
             issuer: 'files-test', keyId: 'k1', validFrom: $date, validUntil: $date->modify('+1 hour'),
-            entry: new \ControLLM\Contracts\Data\RateCardEntry('edufy', 'office-assistant-v1',
+            entry: new RateCardEntry('edufy', 'office-assistant-v1',
                 textInputMicrosPerMillion: 1000000, textOutputMicrosPerMillion: 5000000),
-            creditPolicy: \ControLLM\Contracts\Data\CreditPolicy::fromArray(['version' => 1, 'conversion_mode' => 'cost_multiplier',
+            creditPolicy: CreditPolicy::fromArray(['version' => 1, 'conversion_mode' => 'cost_multiplier',
                 'credit_scale' => 6, 'credit_price_micros' => 1, 'markup_bps' => 0]));
-        $signed = (new \ControLLM\Contracts\Signing\Ed25519SnapshotSigner)->sign($rate, 'files-test', 'k1', $date,
+        $signed = (new Ed25519SnapshotSigner)->sign($rate, 'files-test', 'k1', $date,
             base64_encode(sodium_crypto_sign_secretkey($keypair)))->toArray();
         $path = $this->fixtureRoot.'/pricing.json';
         config(['vaulter-ai.rate_card' => ['snapshot_file' => $path, 'issuer_id' => 'files-test', 'key_id' => 'k1',
@@ -564,7 +612,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
         $options = get_object_vars($profile);
         $options['maxCostMicros'] = 4;
         self::assertTrue((new HostProfile(...$options))->exceedsUsageBudget(0, 1));
-        $sheet = new \Vaulter\Ai\Core\Data\ResourceEntry(CallContext::uuid(), \Vaulter\Ai\Core\Enums\ResourceType::Sheet, 'Workbook',
+        $sheet = new ResourceEntry(CallContext::uuid(), ResourceType::Sheet, 'Workbook',
             metadata: ['document_type' => 'vaulter/rich-text']);
         self::assertSame([], $policy->allowedCommands($context, $sheet));
         $denied = $policy->profile(new OfficeContext(CallContext::uuid(), 'another-school', $context->effectiveSubject));
@@ -599,6 +647,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                 } elseif ($case === 'budget') {
                     $body->events[] = $op->examples['response_page_2_completed']->data->result->events[0];
                 }
+
                 return $reply;
             });
             $attempts = $this->createStub(Ai\VaulterAiTurnAttemptStore::class);
@@ -622,6 +671,7 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
             self::assertNotContains('finish', $types);
         }
     }
+
     public function test_e2e24_executor_releases_or_finishes_leases_and_revokes_only_on_terminal_outcomes(): void
     {
         $this->inSchool(function () {
@@ -632,9 +682,10 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
             $turns = app(Ai\VaulterAiTurnAttemptStore::class);
             $identity = new Ai\FilesRunDelegationCredentialProvider($store, $this->transport('identity', function ($op) {
                 self::assertSame('identity.principals.revoke_delegation', $op->id);
+
                 return $op->examples['response'];
             }));
-            $office = $this->createMock(\Vaulter\Ai\Core\Contracts\Office::class);
+            $office = $this->createMock(Office::class);
             $office->expects($this->never())->method('handle');
             foreach (['commerce-outage', 'ai-outage', 'denied', 'over-budget', 'unverified-tool', 'lease-lost', 'completed'] as $case) {
                 $source = CallContext::uuid();
@@ -649,10 +700,11 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                     if ($case === 'commerce-outage') {
                         throw OfficeException::temporarilyUnavailable('commerce.entitlements_unavailable');
                     }
+
                     return new HostProfile('documents', Ai\EdufyResumableOfficeExecutor::KEY, 'fixture', [], ApprovalMode::Human,
                         maxTokens: $case === 'denied' ? 0 : 10, maxCostMicros: $case === 'denied' ? 0 : 100);
                 });
-                $port = $this->createMock(\Vaulter\Ai\Core\Contracts\LlmPort::class);
+                $port = $this->createMock(LlmPort::class);
                 $port->expects(in_array($case, ['denied', 'commerce-outage'], true) ? $this->never() : $this->once())->method('stream')
                     ->willReturnCallback(function () use ($case, $run) {
                         if ($case === 'ai-outage') {
@@ -670,8 +722,8 @@ final class VaulterSatellitesIntegrationTest extends DocumentVaultWireCase
                         yield ['type' => 'finish'];
                     });
                 $dispatcher = new Ai\OfficeRunDispatcher($policy, $identity, $turns, app(Ai\OfficeRunQueueDispatcher::class));
-                $executor = new Ai\EdufyResumableOfficeExecutor($runs, $policy, app(\Vaulter\Ai\Core\Operations\RunStateReducer::class),
-                    $office, app(\Vaulter\Ai\Core\Operations\StepCommitCoordinator::class), fn () => $port, $turns, $identity, $dispatcher);
+                $executor = new Ai\EdufyResumableOfficeExecutor($runs, $policy, app(RunStateReducer::class),
+                    $office, app(StepCommitCoordinator::class), fn () => $port, $turns, $identity, $dispatcher);
                 if (in_array($case, ['commerce-outage', 'ai-outage', 'lease-lost'], true)) {
                     $expected = match ($case) {
                         'commerce-outage' => 'commerce.entitlements_unavailable',

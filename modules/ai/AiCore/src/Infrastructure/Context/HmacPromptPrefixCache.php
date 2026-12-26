@@ -6,7 +6,6 @@ namespace AiCore\Infrastructure\Context;
 
 use AgenTools\Schema\Canonicalizer;
 use Illuminate\Contracts\Cache\Repository;
-use KnowKit\ContextCompilers\Domain\CacheSemantics;
 use SensitiveParameter;
 
 /**
@@ -19,10 +18,13 @@ use SensitiveParameter;
 final readonly class HmacPromptPrefixCache
 {
     private const string UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+
     private const string DIGEST = 'sha256:[0-9a-f]{64}';
 
+    private const string CACHE_SEMANTICS_CLASS = 'KnowKit\\ContextCompilers\\Domain\\CacheSemantics';
+
     public function __construct(
-        private CacheSemantics $semantics,
+        private \BackedEnum|\UnitEnum $semantics,
         private Repository $cache,
         private Canonicalizer $jcs,
     ) {}
@@ -31,9 +33,9 @@ final readonly class HmacPromptPrefixCache
      * The owner reauthorizes membership and supplies the current proof and monotonic
      * epoch on every operation. A transfer or withdrawal advances that epoch at source.
      *
-     * @param Context $context
-     * @param callable(): ?Membership $authorize
-     * @param callable(string, int): ?int $grantedRung Current ceiling for this exact source revision.
+     * @param  Context  $context
+     * @param  callable(): ?Membership  $authorize
+     * @param  callable(string, int): ?int  $grantedRung  Current ceiling for this exact source revision.
      */
     public function get(#[SensitiveParameter] string $tenantSecret, array $context, callable $authorize,
         callable $grantedRung): ?string
@@ -53,10 +55,10 @@ final readonly class HmacPromptPrefixCache
     }
 
     /**
-     * @param Context $context
-     * @param callable(): ?Membership $authorize
-     * @param callable(string, int): ?int $grantedRung
-     * @param list<Source> $sources
+     * @param  Context  $context
+     * @param  callable(): ?Membership  $authorize
+     * @param  callable(string, int): ?int  $grantedRung
+     * @param  list<Source>  $sources
      */
     public function put(#[SensitiveParameter] string $tenantSecret, array $context, callable $authorize,
         callable $grantedRung, #[SensitiveParameter] string $prefix, array $sources): bool
@@ -71,12 +73,14 @@ final readonly class HmacPromptPrefixCache
     }
 
     /**
-     * @param Context $context
-     * @param callable(): ?Membership $authorize
+     * @param  Context  $context
+     * @param  callable(): ?Membership  $authorize
      */
     private function key(#[SensitiveParameter] string $secret, array $context, callable $authorize): ?string
     {
-        if ($this->semantics !== CacheSemantics::LocalRadixPrefix || $secret === '') {
+        if (! enum_exists(self::CACHE_SEMANTICS_CLASS)
+            || $this->semantics !== constant(self::CACHE_SEMANTICS_CLASS.'::LocalRadixPrefix')
+            || $secret === '') {
             return null;
         }
         $member = $authorize();

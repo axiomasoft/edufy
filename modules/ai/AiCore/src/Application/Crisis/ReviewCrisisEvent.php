@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Crisis;
 
+use AiCore\Application\Policies\CrisisEventPolicy;
 use AiCore\Domain\Enums\CrisisReviewVerdict;
 use AiCore\Domain\Models\AiCrisisEvent;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
-use AiCore\Policies\CrisisEventPolicy;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Collection;
 use LogicException;
 
@@ -18,7 +18,7 @@ final readonly class ReviewCrisisEvent
     /** @return Collection<int, AiCrisisEvent> */
     public function pendingQueue(int $limit = 100): Collection
     {
-        OwnerAdmission::require('ai.application.crisis.reviewcrisisevent.pendingQueue');
+        RuntimeOwnerAdmission::requireFor('ai.application.crisis.reviewcrisisevent.pendingQueue', 'ai');
 
         return AiCrisisEvent::query()
             ->whereNull('reviewed_at')
@@ -29,9 +29,9 @@ final readonly class ReviewCrisisEvent
 
     public function execute(string $eventId, string $reviewerId, CrisisReviewVerdict $verdict, ?string $notes = null): void
     {
-        OwnerAdmission::require('ai.application.crisis.reviewcrisisevent.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.crisis.reviewcrisisevent.execute', 'ai');
         $event = AiCrisisEvent::query()->whereKey($eventId)->firstOrFail();
-        if (! OwnerAdmission::resolve($this->policy, CrisisEventPolicy::class)->review(actorId: $reviewerId, event: $event)) {
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->policy, CrisisEventPolicy::class)->review(actorId: $reviewerId, event: $event)) {
             throw new LogicException('Недостаточно прав для разбора кризис-события.');
         }
 

@@ -8,10 +8,10 @@ use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\ErasureHandler;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Domain\Live\Services\RecordingRetentionHandler;
 use Marketplace\Domain\Market\Models\MktLiveSession;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Lifecycle\LiveSessionStudentSubjectResolver;
 
 final class LiveRecordingLifecycleHandler
@@ -38,7 +38,7 @@ final readonly class LiveSessionErasureHandler implements ErasureHandler
 
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        OwnerAdmission::require('commerce.domain.lifecycle.livesessionerasurehandler.erase');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.lifecycle.livesessionerasurehandler.erase', 'commerce');
         $listingIds = MktPurchase::query()
             ->where('student_id', $subjectUserId)
             ->pluck('listing_id')
@@ -49,7 +49,7 @@ final readonly class LiveSessionErasureHandler implements ErasureHandler
         $retainedShared = 0;
         foreach (MktLiveSession::query()->whereIn('listing_id', $listingIds)->orderBy('id')->lazyById(50) as $session) {
             /** @var MktLiveSession $session */
-            $subjectIds = OwnerAdmission::resolve($this->subjects, LiveSessionStudentSubjectResolver::class)->subjectUserIds(model: $session);
+            $subjectIds = RuntimeOwnerAdmission::resolveCollaborator($this->subjects, LiveSessionStudentSubjectResolver::class)->subjectUserIds(model: $session);
             if (! in_array($subjectUserId, $subjectIds, true)) {
                 continue;
             }
@@ -67,7 +67,7 @@ final readonly class LiveSessionErasureHandler implements ErasureHandler
             }
 
             if ($session->recording_file_id !== null && $session->recording_file_id !== '') {
-                OwnerAdmission::resolve($this->recordings, RecordingRetentionHandler::class)->purgeSessionRecording(session: $session, at: CarbonImmutable::now('UTC'));
+                RuntimeOwnerAdmission::resolveCollaborator($this->recordings, RecordingRetentionHandler::class)->purgeSessionRecording(session: $session, at: CarbonImmutable::now('UTC'));
                 $purged++;
             }
         }

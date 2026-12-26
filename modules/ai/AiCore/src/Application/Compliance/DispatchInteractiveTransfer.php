@@ -6,10 +6,10 @@ namespace AiCore\Application\Compliance;
 
 use AiCore\Contracts\InteractiveTransferPort;
 use AiCore\Domain\Models\AiPrimaryCollection;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 /** Сначала запись первичного сбора в базе РФ, затем гейт, и только потом внешний вызов. */
 final readonly class DispatchInteractiveTransfer
@@ -28,9 +28,9 @@ final readonly class DispatchInteractiveTransfer
         string $body,
         DateTimeImmutable $asOf,
     ): CrossBorderDecision {
-        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
 
-        OwnerAdmission::require('ai.application.compliance.dispatchinteractivetransfer.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.compliance.dispatchinteractivetransfer.execute', 'ai');
         AiPrimaryCollection::query()->create([
             'student_id' => $studentId,
             'school_id' => $schoolId,
@@ -40,7 +40,7 @@ final readonly class DispatchInteractiveTransfer
             'stored_at' => now(),
         ]);
 
-        $decision = OwnerAdmission::resolve($this->gate, CrossBorderInteractiveGate::class)->authorize(
+        $decision = RuntimeOwnerAdmission::resolveCollaborator($this->gate, CrossBorderInteractiveGate::class)->authorize(
             studentId: $studentId,
             schoolId: $schoolId,
             adapterName: $adapterName,
@@ -49,7 +49,7 @@ final readonly class DispatchInteractiveTransfer
         );
 
         if ($decision->allowed) {
-            OwnerAdmission::resolve($this->transfer, InteractiveTransferPort::class)->invoke(adapterName: $adapterName, kind: $kind, body: $body);
+            RuntimeOwnerAdmission::resolveCollaborator($this->transfer, InteractiveTransferPort::class)->invoke(adapterName: $adapterName, kind: $kind, body: $body);
         }
 
         return $decision;

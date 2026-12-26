@@ -42,7 +42,7 @@ it('executes full observation lifecycle (submit -> accept -> source correction r
     $disciplineId = (string) Str::uuid7();
     $sessionId = (string) Str::uuid7();
 
-    app(TenantContext::class)->runFor(new TenantKey('school', $schoolA), function () use ($lifecycle, $witness, $studentId, $schoolA, $schoolB, $disciplineId, $sessionId): void {
+    app(TenantContext::class)->runFor(new TenantKey('school', $schoolA), function () use ($lifecycle, $witness, $studentId, $schoolA, $disciplineId, $sessionId): void {
         $witness->sources['message:msg-frac-1'] = [
             'status' => 'available',
             'source_id' => 'msg-frac-1',

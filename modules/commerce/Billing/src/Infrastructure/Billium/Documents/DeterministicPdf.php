@@ -10,12 +10,17 @@ use DateTimeZone;
 final class DeterministicPdf
 {
     private const int WIDTH = 595;
+
     private const int HEIGHT = 842;
+
     private const int MARGIN = 36;
+
     private const int CONTENT_WIDTH = self::WIDTH - 2 * self::MARGIN;
 
     private readonly PdfTrueTypeFont $font;
+
     private int $top = self::HEIGHT - self::MARGIN;
+
     private string $page = '';
 
     /** @var list<string> */

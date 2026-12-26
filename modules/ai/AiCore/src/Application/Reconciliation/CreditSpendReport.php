@@ -8,10 +8,10 @@ use AiCore\Application\Ports\Commerce\CreditEntryData;
 use AiCore\Application\Ports\Commerce\CreditEntryType;
 use AiCore\Application\Ports\Commerce\CreditLedgerQuery;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeInterface;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
 use Illuminate\Support\Str;
@@ -41,11 +41,11 @@ final readonly class CreditSpendReport
         DateTimeInterface $from,
         DateTimeInterface $to,
     ): array {
-        OwnerAdmission::require('ai.application.reconciliation.creditspendreport.execute');
-        if (OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->type !== 'school') {
+        RuntimeOwnerAdmission::requireFor('ai.application.reconciliation.creditspendreport.execute', 'ai');
+        if (RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->type !== 'school') {
             throw new InvalidArgumentException('Credit spend report requires an explicit school context.');
         }
-        $activity = OwnerAdmission::resolve($this->ledger, CreditLedgerQuery::class)->entriesFor(accountId: $accountId, from: $from, to: $to);
+        $activity = RuntimeOwnerAdmission::resolveCollaborator($this->ledger, CreditLedgerQuery::class)->entriesFor(accountId: $accountId, from: $from, to: $to);
         /** @var Collection<string, array{agent_code:string, student_id:?string, initiated_by:?string, credits:numeric-string, task_count:int}> $rows */
         $rows = collect();
         $totalConsume = '0.0000';

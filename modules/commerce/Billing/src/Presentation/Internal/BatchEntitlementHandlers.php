@@ -70,6 +70,7 @@ final readonly class BatchEntitlementHandlers
 
         $space = new Ref('edufy', 'space', config('tariffler.space_id'));
         $school = $schoolId === null ? null : new Ref('edufy', 'school', $schoolId);
+
         return $this->evaluate($space, $actor, $beneficiary, $school, $payload);
     }
 

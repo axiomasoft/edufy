@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use ContentStudio\Application\Knowledge\Rights\MaterialRightsLifecycleService;
 use ContentStudio\Application\KnowKit\ExtractAndReviewBookFragments;
+use ContentStudio\Application\Knowledge\Rights\MaterialRightsLifecycleService;
 use ContentStudio\Application\Ports\Knowledge\MaterialOriginalCustodyPort;
 use ContentStudio\Application\Ports\Knowledge\MaterialRightsAuthorityPort;
 use ContentStudio\Contracts\KnowKit\KnowKitBookExtractionPort;
@@ -13,18 +13,19 @@ use ContentStudio\Domain\Knowledge\Models\KbSource;
 use ContentStudio\Tests\Support\SyntheticP11ContentKnowKitWitnesses;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 afterEach(fn () => app(TenantContext::class)->clear());

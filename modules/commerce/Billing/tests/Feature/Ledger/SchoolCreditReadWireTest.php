@@ -10,17 +10,20 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Server\WireKernel;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Marketplace\MarketplaceServiceProvider;
 
 trait RegistersStorefrontProvider
 {
-    public function createApplication(): \Illuminate\Foundation\Application
+    public function createApplication(): Application
     {
         // The storefront assertions require Marketplace before the plugin registry freezes.
-        \Illuminate\Foundation\Bootstrap\RegisterProviders::merge([\Marketplace\MarketplaceServiceProvider::class]);
+        RegisterProviders::merge([MarketplaceServiceProvider::class]);
 
         return parent::createApplication();
     }

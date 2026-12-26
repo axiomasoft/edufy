@@ -10,7 +10,8 @@ use Billium\Core\Data\Runtime\Caller;
 use Closure;
 use DomainException;
 use Tenant\Contracts\Runtime\TenantRuntime;
-use Tenant\Data\Context\{ContextState, Purpose};
+use Tenant\Data\Context\ContextState;
+use Tenant\Data\Context\Purpose;
 use WeakMap;
 
 final readonly class CheckoutFinancialCaller
@@ -19,7 +20,7 @@ final readonly class CheckoutFinancialCaller
     private WeakMap $callers;
 
     /**
-     * @param ?Closure(): Caller $callerResolver Optional override for isolated unit tests; production resolves CallerContext::class per frame.
+     * @param  ?Closure(): Caller  $callerResolver  Optional override for isolated unit tests; production resolves CallerContext::class per frame.
      */
     public function __construct(
         private TenantRuntime $tenant,
@@ -46,7 +47,8 @@ final readonly class CheckoutFinancialCaller
      * FinancialSessionAuthorityClient inside Tx1+ (B2).
      *
      * @template T
-     * @param Closure(): T $operation
+     *
+     * @param  Closure(): T  $operation
      * @return T
      */
     public function runForSeller(string $sellerRef, Closure $operation, string $purpose = 'billing:billium-spi-worker'): mixed
@@ -63,7 +65,8 @@ final readonly class CheckoutFinancialCaller
      * a new seller frame when no frame is active. Rejects mismatched active seller frames.
      *
      * @template T
-     * @param Closure(): T $operation
+     *
+     * @param  Closure(): T  $operation
      * @return T
      */
     public function runOrVerifyForSeller(string $sellerRef, Closure $operation, string $purpose = 'billing:billium-spi-worker'): mixed
@@ -83,7 +86,8 @@ final readonly class CheckoutFinancialCaller
 
     /**
      * @template T
-     * @param Closure(): T $operation
+     *
+     * @param  Closure(): T  $operation
      * @return T
      */
     private function runPreparedInFrame(ContextState $frame, string $sellerRef, Closure $operation): mixed

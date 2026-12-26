@@ -38,7 +38,7 @@ namespace Messenger\Infrastructure\Chatom {
      *   `messenger.hide` и `messenger.release-held`!
      * - Стадия тарифного гейтирования `ValidateTariffEntitlementStage` добавляется ТОЛЬКО в P8.4.
      */
-    final class MessengerChatomPlugin implements ExtensionPlugin, ChatomExtension
+    final class MessengerChatomPlugin implements ChatomExtension, ExtensionPlugin
     {
         public const string HIDE = 'messenger.hide';
 
@@ -866,8 +866,8 @@ namespace Social\Infrastructure\SocKit {
         }
 
         /**
-         * @param list<string> $actorRoles
-         * @param list<string> $requiredRoles
+         * @param  list<string>  $actorRoles
+         * @param  list<string>  $requiredRoles
          */
         private function hasAnyRole(array $actorRoles, array $requiredRoles): bool
         {

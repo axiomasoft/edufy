@@ -14,10 +14,10 @@ use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Compliance\Models\AiCrossBorderNotification;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
 use AiCore\Domain\Compliance\RussianProductionCalendar;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 
 /**
@@ -46,9 +46,9 @@ final readonly class CrossBorderInteractiveGate
         string $kind,
         DateTimeImmutable $asOf,
     ): CrossBorderDecision {
-        OwnerAdmission::require('ai.application.compliance.crossborderinteractivegate.authorize');
-        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
-        $adapter = OwnerAdmission::resolve($this->adapters, InteractiveAdapterCatalog::class)->find(adapterName: $adapterName);
+        RuntimeOwnerAdmission::requireFor('ai.application.compliance.crossborderinteractivegate.authorize', 'ai');
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
+        $adapter = RuntimeOwnerAdmission::resolveCollaborator($this->adapters, InteractiveAdapterCatalog::class)->find(adapterName: $adapterName);
 
         if ($adapter === null || ! in_array($kind, $adapter->kinds, true)) {
             return CrossBorderDecision::deny(reason: CrossBorderDenyReason::UnknownResidency);
@@ -83,7 +83,7 @@ final readonly class CrossBorderInteractiveGate
 
         if ($strictCountry) {
             try {
-                $legalDeadline = OwnerAdmission::resolve($this->calendar, RussianProductionCalendar::class)->addWorkingDays(submittedAt: $notification->submitted_at, workingDays: 10);
+                $legalDeadline = RuntimeOwnerAdmission::resolveCollaborator($this->calendar, RussianProductionCalendar::class)->addWorkingDays(submittedAt: $notification->submitted_at, workingDays: 10);
             } catch (LogicException) {
                 return CrossBorderDecision::deny(reason: CrossBorderDenyReason::CalendarUnavailable);
             }
@@ -107,7 +107,7 @@ final readonly class CrossBorderInteractiveGate
             return CrossBorderDecision::deny(reason: CrossBorderDenyReason::MissingConsent);
         }
 
-        $enabled = (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+        $enabled = (bool) RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(
             key: self::SWITCH_KEY,
             scopeIds: ['school' => $schoolId],
         );
@@ -121,8 +121,8 @@ final readonly class CrossBorderInteractiveGate
 
     private function representativeConsented(string $studentId, string $schoolId): bool
     {
-        OwnerAdmission::require('ai.application.compliance.crossborderinteractivegate.representativeConsented');
-        $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
+        RuntimeOwnerAdmission::requireFor('ai.application.compliance.crossborderinteractivegate.representativeConsented', 'ai');
+        $consent = RuntimeOwnerAdmission::resolveCollaborator($this->consents, ConsentService::class)->current(
             studentId: $studentId,
             type: self::CONSENT_TYPE,
             scope: ConsentScope::School,

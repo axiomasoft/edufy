@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Billing\Application\Ledger;
 
 use Billing\Domain\Models\CreditAccount;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -32,7 +32,7 @@ final readonly class BackfillLedgerSeq
         $broken = [];
         $accounts = 0;
 
-        OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.inspect');
+        RuntimeOwnerAdmission::requireFor('commerce.application.ledger.backfillledgerseq.inspect', 'commerce');
         CreditAccount::query()->orderBy('id')->chunkById(100, function ($chunk) use (&$assigned, &$matching, &$nullSeq, &$broken, &$accounts): void {
             foreach ($chunk as $account) {
                 $accounts++;
@@ -82,7 +82,7 @@ final readonly class BackfillLedgerSeq
 
         $updated = 0;
 
-        OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.apply');
+        RuntimeOwnerAdmission::requireFor('commerce.application.ledger.backfillledgerseq.apply', 'commerce');
         DB::statement('ALTER TABLE bil_credit_entries DISABLE TRIGGER bil_credit_entries_append_only_trigger');
 
         try {
@@ -118,7 +118,7 @@ final readonly class BackfillLedgerSeq
      */
     public function planForAccount(string $accountId): array
     {
-        OwnerAdmission::require('commerce.application.ledger.backfillledgerseq.planForAccount');
+        RuntimeOwnerAdmission::requireFor('commerce.application.ledger.backfillledgerseq.planForAccount', 'commerce');
         $entries = DB::table('bil_credit_entries')
             ->where('account_id', $accountId)
             ->get(['id', 'prev_entry_id', 'seq']);

@@ -6,6 +6,7 @@ namespace Journal\Application\Lesson;
 
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Marks\JournalEvents;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Sessions\SynchronizeSessions;
 use Journal\Contracts\ClassSessionWriter;
 use Journal\Contracts\JournalException;
@@ -14,7 +15,6 @@ use Journal\Domain\Events\LessonAmended;
 use Journal\Domain\Events\LessonCancelled;
 use Journal\Domain\Events\LessonConducted;
 use Journal\Domain\Models\ClassSession;
-use Journal\Policies\JournalPolicy;
 
 final readonly class ConductLesson implements ClassSessionWriter
 {

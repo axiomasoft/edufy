@@ -10,14 +10,15 @@ use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\Files\ReplaceAttachments;
 use Government\Application\Ports\Files\ResolveDownload;
 use Government\Application\Ports\Identity\PlatformAdministratorDirectory;
 use Government\Application\Ports\Moderation\CurrentPrescreen;
 use Government\Application\Ports\School\PrescreenPort;
-use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Contracts\MinistryVettingProcess;
 use Government\Contracts\PreparedFileBinding;
+use Government\Domain\Authorization\MinistryContextualRoleGrantSource;
 use Government\Domain\Events\MinistryStaffChanged;
 use Government\Domain\Events\MinistryVerificationUpdated;
 use Government\Domain\Events\MinistryVettingNotificationRequested;
@@ -25,7 +26,6 @@ use Government\Domain\Fsm\Guards\MinistryVettingGuard;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
 use Government\Domain\Models\MinistryStaff;
 use Government\Domain\Models\MinistryStaffVerification;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -43,7 +43,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
         private PlatformAdministratorDirectory|\Closure|null $administrators = null,
         private ?PreparedFileBinding $binding = null,
     ) {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
     }
 
     /**
@@ -51,7 +51,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function submit(array $payload, string $actorId): string
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
 
         return $this->reads()->run(function () use ($payload, $actorId): void {
             $this->requireCreation($payload, $actorId);
@@ -66,7 +66,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function fire(string $edge, string $verificationId, array $payload, string $actorId): string
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
         VettingOwnerReads::outsideTransaction();
         if (! in_array($edge, ['gov_vetting.request_changes', 'gov_vetting.resubmit', 'gov_vetting.approve', 'gov_vetting.reject', 'gov_vetting.revoke', 'gov_vetting.withdraw'], true)) {
             throw new LogicException('System transitions are not user commands.');
@@ -131,7 +131,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
     /** Internal admission seam: caller owns the transaction and invocation-only current facts. */
     public function approvePrepared(string $verificationId, array $payload, string $actorId, array $observed): string
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
         if (DB::transactionLevel() < 1) {
             throw new LogicException('Prepared approval requires the local command transaction.');
         }
@@ -171,7 +171,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
 
     public function startPrescreen(string $verificationId): string
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
         VettingOwnerReads::outsideTransaction();
         if (! $this->policy()->system(actorId: null)) {
             throw new LogicException('Prescreen requires the platform system context.');
@@ -218,7 +218,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function applyModerationResolution(string $verificationId, array $resolution): string
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
         VettingOwnerReads::outsideTransaction();
         if (! $this->policy()->system(actorId: null)) {
             throw new LogicException('Prescreen resolution requires the platform system context.');
@@ -240,7 +240,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
 
     public function expire(string $membershipId): string
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
 
         return DB::transaction(function () use ($membershipId): string {
             $m = MinistryStaff::query()->lockForUpdate()->findOrFail($membershipId);
@@ -262,7 +262,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function submitAction(array $payload, ?string $actorId): string
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
         $this->lockPair(userId: $this->requiredString($payload, 'user_id'), ministryId: $this->requiredString($payload, 'ministry_id'));
         if (! $this->guard()->creation($payload)) {
             throw new LogicException('A nonterminal verification already exists.');
@@ -285,7 +285,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function transitionAction(string $verb, string $status, array $subject, array $payload): void
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
         $actor = is_string($payload['_actor_id'] ?? null) ? $payload['_actor_id'] : null;
         $updates = [];
         if ($verb === 'start_prescreen') {
@@ -359,7 +359,7 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
      */
     public function closeAction(array $subject, array $payload, string $kind): void
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
         $this->record(membership: $subject, actorId: is_string($payload['_actor_id'] ?? null) ? $payload['_actor_id'] : null, kind: $kind);
     }
 
@@ -558,51 +558,51 @@ final readonly class MinistryVettingProcessHandler implements MinistryVettingPro
 
     private function machines(): StateMachinePort
     {
-        return GovernmentAdmission::resolve($this->machines, StateMachinePort::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class);
     }
 
     private function prescreen(): PrescreenPort
     {
-        return GovernmentAdmission::resolve($this->prescreen, PrescreenPort::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->prescreen, PrescreenPort::class);
     }
 
     private function files(): ReplaceAttachments
     {
-        return GovernmentAdmission::resolve($this->files, ReplaceAttachments::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->files, ReplaceAttachments::class);
     }
 
     private function guard(): MinistryVettingGuard
     {
-        return GovernmentAdmission::resolve($this->guard, MinistryVettingGuard::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->guard, MinistryVettingGuard::class);
     }
 
     private function policy(): MinistryVettingPolicy
     {
-        return GovernmentAdmission::resolve($this->policy, MinistryVettingPolicy::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->policy, MinistryVettingPolicy::class);
     }
 
     private function audit(): AuditPort
     {
-        return GovernmentAdmission::resolve($this->audit, AuditPort::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class);
     }
 
     private function events(): EventBus
     {
-        return GovernmentAdmission::resolve($this->events, EventBus::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class);
     }
 
     private function registry(): EventRegistry
     {
-        return GovernmentAdmission::resolve($this->registry, EventRegistry::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class);
     }
 
     private function tenant(): TenantContext
     {
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
     }
 
     private function administrators(): PlatformAdministratorDirectory
     {
-        return GovernmentAdmission::resolve($this->administrators, PlatformAdministratorDirectory::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->administrators, PlatformAdministratorDirectory::class);
     }
 }

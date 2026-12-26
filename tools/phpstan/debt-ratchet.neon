@@ -1,0 +1,4 @@
+# Card-bound PHPStan debt ratchet for pre-existing module/app typing debt.
+# Policy: ZERO entries permitted in packages/* or tools/*.
+parameters:
+    ignoreErrors: []

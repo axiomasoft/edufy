@@ -9,7 +9,7 @@ use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\VidScene;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 
 final readonly class GenerateStoryboard
@@ -23,8 +23,8 @@ final readonly class GenerateStoryboard
 
     public function execute(string $moduleId, ?string $actorId = null): string
     {
-        OwnerAdmission::require('content.application.content.pipeline.generatestoryboard.execute');
-        $actorId = OwnerAdmission::resolve($this->actors, RequirePipelineActor::class)->resolve(actorId: $actorId);
+        RuntimeOwnerAdmission::requireFor('content.application.content.pipeline.generatestoryboard.execute', 'content');
+        $actorId = RuntimeOwnerAdmission::resolveCollaborator($this->actors, RequirePipelineActor::class)->resolve(actorId: $actorId);
         CntModule::query()->whereKey($moduleId)->firstOrFail();
         $script = CntScript::query()
             ->where('module_id', $moduleId)
@@ -36,12 +36,12 @@ final readonly class GenerateStoryboard
             throw new LogicException('Утверждённый сценарий должен ссылаться на ai_task_id.');
         }
 
-        $output = OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->output(taskId: $script->ai_task_id);
+        $output = RuntimeOwnerAdmission::resolveCollaborator($this->tasks, AgentTaskReader::class)->output(taskId: $script->ai_task_id);
         if ($output === null) {
             throw new LogicException('Output сценариста недоступен для раскадровки.');
         }
 
-        $parsed = OwnerAdmission::resolve($this->scriptOutput, ContentScriptFromAiOutput::class)->parse(output: $output);
+        $parsed = RuntimeOwnerAdmission::resolveCollaborator($this->scriptOutput, ContentScriptFromAiOutput::class)->parse(output: $output);
 
         $storyboard = VidStoryboard::query()->create([
             'module_id' => $moduleId,
@@ -65,6 +65,6 @@ final readonly class GenerateStoryboard
             'approved_by' => $actorId,
         ]);
 
-        return OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.storyboard', moduleId: $moduleId, actorId: $actorId);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.storyboard', moduleId: $moduleId, actorId: $actorId);
     }
 }

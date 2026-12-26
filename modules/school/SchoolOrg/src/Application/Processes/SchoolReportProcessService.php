@@ -265,6 +265,7 @@ final readonly class SchoolReportProcessService
                             ->first();
                         if ($existing !== null) {
                             $intents[] = ['reminder' => $existing, 'is_new' => false];
+
                             continue;
                         }
                         $created = ProcessReminder::query()->create([
@@ -295,6 +296,7 @@ final readonly class SchoolReportProcessService
                     'dispatched' => false,
                     'duplicate_suppressed' => true,
                 ];
+
                 continue;
             }
 

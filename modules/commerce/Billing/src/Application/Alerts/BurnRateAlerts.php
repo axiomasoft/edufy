@@ -9,10 +9,10 @@ use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Contracts\CreditEntryType;
 use Billing\Domain\Events\CreditBurnRateAlert;
 use Billing\Domain\Models\CreditEntry;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\Cache;
 
 final readonly class BurnRateAlerts
@@ -27,7 +27,7 @@ final readonly class BurnRateAlerts
 
     public function afterConsume(string $accountId): void
     {
-        OwnerAdmission::require('commerce.application.alerts.burnratealerts.afterConsume');
+        RuntimeOwnerAdmission::requireFor('commerce.application.alerts.burnratealerts.afterConsume', 'commerce');
         $periodKey = now()->format('Y-m');
         $grantEntry = CreditEntry::query()
             ->where('account_id', $accountId)
@@ -44,11 +44,11 @@ final readonly class BurnRateAlerts
             return;
         }
 
-        $remainder = (float) OwnerAdmission::resolve($this->grantRemainder, ComputeGrantRemainder::class)->execute(accountId: $accountId, periodKey: $periodKey);
+        $remainder = (float) RuntimeOwnerAdmission::resolveCollaborator($this->grantRemainder, ComputeGrantRemainder::class)->execute(accountId: $accountId, periodKey: $periodKey);
         $consumed = max(0.0, $grantAmount - $remainder);
         $percentUsed = ($consumed / $grantAmount) * 100;
 
-        $thresholds = OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.burn_alert_thresholds');
+        $thresholds = RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'billing.burn_alert_thresholds');
         if (! is_array($thresholds)) {
             return;
         }
@@ -70,9 +70,9 @@ final readonly class BurnRateAlerts
 
             Cache::store('central')->put($cacheKey, true, now()->addDays(40));
 
-            OwnerAdmission::resolve($this->events, EventBus::class)->publish(new CreditBurnRateAlert(
-                tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new CreditBurnRateAlert(
+                tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+                registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
                 payload: [
                     'account_id' => $accountId,
                     'period_start' => $periodKey.'-01',

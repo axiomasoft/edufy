@@ -15,6 +15,7 @@ use Moderation\Application\Boundary\BoundaryRejected;
 use Moderation\Application\Boundary\PrescreenDecisions;
 use Moderation\Application\Ports\Commerce\EntitlementPort;
 use Moderation\Domain\Models\PrescreenVerdict;
+use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\Group;
 
 /** Actual owner persistence/current observations; disabled provider and trusted human decision are explicit fixtures. */
@@ -48,7 +49,7 @@ final class CurrentPrescreenVerdictTest extends ServiceTestCase
 
             private static function assertOutsideTransaction(): void
             {
-                \PHPUnit\Framework\Assert::assertSame(0, DB::transactionLevel());
+                Assert::assertSame(0, DB::transactionLevel());
             }
         });
     }

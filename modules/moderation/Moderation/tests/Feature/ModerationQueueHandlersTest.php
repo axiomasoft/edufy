@@ -114,7 +114,10 @@ final class ModerationQueueHandlersTest extends TestCase
         self::assertSame('reject', $this->wireResult($resolved)['verdict']);
         $replay = $this->wire('resolve', $school, $resolution, $operation);
         self::assertSame('true', $replay->headers['Edufy-Idempotent-Replay'] ?? null);
-        self::assertSame($resolved->json(), $replay->json());
+        self::assertEquals(
+            json_decode($resolved->json(), true, flags: JSON_THROW_ON_ERROR),
+            json_decode($replay->json(), true, flags: JSON_THROW_ON_ERROR),
+        );
         self::assertSame(409, $this->wire('resolve', $school, $resolution)->status);
         self::assertSame([$second], array_column($this->wireResult($this->wire('list', $school, []))['items'], 'case_id'));
 

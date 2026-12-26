@@ -9,6 +9,7 @@ use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
 use Files\Domain\Retention\StatutoryRetentionCalculator;
 use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
+use Illuminate\Support\Str;
 use Vaulter\Database\VaulterDatabase;
 use Vaulter\Drive\Access\OperationGuard;
 use Vaulter\Drive\Data\Uploads\InitiateUploadInput;
@@ -24,6 +25,7 @@ use Vaulter\ValueObjects\Access\Actor;
 final readonly class InitDocumentUpload
 {
     public const int INLINE_LIMIT = 15_728_640;
+
     public const int MAX_BYTES = 524_288_000;
 
     public function __construct(
@@ -89,14 +91,14 @@ final readonly class InitDocumentUpload
             $preview = $this->session($id, (string) $actor->ref()->id, $caller);
             $drive = $this->vault->find((string) $preview->drive_id, $environment);
             $this->database->lockAggregateShared('drives', $drive->id);
-            $context = DriveContext::for($drive, $actor, (string) \Illuminate\Support\Str::ulid());
+            $context = DriveContext::for($drive, $actor, (string) Str::ulid());
             $this->access->authorizeCreate($context, $drive->rootNode()->firstOrFail());
             $session = $this->session($id, (string) $actor->ref()->id, $caller, lock: true);
             if ($offset !== null) {
                 return $this->tus->patch($session, $bytes, $offset);
             }
 
-            if (!in_array($session->status, [UploadStatus::Uploading, UploadStatus::Assembled], true)
+            if (! in_array($session->status, [UploadStatus::Uploading, UploadStatus::Assembled], true)
                 || $session->received_bytes !== $session->total_size_bytes
                 || $this->staged->size($session) !== $session->total_size_bytes) {
                 throw new WireException(ErrorCode::Invalid, [['reason' => 'files.staged_upload_incomplete']]);

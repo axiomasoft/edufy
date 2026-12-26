@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Application\Run;
 
 use AiCore\Contracts\TaskConfirmation;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class RejectAgentRun
 {
@@ -13,6 +13,6 @@ final readonly class RejectAgentRun
 
     public function execute(string $taskId, string $actorId, string $reason): void
     {
-        OwnerAdmission::resolve($this->confirmation, TaskConfirmation::class)->reject(taskId: $taskId, actorId: $actorId, reason: $reason);
+        RuntimeOwnerAdmission::resolveCollaborator($this->confirmation, TaskConfirmation::class)->reject(taskId: $taskId, actorId: $actorId, reason: $reason);
     }
 }

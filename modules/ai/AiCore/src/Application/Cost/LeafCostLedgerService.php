@@ -14,7 +14,7 @@ final readonly class LeafCostLedgerService
     public function __construct(private Connection $db) {}
 
     /**
-     * @param array{provider:string,provider_leaf_id:string,source_channel:string,kind:string,cost_minor:?int,adjusts?:string,supersedes?:string} $event
+     * @param  array{provider:string,provider_leaf_id:string,source_channel:string,kind:string,cost_minor:?int,adjusts?:string,supersedes?:string}  $event
      * @return array{leaf_id:string,duplicate:bool}
      */
     public function record(string $tenant, string $run, string $attempt, ?string $currency, array $event): array
@@ -59,7 +59,7 @@ final readonly class LeafCostLedgerService
                     'source_channel' => $event['source_channel'], 'orphan_pending' => $pending]);
             } else {
                 foreach ($values as $field => $value) {
-                    if ($stored->$field !== $value) {
+                    if ($value !== $stored->$field) {
                         throw new DomainException('Conflicting provider leaf.');
                     }
                 }

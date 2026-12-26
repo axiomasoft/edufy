@@ -12,6 +12,7 @@ use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\PersistentCurlTransport;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Client\WireResult;
+use Edufy\Wire\Contracts\ContractCatalog;
 use GuzzleHttp\ClientInterface;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -23,7 +24,7 @@ final readonly class HttpDocumentVaultClient
     /** @param Closure(): OwnerEndpoint $endpoint */
     public function __construct(
         private Closure $endpoint,
-        private \Edufy\Wire\Contracts\ContractCatalog $catalog,
+        private ContractCatalog $catalog,
         private ?ClientInterface $transport = null,
     ) {}
 
@@ -36,7 +37,7 @@ final readonly class HttpDocumentVaultClient
     }
 
     /**
-     * @param ?Closure(): void $beforeRequest Optional guard invoked before every HTTP request in the staged upload sequence (M5).
+     * @param  ?Closure(): void  $beforeRequest  Optional guard invoked before every HTTP request in the staged upload sequence (M5).
      */
     public function upload(array $payload, string $bytes, CallContext $context, ?Closure $beforeRequest = null): string
     {
@@ -46,7 +47,7 @@ final readonly class HttpDocumentVaultClient
         $init = $this->call('files.documents.uploads.init', $payload + ['chunk_size_bytes' => self::CHUNK_SIZE], $context);
         $session = self::result($init);
         $id = $session['staged_upload_id'] ?? null;
-        if (!is_string($id) || !Str::isUuid($id)) {
+        if (! is_string($id) || ! Str::isUuid($id)) {
             throw new RuntimeException('Files did not return a staged upload UUID');
         }
         $endpoint = ($this->endpoint)();
@@ -76,7 +77,7 @@ final readonly class HttpDocumentVaultClient
                 return $this->assembled($complete->getBody()->getContents(), $id);
             }
             $problem = json_decode($complete->getBody()->getContents(), true);
-            if (!in_array($complete->getStatusCode(), [400, 422], true)
+            if (! in_array($complete->getStatusCode(), [400, 422], true)
                 || ($problem['details'][0]['reason'] ?? null) !== 'files.staged_upload_incomplete') {
                 throw new RuntimeException('Files failed to inspect staged upload completion');
             }
@@ -97,7 +98,7 @@ final readonly class HttpDocumentVaultClient
                 'body' => $chunk,
             ]));
             $received = $response->getHeaderLine('Upload-Offset');
-            if ($response->getStatusCode() !== 200 || !ctype_digit($received)
+            if ($response->getStatusCode() !== 200 || ! ctype_digit($received)
                 || (int) $received < $offset + strlen($chunk) || (int) $received > $length) {
                 throw new RuntimeException('Files did not acknowledge the staged chunk');
             }
@@ -116,7 +117,7 @@ final readonly class HttpDocumentVaultClient
 
     public static function result(WireResult $result): array
     {
-        if (!$result->ok() || $result->pending() || !is_array($result->data['result'] ?? null)) {
+        if (! $result->ok() || $result->pending() || ! is_array($result->data['result'] ?? null)) {
             throw new RuntimeException('Files document operation failed: '.($result->error?->value ?? 'invalid_response'));
         }
 

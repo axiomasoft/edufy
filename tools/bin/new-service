@@ -424,6 +424,7 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
     $providerLines = implode('', array_map(static fn (string $p): string => '    '.substr($p, (int) strrpos('\\'.$p, '\\'))."::class,\n", $providers));
 
     $roles = array_keys((array) $service['processes']);
+    $dbEnv = ($service['db']['schema'] ?? null) !== null ? "\n                    <env name=\"DB_CONNECTION\" value=\"pgsql\"/>" : '';
     $files = [
         'composer.json' => encodeJson($composer),
         'artisan' => <<<'PHP'
@@ -452,19 +453,19 @@ function generate(string $id, ?array $profile, ?string $kind, bool $force, array
         'storage/framework/sessions/.gitignore' => "*\n!.gitignore\n",
         'storage/framework/views/.gitignore' => "*\n!.gitignore\n",
         'storage/logs/.gitignore' => "*\n!.gitignore\n",
-        'phpunit.xml' => <<<'XML'
+        'phpunit.xml' => <<<XML
             <?xml version="1.0" encoding="UTF-8"?>
             <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                      xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
                      bootstrap="vendor/autoload.php" colors="false" cacheDirectory="storage/framework/phpunit"
-                     failOnWarning="true" failOnRisky="true" failOnEmptyTestSuite="true" failOnSkipped="true">
+                     failOnWarning="true" failOnRisky="true" failOnEmptyTestSuite="true" failOnSkipped="true" failOnIncomplete="true" failOnNotice="true" failOnDeprecation="true" failOnPhpunitDeprecation="true">
                 <testsuites>
                     <testsuite name="Boot"><directory>tests/Boot</directory></testsuite>
                     <testsuite name="Component"><directory>tests/Component</directory></testsuite>
                 </testsuites>
                 <php>
                     <env name="APP_ENV" value="testing"/>
-                    <env name="LOG_CHANNEL" value="stderr"/>
+                    <env name="LOG_CHANNEL" value="stderr"/>{$dbEnv}
                 </php>
             </phpunit>
 

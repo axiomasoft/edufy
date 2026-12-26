@@ -132,7 +132,7 @@ PROD_STORAGE_SCRIPT = \
 	foreach ($$roles as $$role) { \
 		foreach ($$role["volumes"] ?? [] as $$mount) { \
 			if ($$mount["type"] === "volume" && $$mount["target"] === "/var/www/html/storage") { \
-				$$storage[$$mount["source"]] = $$role["image"]; \
+				$$storage[$$mount["source"]] ??= $$role["image"]; \
 			} \
 		} \
 	} \

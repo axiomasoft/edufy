@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AiCore\Infrastructure\Voice\Drivers;
 
 use AgenTools\Ports\VoicePluginPort;
+use AiCore\Application\Ports\Voice\VoiceSessionReconciler;
 use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
@@ -23,7 +24,7 @@ use LogicException;
 use RuntimeException;
 use Throwable;
 
-final class LoqumVoiceSessionDriver implements VoiceSessionPort
+final class LoqumVoiceSessionDriver implements VoiceSessionPort, VoiceSessionReconciler
 {
     private array $listeners = [];
 

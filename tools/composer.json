@@ -17,7 +17,18 @@
     },
     "autoload": {
         "psr-4": {
-            "EdufyTools\\PhpStan\\": "phpstan/"
+            "EdufyTools\\PhpStan\\": "phpstan/",
+            "EdufyTools\\Gate\\": "src/Gate/",
+            "EdufyTools\\Lint\\": "src/Lint/",
+            "EdufyTools\\Manifest\\": "src/Manifest/",
+            "EdufyTools\\Workspace\\": "src/Workspace/",
+            "EdufyTools\\DbVerify\\": "src/DbVerify/",
+            "Edufy\\Kernel\\": "../packages/kernel/src/",
+            "Edufy\\Sdk\\": "../packages/sdk/src/",
+            "Edufy\\Wire\\": "../packages/wire/src/",
+            "Edufy\\Outbox\\": "../packages/outbox/src/",
+            "Edufy\\Runtime\\": "../packages/runtime/src/",
+            "Edufy\\Testing\\": "../packages/testing/src/"
         }
     },
     "config": {

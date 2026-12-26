@@ -41,6 +41,7 @@
         "edufy/marketplace": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/sdk": "dev-main",
         "edufy/wire": "dev-main",
         "guzzlehttp/guzzle": "^7.9 || ^8.0",
         "laravel/framework": "^13.8",
@@ -48,7 +49,8 @@
         "opis/json-schema": "^2.4.1",
         "ramsey/uuid": "^4.10",
         "symfony/http-foundation": "^8.1",
-        "symfony/http-kernel": "^8.1"
+        "symfony/http-kernel": "^8.1",
+        "symfony/uid": "^7.4 || ^8.0"
     },
     "require-dev": {
         "edufy/testing": "dev-main",
@@ -73,6 +75,7 @@
                     "edufy/kernel": "dev-main",
                     "edufy/outbox": "dev-main",
                     "edufy/runtime": "dev-main",
+                    "edufy/sdk": "dev-main",
                     "edufy/testing": "dev-main",
                     "edufy/wire": "dev-main"
                 }

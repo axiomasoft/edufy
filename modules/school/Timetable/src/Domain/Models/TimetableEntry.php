@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
-use SchoolOrg\Domain\Models\ClassSubject;
+use SchoolOrg\Contracts\SchoolClassGroupReadPort;
 use Timetable\Database\Factories\TimetableEntryFactory;
 use Timetable\Domain\Enums\WeekParity;
 
@@ -64,12 +64,9 @@ final class TimetableEntry extends Model
                 throw new LogicException('Запись сетки адресуется ровно классу или группе.');
             }
 
-            $subject = ClassSubject::query()
-                ->whereKey($entry->class_subject_id)
-                ->where(column: 'school_id', operator: '=', value: $entry->school_id)
-                ->first();
+            $subject = app(SchoolClassGroupReadPort::class)->findSubject($entry->class_subject_id, schoolId: $entry->school_id);
 
-            if ($subject === null || $subject->class_id !== $entry->class_id || $subject->group_id !== $entry->group_id) {
+            if ($subject === null || $subject['class_id'] !== $entry->class_id || $subject['group_id'] !== $entry->group_id) {
                 throw new LogicException('Аудитория записи сетки должна совпадать с преподаванием.');
             }
 

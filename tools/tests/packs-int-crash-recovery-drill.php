@@ -6,10 +6,35 @@ use App\Dto\Llm\Requests\PricingSnapshot;
 use App\Dto\Llm\Requests\ProviderUsage;
 use App\Enums\Llm\OperationPurpose;
 use App\Services\Llm\Providers\AgentHubReceiptPolicy;
+use Billing\Contracts\Payments\BillingPaymentPort;
+use Billing\Contracts\Payments\CheckoutPaymentRequest;
+use Billing\Contracts\Payments\CheckoutPaymentStatus;
+use Billing\Contracts\Payments\CheckoutRefundRequest;
+use Billing\Contracts\Payments\CheckoutRefundStatus;
 use Billing\Database\Seeders\TarifflerCatalogSeeder;
 use Billing\Domain\Models\CreditAccount;
+use Billing\Infrastructure\Billium\Fiscal\EdufyFiscalPolicySelector;
+use Billing\Infrastructure\Billium\Payments\EdufyExecutionReadiness;
 use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
+use Billing\Presentation\Http\PaymentWebhookController;
+use Billing\Tests\Feature\BilliumPaymentAndFiscalExecutionTest;
 use Billing\Tests\Feature\TarifflerP61Fixture;
+use Billium\Execution\Contracts\AttemptWorker;
+use Billium\Execution\Contracts\ExecutionStore;
+use Billium\Execution\Contracts\Fiscal\FiscalOrchestrator;
+use Billium\Execution\Enums\AttemptState;
+use Billium\Execution\Enums\Fiscal\FiscalOperationKind;
+use Commerz\Sales\Checkout\Contracts\Checkout;
+use Commerz\Sales\Payments\Contracts\Payments;
+use Commerz\Sales\Payments\Data\InitiatePayment;
+use Commerz\Sales\Payments\Data\PaymentId;
+use Commerz\Sales\Payments\Data\ReconcilePayment;
+use Commerz\Sales\Refunds\Contracts\Refunds;
+use Commerz\Sales\Refunds\Data\IssueRefund;
+use Commerz\Sales\Refunds\Data\ReconcileRefund;
+use Commerz\Sales\Refunds\Data\RefundId;
+use Commerz\Sales\Refunds\Enums\RefundStatus;
+use Commerz\Sales\Refunds\Exceptions\RefundOutcomeUnknown;
 use ControLLM\Contracts\Compat\Agelto\AgeltoPricingSnapshotV1Codec;
 use ControLLM\Contracts\Compat\Agelto\AgeltoProviderUsageV1Codec;
 use ControLLM\Contracts\Data\AttemptBinding;
@@ -21,6 +46,7 @@ use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\Relay;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Tools\Testing\CanonicalReferenceDouble;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
@@ -30,14 +56,24 @@ use Edufy\Wire\Server\WireKernel;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Marketplace\Tests\Feature\CommerzBilliumTarifflerEndToEndTest;
+use PHPUnit\Event\Facade;
+use PHPUnit\TextUI\CliArguments\Builder;
+use PHPUnit\TextUI\Configuration\Registry;
+use PHPUnit\TextUI\XmlConfiguration\DefaultConfiguration;
 use Psr\Http\Message\RequestInterface;
 use Symfony\Component\Process\Process;
+use Tariffler\Core\Access\DecideAccess;
 use Tariffler\Core\Catalog\AssignPlan;
 use Tariffler\Core\Catalog\PublishPlanVersion;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Core\Enums\CommandResultCode;
+use Tariffler\Core\Enums\DecisionOutcome;
 use Tariffler\Core\Enums\FundingMode;
 use Tariffler\Core\Enums\RuleState;
 use Tariffler\Core\Storage\CatalogStore;
@@ -47,6 +83,8 @@ use Tariffler\Quotas\Enums\ReservationState;
 use Tariffler\Quotas\Funding\ConfigureFunding;
 use Tariffler\Quotas\Funding\FundingCalendar;
 use Tariffler\Quotas\Usage\DispatchReservation;
+use Tenant\Contracts\Runtime\TenantRuntime;
+use Tenant\Data\Context\Purpose;
 
 function demand(bool $condition, string $message): void
 {
@@ -94,10 +132,10 @@ function bootCommerce(string $root, string $run): void
 
     $autoload = require $root.'/apps/commerce/vendor/autoload.php';
     // The standalone drill runs Laravel test fixture lifecycles, including PHPUnit's error handler at teardown.
-    $emitter = \PHPUnit\Event\Facade::emitter();
-    \PHPUnit\TextUI\Configuration\Registry::init(
-        (new \PHPUnit\TextUI\CliArguments\Builder($emitter))->fromParameters(['phpunit']),
-        \PHPUnit\TextUI\XmlConfiguration\DefaultConfiguration::create(), $emitter,
+    $emitter = Facade::emitter();
+    Registry::init(
+        (new Builder($emitter))->fromParameters(['phpunit']),
+        DefaultConfiguration::create(), $emitter,
     );
     foreach (['Billing', 'Marketplace'] as $module) {
         $dir = $root.'/modules/commerce/'.$module;
@@ -108,7 +146,7 @@ function bootCommerce(string $root, string $run): void
     }
     class_alias(ServiceTestCase::class, 'Tests\\TestCase');
     require $root.'/tools/testing/CanonicalReferenceDouble.php';
-    ServiceTestCase::$setUpHooks[] = Edufy\Tools\Testing\CanonicalReferenceDouble::setUpHook(...);
+    ServiceTestCase::$setUpHooks[] = CanonicalReferenceDouble::setUpHook(...);
     $case = new class('p94') extends ServiceTestCase {};
     $case->createApplication();
 }
@@ -260,7 +298,7 @@ function provisionQuota(TarifflerP61Fixture $fixture): array
     DB::table('trf_stream_windows')->insert([
         'space_id' => $space, 'id' => $window, 'export_partition' => $window, 'period_ref' => $window,
         'starts_at' => $from, 'ends_at' => new DateTimeImmutable('+1 hour'),
-        'basis_refs' => \Tariffler\Core\Data\CanonicalJson::encode([$school]),
+        'basis_refs' => Tariffler\Core\Data\CanonicalJson::encode([$school]),
     ]);
     app()->instance(BillingRouteSupport::class, new readonly class($school, $meter, $price) implements BillingRouteSupport
     {
@@ -281,9 +319,10 @@ function provisionQuota(TarifflerP61Fixture $fixture): array
 
     demand(app(Relay::class)->consumeLocal(AuthorityRevocationConsumer::KEY) === 0,
         'Expected a caught-up authority feed before paid usage');
-    $decision = app(\Tariffler\Core\Access\DecideAccess::class)->decide($fixture->query('school_lesson', 'student', $fixture->student));
-    demand($decision->outcome === \Tariffler\Core\Enums\DecisionOutcome::Allow && $decision->assignmentId === $assignment->resultRef,
+    $decision = app(DecideAccess::class)->decide($fixture->query('school_lesson', 'student', $fixture->student));
+    demand($decision->outcome === DecisionOutcome::Allow && $decision->assignmentId === $assignment->resultRef,
         'Fixture tariff is unavailable: '.$decision->reason->value);
+
     return [$pool, $space];
 }
 
@@ -451,17 +490,17 @@ function wireEvidence(string $root, string $scratch, ?string $ageltoArchive): ar
 
 function billiumEvidence(string $scratch): array
 {
-    $test = new \Billing\Tests\Feature\BilliumPaymentAndFiscalExecutionTest('test_e2e13_timeout_and_404_then_repeated_webhook_settles_once');
+    $test = new BilliumPaymentAndFiscalExecutionTest('test_e2e13_timeout_and_404_then_repeated_webhook_settles_once');
     (new ReflectionMethod($test, 'setUp'))->invoke($test);
     try {
         [$binding, $attempt] = (new ReflectionMethod($test, 'admit'))->invoke($test, 'yookassa', 'card');
         $scope = $binding->scope;
-        $fiscal = app(\Billium\Execution\Contracts\Fiscal\FiscalOrchestrator::class);
-        app(\Billing\Infrastructure\Billium\Fiscal\EdufyFiscalPolicySelector::class)->configure(
-            $fiscal, $scope, 'standalone-billium', \Billium\Execution\Enums\Fiscal\FiscalOperationKind::Charge, 'b2c', 'card',
+        $fiscal = app(FiscalOrchestrator::class);
+        app(EdufyFiscalPolicySelector::class)->configure(
+            $fiscal, $scope, 'standalone-billium', FiscalOperationKind::Charge, 'b2c', 'card',
         );
         $remote = $scratch.'/yookassa-payment.json';
-        \Illuminate\Support\Facades\Http::fake(static function ($request) use ($remote) {
+        Http::fake(static function ($request) use ($remote) {
             if ($request->method() === 'POST') {
                 demand(! is_file($remote) && $request->header('Idempotence-Key') === ['p53-payment'],
                     'Unexpected or duplicated YooKassa submit');
@@ -471,35 +510,35 @@ function billiumEvidence(string $scratch): array
                 exit(73);
             }
             if (str_contains($request->url(), '/receipts')) {
-                return \Illuminate\Support\Facades\Http::response(['items' => [[
+                return Http::response(['items' => [[
                     'id' => 'p94-fiscal', 'type' => 'payment', 'payment_id' => 'p94-payment',
                     'status' => 'succeeded', 'fiscal_document_number' => '321',
                 ]]]);
             }
 
-            return \Illuminate\Support\Facades\Http::response(json_decode(file_get_contents($remote), true, flags: JSON_THROW_ON_ERROR));
+            return Http::response(json_decode(file_get_contents($remote), true, flags: JSON_THROW_ON_ERROR));
         });
-        $crashed = crashAfterEffect(static fn () => app(\Tenant\Contracts\Runtime\TenantRuntime::class)->run(
-            \Billing\Infrastructure\Billium\Payments\EdufyExecutionReadiness::sellerSelection($scope->sellerRef),
-            new \Tenant\Data\Context\Purpose('billing:dispatch'),
-            static fn () => app(\Billium\Execution\Contracts\AttemptWorker::class)
+        $crashed = crashAfterEffect(static fn () => app(TenantRuntime::class)->run(
+            EdufyExecutionReadiness::sellerSelection($scope->sellerRef),
+            new Purpose('billing:dispatch'),
+            static fn () => app(AttemptWorker::class)
                 ->dispatch($scope, $attempt->attemptRef, 'sender', new DateTimeImmutable('+1 minute'))->orThrow(),
         ));
-        $store = app(\Billium\Execution\Contracts\ExecutionStore::class);
-        demand(is_file($remote) && $store->attempt($scope, $attempt->attemptRef)->state !== \Billium\Execution\Enums\AttemptState::Succeeded,
+        $store = app(ExecutionStore::class);
+        demand(is_file($remote) && $store->attempt($scope, $attempt->attemptRef)->state !== AttemptState::Succeeded,
             'Billium completed locally before the injected crash');
-        \Illuminate\Support\Facades\Storage::fake('local');
+        Storage::fake('local');
         $raw = CanonicalJson::encode(['type' => 'notification', 'event' => 'payment.succeeded',
             'object' => json_decode(file_get_contents($remote), true, flags: JSON_THROW_ON_ERROR)]);
         foreach ([false, true] as $duplicate) {
-            $request = \Illuminate\Http\Request::create('/billing/webhooks/yookassa', 'POST', server: [
+            $request = Request::create('/billing/webhooks/yookassa', 'POST', server: [
                 'REMOTE_ADDR' => '185.71.76.1', 'CONTENT_TYPE' => 'application/json',
             ], content: $raw);
-            $response = app(\Billing\Presentation\Http\PaymentWebhookController::class)($request, 'yookassa');
+            $response = app(PaymentWebhookController::class)($request, 'yookassa');
             demand($response->getStatusCode() === 200 && $response->getData(true)['duplicate'] === $duplicate,
                 'CallbackCustody did not recover and deduplicate the YooKassa effect');
         }
-        demand($store->attempt($scope, $attempt->attemptRef)->state === \Billium\Execution\Enums\AttemptState::Succeeded,
+        demand($store->attempt($scope, $attempt->attemptRef)->state === AttemptState::Succeeded,
             'Recovered Billium attempt did not succeed');
         (new ReflectionMethod($test, 'assertInvoiceSettledOnce'))->invoke($test);
         $intents = $fiscal->intentsForRoot($scope, 'pay');
@@ -514,27 +553,27 @@ function billiumEvidence(string $scratch): array
 
 function commerzEvidence(string $scratch): array
 {
-    $test = new \Marketplace\Tests\Feature\CommerzBilliumTarifflerEndToEndTest('test_e2e_08_group_recovery_physical_dispatch_and_immutable_credit_expiry');
+    $test = new CommerzBilliumTarifflerEndToEndTest('test_e2e_08_group_recovery_physical_dispatch_and_immutable_credit_expiry');
     (new ReflectionMethod($test, 'setUp'))->invoke($test);
     try {
         (new ReflectionMethod($test, 'creditNotes'))->invoke($test, 1);
         $item = (new ReflectionMethod($test, 'item'))->invoke($test);
         $cart = (new ReflectionMethod($test, 'cart'))->invoke($test, [$item]);
-        $order = app(\Commerz\Sales\Checkout\Contracts\Checkout::class)->place($cart);
+        $order = app(Checkout::class)->place($cart);
         $processor = (new ReflectionProperty($test, 'processor'))->getValue($test);
         $charge = $scratch.'/commerz-charge.json';
         $refund = $scratch.'/commerz-refund.json';
         // The host port substitutes a durable PSP with no network access. The Commerz gateway,
         // allocation, refund freeze, reconciliation and Billium credit-note finalizer are real.
-        $paymentPort = new class($processor, $charge, $refund) implements \Billing\Contracts\Payments\BillingPaymentPort
+        $paymentPort = new class($processor, $charge, $refund) implements BillingPaymentPort
         {
             public function __construct(
-                private \Billing\Contracts\Payments\BillingPaymentPort $fixture,
+                private BillingPaymentPort $fixture,
                 private string $charge,
                 private string $refund,
             ) {}
 
-            public function initiateAcquiringPayment(\Billing\Contracts\Payments\CheckoutPaymentRequest $request): \Billing\Contracts\Payments\CheckoutPaymentStatus
+            public function initiateAcquiringPayment(CheckoutPaymentRequest $request): CheckoutPaymentStatus
             {
                 demand(! is_file($this->charge), 'Duplicate Commerz PSP charge');
                 $result = $this->fixture->initiateAcquiringPayment($request);
@@ -542,7 +581,7 @@ function commerzEvidence(string $scratch): array
                 exit(73);
             }
 
-            public function findPaymentByReference(string $reference): ?\Billing\Contracts\Payments\CheckoutPaymentStatus
+            public function findPaymentByReference(string $reference): ?CheckoutPaymentStatus
             {
                 if (! is_file($this->charge)) {
                     return null;
@@ -553,15 +592,15 @@ function commerzEvidence(string $scratch): array
                 }
                 unset($stored['reference']);
 
-                return new \Billing\Contracts\Payments\CheckoutPaymentStatus(...$stored);
+                return new CheckoutPaymentStatus(...$stored);
             }
 
-            public function issueB2bInvoice(\Billing\Contracts\Payments\CheckoutPaymentRequest $request): \Billing\Contracts\Payments\CheckoutPaymentStatus
+            public function issueB2bInvoice(CheckoutPaymentRequest $request): CheckoutPaymentStatus
             {
                 throw new LogicException('Unexpected invoice route');
             }
 
-            public function initiateRefund(\Billing\Contracts\Payments\CheckoutRefundRequest $request): \Billing\Contracts\Payments\CheckoutRefundStatus
+            public function initiateRefund(CheckoutRefundRequest $request): CheckoutRefundStatus
             {
                 $binding = DB::table('mkt_payment_refund_bindings')->where('refund_reference', $request->refundReference)->sole();
                 demand(DB::transactionLevel() === 0 && $binding->state === 'frozen_pending_submit'
@@ -575,27 +614,27 @@ function commerzEvidence(string $scratch): array
                 throw new RuntimeException('PSP accepted the refund but its reply was lost');
             }
 
-            public function findRefundByReference(string $reference): ?\Billing\Contracts\Payments\CheckoutRefundStatus
+            public function findRefundByReference(string $reference): ?CheckoutRefundStatus
             {
                 if (! is_file($this->refund) || file_get_contents($this->refund) !== $reference) {
                     return null;
                 }
 
-                return new \Billing\Contracts\Payments\CheckoutRefundStatus('succeeded', $reference);
+                return new CheckoutRefundStatus('succeeded', $reference);
             }
         };
-        app()->instance(\Billing\Contracts\Payments\BillingPaymentPort::class, $paymentPort);
-        $payments = app(\Commerz\Sales\Payments\Contracts\Payments::class);
+        app()->instance(BillingPaymentPort::class, $paymentPort);
+        $payments = app(Payments::class);
         $orderId = $order->id->value;
         $crashed = crashAfterEffect(static fn () => $payments->initiate(
-            new \Commerz\Sales\Payments\Data\InitiatePayment($order->id, 'billium_acquiring'),
+            new InitiatePayment($order->id, 'billium_acquiring'),
         ));
         $payment = DB::table('cmz_payments')->where('order_id', $orderId)->sole();
         demand(is_file($charge) && $payment->status !== 'captured', 'Commerz committed before the crash');
-        $paymentId = new \Commerz\Sales\Payments\Data\PaymentId($payment->id);
+        $paymentId = new PaymentId($payment->id);
         // Reconciliation only claims an initiating attempt after expiry of the interrupted worker's lease.
         DB::table('cmz_payments')->where('id', $payment->id)->update(['claimed_at' => now()->subHour()]);
-        $reconcile = new \Commerz\Sales\Payments\Data\ReconcilePayment($paymentId);
+        $reconcile = new ReconcilePayment($paymentId);
         $paid = $payments->reconcile($reconcile);
         demand($paid->status->value === 'captured' && $payments->reconcile($reconcile)->status === $paid->status,
             'Gateway find() did not recover the captured payment');
@@ -603,20 +642,20 @@ function commerzEvidence(string $scratch): array
         demand($allocations->count() === 1 && $allocations[0]->state === 'captured', 'Expected one captured payment allocation');
         $deliver = new ReflectionMethod($test, 'deliver');
         $deliver->invoke($test, 'sales.payment_state_changed', 'order:'.$orderId, 2);
-        $refunds = app(\Commerz\Sales\Refunds\Contracts\Refunds::class);
+        $refunds = app(Refunds::class);
         try {
-            $refunds->issue(new \Commerz\Sales\Refunds\Data\IssueRefund($order->id, $order->total));
+            $refunds->issue(new IssueRefund($order->id, $order->total));
             throw new RuntimeException('Lost refund reply was treated as conclusive');
-        } catch (\Commerz\Sales\Refunds\Exceptions\RefundOutcomeUnknown $unknown) {
-            $refundId = new \Commerz\Sales\Refunds\Data\RefundId($unknown->refund);
+        } catch (RefundOutcomeUnknown $unknown) {
+            $refundId = new RefundId($unknown->refund);
         }
         $binding = DB::table('mkt_payment_refund_bindings')->where('refund_reference', 'refund:'.$refundId->value);
         $grantId = DB::table('mkt_order_line_fulfillments')->where('order_id', $orderId)->soleValue('downstream_ref');
         $grant = DB::table('trf_grants')->where('id', $grantId);
         demand($binding->soleValue('state') === 'frozen_pending_submit' && bccomp($grant->soleValue('frozen'), '0', 0) > 0,
             'Unknown PSP result released the frozen grant');
-        $recover = new \Commerz\Sales\Refunds\Data\ReconcileRefund($refundId);
-        demand($refunds->reconcile($recover)->status === \Commerz\Sales\Refunds\Enums\RefundStatus::Succeeded,
+        $recover = new ReconcileRefund($refundId);
+        demand($refunds->reconcile($recover)->status === RefundStatus::Succeeded,
             'Gateway findRefund() did not recover the PSP refund');
         $deliver->invoke($test, 'sales.refund_succeeded', 'order:'.$orderId, 2);
         demand($binding->soleValue('state') === 'settled' && $grant->soleValue('frozen') === '0',

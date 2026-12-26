@@ -7,7 +7,7 @@ namespace ContentStudio\Application\Knowledge;
 use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Domain\Knowledge\Enums\KbEntryStatus;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -16,7 +16,7 @@ final class KbCandidateQuery
     /** @return Collection<int, KbEntry> */
     public function publishedForTopic(string $topicId, ?int $studentAge, ?string $schoolId = null): Collection
     {
-        OwnerAdmission::require('content.application.knowledge.kbcandidatequery.publishedForTopic');
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.kbcandidatequery.publishedForTopic', 'content');
 
         $entries = KbEntry::query()
             ->where('topic_id', $topicId)

@@ -35,7 +35,7 @@ final readonly class EdufyDocumentTaxSnapshotAdapter implements DocumentTaxSnaps
 
         $frozen = $request->sellerSnapshot;
         $point = $frozen['taxPoint'] ?? $frozen['tax_point'] ?? $this->documents->taxPoint($request);
-        if (!is_string($point) || !preg_match('/\A\d{4}-\d{2}-\d{2}(?:[T ].*)?\z/', $point)) {
+        if (! is_string($point) || ! preg_match('/\A\d{4}-\d{2}-\d{2}(?:[T ].*)?\z/', $point)) {
             throw new DomainException('Frozen document tax point is required');
         }
         $taxPoint = new DateTimeImmutable($point);

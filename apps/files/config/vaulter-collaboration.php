@@ -7,9 +7,10 @@ $secret = static function (string $name): ?string {
         return env($name);
     }
     $path = (getenv('EDUFY_RUNTIME_SECRETS_DIR') ?: '/run/secrets/files').'/'.$name;
-    if (!is_readable($path)) {
+    if (! is_readable($path)) {
         throw new RuntimeException('Missing mounted collaboration secret '.$name);
     }
+
     return rtrim(file_get_contents($path), "\r\n");
 };
 

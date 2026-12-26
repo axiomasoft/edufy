@@ -12,28 +12,42 @@ use Tenant\Exceptions\TenantFailure;
 
 final class EdufyHierarchyExtensionDecoder implements ExtensionDecoder
 {
-    public const TYPE = 'edufy:hierarchy';
+    /** @return array<string, mixed> */
+    private static function bindings(): array
+    {
+        /** @var array<string, mixed> $config */
+        static $config = null;
+        if ($config === null) {
+            $loaded = require dirname(__DIR__, 2).'/config/runtime-tenancy.php';
+            $config = is_array($loaded) ? $loaded : [];
+        }
 
-    private const WIRE_KEYS = [
-        'schoolId' => 'school_id',
-        'ministryId' => 'ministry_id',
-        'regionId' => 'region_id',
-        'networkId' => 'network_id',
-        'portalId' => 'portal_id',
-        'ownershipKind' => 'ownership_kind',
-        'billingMode' => 'billing_mode',
-        'serviceContext' => 'service_context',
-    ];
+        return $config;
+    }
+
+    public static function type(): string
+    {
+        return (string) (self::bindings()['extension_type'] ?? '');
+    }
+
+    /** @return array<string, string> */
+    private static function wireKeys(): array
+    {
+        /** @var array<string, string> $keys */
+        $keys = self::bindings()['wire_keys'] ?? [];
+
+        return $keys;
+    }
 
     /** @return list<string> */
     public static function allowedCamelKeys(): array
     {
-        return array_keys(self::WIRE_KEYS);
+        return array_keys(self::wireKeys());
     }
 
     public function validate(ExtensionRef $reference, PhaseContext $context, Purpose $purpose): void
     {
-        if ($reference->type !== self::TYPE || $reference->version !== 1 || ! $reference->required) {
+        if ($reference->type !== self::type() || $reference->version !== 1 || ! $reference->required) {
             throw new TenantFailure('unsupported_extension');
         }
         $identity = $context->candidate()->context?->identity;
@@ -58,7 +72,7 @@ final class EdufyHierarchyExtensionDecoder implements ExtensionDecoder
      */
     public static function toWireSnakeCase(array $refs): array
     {
-        return self::mapKeys($refs, self::WIRE_KEYS);
+        return self::mapKeys($refs, self::wireKeys());
     }
 
     /**
@@ -67,7 +81,7 @@ final class EdufyHierarchyExtensionDecoder implements ExtensionDecoder
      */
     public static function fromWireSnakeCase(array $refs): array
     {
-        return self::mapKeys($refs, array_flip(self::WIRE_KEYS));
+        return self::mapKeys($refs, array_flip(self::wireKeys()));
     }
 
     private static function mapKeys(array $refs, array $keys): array

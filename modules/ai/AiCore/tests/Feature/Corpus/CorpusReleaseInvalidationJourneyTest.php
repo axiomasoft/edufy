@@ -5,18 +5,19 @@ declare(strict_types=1);
 use AiCore\Application\Corpus\RetrieveAndInvalidateCorpus;
 use AiCore\Contracts\Corpus\CorpusRetrievalInvalidationPort;
 use AiCore\Tests\Support\SyntheticP11CorpusWitnesses;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 it('detects stale revision selectors and withdrawn sources without retargeting to latest', function (): void {

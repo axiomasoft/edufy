@@ -29,6 +29,7 @@ final readonly class TarifflerGrantReceiptRepository
                 'pool_id' => $pool, 'initial_minor' => $quantity, 'priority' => $priority, 'beneficiary_ref' => $beneficiary->key(),
                 'starts_at' => CatalogStore::timestamp($from), 'expires_at' => $until === null ? null : CatalogStore::timestamp($until)])
                 ->exists();
+
             return $matches ? $existing->grant_uuid : throw new WireException(ErrorCode::Conflict);
         }
         $receipt = $this->ledger->issueGrant($admin, ...$args);
@@ -36,6 +37,7 @@ final readonly class TarifflerGrantReceiptRepository
         DB::table('bil_tariffler_grant_receipts')->insert(['grant_key' => $key, 'grant_uuid' => $uuid, 'pool_uuid' => $pool,
             'command_receipt_id' => $receipt->operationKey, 'effective_at' => CatalogStore::timestamp($from),
             'expires_at' => $until === null ? null : CatalogStore::timestamp($until)]);
+
         return $uuid;
     }
 
@@ -44,6 +46,7 @@ final readonly class TarifflerGrantReceiptRepository
         $row = DB::table('bil_tariffler_grant_receipts')->where('grant_key', $key)->first() ?? throw new WireException(ErrorCode::NotFound);
         $input = GrantLedger::voidInput($row->pool_uuid, $effectiveAt, $reason, $evidence);
         $admin = $proof(GrantLedger::VOID_GRANT, $row->grant_uuid, 0, $input);
+
         return TarifflerPoolRefRepository::result($this->ledger->voidGrant($admin, $row->pool_uuid, $effectiveAt, $reason, $evidence));
     }
 }

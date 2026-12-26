@@ -1,4 +1,5 @@
 {
+  "$schema": "../schemas/data-ownership.schema.json",
   "schema_version": 1,
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
@@ -3032,6 +3033,76 @@
       ],
       "status": "installed",
       "identity_arguments": ""
+    },
+    {
+      "id": "function:reject_handoff_event_mutation",
+      "name": "reject_handoff_event_mutation",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 19",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
+        "line": 66,
+        "sha256": "639e7b85a94d9be912eeefc8fca8df82dc569fe6930210e2e67dc46166295e47"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
+          "line": 66,
+          "sha256": "639e7b85a94d9be912eeefc8fca8df82dc569fe6930210e2e67dc46166295e47"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "P2.3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
+    },
+    {
+      "id": "function:snapshot_crisis_deadline",
+      "name": "snapshot_crisis_deadline",
+      "kind": "function",
+      "owner_module": "AiCore",
+      "owner_service": "ai",
+      "schema": "ai",
+      "current_schema": "Disposable clean-install catalog from tools/bin/db catalog on PostgreSQL 19",
+      "creator": {
+        "migration_owner": "AiCore",
+        "target_role": "ai_migrator"
+      },
+      "source": {
+        "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
+        "line": 93,
+        "sha256": "639e7b85a94d9be912eeefc8fca8df82dc569fe6930210e2e67dc46166295e47"
+      },
+      "creation_sources": [
+        {
+          "path": "modules/ai/AiCore/database/migrations/2026_12_14_000100_create_ai_human_handoffs_tables.php",
+          "line": 93,
+          "sha256": "639e7b85a94d9be912eeefc8fca8df82dc569fe6930210e2e67dc46166295e47"
+        }
+      ],
+      "altering_migrations": [],
+      "models": [],
+      "ownership_basis": "creating migration module; model corroboration, never prefix",
+      "owning_slice": "P2.3",
+      "verification": [
+        "owner fresh-install",
+        "real LOGIN CRUD/foreign denial"
+      ],
+      "status": "installed_per_service_schema",
+      "availability": "source-declared object; existence/applied migration state not queried"
     }
   ],
   "migrations": [
@@ -3909,5 +3980,40 @@
       ]
     }
   ],
+  "pg_policies": {
+    "postgres_major": 19,
+    "banned_types": [
+      "float4",
+      "float8",
+      "real",
+      "double precision",
+      "citext"
+    ],
+    "banned_constraints": [
+      "cross_schema_foreign_key",
+      "btree_gist_on_inet_or_cidr",
+      "default_range_partition"
+    ],
+    "locale_provider": "builtin",
+    "builtin_locale": "PG_UNICODE_FAST",
+    "default_toast_compression": "lz4",
+    "role_timeouts": {
+      "runtime": {
+        "statement_timeout": "15s",
+        "lock_timeout": "3s",
+        "idle_in_transaction_session_timeout": "15s"
+      },
+      "worker": {
+        "statement_timeout": "60s",
+        "lock_timeout": "5s",
+        "idle_in_transaction_session_timeout": "30s"
+      },
+      "migrator": {
+        "statement_timeout": "300s",
+        "lock_timeout": "10s",
+        "idle_in_transaction_session_timeout": "60s"
+      }
+    }
+  },
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service ai)"
 }

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use AiCore\Application\Profiles\SchoolOverlayComposer;
-use AiCore\Infrastructure\AgenTools\SdkCanonicalJson;
 
 it('enforces that school overlays O-A and O-B cannot leak across tenants or weaken safety/confirmation floors and returns explainable ProfileConflicts', function (): void {
     $composer = app(SchoolOverlayComposer::class);

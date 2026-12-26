@@ -21,6 +21,7 @@ use Psr\Http\Message\RequestInterface;
 final readonly class SchoolPortalAuthorityFixture
 {
     private const string CREDENTIAL = 'test-portal-credential';
+
     private const string ACCOUNT = '01920000-0000-7000-8000-000000000011';
 
     private function __construct(private array $schools) {}

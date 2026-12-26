@@ -27,6 +27,7 @@ use Commerz\Sales\Gateways\Enums\GatewayRefundStatus;
 use Commerz\Sales\Gateways\Exceptions\PaymentDeclined;
 use DateTimeImmutable;
 use DateTimeZone;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
@@ -170,11 +171,11 @@ interface PaymentOrderTargetResolver
  */
 final class DatabasePaymentOrderTargetResolver implements PaymentOrderTargetResolver
 {
-    /** @var \Closure(): \Illuminate\Database\ConnectionInterface */
+    /** @var \Closure(): ConnectionInterface */
     private readonly \Closure $dbResolver;
 
     /**
-     * @param  (\Closure(): \Illuminate\Database\ConnectionInterface)|null  $dbResolver
+     * @param  (\Closure(): ConnectionInterface)|null  $dbResolver
      */
     public function __construct(?\Closure $dbResolver = null)
     {
@@ -753,11 +754,11 @@ interface PhysicalShipmentFulfillmentPort
  */
 final class EdufyCommerceOutboxConsumer implements OutboxConsumer
 {
-    /** @var \Closure(): \Illuminate\Database\ConnectionInterface */
+    /** @var \Closure(): ConnectionInterface */
     private readonly \Closure $dbResolver;
 
     /**
-     * @param  (\Closure(): \Illuminate\Database\ConnectionInterface)|null  $dbResolver
+     * @param  (\Closure(): ConnectionInterface)|null  $dbResolver
      */
     public function __construct(
         private readonly CommerceFulfillmentPort $fulfillmentPort,
@@ -833,6 +834,7 @@ final class EdufyCommerceOutboxConsumer implements OutboxConsumer
                 if (str_starts_with($sellableRef, 'edufy.tariff_plan:')) {
                     $hasSubscriptionLine = true;
                 }
+
                 continue;
             }
 

@@ -13,7 +13,7 @@ final class AttendanceReportPermissionsTest extends TestCase
     #[Test]
     public function contingent_or_general_roles_do_not_grant_report_actions_without_explicit_assignment(): void
     {
-        $witness = new SyntheticReportGovernanceWitness();
+        $witness = new SyntheticReportGovernanceWitness;
         $witness->grantActor('actor-1', 'school-1', ['read'], ['teacher', 'contingent-reader']);
 
         $read = $witness->authorizePrincipalAndAction('actor-1', 'school-1', 'read', []);

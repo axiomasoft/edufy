@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $host = getenv('TEST_REVERB_REDIS_HOST');
-if (app()->environment() !== 'testing' || !in_array($host, ['redis', '127.0.0.1'], true)) {
+if (app()->environment() !== 'testing' || ! in_array($host, ['redis', '127.0.0.1'], true)) {
     throw new RuntimeException('Vaulter rooms require the disposable suite Redis.');
 }
 config([

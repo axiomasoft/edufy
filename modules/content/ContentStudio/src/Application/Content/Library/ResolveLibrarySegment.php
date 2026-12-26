@@ -10,15 +10,15 @@ use ContentStudio\Application\Ports\Ai\LibrarySegmentPort;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Enums\VidAssetType;
 use ContentStudio\Domain\Content\Models\VidAsset;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ResolveLibrarySegment implements LibrarySegmentPort
 {
     public function resolveForTopic(string $topicId): ?LibrarySegment
     {
-        OwnerAdmission::require('content.application.content.library.resolvelibrarysegment.resolveForTopic');
-        OwnerAdmission::require('content.infrastructure.content.publishedmoduleeloquentreader.isPublished');
+        RuntimeOwnerAdmission::requireFor('content.application.content.library.resolvelibrarysegment.resolveForTopic', 'content');
+        RuntimeOwnerAdmission::requireFor('content.infrastructure.content.publishedmoduleeloquentreader.isPublished', 'content');
         $schoolId = app(TenantContext::class)->key()->storedId();
         $assets = VidAsset::query()
             ->select('vid_assets.*', 'cnt_module_publications.accepted_id as publication_receipt')

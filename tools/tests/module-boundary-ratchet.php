@@ -24,7 +24,7 @@ if (! mkdir($tmp, 0700)) {
 try {
     $dir = $root.'/tools/deptrac';
     $declared = [];
-    foreach (Yaml::parseFile($dir.'/modules-baseline.yaml')['deptrac']['skip_violations'] as $source => $targets) {
+    foreach ((Yaml::parseFile($dir.'/modules-baseline.yaml')['deptrac']['skip_violations'] ?? []) as $source => $targets) {
         foreach ($targets as $target) {
             if (str_starts_with($source, 'SchoolOrg\\') && str_starts_with($target, 'Contingent\\')) {
                 throw new RuntimeException("Forbidden baseline pair: {$source} -> {$target}");

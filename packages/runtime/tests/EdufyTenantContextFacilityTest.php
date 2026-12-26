@@ -156,7 +156,7 @@ final class EdufyTenantContextFacilityTest extends TestCase
         self::assertSame($resolver, $app->make(TenantContext::class));
         self::assertSame(['school', 'ministry', 'club', 'person', 'platform'], TenantKey::TYPES);
         $profile = new ProfileRef('laravel-scoped', 1);
-        foreach (EdufyScopedContextResolver::NAMESPACES as $namespace) {
+        foreach (EdufyScopedContextResolver::namespaces() as $namespace) {
             $selection = Selection::tenant(new IsolationIdentity($namespace, self::A), $profile);
             $runtime->run($selection, new Purpose('test:frame'), function () use ($resolver, $namespace): void {
                 self::assertSame($namespace, $resolver->key()->type);
@@ -180,8 +180,8 @@ final class EdufyTenantContextFacilityTest extends TestCase
         $hierarchies = $app->make(EdufyHierarchyContext::class);
         $purpose = new Purpose('test:frame');
         $profile = new ProfileRef('laravel-scoped', 1);
-        $a = Selection::tenant(new IsolationIdentity('school', self::A), $profile, [new ExtensionRef(Decoder::TYPE, 1, true, ['schoolId' => self::A])]);
-        $b = Selection::single(new IsolationIdentity('school', self::B), [new ExtensionRef(Decoder::TYPE, 1, true, ['regionId' => self::A, 'networkId' => self::B])]);
+        $a = Selection::tenant(new IsolationIdentity('school', self::A), $profile, [new ExtensionRef(Decoder::type(), 1, true, ['schoolId' => self::A])]);
+        $b = Selection::single(new IsolationIdentity('school', self::B), [new ExtensionRef(Decoder::type(), 1, true, ['regionId' => self::A, 'networkId' => self::B])]);
         $outer = $runtime->enter($a, $purpose);
         $outerHierarchy = $hierarchies->current();
         self::assertSame(self::A, $outerHierarchy->get('school_id'));
@@ -286,10 +286,10 @@ final class EdufyTenantContextFacilityTest extends TestCase
         $wire = ['school_id' => self::A, 'ministry_id' => self::B, 'region_id' => self::A, 'network_id' => self::B,
             'portal_id' => 'local.portal-1', 'ownership_kind' => 'private', 'billing_mode' => 'self_pay', 'service_context' => 'school_lesson'];
         $app = $this->app();
-        self::assertSame(array_keys($refs), $app->make(QueueRegistry::class)->extensions[Decoder::TYPE]['refs']);
+        self::assertSame(array_keys($refs), $app->make(QueueRegistry::class)->extensions[Decoder::type()]['refs']);
         self::assertSame($refs, Decoder::fromWireSnakeCase($wire));
         $selection = Selection::tenant(new IsolationIdentity('ministry', self::B), new ProfileRef('laravel-scoped', 1),
-            [new ExtensionRef(Decoder::TYPE, 1, true, $refs)]);
+            [new ExtensionRef(Decoder::type(), 1, true, $refs)]);
         $app->make(TenantRuntime::class)->run($selection, new Purpose('test:wire'), function () use ($app, $wire): void {
             self::assertSame($wire, $app->make(EdufyHierarchyContext::class)->toWireArray());
         });
@@ -313,7 +313,7 @@ final class EdufyTenantContextFacilityTest extends TestCase
         $app = $this->app();
         $runtime = $app->make(TenantRuntime::class);
         try {
-            $runtime->enter(Selection::single(new IsolationIdentity('school', self::A), [new ExtensionRef(Decoder::TYPE, 1, true, [$key => $value])]), new Purpose('test:bad-ref'));
+            $runtime->enter(Selection::single(new IsolationIdentity('school', self::A), [new ExtensionRef(Decoder::type(), 1, true, [$key => $value])]), new Purpose('test:bad-ref'));
             self::fail('Expected extension rejection.');
         } catch (TenantFailure $e) {
             self::assertSame('unsupported_extension', $e->reason());

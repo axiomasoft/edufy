@@ -7,6 +7,7 @@ namespace Showcase\Tests\Feature;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Tools\Testing\AdmitsFixtureCapabilities;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -27,7 +28,7 @@ require_once dirname(__DIR__, 5).'/tools/testing/AdmitsFixtureCapabilities.php';
 
 final class SchoolPortalStorefrontAndSocialTest extends ServiceTestCase
 {
-    use \Edufy\Tools\Testing\AdmitsFixtureCapabilities;
+    use AdmitsFixtureCapabilities;
     use RefreshDatabase;
 
     private const SCHOOL = '01920000-0000-7000-8000-000000000001';

@@ -10,11 +10,11 @@ use ContentStudio\Domain\Content\Models\CntQaReview;
 use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\CntStyleProfile;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Lifecycle\ErasureHandler as ErasureHandlerContract;
 use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ContentErasureHandler implements ErasureHandlerContract
 {
@@ -34,7 +34,7 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
             'manifest_human_refs_anonymized' => 0,
         ];
 
-        OwnerAdmission::require('content.application.lifecycle.contenterasurehandler.erase');
+        RuntimeOwnerAdmission::requireFor('content.application.lifecycle.contenterasurehandler.erase', 'content');
         $this->tenant->runFor(TenantKey::platform(), operation: function () use ($subjectUserId, &$counts): void {
             $replacementId = $this->anonymizedActorId();
 
@@ -96,9 +96,9 @@ final readonly class ContentErasureHandler implements ErasureHandlerContract
 
     private function anonymizedActorId(): string
     {
-        OwnerAdmission::require('content.application.lifecycle.contenterasurehandler.anonymizedActorId');
+        RuntimeOwnerAdmission::requireFor('content.application.lifecycle.contenterasurehandler.anonymizedActorId', 'content');
 
-        return OwnerAdmission::resolve($this->users, AnonymizedActors::class)->firstOrCreateByEmail(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->users, AnonymizedActors::class)->firstOrCreateByEmail(
             email: 'content-erasure-anonymized@invalid.example',
             name: 'Anonymized content actor',
         );

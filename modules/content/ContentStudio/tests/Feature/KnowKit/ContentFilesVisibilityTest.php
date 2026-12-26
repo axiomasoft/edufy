@@ -5,18 +5,19 @@ declare(strict_types=1);
 use ContentStudio\Application\FilesBinding\BindContentOriginalToFiles;
 use ContentStudio\Contracts\FilesBinding\ContentOriginalFilesBindingPort;
 use ContentStudio\Tests\Support\SyntheticP11ContentKnowKitWitnesses;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 it('denies Content visibility when source revision advances or rights revision is revoked/expired', function (): void {

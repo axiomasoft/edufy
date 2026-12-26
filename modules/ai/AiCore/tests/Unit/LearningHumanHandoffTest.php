@@ -7,6 +7,7 @@ use AiCore\Contracts\Observations\HumanHandoffRepositoryPort;
 use AiCore\Infrastructure\Unavailable\Domain\UnavailableHumanHandoffReceiver;
 use AiCore\Tests\Support\SyntheticP04DomainWitnesses;
 use Edufy\Runtime\CapabilityUnavailable;
+use Mockery\MockInterface;
 
 it('fails closed on default UnavailableHumanHandoffReceiver adapter', function (): void {
     expect(fn () => (new UnavailableHumanHandoffReceiver)->submitHandoff('k1', 's1', 'school', 'sch-1', 't1', 'p1', [], 'dig'))
@@ -15,7 +16,7 @@ it('fails closed on default UnavailableHumanHandoffReceiver adapter', function (
 
 it('prepares deterministic 5-field handoff without LLM or full transcript, binds confirmation digest, and reconciles unknown delivery without duplicate send', function (): void {
     $witness = new SyntheticP04DomainWitnesses;
-    /** @var HumanHandoffRepositoryPort&Mockery\MockInterface $repository */
+    /** @var HumanHandoffRepositoryPort&MockInterface $repository */
     $repository = Mockery::mock(HumanHandoffRepositoryPort::class);
     $handoff = new LearningHumanHandoff($witness, $witness, $witness, $repository);
 

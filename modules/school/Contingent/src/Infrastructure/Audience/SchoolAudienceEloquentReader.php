@@ -9,9 +9,7 @@ use Contingent\Domain\Models\SchoolEnrollment;
 use Contingent\Domain\Models\SchoolStaff;
 use Contingent\Domain\Models\StudentEnrollment;
 use Edufy\Kernel\Support\ModelSnapshot;
-use SchoolOrg\Domain\Models\AcademicYear;
-use SchoolOrg\Domain\Models\ClassSubject;
-use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Contracts\SchoolClassGroupReadPort;
 
 /**
  * school-local roster reads behind school.school_audience.* (the queries community ran against school tables
@@ -20,6 +18,8 @@ use SchoolOrg\Domain\Models\SchoolClass;
 final readonly class SchoolAudienceEloquentReader implements SchoolAudienceReader
 {
     private const array ENROLLED_STATUSES = ['active', 'academic_leave'];
+
+    public function __construct(private ?SchoolClassGroupReadPort $schoolOrg = null) {}
 
     public function isStudentEnrolled(string $studentId, string $schoolId): bool
     {
@@ -41,12 +41,13 @@ final readonly class SchoolAudienceEloquentReader implements SchoolAudienceReade
 
     public function classTeacherUserIds(string $classId): array
     {
-        $class = SchoolClass::query()->whereKey($classId)->first(['id', 'homeroom_staff_id']);
+        $schoolOrg = $this->schoolOrg ?? app(SchoolClassGroupReadPort::class);
+        $class = $schoolOrg->findClass($classId);
         if ($class === null) {
             return [];
         }
-        $teachers = ClassSubject::query()->where('class_id', $classId)->whereNotNull('teacher_id')->pluck('teacher_id')->all();
-        $homeroom = $class->getAttribute('homeroom_staff_id');
+        $teachers = $schoolOrg->teacherUserIdsForClass($classId);
+        $homeroom = $class['homeroom_staff_id'];
         if (is_string($homeroom)) {
             $teachers[] = SchoolStaff::query()->whereKey($homeroom)->value('user_id');
         }
@@ -69,13 +70,14 @@ final readonly class SchoolAudienceEloquentReader implements SchoolAudienceReade
 
     public function classArchiveFacts(string $classId): ?array
     {
-        $class = SchoolClass::query()->whereKey($classId)->first(['id', 'school_id', 'academic_year_id']);
+        $schoolOrg = $this->schoolOrg ?? app(SchoolClassGroupReadPort::class);
+        $class = $schoolOrg->findClass($classId);
         if ($class === null) {
             return null;
         }
-        $current = AcademicYear::query()->whereKey($class->getAttribute('academic_year_id'))->value('is_current');
+        $current = $schoolOrg->isAcademicYearCurrent($class['academic_year_id']);
 
-        return ['school_id' => (string) $class->school_id, 'class_id' => (string) $class->id, 'year_is_current' => (bool) $current];
+        return ['school_id' => $class['school_id'], 'class_id' => $class['id'], 'year_is_current' => $current];
     }
 
     /**

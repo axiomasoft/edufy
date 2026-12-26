@@ -1,0 +1,70 @@
+includes:
+    - ../vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 9
+    phpVersion: 80600
+    bootstrapFiles:
+        - bootstrap.php
+    reportUnmatchedIgnoredErrors: true
+    paths:
+        - ../../packages/sdk/src
+        - ../../packages/kernel/src/Contracts
+        - ../../packages/kernel/src/Problem
+        - ../../packages/kernel/src/Money
+        - ../../packages/kernel/src/Json
+        - ../../packages/kernel/src/Database
+        - ../../packages/kernel/src/Sql
+        - ../../packages/kernel/src/Entitlements
+        - ../../packages/kernel/src/Scope
+        - ../../packages/wire/src/Security
+        - ../../packages/wire/src/Context
+        - ../../packages/wire/src/Replay
+        - ../../packages/wire/src/Fence
+        - ../../packages/wire/src/WireDeadlineBudget.php
+        - ../../packages/wire/src/Testing/FaultMode.php
+        - ../../packages/outbox/src/Coordinator
+        - ../../packages/outbox/src/Worker
+        - ../../packages/outbox/src/ErrorRedactor.php
+        - ../../packages/outbox/src/AfterCommitDirtySetPublisher.php
+        - ../../packages/outbox/src/Intent/CustodyCasConflictException.php
+        - ../../packages/outbox/src/Intent/CustodyDigestMismatchException.php
+        - ../../packages/runtime/src/Composition
+        - ../../packages/runtime/src/Fpm
+        - ../../packages/runtime/src/Http/ProblemProjector.php
+        - ../../packages/runtime/src/Observability/OtelPiiRedactor.php
+        - ../../packages/runtime/src/Operations
+        - ../../packages/runtime/src/Wire
+        - ../../packages/testing/src/TestRunJournal.php
+        - ../../packages/testing/src/ModuleComplianceSuite.php
+        - ../../packages/testing/src/LaravelDestructiveGuard.php
+        - ../src
+
+services:
+    -
+        class: EdufyTools\PhpStan\Rules\NoControllerInInfrastructureRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoDirectSplAutoloadRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoFloatInMoneyOrSchemaRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoGlobalNamespaceClassRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoHardcodedRoleSlugRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoRawProblemExceptionRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoS17BusinessLiteralsInPackagesRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoDbFacadeInDomainRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoMutableSingletonStateRule
+        tags: [phpstan.rules.rule]

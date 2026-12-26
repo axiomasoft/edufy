@@ -37,11 +37,15 @@ use RuntimeException;
 final class LoqumVoiceV1DriverTest extends TestCase
 {
     private const string PIN = 'sha-256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
     private const string SCHOOL = '11111111-1111-4111-8111-111111111111';
 
     private VoicePluginPort&MockObject $plugin;
+
     private EdufyLoqumVoicePluginAdapter&MockObject $host;
+
     private LoqumVoiceSessionDriver $driver;
+
     private VoiceSessionRequest $request;
 
     private function prepareDriver(): void
@@ -129,7 +133,7 @@ final class LoqumVoiceV1DriverTest extends TestCase
             foreach ($settings as $key => $value) {
                 config(['aicore.'.$key => $value]);
             }
-            $tenant = new TenantContextResolver();
+            $tenant = new TenantContextResolver;
             $tenant->push(new TenantKey('school', self::SCHOOL));
             $app->instance(TenantContext::class, $tenant);
             $capsule = new Manager($app);
@@ -244,7 +248,7 @@ final class LoqumVoiceV1DriverTest extends TestCase
     {
         $previous = Container::getInstance();
         try {
-            $app = new Application();
+            $app = new Application;
             $app->instance('config', new Repository(['aicore' => ['voice' => ['loqum_enabled' => true, 'driver' => 'loqum']]]));
             $plugin = $this->createMock(VoicePluginPort::class);
             $app->instance(VoicePluginPort::class, $plugin);
@@ -265,13 +269,13 @@ final class LoqumVoiceV1DriverTest extends TestCase
     {
         $previous = Container::getInstance();
         try {
-            $app = new Application();
+            $app = new Application;
             $app->instance('config', new Repository(['aicore' => ['voice' => ['loqum_enabled' => false, 'driver' => 'loqum']]]));
             $provider = new AiCoreServiceProvider($app);
             (new ReflectionMethod($provider, 'registerVoice'))->invoke($provider);
             self::assertFalse($app->bound(VoicePluginPort::class));
             ReserveRunIntent::assertTextOnly('tutor_chat_text');
-            (new UnmeteredPaymentGuard())->assertAdmittedForPublication(
+            (new UnmeteredPaymentGuard)->assertAdmittedForPublication(
                 new AiTask(['agent_code' => 'tutor_chat_text', 'pricing_decision' => 'free']), null,
             );
             self::assertFalse($app->resolved(LoqumVoiceSessionDriver::class));

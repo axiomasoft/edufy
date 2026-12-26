@@ -1,0 +1,59 @@
+includes:
+    - ../vendor/larastan/larastan/extension.neon
+    - debt-ratchet.neon
+
+parameters:
+    level: 8
+    phpVersion: 80600
+    bootstrapFiles:
+        - bootstrap.php
+    reportUnmatchedIgnoredErrors: true
+    noImplicitQueryBuilderCall: true
+    paths:
+        - ../../packages/sdk/src
+        - ../../packages/kernel/src
+        - ../../packages/wire/src
+        - ../../packages/outbox/src
+        - ../../packages/runtime/src
+        - ../../packages/testing/src
+        - ../src
+        - .
+    excludePaths:
+        analyse:
+            - ../../vendor/* (?)
+            - ../../.private/* (?)
+            - ../vendor/* (?)
+            - ../../apps/*/vendor/* (?)
+            - ../../apps/*/storage/* (?)
+
+services:
+    -
+        class: EdufyTools\PhpStan\Rules\BanMarkTestSkippedAndSqliteRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoControllerInInfrastructureRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoDirectSplAutoloadRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoFloatInMoneyOrSchemaRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoGlobalNamespaceClassRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoHardcodedRoleSlugRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoRawProblemExceptionRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoS17BusinessLiteralsInPackagesRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoDbFacadeInDomainRule
+        tags: [phpstan.rules.rule]
+    -
+        class: EdufyTools\PhpStan\Rules\NoMutableSingletonStateRule
+        tags: [phpstan.rules.rule]

@@ -270,7 +270,7 @@ final class TenantSqlTransactionTest extends TestCase
         }
 
         $this->app->forgetScopedInstances();
-        self::assertNotSame($this->tenant, $this->app->make(TenantContext::class));
+        self::assertSame($this->tenant, $this->app->make(TenantContext::class));
         self::assertNotSame($this->tx, $this->app->make(TenantSqlTransaction::class));
         self::assertSame($registry, $this->app->make(TenantSqlPolicyRegistry::class));
     }

@@ -6,14 +6,15 @@ namespace AiCore\Application\Run;
 
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
+use AiCore\Application\Ports\ControLLM\QuotaDebitWireBody;
+use AiCore\Application\Ports\ControLLM\RateCardSnapshotDecoder;
+use AiCore\Application\Ports\ControLLM\RateCardSnapshotPort;
 use AiCore\Contracts\AgentRunRequest;
 use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter;
-use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
-use AiCore\Infrastructure\ControLLM\RateCardAdminService;
 use ControLLM\Contracts\Data\AttributionContext;
 use ControLLM\Contracts\Data\Modality;
 use ControLLM\Contracts\Data\ModelCapabilities;
@@ -112,14 +113,14 @@ final readonly class ReserveRunIntent
                     'tutor_workspace' => 'tutor:'.$actor, 'home_homework' => 'student:'.($studentId ?? $actor),
                     'school_lesson' => $studentId === null ? 'school:'.$school : 'student:'.$studentId,
                 }];
-            $preview = CommerceWireQuotaDebitAdapter::body(app(EdufyTarifflerQuotaDebitAdapter::class)->budgetPreview($op, $scope));
+            $preview = QuotaDebitWireBody::body(app(MeteredQuotaDebitPort::class)->budgetPreview($op, $scope));
             if (! in_array($model, $preview['allowed_models'], true)) {
                 throw ValidationException::withMessages(['credits' => ['Model is outside the authorized plan.']]);
             }
             $signed = json_decode(DB::table('cllm_rate_cards')->where('slug', $preview['rate_card_slug'])
                 ->where('entries_json->entry->model', $model)->where('entries_json->entry->provider', $driver)
                 ->where('valid_from', '<=', now())->where('valid_until', '>', now())->soleValue('wire_envelope'), true, flags: JSON_THROW_ON_ERROR);
-            $card = RateCardAdminService::snapshot($signed);
+            $card = RateCardSnapshotDecoder::snapshot($signed);
             $caps = config('aicore.model_bounds.'.$driver);
             if (! is_array($caps) || ($caps['model'] ?? null) !== $model) {
                 throw new LogicException('No configured upper bounds for the selected model.');
@@ -165,6 +166,7 @@ final readonly class ReserveRunIntent
         if ($intent->state !== AiRunIntent::RESERVED) {
             throw ValidationException::withMessages(['credits' => ['Commerce reservation is unavailable.']]);
         }
+
         return $intent;
     }
 
@@ -172,14 +174,14 @@ final readonly class ReserveRunIntent
     {
         $plan = json_decode($intent->controllm_plan, true, flags: JSON_THROW_ON_ERROR);
         self::assertProtocol($intent, 'v2');
-        $card = RateCardAdminService::snapshot($plan['signed']);
+        $card = RateCardSnapshotDecoder::snapshot($plan['signed']);
         self::assertTextOnly($card->entry->provider);
         self::assertTextOnly($card->entry->model);
         $bounds = [];
         foreach (array_diff_key($plan['bounds'], array_flip(['usage_digest', 'schema_version', 'usage_confirmed', 'unknown', 'attribution'])) as $key => $v) {
             $bounds[Str::camel($key)] = $v;
         }
-        $native = app(RateCardAdminService::class)->nativeSignature($card, $plan['signed']['issued_at']);
+        $native = app(RateCardSnapshotPort::class)->nativeSignature($card, $plan['signed']['issued_at']);
         try {
             $record = app(ReservationCoordinator::class)->reserve(new ReserveCallCommand(
                 $intent->id, $plan['physical_call_id'], $intent->operation_id, 1, $intent->operation_id, $intent->school_id, $native,
@@ -190,7 +192,8 @@ final readonly class ReserveRunIntent
             return ReservationAnswer::rejected('reserve_denied');
         }
         $id = $record->externalReservationRef;
-        $status = CommerceWireQuotaDebitAdapter::body(app(EdufyTarifflerQuotaDebitAdapter::class)->statusV2($id, ['reservation_id' => $id]));
+        $status = QuotaDebitWireBody::body(app(MeteredQuotaDebitPort::class)->statusV2($id, ['reservation_id' => $id]));
+
         return ReservationAnswer::reserved($id, $status['lease_expires_at']);
     }
 

@@ -7,13 +7,13 @@ namespace Journal\Application\Finalization;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Ports\Files\ArchiveAttachments;
 use Journal\Application\Ports\Files\AttachFile;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\FinalizedStatement;
 use Journal\Domain\Models\FinalizedStatementEntry;
 use Journal\Domain\Models\Mark;
-use Journal\Policies\JournalPolicy;
 
 /** Captures complete statements in the same transaction as the human finalization. */
 final readonly class StatementArchive

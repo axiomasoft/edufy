@@ -151,7 +151,7 @@ try {
                 $status202 += (int) ($code === 202);
             }
             $consumers = array_values(array_unique(array_map(
-                static fn (array $port): string => $port['consumer_service'].'/'.$port['consumer_module'], $operation['ports'])));
+                static fn (array $port): string => $port['consumer_service'].'/'.$port['consumer_module'], $operation['ports'] ?? [])));
             sort($consumers, SORT_STRING);
             $expect($actual['x-edufy-consumers'] === $consumers
                 && $actual['x-edufy-kind'] === $operation['kind']

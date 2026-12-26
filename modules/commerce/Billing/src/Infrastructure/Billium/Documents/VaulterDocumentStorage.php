@@ -23,8 +23,11 @@ use stdClass;
 final readonly class VaulterDocumentStorage implements DocumentStorage
 {
     private const string PROFILE = 'billing-legal-docs';
+
     private const int INLINE_LIMIT = 15_728_640;
+
     private const int MAX_BYTES = 524_288_000;
+
     private const string HOLD_REASON = 'statutory_accounting_402fz';
 
     public function __construct(
@@ -43,8 +46,8 @@ final readonly class VaulterDocumentStorage implements DocumentStorage
             ? substr($command->outputDigest, 7) : $command->outputDigest;
         $size = strlen($command->bytes);
         if ($command->contentType !== 'application/pdf' || $size < 1 || $size > self::MAX_BYTES
-            || !hash_equals($meta->output_digest, $command->outputDigest)
-            || !hash_equals($digest, hash('sha256', $command->bytes))) {
+            || ! hash_equals($meta->output_digest, $command->outputDigest)
+            || ! hash_equals($digest, hash('sha256', $command->bytes))) {
             throw new DomainException('Rendered bytes do not match the frozen PDF binding');
         }
 
@@ -123,7 +126,7 @@ final readonly class VaulterDocumentStorage implements DocumentStorage
         DocumentRenderBindingStore::assertOutsideTransaction();
         $actor = $this->authorize($request->sellerRef, $request->environment);
         $requestedActor = str_starts_with($request->actorRef, 'actor:') ? substr($request->actorRef, 6) : $request->actorRef;
-        if (!Str::isUuid($requestedActor) || $actor !== $requestedActor || $request->ttlSeconds < 1 || $request->ttlSeconds > 300) {
+        if (! Str::isUuid($requestedActor) || $actor !== $requestedActor || $request->ttlSeconds < 1 || $request->ttlSeconds > 300) {
             throw new DomainException('Invalid document read actor or TTL');
         }
         [$nodeId, $revisionId, $innerBlobRef] = self::parseBlob($request->blobRef);
@@ -142,8 +145,8 @@ final readonly class VaulterDocumentStorage implements DocumentStorage
         $grant = HttpDocumentVaultClient::result($result);
         $stream = $grant['stream_url'] ?? null;
         if (($grant['node_id'] ?? null) !== $nodeId || ($grant['revision_id'] ?? null) !== $revisionId
-            || ($grant['blob_ref'] ?? null) !== $innerBlobRef || !is_string($stream) || !filter_var($stream, FILTER_VALIDATE_URL)
-            || !in_array(parse_url($stream, PHP_URL_SCHEME), ['https', 'http'], true) || !is_string($grant['expires_at'] ?? null)) {
+            || ($grant['blob_ref'] ?? null) !== $innerBlobRef || ! is_string($stream) || ! filter_var($stream, FILTER_VALIDATE_URL)
+            || ! in_array(parse_url($stream, PHP_URL_SCHEME), ['https', 'http'], true) || ! is_string($grant['expires_at'] ?? null)) {
             throw new DomainException('Files did not return a valid document stream grant');
         }
 
@@ -194,7 +197,7 @@ final readonly class VaulterDocumentStorage implements DocumentStorage
     private function authorize(string $seller, string $environment): string
     {
         $caller = $this->callers->current();
-        if ($caller->sellerRef !== $seller || $caller->environment !== $environment || !in_array($environment, ['test', 'live'], true)) {
+        if ($caller->sellerRef !== $seller || $caller->environment !== $environment || ! in_array($environment, ['test', 'live'], true)) {
             throw new DomainException('Document vault caller scope mismatch');
         }
 
@@ -204,7 +207,7 @@ final readonly class VaulterDocumentStorage implements DocumentStorage
     private function credential(): string
     {
         $credential = app()->runningInConsole() ? getenv('COMMERCE_FILES_ACTOR_CREDENTIAL') : request()->header('X-Actor-Credential');
-        if (!is_string($credential) || trim($credential) === '') {
+        if (! is_string($credential) || trim($credential) === '') {
             throw new DomainException('Files audience actor credential is required');
         }
 
@@ -230,7 +233,7 @@ final readonly class VaulterDocumentStorage implements DocumentStorage
     {
         $parts = explode(':', $blob);
         if (count($parts) !== 5 || $parts[0] !== 'vaulter' || $parts[3] !== 'vaulter'
-            || !Str::isUuid($parts[1]) || !Str::isUuid($parts[2]) || !Str::isUuid($parts[4])) {
+            || ! Str::isUuid($parts[1]) || ! Str::isUuid($parts[2]) || ! Str::isUuid($parts[4])) {
             throw new DomainException('Invalid composite Vaulter blob reference');
         }
 

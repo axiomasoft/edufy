@@ -5,16 +5,27 @@ declare(strict_types=1);
 namespace Marketplace\Presentation\Internal;
 
 use Commerz\B2b\Approvals\Contracts\ApprovalFlows;
-use Commerz\B2b\Approvals\Data\{ApproveFlow, InitiateApprovalFlow};
+use Commerz\B2b\Approvals\Data\ApproveFlow;
+use Commerz\B2b\Approvals\Data\InitiateApprovalFlow;
 use Commerz\B2b\BusinessUnits\Contracts\BusinessUnits;
 use Commerz\B2b\BusinessUnits\Enums\AssociateRole;
 use Commerz\B2b\Quotes\Contracts\B2bQuotes;
-use Commerz\B2b\Quotes\Data\{ConvertQuoteToOrder, NegotiatedQuoteId, PublishNegotiatedQuote, QuoteRequestLineInput, StageQuote, SubmitQuoteRequest};
+use Commerz\B2b\Quotes\Data\ConvertQuoteToOrder;
+use Commerz\B2b\Quotes\Data\NegotiatedQuoteId;
+use Commerz\B2b\Quotes\Data\PublishNegotiatedQuote;
+use Commerz\B2b\Quotes\Data\QuoteRequestLineInput;
+use Commerz\B2b\Quotes\Data\StageQuote;
+use Commerz\B2b\Quotes\Data\SubmitQuoteRequest;
 use Commerz\Context\Contracts\ContextResolver;
-use Commerz\Identity\{ActorRef, IdempotencyKey, SellableRef};
+use Commerz\Identity\ActorRef;
+use Commerz\Identity\IdempotencyKey;
+use Commerz\Identity\SellableRef;
+use Commerz\Ports\Delivery\Data\Address;
 use Commerz\Stores\Data\ChannelId;
 use Edufy\Wire\ErrorCode;
-use Edufy\Wire\Server\{HandlerRegistry, HandlerResult, OperationRequest};
+use Edufy\Wire\Server\HandlerRegistry;
+use Edufy\Wire\Server\HandlerResult;
+use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Illuminate\Support\Facades\DB;
 
@@ -34,6 +45,7 @@ final readonly class B2bQuotesHandlers
     private function authorize(OperationRequest $r, string $verb): string
     {
         $this->actors->authorize($r);
+
         return $this->authority($r, $verb);
     }
 
@@ -44,15 +56,16 @@ final readonly class B2bQuotesHandlers
         $associate = $this->units->resolveAssociate($unit->id, $customer);
         if ($verb === 'request') {
             $allowed = $r->scope['type'] === 'school' && $r->scope['id'] === $r->payload['school_id']
-                && $associate?->role === AssociateRole::Buyer && !$associate->inherited;
+                && $associate?->role === AssociateRole::Buyer && ! $associate->inherited;
         } else {
             $root = $this->units->get($unit->rootId);
             $allowed = $r->scope['type'] === 'ministry' && $root->code === 'ministry_'.$r->scope['id']
                 && $associate?->role === AssociateRole::Approver && $associate->definedOnBusinessUnitId->equals($root->id);
         }
-        if (!$allowed) {
+        if (! $allowed) {
             throw new WireException(ErrorCode::Forbidden);
         }
+
         return (string) $customer;
     }
 
@@ -84,8 +97,8 @@ final readonly class B2bQuotesHandlers
             $lines = array_map(static fn ($line) => new QuoteRequestLineInput($line['line_id'],
                 SellableRef::fromString($line['sellable_ref']), $line['quantity']), $p['lines']);
             $request = $this->quotes->submitRequest(new SubmitQuoteRequest($unit->id, $customer, $context, $lines,
-                billingAddress: isset($p['billing_address']) ? new \Commerz\Ports\Delivery\Data\Address(...$p['billing_address']) : null,
-                shippingAddress: isset($p['shipping_address']) ? new \Commerz\Ports\Delivery\Data\Address(...$p['shipping_address']) : null,
+                billingAddress: isset($p['billing_address']) ? new Address(...$p['billing_address']) : null,
+                shippingAddress: isset($p['shipping_address']) ? new Address(...$p['shipping_address']) : null,
                 deliveryMethod: $p['delivery_method'] ?? null));
             // The school requests catalog prices. The system publishes those prices without any buyer overrides.
             $seller = ActorRef::of('service', 'commerce');
@@ -96,7 +109,7 @@ final readonly class B2bQuotesHandlers
         } else {
             $quote = $this->quotes->getNegotiated(new NegotiatedQuoteId($p['quote_id']));
             $flow = $this->flows->findLatestForSubject('negotiated_quote:'.$quote->id->value);
-            if (!$quote->businessUnitId->equals($unit->id) || $flow === null || !$flow->businessUnitId->equals($unit->id)) {
+            if (! $quote->businessUnitId->equals($unit->id) || $flow === null || ! $flow->businessUnitId->equals($unit->id)) {
                 throw new WireException(ErrorCode::Forbidden);
             }
             if ($verb === 'approve') {
@@ -108,6 +121,7 @@ final readonly class B2bQuotesHandlers
                 $result = ['order_ref' => $order->orderRef, 'order_number' => $order->orderNumber];
             }
         }
+
         return new HandlerResult(['result' => $result]);
     }
 }

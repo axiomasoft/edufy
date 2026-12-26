@@ -32,9 +32,10 @@ final readonly class ControLlmHandlers
 
     public function bind(HandlerRegistry $handlers): void
     {
-        foreach (['rate_cards.list','spend.read','reconciliations.list'] as $op) {
+        foreach (['rate_cards.list', 'spend.read', 'reconciliations.list'] as $op) {
             $handlers->bind('ai.controllm.'.$op, function ($r) use ($op) {
                 $this->authorize($r);
+
                 return new HandlerResult(['result' => $this->read($op, $r)]);
             });
         }
@@ -46,6 +47,7 @@ final readonly class ControLlmHandlers
         $handlers->bind('ai.controllm.rate_cards.upsert', function ($r) use ($actors) {
             $signed = $r->payload['rate_card_snapshot_signed'];
             app(RateCardAdminService::class)->upsert($signed, $actors[$r]);
+
             return new HandlerResult(['result' => ['snapshot_sha256' => $signed['snapshot_sha256']]]);
         }, $authorize);
         $handlers->bind('ai.controllm.reconciliations.resolve', fn ($r) => new HandlerResult(['result' => $results[$r]]), $authorize,
@@ -105,6 +107,7 @@ final readonly class ControLlmHandlers
         if (! $grant->ok() || ($grant->data['result']['allowed'] ?? null) !== true) {
             throw new WireException(ErrorCode::Forbidden);
         }
+
         return $actor;
     }
 
@@ -126,7 +129,7 @@ final readonly class ControLlmHandlers
     {
         $p = $r->payload;
         if ($op === 'rate_cards.list') {
-            return ['items' => DB::table('cllm_rate_cards')->orderBy('slug')->orderByDesc('version')->limit($p['limit'])->get(['id','slug','digest'])->all()];
+            return ['items' => DB::table('cllm_rate_cards')->orderBy('slug')->orderByDesc('version')->limit($p['limit'])->get(['id', 'slug', 'digest'])->all()];
         }
         $query = DB::table('cllm_metering_records');
         if (isset($p['school_id'])) {
@@ -150,6 +153,7 @@ final readonly class ControLlmHandlers
                 'overdraft_credits_minor' => $row->overdraft_credits_minor, 'refunded_credits_minor' => $row->refunded_credits_minor,
                 'absorbed_credits_minor' => $row->absorbed_credits_minor, 'updated_at' => (new \DateTimeImmutable($row->updated_at))->format(DATE_ATOM)];
         }
+
         return ['items' => $items, 'next_cursor' => $page->count() > $p['limit'] ? end($items)['record_id'] : null];
     }
 
@@ -176,6 +180,7 @@ final readonly class ControLlmHandlers
             });
         }
         $latest = DB::table('cllm_metering_records')->where('call_id', $row->call_id)->firstOrFail();
+
         return ['record_id' => $row->call_id, 'state' => $latest->state, 'resolved_at' => (new \DateTimeImmutable($latest->updated_at))->format(DATE_ATOM)];
     }
 }

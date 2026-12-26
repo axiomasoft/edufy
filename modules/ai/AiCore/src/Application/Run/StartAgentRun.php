@@ -16,10 +16,10 @@ use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Infrastructure\Agents\CrisisAgent;
 use AiCore\Infrastructure\Agents\HomeworkCheckAgent;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -49,22 +49,22 @@ final readonly class StartAgentRun implements AgentRunner
 
     public function run(AgentRunRequest $request): AgentRunHandle
     {
-        OwnerAdmission::require('ai.application.run.startagentrun.run');
-        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $request->schoolId);
+        RuntimeOwnerAdmission::requireFor('ai.application.run.startagentrun.run', 'ai');
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $request->schoolId);
         $this->outsideLocalTransaction() || throw new LogicException('Durable run admission must run outside a local transaction.');
         if ($request->operationId !== null) {
             Str::isUuid($request->operationId) || throw ValidationException::withMessages(['operation_id' => ['Run operation must be a UUID.']]);
         }
         $requestHash = $request->operationId === null ? null : $request->requestHash();
-        $definition = OwnerAdmission::resolve($this->registry, AgentRegistry::class)->get(code: $request->agentCode);
+        $definition = RuntimeOwnerAdmission::resolveCollaborator($this->registry, AgentRegistry::class)->get(code: $request->agentCode);
 
         $observations = RunRequestObservations::current();
-        $loadEntitlement = fn (): bool => OwnerAdmission::resolve($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode);
+        $loadEntitlement = fn (): bool => RuntimeOwnerAdmission::resolveCollaborator($this->entitlements, EntitlementPort::class)->isAgentEnabled(schoolId: $request->schoolId, agentCode: $request->agentCode);
         if (! ($observations?->rememberEntitlement($request->schoolId, $request->agentCode, $loadEntitlement) ?? $loadEntitlement())) {
             throw ValidationException::withMessages(['agent_code' => ['Агент отключён для школы.']]);
         }
 
-        $scope = OwnerAdmission::resolve($this->scope, ResolveSubjectScope::class)->resolve(request: $request, definition: $definition);
+        $scope = RuntimeOwnerAdmission::resolveCollaborator($this->scope, ResolveSubjectScope::class)->resolve(request: $request, definition: $definition);
 
         $consentRef = app(RunDataAdmission::class)->observe($scope->schoolId, $scope->studentId, $definition->code);
 
@@ -91,13 +91,13 @@ final readonly class StartAgentRun implements AgentRunner
             throw new LogicException('Оценка прогона должна быть числом.');
         }
         $estimate = $rawEstimate;
-        $intentGate = OwnerAdmission::resolve($this->intents, RunIntentGate::class);
+        $intentGate = RuntimeOwnerAdmission::resolveCollaborator($this->intents, RunIntentGate::class);
         $observations?->requireBudget(RunRequestObservations::RESERVE_MIN_REMAINING_MS, 'commerce.reserve');
         $realProvider = in_array(config('aicore.llm.driver'), ['openai', 'anthropic', 'gemini', 'agenthub'], true);
         $intent = $realProvider
             ? app(ReserveRunIntent::class)->admitMetered($request, $this->buildPrompt($request->input, $definition->code), $scope->studentId, $consentRef)
             : $intentGate->admit(schoolId: $request->schoolId, agentCode: $definition->code, estimate: $estimate,
-            operationId: $request->operationId, requestHash: $request->requestHash(), consentRef: $consentRef);
+                operationId: $request->operationId, requestHash: $request->requestHash(), consentRef: $consentRef);
         // The reserved intent is the authority for money after an admission retry.
         $estimate = $intent === null ? $estimate : bcdiv((string) $intent->amount_minor, (string) CreditUnits::SCALE, 4);
 
@@ -106,7 +106,7 @@ final readonly class StartAgentRun implements AgentRunner
                 $creditsCost = bccomp($estimate, '0', 4) > 0 ? $estimate : '0';
                 $creditAccountId = null;
 
-                $taskId = OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
+                $taskId = RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->create(
                     edge: 'task.create',
                     subjectType: 'ai_task',
                     payload: [
@@ -133,7 +133,7 @@ final readonly class StartAgentRun implements AgentRunner
                 if ($intent !== null) {
                     $intentGate->link(intent: $intent, taskId: $taskId);
                 }
-                OwnerAdmission::resolve($this->executions, QueueRunExecution::class)->execute(
+                RuntimeOwnerAdmission::resolveCollaborator($this->executions, QueueRunExecution::class)->execute(
                     schoolId: $request->schoolId, taskId: $taskId,
                     prompt: $this->buildPrompt(input: $request->input, agentCode: $definition->code),
                     agentCode: $definition->code,
@@ -174,11 +174,11 @@ final readonly class StartAgentRun implements AgentRunner
     private function buildPrompt(array $input, string $agentCode): string
     {
         if ($agentCode === AgentCode::HomeworkCheck->value) {
-            return OwnerAdmission::resolve($this->homeworkCheck, HomeworkCheckAgent::class)->buildPrompt(input: $input);
+            return RuntimeOwnerAdmission::resolveCollaborator($this->homeworkCheck, HomeworkCheckAgent::class)->buildPrompt(input: $input);
         }
 
         if ($agentCode === AgentCode::Crisis->value) {
-            return OwnerAdmission::resolve($this->crisis, CrisisAgent::class)->buildPrompt(input: $input);
+            return RuntimeOwnerAdmission::resolveCollaborator($this->crisis, CrisisAgent::class)->buildPrompt(input: $input);
         }
 
         if (isset($input['prompt']) && is_string($input['prompt'])) {
@@ -194,7 +194,7 @@ final readonly class StartAgentRun implements AgentRunner
             return null;
         }
 
-        OwnerAdmission::require('ai.application.run.startagentrun.findActiveTask');
+        RuntimeOwnerAdmission::requireFor('ai.application.run.startagentrun.findActiveTask', 'ai');
 
         return AiTask::query()
             ->where('agent_code', $request->agentCode)

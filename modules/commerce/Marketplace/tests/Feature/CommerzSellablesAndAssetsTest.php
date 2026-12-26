@@ -52,6 +52,7 @@ use Commerz\Sales\Checkout\Contracts\Checkout;
 use Commerz\Sales\Checkout\Data\PlaceOrder;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
@@ -72,6 +73,7 @@ use Marketplace\Application\Ports\Identity\ConsentType;
 use Marketplace\Application\Ports\Platform\SettingsPort;
 use Marketplace\Database\Seeders\CommerzBaseStoresSeeder;
 use Marketplace\Domain\Market\Enums\MktListingStatus;
+use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Models\AiCreditPack;
 use Marketplace\Domain\Models\TutorPack;
@@ -314,7 +316,13 @@ final class CommerzSellablesAndAssetsTest extends ServiceTestCase
         $world->users[$parent] = '1980-01-01';
         $world->users[$student] = now()->subYears(12)->toDateString();
         $world->links[] = [$parent, $student];
+        $authorUserId = (string) Str::uuid7();
+        if (DB::scalar("SELECT to_regclass('identity.users')") !== null) {
+            OwnerRuntimeFixture::seedIdentityUser(DB::connection(), $authorUserId, 'Listing Author', $authorUserId.'@example.test', onConflictDoNothing: true);
+        }
+        $author = MktAuthorProfile::factory()->create(['user_id' => $authorUserId]);
         $listing = MktListing::factory()->create([
+            'author_profile_id' => $author->id,
             'kind' => 'live', 'status' => MktListingStatus::Published->value,
             'price' => '1200.00', 'age_from' => 6, 'age_to' => 17,
         ]);

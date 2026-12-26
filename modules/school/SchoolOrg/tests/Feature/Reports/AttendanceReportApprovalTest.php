@@ -19,14 +19,23 @@ final class AttendanceReportApprovalTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string SCHOOL_A = '01960000-0000-7000-8000-000000000501';
+
     private const string CLASS_A = '01960000-0000-7000-8000-000000000502';
+
     private const string YEAR_A = '01960000-0000-7000-8000-000000000503';
+
     private const string TERM_A = '01960000-0000-7000-8000-000000000504';
+
     private const string AUTHOR_A = '01960000-0000-7000-8000-000000000505';
+
     private const string EDITOR_B = '01960000-0000-7000-8000-000000000506';
+
     private const string REVIEWER_C = '01960000-0000-7000-8000-000000000507';
+
     private const string DIRECTOR_D = '01960000-0000-7000-8000-000000000508';
+
     private const string MERGED_DIRECTOR = '01960000-0000-7000-8000-000000000509';
+
     private const string STUDENT_1 = '01960000-0000-7000-8000-000000000510';
 
     /**
@@ -46,7 +55,7 @@ final class AttendanceReportApprovalTest extends ServiceTestCase
     #[Test]
     public function enforces_confirmable_preview_invariants_separation_of_duties_and_exact_local_approval(): void
     {
-        $witness = new SyntheticReportGovernanceWitness();
+        $witness = new SyntheticReportGovernanceWitness;
         $witness->grantActor(self::AUTHOR_A, self::SCHOOL_A, ['create', 'author_confirm', 'review', 'school_approve', 'read']);
         $witness->grantActor(self::EDITOR_B, self::SCHOOL_A, ['edit', 'school_approve', 'read']);
         $witness->grantActor(self::REVIEWER_C, self::SCHOOL_A, ['review', 'read']);

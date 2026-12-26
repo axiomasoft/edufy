@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3b437e3dc4b7cf44991149eb87fa5c02",
+    "content-hash": "000a9d2ba8d96335965e8d1b1953f23b",
     "packages": [
         {
             "name": "agentools/chatom",
@@ -12,9 +12,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/chatom/integrations/agentools-chatom",
-                "reference": "5a6f749af915c14b632b0f5da81ea22412d9bbe0"
+                "reference": "7d739ad9374ed829326eca43af602406c6d83dc8"
             },
             "require": {
+                "agentools/sdk": "^0.1 || ^1.0 || @dev",
                 "axiomasoft/chatom": "^1.0@RC",
                 "axiomasoft/packman-plugins": "^0.1",
                 "php": "^8.4"
@@ -35,10 +36,15 @@
                     "AgenTools\\Chatom\\": "src/"
                 }
             },
+            "autoload-dev": {
+                "psr-4": {
+                    "AgenTools\\Chatom\\Tests\\": "tests/"
+                }
+            },
             "license": [
                 "MIT"
             ],
-            "description": "Candidate AgenTools–Chatom typed transcript, delivery and lifecycle adapters; no generation runtime.",
+            "description": "Candidate AgenTools–Chatom typed transcript, history, routing, delivery and lifecycle adapters; no generation runtime.",
             "transport-options": {
                 "relative": true
             }
@@ -49,10 +55,10 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/agentools-platform/packages/agentools-core",
-                "reference": "2286caec913aaf3dca8e45bda0a52f469beb804c"
+                "reference": "e7f38fcefaedd73c853c88a436dada33d9bd0ddc"
             },
             "require": {
-                "php": ">=8.3"
+                "php": ">=8.4"
             },
             "require-dev": {
                 "phpstan/phpstan": "^2.2"
@@ -103,14 +109,17 @@
             "dist": {
                 "type": "path",
                 "url": "../../.private/agentools-platform/php",
-                "reference": "5141730091f38b3af799c7f76233f6680a5067ad"
+                "reference": "987ee0993124f324ab145c7997af1563101aa3b5"
             },
             "require": {
                 "ext-mbstring": "*",
                 "mmccook/php-json-canonicalization-scheme": "^1.0",
                 "opis/json-schema": "^2.6",
-                "php": ">=8.3",
+                "php": ">=8.4",
                 "symfony/uid": "^7.4"
+            },
+            "conflict": {
+                "paragonie/random_compat": "<9.99.99"
             },
             "require-dev": {
                 "infection/infection": "^0.35.4",
@@ -123,7 +132,7 @@
             "type": "library",
             "extra": {
                 "agentools": {
-                    "spec_rev": "2026-09",
+                    "spec_rev": "v1",
                     "declared_level": "L3"
                 }
             },
@@ -147,7 +156,6 @@
                     "/tests",
                     "/vendor",
                     "/tmp",
-                    "/.cursor",
                     "/.phpunit.result.cache"
                 ]
             },
@@ -2095,7 +2103,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/kernel",
-                "reference": "5342e9b2b2279c1becacde0293c3ede47196a4e7"
+                "reference": "2c9a4f1308be28736d4d64bb1a8f62f96447c1fc"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -2137,9 +2145,12 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "baccee3dcb488f14df156859820cdb49ca33de49"
+                "reference": "9416f276017aefc03affb509a1091b67c3c8c956"
             },
             "require": {
+                "agentools/chatom": "dev-main",
+                "agentools/platform-core": "dev-main",
+                "agentools/sdk": "dev-main",
                 "axiomasoft/chatom": "^1.0",
                 "axiomasoft/chatom-poll": "^1.0",
                 "axiomasoft/chatom-voice-message": "^1.0",
@@ -2148,9 +2159,11 @@
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
+                "edufy/sdk": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-ctype": "*",
                 "ext-filter": "*",
+                "ext-mbstring": "*",
                 "laravel/framework": "^13.8",
                 "laravel/reverb": "^1.14",
                 "nesbot/carbon": "^3.13",
@@ -2192,7 +2205,14 @@
             },
             "autoload": {
                 "classmap": [
-                    "src/Infrastructure/Chatom/MessengerChatomServiceProvider.php"
+                    "src/Infrastructure/Chatom/MessengerChatomServiceProvider.php",
+                    "integrations/transcript/src/SchoolTranscriptTenantMapping.php",
+                    "integrations/transcript/src/TranscriptOwnerVisibility.php",
+                    "integrations/transcript/src/TranscriptAssistantDirectory.php",
+                    "integrations/transcript/src/TranscriptIncomingSelection.php",
+                    "integrations/transcript/src/TranscriptMemberAuthorization.php",
+                    "integrations/transcript/src/TranscriptHostAuthorization.php",
+                    "integrations/transcript/src/MessengerTranscriptServiceProvider.php"
                 ],
                 "psr-4": {
                     "Messenger\\": "src/",
@@ -2219,7 +2239,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/outbox",
-                "reference": "9b5d15d60a50ddfd642e3528ba87f48d0865b821"
+                "reference": "a3d88d0af9df93a12261c8f9e5ea7d7ce562018d"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -2252,7 +2272,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "2e4a1bb5ed26ec1db77d9c0aa74c70014db3d41f"
+                "reference": "dccd273b8c1a2b26d32145ad9982cfaf28b61af1"
             },
             "require": {
                 "axiomasoft/packman": "^0.1.2",
@@ -2290,12 +2310,47 @@
             }
         },
         {
+            "name": "edufy/sdk",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../packages/sdk",
+                "reference": "a76164ea82a031317d8677147e9b83bd24268a48"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "ext-json": "*",
+                "php": "^8.4 || ^8.5 || ^8.6"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Edufy\\Sdk\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Edufy\\Sdk\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Edufy Ring 1 zero-I/O product SDK: module manifests, PHP 8.6 operation attributes, operation and event contracts, pure value objects.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "edufy/social",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Social",
-                "reference": "59f2c05015815627cca5e4f35d4a6785b6f3539d"
+                "reference": "2943f4681418ccd83a60eeeb7e02623b72143c00"
             },
             "require": {
                 "axiomasoft/chatom": "^1.0",
@@ -2307,6 +2362,7 @@
                 "edufy/messenger": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
+                "edufy/sdk": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-filter": "*",
                 "laravel/framework": "^13.8",
@@ -2366,7 +2422,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/wire",
-                "reference": "320d8d9c8dbdf84124c4bd3d956890da8c4e4a07"
+                "reference": "bc8730a9f85d9d50659b04bd7e91742dc8c78548"
             },
             "require": {
                 "ext-ctype": "*",
@@ -4109,8 +4165,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2023-08-07T18:12:27+00:00",
-            "published-time": "2023-08-07T18:14:48+00:00"
+            "time": "2023-08-07T18:12:27+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -4879,8 +4934,7 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00",
-            "published-time": "2022-11-25T14:59:22+00:00"
+            "time": "2022-11-25T14:36:26+00:00"
         },
         {
             "name": "psr/container",
@@ -6687,16 +6741,16 @@
         },
         {
             "name": "symfony/http-foundation",
-            "version": "v8.2.0",
+            "version": "v8.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-foundation.git",
-                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48"
+                "reference": "1508356a5d5a6c23f99137da09ade1b4221eacc4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1685f3e33f16f0114c3232f470da627090d9ce48",
-                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48",
+                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1508356a5d5a6c23f99137da09ade1b4221eacc4",
+                "reference": "1508356a5d5a6c23f99137da09ade1b4221eacc4",
                 "shasum": ""
             },
             "require": {
@@ -6745,7 +6799,7 @@
             "description": "Defines an object-oriented layer for the HTTP specification",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/http-foundation/tree/v8.2.0"
+                "source": "https://github.com/symfony/http-foundation/tree/v8.2.2"
             },
             "funding": [
                 {
@@ -6765,7 +6819,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:09:33+00:00"
+            "time": "2026-12-16T07:35:04+00:00",
+            "published-time": "2026-12-16T08:39:52+00:00"
         },
         {
             "name": "symfony/http-kernel",
@@ -8147,8 +8202,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-24T05:20:52+00:00",
-            "published-time": "2026-09-30T10:23:49+00:00"
+            "time": "2026-09-24T05:20:52+00:00"
         },
         {
             "name": "symfony/process",
@@ -8746,8 +8800,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T14:31:36+00:00",
-            "published-time": "2026-10-14T06:45:54+00:00"
+            "time": "2026-10-12T14:31:36+00:00"
         },
         {
             "name": "symfony/var-dumper",
@@ -9276,7 +9329,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/testing",
-                "reference": "543541a329c66605094e391f17d4819df25b7f70"
+                "reference": "580a186385d5baef863e4977ca8085fdaf8947a5"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -12667,6 +12720,7 @@
         "edufy/messenger": 20,
         "edufy/outbox": 20,
         "edufy/runtime": 20,
+        "edufy/sdk": 20,
         "edufy/social": 20,
         "edufy/testing": 20,
         "edufy/wire": 20
@@ -12676,7 +12730,8 @@
     "platform": {
         "php": "~8.6.0",
         "ext-ctype": "*",
-        "ext-filter": "*"
+        "ext-filter": "*",
+        "ext-mbstring": "*"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

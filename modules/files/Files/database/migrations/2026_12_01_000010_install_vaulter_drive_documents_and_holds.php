@@ -16,8 +16,8 @@ return new class extends Migration
     {
         OwnerAdmission::require('files.migrations.execute');
         $this->requireFilesSchema();
-        if (!in_array(DB::connection()->scalar('SELECT session_user', useReadPdo: false), ['files_migrator', 'files_maintenance'], true)
-            && !FilesRunDatabase::admits(DB::connection())) {
+        if (! in_array(DB::connection()->scalar('SELECT session_user', useReadPdo: false), ['files_migrator', 'files_maintenance'], true)
+            && ! FilesRunDatabase::admits(DB::connection())) {
             throw new LogicException('Vaulter installation requires a Files migration login or the disposable database owner.');
         }
 
@@ -83,7 +83,7 @@ return new class extends Migration
         } catch (Throwable $cause) {
             throw new LogicException($error, previous: $cause);
         }
-        if (getenv('EDUFY_DB_DISPOSABLE') !== '1' || !FilesRunDatabase::admits(DB::connection(), allowMaintenance: true)) {
+        if (getenv('EDUFY_DB_DISPOSABLE') !== '1' || ! FilesRunDatabase::admits(DB::connection(), allowMaintenance: true)) {
             throw new LogicException($error);
         }
         $this->requireFilesSchema();
@@ -142,7 +142,7 @@ return new class extends Migration
         $paths = [];
         foreach ([...(new DriveSchemaSets)->sets(), ...(new DocumentsSchemaSets)->sets()] as $set) {
             $files = glob($set->path.'/*.php');
-            if (!$files) {
+            if (! $files) {
                 throw new LogicException('Missing Vaulter schema set '.$set->name);
             }
             array_push($paths, ...$files);

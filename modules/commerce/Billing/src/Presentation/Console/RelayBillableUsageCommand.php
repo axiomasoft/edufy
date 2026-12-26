@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Presentation\Console;
 
+use Billing\Infrastructure\Tariffler\Alerts\QuotaThresholdAlertService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Tariffler\Quotas\Contracts\BillableFeed;
@@ -12,9 +13,10 @@ use Throwable;
 final class RelayBillableUsageCommand extends Command
 {
     protected $signature = 'billing:relay-billable-usage';
+
     protected $description = 'Retry closed source windows until their Billium period receipt is durable';
 
-    public function handle(BillableFeed $feed, \Billing\Infrastructure\Tariffler\Alerts\QuotaThresholdAlertService $alerts): int
+    public function handle(BillableFeed $feed, QuotaThresholdAlertService $alerts): int
     {
         $after = null;
         $status = self::SUCCESS;
@@ -31,7 +33,7 @@ final class RelayBillableUsageCommand extends Command
                         continue;
                     }
                     try {
-                        if (!SealQuotaWindowCommand::process($window, $generation)) {
+                        if (! SealQuotaWindowCommand::process($window, $generation)) {
                             break;
                         }
                     } catch (Throwable $error) {
@@ -43,6 +45,7 @@ final class RelayBillableUsageCommand extends Command
                 }
             }
         }
+
         return $status;
     }
 }

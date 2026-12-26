@@ -4,8 +4,8 @@
     "type": "library",
     "license": "proprietary",
     "require": {
-        "php": "^8.4",
-        "ext-filter": "*",
+        "axiomasoft/chatom": "^1.0",
+        "axiomasoft/chatom-forum": "^1.0",
         "axiomasoft/sockit": "0.1.0",
         "axiomasoft/sockit-groups": "0.1.0",
         "axiomasoft/sockit-posts": "0.1.0",
@@ -13,11 +13,12 @@
         "edufy/messenger": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/sdk": "dev-main",
         "edufy/wire": "dev-main",
+        "ext-filter": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
-        "axiomasoft/chatom": "^1.0",
-        "axiomasoft/chatom-forum": "^1.0"
+        "php": "^8.4"
     },
     "require-dev": {
         "pestphp/pest": "^5.0"

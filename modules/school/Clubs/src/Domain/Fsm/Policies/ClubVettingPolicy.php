@@ -8,8 +8,8 @@ use Clubs\Application\Ports\Identity\PlatformModerationReader;
 use Clubs\Application\Ports\School\SchoolPermissionReader;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubStaff;
-use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Contracts\Container\Container;
 
 final readonly class ClubVettingPolicy
@@ -47,17 +47,17 @@ final readonly class ClubVettingPolicy
      */
     public function reviewer(?string $actorId, array $subject): bool
     {
-        SchoolAdmission::require('school.vetting.review_authority');
+        RuntimeOwnerAdmission::requireFor('school.vetting.review_authority', 'school');
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'] ?? null)->first();
         if ($staff === null || $actorId === null || $staff->user_id === $actorId || $subject['school_id'] !== $staff->school_id) {
             return false;
         }
         if ($staff->school_id === null) {
-            return SchoolAdmission::resolve($this->container, Container::class)->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
+            return RuntimeOwnerAdmission::resolveCollaborator($this->container, Container::class)->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
         }
 
-        return SchoolAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() === $staff->school_id
-            && SchoolAdmission::resolve($this->container, Container::class)->make(SchoolPermissionReader::class)->roleFor(actorId: $actorId, permission: 'app.contingent.vetting.review') !== null;
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId() === $staff->school_id
+            && RuntimeOwnerAdmission::resolveCollaborator($this->container, Container::class)->make(SchoolPermissionReader::class)->roleFor(actorId: $actorId, permission: 'app.contingent.vetting.review') !== null;
     }
 
     /**
@@ -65,12 +65,12 @@ final readonly class ClubVettingPolicy
      */
     public function moderator(?string $actorId, array $subject): bool
     {
-        SchoolAdmission::require('school.vetting.review_authority');
+        RuntimeOwnerAdmission::requireFor('school.vetting.review_authority', 'school');
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'] ?? null)->first();
 
         return $staff !== null && $actorId !== null && $actorId !== 'system' && $staff->user_id !== $actorId
-            && $subject['school_id'] === $staff->school_id && SchoolAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() === $staff->school_id
-            && SchoolAdmission::resolve($this->container, Container::class)->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
+            && $subject['school_id'] === $staff->school_id && RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId() === $staff->school_id
+            && RuntimeOwnerAdmission::resolveCollaborator($this->container, Container::class)->make(PlatformModerationReader::class)->canReviewClubVetting(userId: $actorId);
     }
 
     /**
@@ -84,13 +84,13 @@ final readonly class ClubVettingPolicy
     /** @return list<string> */
     public function reviewerIds(?string $schoolId): array
     {
-        SchoolAdmission::require('school.vetting.review_authority');
+        RuntimeOwnerAdmission::requireFor('school.vetting.review_authority', 'school');
         if ($schoolId === null) {
-            $moderators = SchoolAdmission::resolve($this->container, Container::class)->make(PlatformModerationReader::class);
+            $moderators = RuntimeOwnerAdmission::resolveCollaborator($this->container, Container::class)->make(PlatformModerationReader::class);
 
             return array_values(array_filter($moderators->actorIdsForClubVetting(), fn (string $id): bool => $moderators->canReviewClubVetting(userId: $id)));
         }
 
-        return SchoolAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId() === $schoolId ? SchoolAdmission::resolve($this->container, Container::class)->make(SchoolPermissionReader::class)->actorIdsFor(permission: 'app.contingent.vetting.review') : [];
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId() === $schoolId ? RuntimeOwnerAdmission::resolveCollaborator($this->container, Container::class)->make(SchoolPermissionReader::class)->actorIdsFor(permission: 'app.contingent.vetting.review') : [];
     }
 }

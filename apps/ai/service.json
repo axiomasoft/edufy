@@ -1,126 +1,138 @@
 {
-  "id": "ai",
-  "display_name": "ai",
-  "domain": "ai",
-  "criticality": "tier-2",
-  "data": {
-    "classifications": [
-      "pii",
-      "minors",
-      "ai_artifacts"
-    ]
-  },
-  "kind": "owner",
-  "modules": [
-    "AiCore"
-  ],
-  "skeleton_modules": [],
-  "suites_absent": [
-    "AiCore:unit"
-  ],
-  "db": {
-    "schema": "ai",
-    "sql_capabilities": [],
-    "sql_capability_consumes": [
-      "K1"
-    ]
-  },
-  "processes": {
-    "http": {},
-    "worker": {
-      "queues": [
-        "ai"
-      ]
+    "id": "ai",
+    "display_name": "ai",
+    "domain": "ai",
+    "criticality": "tier-2",
+    "data": {
+        "classifications": [
+            "pii",
+            "minors",
+            "ai_artifacts"
+        ]
     },
-    "scheduler": {},
-    "console": {}
-  },
-  "provides": {
-    "http": [
-      "ai.agents.read",
-      "ai.artifacts.visibility",
-      "ai.at_risk_students_reader.count_below_threshold",
-      "ai.chat_transcript.authority",
-      "ai.controllm.rate_cards.list",
-      "ai.controllm.rate_cards.upsert",
-      "ai.controllm.reconciliations.list",
-      "ai.controllm.reconciliations.resolve",
-      "ai.controllm.spend.read",
-      "ai.crisis_detection_parser.parse",
-      "ai.crisis_reporter.report",
-      "ai.learning_sessions.continue",
-      "ai.learning_sessions.create",
-      "ai.learning_sessions.handoff",
-      "ai.learning_sessions.handoff_status",
-      "ai.learning_sessions.list",
-      "ai.learning_sessions.read",
-      "ai.learning_sessions.reconcile",
-      "ai.learning_sessions.update_context",
-      "ai.parent_digest_artifact_reader.for_task",
-      "ai.runs.decide",
-      "ai.runs.events.read",
-      "ai.runs.read",
-      "ai.runs.request",
-      "ai.turns.continue",
-      "ai.turns.list",
-      "ai.turns.status",
-      "ai.voice.playout",
-      "ai.voice.revoke",
-      "ai.voice.transcript",
-      "ai.voice.utterance"
+    "kind": "owner",
+    "modules": [
+        "AiCore"
     ],
-    "events": [
-      "ai.usage.window_closed",
-      "aicore.credit.bijection_repair",
-      "aicore.crisis.detected",
-      "aicore.run.completed"
-    ]
-  },
-  "consumes": {
-    "http": [
-      "commerce.credit_accounts.resolve",
-      "commerce.entitlements.check",
-      "commerce.ledger.read",
-      "commerce.reservations.authorize_dispatch",
-      "commerce.reservations.budget_preview",
-      "commerce.reservations.capture",
-      "commerce.reservations.capture_v2",
-      "commerce.reservations.record_overdraft_v2",
-      "commerce.reservations.refund_v2",
-      "commerce.reservations.release",
-      "commerce.reservations.release_v2",
-      "commerce.reservations.renew",
-      "commerce.reservations.renew_v2",
-      "commerce.reservations.reserve",
-      "commerce.reservations.reserve_v2",
-      "commerce.reservations.status",
-      "commerce.reservations.status_v2",
-      "community.visibility.check",
-      "content.passages.read",
-      "government.jurisdictions.read",
-      "identity.consent.read",
-      "identity.global_grants.evaluate",
-      "identity.principal.resolve",
-      "identity.principals.validate",
-      "identity.principals.validate_run_delegation",
-      "platform.erasure_review_source.requests",
-      "platform.lifecycle_school_directory.read",
-      "platform.partition_retention_port.account_groups",
-      "platform.partition_retention_port.groups",
-      "platform.retention_hold_facts.skip_reason",
-      "platform.settings.snapshot_v2",
-      "school.actor_context.resolve",
-      "school.audience.resolve"
+    "skeleton_modules": [],
+    "suites_absent": [
+        "AiCore:unit"
     ],
-    "events": [
-      "identity.biometric_consent.revoked",
-      "notifications.crisis.inbox_delivered",
-      "platform.settings.snapshot_changed"
-    ]
-  },
-  "runtime_packages": [
-    "axiomasoft/packman",
-    "axiomasoft/packman-plugins",
-    "axiomasoft/packman-schema"
-  ]
+    "db": {
+        "schema": "ai",
+        "sql_capabilities": [],
+        "sql_capability_consumes": [
+            "K1"
+        ]
+    },
+    "processes": {
+        "http": {},
+        "worker": {
+            "queues": [
+                "ai"
+            ]
+        },
+        "scheduler": {},
+        "console": {}
+    },
+    "provides": {
+        "http": [
+            "ai.agents.read",
+            "ai.artifacts.visibility",
+            "ai.at_risk_students_reader.count_below_threshold",
+            "ai.chat_transcript.authority",
+            "ai.controllm.rate_cards.list",
+            "ai.controllm.rate_cards.upsert",
+            "ai.controllm.reconciliations.list",
+            "ai.controllm.reconciliations.resolve",
+            "ai.controllm.spend.read",
+            "ai.crisis_detection_parser.parse",
+            "ai.crisis_reporter.report",
+            "ai.learning_sessions.continue",
+            "ai.learning_sessions.create",
+            "ai.learning_sessions.handoff",
+            "ai.learning_sessions.handoff_status",
+            "ai.learning_sessions.list",
+            "ai.learning_sessions.read",
+            "ai.learning_sessions.reconcile",
+            "ai.learning_sessions.update_context",
+            "ai.parent_digest_artifact_reader.for_task",
+            "ai.runs.decide",
+            "ai.runs.events.read",
+            "ai.runs.read",
+            "ai.runs.request",
+            "ai.turns.continue",
+            "ai.turns.list",
+            "ai.turns.status",
+            "ai.voice.playout",
+            "ai.voice.revoke",
+            "ai.voice.transcript",
+            "ai.voice.utterance"
+        ],
+        "events": [
+            "ai.usage.window_closed",
+            "aicore.credit.bijection_repair",
+            "aicore.crisis.detected",
+            "aicore.run.completed"
+        ]
+    },
+    "consumes": {
+        "http": [
+            "commerce.credit_accounts.resolve",
+            "commerce.entitlements.check",
+            "commerce.ledger.read",
+            "commerce.reservations.authorize_dispatch",
+            "commerce.reservations.budget_preview",
+            "commerce.reservations.capture",
+            "commerce.reservations.capture_v2",
+            "commerce.reservations.record_overdraft_v2",
+            "commerce.reservations.refund_v2",
+            "commerce.reservations.release",
+            "commerce.reservations.release_v2",
+            "commerce.reservations.renew",
+            "commerce.reservations.renew_v2",
+            "commerce.reservations.reserve",
+            "commerce.reservations.reserve_v2",
+            "commerce.reservations.status",
+            "commerce.reservations.status_v2",
+            "community.visibility.check",
+            "content.passages.read",
+            "government.jurisdictions.read",
+            "identity.consent.read",
+            "identity.global_grants.evaluate",
+            "identity.principal.resolve",
+            "identity.principals.validate",
+            "identity.principals.validate_run_delegation",
+            "platform.erasure_review_source.requests",
+            "platform.lifecycle_school_directory.read",
+            "platform.partition_retention_port.account_groups",
+            "platform.partition_retention_port.groups",
+            "platform.retention_hold_facts.skip_reason",
+            "platform.settings.snapshot_v2",
+            "school.actor_context.resolve",
+            "school.audience.resolve"
+        ],
+        "events": [
+            "identity.biometric_consent.revoked",
+            "notifications.crisis.inbox_delivered",
+            "platform.settings.snapshot_changed"
+        ]
+    },
+    "runtime_packages": [
+        "axiomasoft/packman",
+        "axiomasoft/packman-plugins",
+        "axiomasoft/packman-schema"
+    ],
+    "runtime": {
+        "php": "^8.6",
+        "dont_discover": [
+            "*"
+        ],
+        "discover_events": false,
+        "packman_auto_load_migrations": false,
+        "octane_forbidden": true,
+        "forbidden_packages": [
+            "axiomasoft/corex"
+        ]
+    }
 }

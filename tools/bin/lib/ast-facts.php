@@ -6,7 +6,17 @@ namespace EdufyTools;
 
 use RuntimeException;
 
-const AST_FACT_SECTIONS = ['wire_handlers', 'container_bindings', 'table_accesses', 'call_edges', 'capability_uses'];
+const AST_FACT_SECTIONS = [
+    'wire_handlers',
+    'container_bindings',
+    'table_accesses',
+    'call_edges',
+    'capability_uses',
+    'rls_migrations',
+    'azguard_permissions',
+    'tariff_gates',
+    'mcp_tool_bindings',
+];
 
 function astFactsManifest(string $path): array
 {

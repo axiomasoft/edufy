@@ -6,12 +6,13 @@ namespace AiCore\Application\Run;
 
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
+use AiCore\Application\Ports\ControLLM\QuotaDebitWireBody;
+use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
+use AiCore\Application\Ports\Voice\VoiceSessionReconciler;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter;
-use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
-use AiCore\Infrastructure\ControLLM\ProviderReceiptAttestor;
 use ControLLM\Ledger\ReservationCoordinator;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
@@ -36,7 +37,7 @@ final readonly class ReconcileRunPayments
         TenantKey::assertColumn(app(TenantContext::class), $schoolId);
         $report = ['checked' => 0, 'retried' => 0, 'confirmed' => 0, 'compensated' => 0, 'operator_needed' => 0, 'deferred' => 0];
         try {
-            app(\AiCore\Infrastructure\Voice\Drivers\LoqumVoiceSessionDriver::class)->reconcile($schoolId);
+            app(VoiceSessionReconciler::class)->reconcile($schoolId);
         } catch (Throwable) {
             $report['deferred']++;
         }
@@ -128,6 +129,7 @@ final readonly class ReconcileRunPayments
                 if ($local === 'settled_conservative') {
                     // Replay the local CAS even if an answer arrived after the owner commit.
                     $this->settlement->settleConservatively($intent, $execution);
+
                     continue;
                 }
                 if ($execution->state === AiRunExecution::READY) {
@@ -135,10 +137,11 @@ final readonly class ReconcileRunPayments
                 }
                 $plan = json_decode($intent->controllm_plan, true, flags: JSON_THROW_ON_ERROR);
                 $id = $intent->reservation_id;
-                $status = CommerceWireQuotaDebitAdapter::body(app(EdufyTarifflerQuotaDebitAdapter::class)->statusV2($id, ['reservation_id' => $id]));
+                $status = QuotaDebitWireBody::body(app(MeteredQuotaDebitPort::class)->statusV2($id, ['reservation_id' => $id]));
                 $attempt = 'exec:'.$plan['physical_call_id'].':1';
                 if ($status['attempt'] !== $attempt || $status['reservation_id'] !== $id) {
                     $report['operator_needed']++;
+
                     continue;
                 }
                 $coordinator = app(ReservationCoordinator::class);
@@ -199,7 +202,7 @@ final readonly class ReconcileRunPayments
 
     private function refundTimeout(AiRunIntent $intent, AiRunExecution $execution, array $delta, bool $blocked): void
     {
-        $wire = app(EdufyTarifflerQuotaDebitAdapter::class);
+        $wire = app(MeteredQuotaDebitPort::class);
         $id = $intent->reservation_id;
         $key = 'timeout-refund:'.$execution->id;
         $amount = (string) $intent->amount_minor;
@@ -235,7 +238,7 @@ final readonly class ReconcileRunPayments
         $zero = array_fill_keys(['uncached_input_tokens', 'cached_input_tokens', 'cache_write_tokens', 'output_tokens',
             'reasoning_tokens', 'audio_input_ms', 'audio_output_ms', 'image_units', 'embedding_tokens', 'ocr_pages',
             'cache_storage_token_hours'], 0);
-        $proof = app(ProviderReceiptAttestor::class)->attest($key, $intent->true_up_due_at,
+        $proof = app(ReceiptAttestorPort::class)->attest($key, $intent->true_up_due_at,
             $execution->provider_attempt, $id, $execution->dispatch_fence, $zero);
         $refund = $wire->refundV2($key, [
             'reservation_id' => $id, 'refund_key' => $key, 'fact_id' => $status['fact_id'],

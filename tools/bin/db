@@ -1396,8 +1396,8 @@ function connectionLimit(array $plan, string $role): ?int
 function billiumAcl(): array
 {
     $objects = readJson(root().'/architecture/manifests/data-ownership.json')['objects'];
-    return array_column(array_filter($objects, static fn (array $o): bool =>
-        ($o['schema'] ?? null) === 'commerce' && str_starts_with($o['name'], 'billium_')), null, 'name');
+
+    return array_column(array_filter($objects, static fn (array $o): bool => ($o['schema'] ?? null) === 'commerce' && str_starts_with($o['name'], 'billium_')), null, 'name');
 }
 
 /** One catalog snapshot shared by repair and verification. Explicit PUBLIC or grant-option privileges are drift. */
@@ -1482,7 +1482,7 @@ function billiumAclMisses(\PDO $db): array
 /** Grants for objects that already exist in <schema> (idempotent); runs as admin or as <s>_migrator (session role owner). */
 function grantsOn(\PDO $db, string $schema): void
 {
-    if ($schema === 'commerce' && !$db->inTransaction()) {
+    if ($schema === 'commerce' && ! $db->inTransaction()) {
         $db->beginTransaction();
         try {
             grantsOn($db, $schema);
@@ -1491,6 +1491,7 @@ function grantsOn(\PDO $db, string $schema): void
             $db->rollBack();
             throw $error;
         }
+
         return;
     }
     $s = ident($schema);
@@ -2021,7 +2022,7 @@ function matrix(): array
             if ($r['schema'] === 'commerce') {
                 $misses = billiumAclMisses($db);
                 $record('own', 'commerce_runtime exact Billium table, column, sequence and routine privileges', $misses === [], implode(', ', $misses));
-                $own = array_filter($own, static fn (array $table): bool => !str_starts_with($table['relname'], 'billium_'));
+                $own = array_filter($own, static fn (array $table): bool => ! str_starts_with($table['relname'], 'billium_'));
             }
             $bad = array_values(array_filter($own, static fn (array $t): bool => $t['ddlish'] || ($t['relname'] === 'migrations' ? $t['any'] : ! $t['crud'])));
             $record('own', $r['role'].' CRUD on every own table ('.count($own).'), none on migrations, no TRUNCATE/REFERENCES/TRIGGER', $bad === [], json_encode(array_slice(array_column($bad, 'relname'), 0, 5)) ?: '');

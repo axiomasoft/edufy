@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Services;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Domain\Models\SchoolMinistryHistory;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +13,7 @@ final readonly class SchoolJurisdictionService
 {
     public function __construct()
     {
-        GovernmentAdmission::require('government.jurisdiction.change');
+        RuntimeOwnerAdmission::requireFor('government.jurisdiction.change', null);
     }
 
     public function transfer(
@@ -23,7 +23,7 @@ final readonly class SchoolJurisdictionService
         ?string $effectiveFrom = null,
         ?string $reason = null,
     ): SchoolMinistryHistory {
-        GovernmentAdmission::require('government.jurisdiction.change');
+        RuntimeOwnerAdmission::requireFor('government.jurisdiction.change', null);
         $effectiveFrom ??= Carbon::now()->toDateString();
 
         return DB::transaction(function () use ($schoolId, $newMinistryId, $actorId, $effectiveFrom, $reason): SchoolMinistryHistory {

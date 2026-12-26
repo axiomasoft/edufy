@@ -4,20 +4,38 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Billium\Relay;
 
+use Billing\Domain\Tax\StatutoryRetentionCalculator;
 use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
 use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
 use Billium\Contracts\Contracts\Codec;
-use Billium\Documents\Contracts\{DocumentFinalizationService, DocumentRenderer, DocumentRenderService, LegalDocumentIssuer};
-use Billium\Documents\Data\{CreateDocumentDraft, DocumentLineBasis, DocumentScope, IssueClosingDocument, IssueLegalDocument, RequestDocumentRender};
-use Billium\Documents\Enums\{DiscountTaxOrder, DocumentType, TaxConvention};
+use Billium\Documents\Contracts\DocumentFinalizationService;
+use Billium\Documents\Contracts\DocumentRenderer;
+use Billium\Documents\Contracts\DocumentRenderService;
+use Billium\Documents\Contracts\LegalDocumentIssuer;
+use Billium\Documents\Data\CreateDocumentDraft;
+use Billium\Documents\Data\DocumentLineBasis;
+use Billium\Documents\Data\DocumentScope;
+use Billium\Documents\Data\IssueClosingDocument;
+use Billium\Documents\Data\IssueLegalDocument;
+use Billium\Documents\Data\RequestDocumentRender;
+use Billium\Documents\Enums\DiscountTaxOrder;
+use Billium\Documents\Enums\DocumentType;
+use Billium\Documents\Enums\TaxConvention;
 use Billium\Ledger\Contracts\Ledger;
-use Billium\Ledger\Data\Invoices\{CreateInvoice, InvoiceLineInput};
+use Billium\Ledger\Data\Invoices\CreateInvoice;
+use Billium\Ledger\Data\Invoices\InvoiceLineInput;
 use Billium\Ledger\Data\Runtime\BillingAccountScope;
-use Billium\Rating\Contracts\{RatingBooking, RatingPreparer};
-use Billium\Rating\Data\Rating\{BookRatedBasis, PreparedRating, PrepareRating};
-use Billium\Usage\Contracts\{AggregationService, SourceCompletenessIntake};
-use Billium\Usage\Data\{FreezeAggregate, SourceCompleteness, WindowSelector};
+use Billium\Rating\Contracts\RatingBooking;
+use Billium\Rating\Contracts\RatingPreparer;
+use Billium\Rating\Data\Rating\BookRatedBasis;
+use Billium\Rating\Data\Rating\PreparedRating;
+use Billium\Rating\Data\Rating\PrepareRating;
+use Billium\Usage\Contracts\AggregationService;
+use Billium\Usage\Contracts\SourceCompletenessIntake;
 use Billium\Usage\Data\Commands\RecordSourceCompleteness;
+use Billium\Usage\Data\FreezeAggregate;
+use Billium\Usage\Data\SourceCompleteness;
+use Billium\Usage\Data\WindowSelector;
 use Billium\Usage\Enums\CompletenessStatus;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -61,7 +79,7 @@ final readonly class PeriodBilling
         $this->completeness->record(new RecordSourceCompleteness($seller, $env,
             new SourceCompleteness('tariffler', $seq, CompletenessStatus::Complete, $start, $end, $mark, $digest, $codec->digest($payload))));
         $accounts = $period['accounts'];
-        if (!is_array($accounts) || $accounts === []) {
+        if (! is_array($accounts) || $accounts === []) {
             throw new DomainException('missing_period_accounts');
         }
         $expected = $this->quantities($manifest, $accounts);
@@ -84,7 +102,7 @@ final readonly class PeriodBilling
                 [['componentRef' => $component, 'snapshotRef' => $snapshot['snapshotRef'], 'priceRef' => $terms['priceRef'],
                     'priceVersion' => $terms['priceVersion']]], noChargeReason: bccomp($snapshot['quantity'], '0', 9) === 0 ? 'zero_usage' : null,
                 jurisdictionHint: 'RU'));
-            if (!$prepared instanceof PreparedRating) {
+            if (! $prepared instanceof PreparedRating) {
                 throw new DomainException('overage_rating_pending');
             }
             $receipt = $this->booking->book(new BookRatedBasis($prepared, 'book-'.$id));
@@ -92,6 +110,7 @@ final readonly class PeriodBilling
                 if ($receipt->outcome->value !== 'no_charge' || $receipt->grossMinor !== '0') {
                     throw new DomainException('overage_booking_pending');
                 }
+
                 continue;
             }
             $scope = new BillingAccountScope($seller, $env, $account);
@@ -127,11 +146,12 @@ final readonly class PeriodBilling
             ->orderBy('line_key')->orderByDesc('export_revision')->select('quantity', 'payload')->cursor();
         foreach ($rows as $row) {
             $account = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR)['commercial_mapping']['billingAccountRef'];
-            if (!isset($expected[$account])) {
+            if (! isset($expected[$account])) {
                 throw new DomainException('period_account_omitted');
             }
             $expected[$account] = bcadd($expected[$account], $row->quantity, 0);
         }
+
         return $expected;
     }
 
@@ -144,7 +164,7 @@ final readonly class PeriodBilling
 
         $docs = [];
         foreach ([DocumentType::Invoice, DocumentType::Act] as $type) {
-            $hold = app(\Billing\Domain\Tax\StatutoryRetentionCalculator::class)->until($type->value, (int) $year,
+            $hold = app(StatutoryRetentionCalculator::class)->until($type->value, (int) $year,
                 (int) config('edufy-billing-host.documents.statutory_retention_years_after_reporting_year.'.$type->value, 5));
             $ref = $type->value.'-'.$id;
             $economic = $docs['invoice'] ?? $invoice;
@@ -173,18 +193,21 @@ final readonly class PeriodBilling
                 throw new DomainException('overage_document_storage_pending');
             }
         }
+
         return $docs;
     }
 
     private static function micros(string $at): int
     {
         $date = new DateTimeImmutable($at);
+
         return $date->getTimestamp() * 1000000 + (int) $date->format('u');
     }
 
     private static function money(string $value): int
     {
         $result = filter_var($value, FILTER_VALIDATE_INT);
+
         return is_int($result) ? $result : throw new DomainException('document_minor_units_out_of_range');
     }
 }

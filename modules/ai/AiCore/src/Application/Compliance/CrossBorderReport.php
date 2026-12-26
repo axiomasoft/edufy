@@ -6,7 +6,7 @@ namespace AiCore\Application\Compliance;
 
 use AiCore\Domain\Compliance\Models\AiCrossBorderNotification;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class CrossBorderReport
 {
@@ -15,7 +15,7 @@ final readonly class CrossBorderReport
     {
         $rows = [];
 
-        OwnerAdmission::require('ai.application.compliance.crossborderreport.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.compliance.crossborderreport.execute', 'ai');
         foreach (AiCrossBorderRecipient::query()->orderBy(column: 'assessment_date')->orderBy(column: 'id')->get() as $recipient) {
             $notifications = [];
             foreach (AiCrossBorderNotification::query()->where(column: 'recipient_id', operator: '=', value: $recipient->id)->orderBy(column: 'submitted_at')->get() as $notification) {

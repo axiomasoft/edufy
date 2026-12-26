@@ -32,13 +32,16 @@ final class ControLlmMultiDeploymentRouter implements MultiDeploymentRoutingPort
             }
             if (! $deployment['residency_approved'] || ($residencyPolicy === 'ru_local_only' && $deployment['region'] !== 'ru-central1')) {
                 $rejected[] = $deployment['deployment_id'].':residency_denied';
+
                 continue;
             }
             if (! $deployment['healthy']) {
                 $failed ??= $deployment['deployment_id'];
                 $rejected[] = $deployment['deployment_id'].':unhealthy';
+
                 continue;
             }
+
             return new DeploymentRouteDecision($schoolId, $sessionId, $invocationId, $deployment['deployment_id'],
                 $deployment['provider'], $deployment['region'], true, $rejected === [] ? 'miss' : 'bypassed_on_fallback',
                 $rejected !== [], $failed, $rejected);

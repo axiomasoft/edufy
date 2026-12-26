@@ -26,8 +26,7 @@ it('aborts PG16 parent progress scope resolution when guardianship visibility is
             string $childId,
             string $schoolId,
             string $purpose = 'school.parent_progress.read',
-        ): array
-        {
+        ): array {
             $this->calls++;
 
             return [

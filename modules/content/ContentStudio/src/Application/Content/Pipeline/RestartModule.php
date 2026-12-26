@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Application\Content\Pipeline;
 
 use ContentStudio\Domain\Content\Models\CntScript;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class RestartModule
 {
@@ -17,10 +17,10 @@ final readonly class RestartModule
     /** @param array<string, string> $scopeIds */
     public function execute(string $moduleId, string $courseId, array $scopeIds, ?string $actorId = null): string
     {
-        OwnerAdmission::require('content.application.content.pipeline.restartmodule.execute');
+        RuntimeOwnerAdmission::requireFor('content.application.content.pipeline.restartmodule.execute', 'content');
         $latest = CntScript::query()->where('module_id', $moduleId)->orderByDesc('version')->first();
         $nextVersion = $latest === null ? 1 : $latest->version + 1;
-        $template = OwnerAdmission::resolve($this->selectTemplate, SelectTemplate::class)->execute(courseId: $courseId, moduleId: $moduleId, scopeIds: $scopeIds);
+        $template = RuntimeOwnerAdmission::resolveCollaborator($this->selectTemplate, SelectTemplate::class)->execute(courseId: $courseId, moduleId: $moduleId, scopeIds: $scopeIds);
 
         CntScript::query()->create([
             'module_id' => $moduleId,
@@ -31,6 +31,6 @@ final readonly class RestartModule
             'status' => 'draft',
         ]);
 
-        return OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.restart', moduleId: $moduleId, actorId: $actorId);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.restart', moduleId: $moduleId, actorId: $actorId);
     }
 }

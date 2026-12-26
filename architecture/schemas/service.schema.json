@@ -269,6 +269,18 @@
         "type": "string",
         "pattern": "^App\\\\[A-Za-z][A-Za-z0-9\\\\]*ServiceProvider$"
       }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "php": { "type": "string" },
+        "dont_discover": { "type": "array", "items": { "type": "string" } },
+        "discover_events": { "type": "boolean" },
+        "packman_auto_load_migrations": { "type": "boolean" },
+        "octane_forbidden": { "type": "boolean" },
+        "forbidden_packages": { "type": "array", "items": { "type": "string" } }
+      }
     }
   }
 }

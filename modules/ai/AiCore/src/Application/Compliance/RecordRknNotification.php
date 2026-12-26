@@ -8,8 +8,8 @@ use AiCore\Domain\Compliance\Enums\RknVerdict;
 use AiCore\Domain\Compliance\Models\AiCrossBorderNotification;
 use AiCore\Domain\Compliance\Models\AiCrossBorderRecipient;
 use AiCore\Domain\Compliance\RussianProductionCalendar;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
@@ -42,13 +42,13 @@ final readonly class RecordRknNotification
             throw new InvalidArgumentException('Уведомление РКН требует категории субъектов и данных.');
         }
 
-        OwnerAdmission::require('ai.application.compliance.recordrknnotification.execute');
+        RuntimeOwnerAdmission::requireFor('ai.application.compliance.recordrknnotification.execute', 'ai');
         if (! AiCrossBorderRecipient::query()->whereKey($recipientId)->exists()) {
             throw new InvalidArgumentException('Уведомление ссылается на отсутствующую оценку получателя.');
         }
 
         try {
-            $deadline = OwnerAdmission::resolve($this->calendar, RussianProductionCalendar::class)->addWorkingDays(submittedAt: $submittedAt, workingDays: 10);
+            $deadline = RuntimeOwnerAdmission::resolveCollaborator($this->calendar, RussianProductionCalendar::class)->addWorkingDays(submittedAt: $submittedAt, workingDays: 10);
         } catch (LogicException $exception) {
             throw new LogicException('Срок рассмотрения РКН не вычислен: '.$exception->getMessage(), previous: $exception);
         }

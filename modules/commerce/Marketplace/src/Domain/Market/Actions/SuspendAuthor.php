@@ -7,8 +7,8 @@ namespace Marketplace\Domain\Market\Actions;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Domain\Market\Services\MarketNotice;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SuspendAuthor
 {
@@ -20,9 +20,9 @@ final readonly class SuspendAuthor
 
     public function handle(string $profileId, string $actorId, string $reason): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.suspendauthor.handle');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.suspendauthor.handle', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'author.suspend',
             subjectType: 'mkt_author_profile',
             subjectId: $profileId,
@@ -38,7 +38,7 @@ final readonly class SuspendAuthor
     {
         $profileId = $subject['id'] ?? null;
         if (is_string($profileId)) {
-            OwnerAdmission::resolve($this->notice, MarketNotice::class)->authorSuspended(profileId: $profileId, actorId: $actorId);
+            RuntimeOwnerAdmission::resolveCollaborator($this->notice, MarketNotice::class)->authorSuspended(profileId: $profileId, actorId: $actorId);
         }
 
         return null;

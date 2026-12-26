@@ -20,6 +20,8 @@ cp -r packages "$base/"; [ ! -d "modules/$SERVICE" ] || cp -r "modules/$SERVICE"
 cp -r "apps/$SERVICE" "$base/apps/"; rm -rf "$base/apps/$SERVICE/vendor"
 for p in .private/*; do
   [ -d "$p/packages" ] && { mkdir -p "$base/.private/$(basename "$p")/packages"; cp -r "$p"/packages/* "$base/.private/$(basename "$p")/packages/"; }
+  [ -d "$p/bridges" ] && { mkdir -p "$base/.private/$(basename "$p")/bridges"; cp -r "$p"/bridges/* "$base/.private/$(basename "$p")/bridges/"; }
+  [ -d "$p/integrations" ] && { mkdir -p "$base/.private/$(basename "$p")/integrations"; cp -r "$p"/integrations/* "$base/.private/$(basename "$p")/integrations/"; }
   [ -d "$p/php" ] && cp -r "$p/php" "$base/.private/$(basename "$p")/php"
 done
 cp -r "$base" "$REL/other-branch"

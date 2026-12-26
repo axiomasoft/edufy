@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Moderation\Domain\Fsm\Guards;
 
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Carbon;
 use Moderation\Application\Ports\Platform\SettingsPort;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
@@ -15,7 +16,6 @@ use Moderation\Domain\Enums\SanctionStatus;
 use Moderation\Domain\Models\Appeal;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class SanctionsGuard
 {
@@ -24,7 +24,7 @@ final readonly class SanctionsGuard
     /** @param array<string, mixed> $payload */
     public function reportTargetIsTeacher(array $payload): bool
     {
-        OwnerAdmission::require('moderation.domain.fsm.guards.sanctionsguard.reportTargetIsTeacher');
+        RuntimeOwnerAdmission::requireFor('moderation.domain.fsm.guards.sanctionsguard.reportTargetIsTeacher', 'moderation');
         if (($payload['reportable_type'] ?? null) !== 'users') {
             return false;
         }
@@ -47,7 +47,7 @@ final readonly class SanctionsGuard
             return false;
         }
 
-        OwnerAdmission::require('moderation.domain.fsm.guards.sanctionsguard.linkedReportHasSanctionResolution');
+        RuntimeOwnerAdmission::requireFor('moderation.domain.fsm.guards.sanctionsguard.linkedReportHasSanctionResolution', 'moderation');
 
         return Report::query()->whereKey($reportId)->where('resolution', ReportResolution::Sanction)->exists();
     }
@@ -71,7 +71,7 @@ final readonly class SanctionsGuard
     /** @param array<string, mixed> $payload */
     public function canSubmitAppeal(array $payload): bool
     {
-        OwnerAdmission::require('moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal');
+        RuntimeOwnerAdmission::requireFor('moderation.domain.fsm.guards.sanctionsguard.canSubmitAppeal', 'moderation');
         $sanctionId = $payload['sanction_id'] ?? null;
         if (! is_string($sanctionId)) {
             return false;
@@ -83,7 +83,7 @@ final readonly class SanctionsGuard
         if (Appeal::query()->where('sanction_id', $sanctionId)->exists()) {
             return false;
         }
-        $windowDays = ModelSnapshot::intFromScalar(OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'mod.teacher_appeal_window_days'));
+        $windowDays = ModelSnapshot::intFromScalar(RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'mod.teacher_appeal_window_days'));
         $deadline = $sanction->starts_at->addDays($windowDays);
 
         return now('UTC')->lessThanOrEqualTo($deadline);

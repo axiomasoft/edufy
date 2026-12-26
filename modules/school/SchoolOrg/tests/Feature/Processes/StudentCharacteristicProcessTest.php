@@ -18,19 +18,27 @@ final class StudentCharacteristicProcessTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string SCHOOL_A = '01960000-0000-7000-8000-000000000801';
+
     private const string CLASS_A = '01960000-0000-7000-8000-000000000802';
+
     private const string STUDENT_1 = '01960000-0000-7000-8000-000000000803';
+
     private const string STUDENT_2 = '01960000-0000-7000-8000-000000000804';
+
     private const string HOMEROOM_A = '01960000-0000-7000-8000-000000000805';
+
     private const string ARBITRARY_TEACHER = '01960000-0000-7000-8000-000000000806';
+
     private const string REVIEWER_B = '01960000-0000-7000-8000-000000000807';
+
     private const string DIRECTOR_C = '01960000-0000-7000-8000-000000000808';
+
     private const string GUARDIAN_1 = '01960000-0000-7000-8000-000000000809';
 
     #[Test]
     public function enforces_student_scope_forbids_medical_or_transcript_leaks_and_gates_recipient_disclosure(): void
     {
-        $witness = new SyntheticSchoolProcessWitness();
+        $witness = new SyntheticSchoolProcessWitness;
         $witness->grantProcessActor(self::HOMEROOM_A, self::SCHOOL_A, 'student_characteristic', ['create']);
         $witness->grantProcessActor(self::REVIEWER_B, self::SCHOOL_A, 'student_characteristic', ['review']);
         $witness->grantProcessActor(self::DIRECTOR_C, self::SCHOOL_A, 'student_characteristic', ['approve', 'withdraw']);

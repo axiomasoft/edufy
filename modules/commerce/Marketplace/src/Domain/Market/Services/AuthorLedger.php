@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Services;
 
 use DomainException;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Marketplace\Domain\Market\Enums\MktLedgerEntryType;
 use Marketplace\Domain\Market\Models\MktAuthorLedgerEntry;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class AuthorLedger
 {
@@ -89,7 +89,7 @@ final readonly class AuthorLedger
         ?array $payoutReference = null,
         string $idempotencyConstraint = '',
     ): array {
-        OwnerAdmission::require('commerce.domain.market.services.authorledger.appendIdempotent');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.authorledger.appendIdempotent', 'commerce');
         if (DB::transactionLevel() < 1) {
             throw new LogicException('Author ledger writes require an active database transaction.');
         }
@@ -158,7 +158,7 @@ final readonly class AuthorLedger
         string $authorProfileId,
         ?string $payoutReferenceKey,
     ): ?MktAuthorLedgerEntry {
-        OwnerAdmission::require('commerce.domain.market.services.authorledger.existing');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.authorledger.existing', 'commerce');
         $query = MktAuthorLedgerEntry::query()->where('entry_type', $entryType->value);
         if ($entryType === MktLedgerEntryType::Payout) {
             return $query->where('author_profile_id', $authorProfileId)

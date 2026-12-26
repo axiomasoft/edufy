@@ -1,85 +1,97 @@
 {
-  "id": "moderation",
-  "display_name": "trust-safety",
-  "domain": "trust",
-  "criticality": "tier-0",
-  "data": {
-    "classifications": [
-      "pii",
-      "minors",
-      "safety"
-    ]
-  },
-  "kind": "owner",
-  "modules": [
-    "Moderation"
-  ],
-  "skeleton_modules": [],
-  "suites_absent": [],
-  "db": {
-    "schema": "moderation",
-    "sql_capabilities": [],
-    "sql_capability_consumes": [
-      "K1"
-    ]
-  },
-  "processes": {
-    "http": {},
-    "worker": {
-      "queues": [
-        "moderation"
-      ]
+    "id": "moderation",
+    "display_name": "trust-safety",
+    "domain": "trust",
+    "criticality": "tier-0",
+    "data": {
+        "classifications": [
+            "pii",
+            "minors",
+            "safety"
+        ]
     },
-    "scheduler": {},
-    "console": {}
-  },
-  "provides": {
-    "http": [
-      "moderation.case_status.read",
-      "moderation.held_message_reports.open",
-      "moderation.held_prescreen_queue.enqueue",
-      "moderation.prescreen.request",
-      "moderation.prescreen.status",
-      "moderation.prescreen_gate.resolve_held",
-      "moderation.queue.list",
-      "moderation.queue.resolve",
-      "moderation.reports.submit",
-      "moderation.sanctions.changes",
-      "moderation.sanctions.check",
-      "moderation.sanctions.platform_changes",
-      "moderation.sanctions.platform_snapshot",
-      "moderation.sanctions.snapshot",
-      "moderation.verdicts.revoke"
+    "kind": "owner",
+    "modules": [
+        "Moderation"
     ],
-    "events": [
-      "moderation.appeal.resolved",
-      "moderation.complaint.reported",
-      "moderation.crisis.fork_failed",
-      "moderation.crisis.manual_required",
-      "moderation.provider.unconfigured",
-      "moderation.sanction.expired",
-      "moderation.sanction.issued",
-      "moderation.sanction.revoked",
-      "moderation.verdict.revoked"
-    ]
-  },
-  "consumes": {
-    "http": [
-      "ai.crisis_detection_parser.parse",
-      "ai.crisis_reporter.report",
-      "ai.runs.read",
-      "ai.runs.request",
-      "commerce.entitlement_port.credit_grant",
-      "commerce.entitlements.check",
-      "identity.global_grants.evaluate",
-      "identity.principals.validate",
-      "platform.audit_read_feed.for_action",
-      "platform.settings.snapshot_v2",
-      "school.actor_context.resolve",
-      "school.audience.resolve"
-    ],
-    "events": [
-      "platform.settings.snapshot_changed"
-    ]
-  }
+    "skeleton_modules": [],
+    "suites_absent": [],
+    "db": {
+        "schema": "moderation",
+        "sql_capabilities": [],
+        "sql_capability_consumes": [
+            "K1"
+        ]
+    },
+    "processes": {
+        "http": {},
+        "worker": {
+            "queues": [
+                "moderation"
+            ]
+        },
+        "scheduler": {},
+        "console": {}
+    },
+    "provides": {
+        "http": [
+            "moderation.case_status.read",
+            "moderation.held_message_reports.open",
+            "moderation.held_prescreen_queue.enqueue",
+            "moderation.prescreen.request",
+            "moderation.prescreen.status",
+            "moderation.prescreen_gate.resolve_held",
+            "moderation.queue.list",
+            "moderation.queue.resolve",
+            "moderation.reports.submit",
+            "moderation.sanctions.changes",
+            "moderation.sanctions.check",
+            "moderation.sanctions.platform_changes",
+            "moderation.sanctions.platform_snapshot",
+            "moderation.sanctions.snapshot",
+            "moderation.verdicts.revoke"
+        ],
+        "events": [
+            "moderation.appeal.resolved",
+            "moderation.complaint.reported",
+            "moderation.crisis.fork_failed",
+            "moderation.crisis.manual_required",
+            "moderation.provider.unconfigured",
+            "moderation.sanction.expired",
+            "moderation.sanction.issued",
+            "moderation.sanction.revoked",
+            "moderation.verdict.revoked"
+        ]
+    },
+    "consumes": {
+        "http": [
+            "ai.crisis_detection_parser.parse",
+            "ai.crisis_reporter.report",
+            "ai.runs.read",
+            "ai.runs.request",
+            "commerce.entitlement_port.credit_grant",
+            "commerce.entitlements.check",
+            "identity.global_grants.evaluate",
+            "identity.principals.validate",
+            "platform.audit_read_feed.for_action",
+            "platform.settings.snapshot_v2",
+            "school.actor_context.resolve",
+            "school.audience.resolve"
+        ],
+        "events": [
+            "platform.settings.snapshot_changed"
+        ]
+    },
+    "runtime": {
+        "php": "^8.6",
+        "dont_discover": [
+            "*"
+        ],
+        "discover_events": false,
+        "packman_auto_load_migrations": false,
+        "octane_forbidden": true,
+        "forbidden_packages": [
+            "axiomasoft/corex"
+        ]
+    }
 }

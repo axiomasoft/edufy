@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/resource-budgets.schema.json",
+  "title": "EdufyResourceBudgetsManifest",
+  "type": "object",
+  "required": ["schema_version", "postgresql_major", "postgres_max_connections", "process_allocations"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "postgresql_major": { "type": "integer", "minimum": 16 },
+    "postgres_max_connections": { "type": "integer", "minimum": 1 },
+    "total_budgeted_connections": { "type": "integer", "minimum": 0 },
+    "unallocated_connections": { "type": "integer", "minimum": 0 },
+    "process_allocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["runtime", "process", "replicas", "max_concurrent_processes", "connection_cap"],
+        "properties": {
+          "runtime": { "type": "string" },
+          "process": { "type": "string" },
+          "replicas": { "type": "integer", "minimum": 0 },
+          "max_concurrent_processes": { "type": "integer", "minimum": 0 },
+          "connection_cap": { "type": "integer", "minimum": 0 },
+          "php_memory_mb": { "type": "integer", "minimum": 64 }
+        }
+      }
+    }
+  }
+}

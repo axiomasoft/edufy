@@ -9,8 +9,8 @@ use ContentStudio\Contracts\GenerationRequest;
 use ContentStudio\Domain\Content\Enums\VidJobStatus;
 use ContentStudio\Domain\Content\Enums\VidJobType;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 
 final readonly class RunConsistencyCheck
@@ -27,8 +27,8 @@ final readonly class RunConsistencyCheck
      */
     public function execute(string $moduleId, string $schoolId, array $scopeIds, ?string $actorId = null): ?string
     {
-        OwnerAdmission::require('content.application.content.pipeline.runconsistencycheck.execute');
-        $outcome = OwnerAdmission::resolve($this->agentRunner, AgentRunnerGateway::class)->dispatchVidJob(
+        RuntimeOwnerAdmission::requireFor('content.application.content.pipeline.runconsistencycheck.execute', 'content');
+        $outcome = RuntimeOwnerAdmission::resolveCollaborator($this->agentRunner, AgentRunnerGateway::class)->dispatchVidJob(
             jobType: VidJobType::ConsistencyCheck,
             moduleId: $moduleId,
             sceneId: null,
@@ -49,7 +49,7 @@ final readonly class RunConsistencyCheck
         $jobRef = $outcome->job;
         $taskId = $jobRef->aiTaskId;
 
-        if (! OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->isAttested(taskId: $taskId)) {
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->tasks, AgentTaskReader::class)->isAttested(taskId: $taskId)) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
                 'error' => 'Прогон проверки консистентности не завершён.',
@@ -58,7 +58,7 @@ final readonly class RunConsistencyCheck
             return null;
         }
 
-        $output = OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->output(taskId: $taskId);
+        $output = RuntimeOwnerAdmission::resolveCollaborator($this->tasks, AgentTaskReader::class)->output(taskId: $taskId);
         if ($output === null) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
@@ -69,7 +69,7 @@ final readonly class RunConsistencyCheck
         }
 
         try {
-            $passed = OwnerAdmission::resolve($this->consistencyOutput, ContentConsistencyFromAiOutput::class)->passed(output: $output);
+            $passed = RuntimeOwnerAdmission::resolveCollaborator($this->consistencyOutput, ContentConsistencyFromAiOutput::class)->passed(output: $output);
         } catch (LogicException $exception) {
             VidGenerationJob::query()->whereKey($jobRef->jobId)->update([
                 'status' => VidJobStatus::Failed->value,
@@ -90,6 +90,6 @@ final readonly class RunConsistencyCheck
 
         VidGenerationJob::query()->whereKey($jobRef->jobId)->update(['status' => VidJobStatus::Succeeded->value]);
 
-        return OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.consistency_pass', moduleId: $moduleId, actorId: $actorId);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.consistency_pass', moduleId: $moduleId, actorId: $actorId);
     }
 }

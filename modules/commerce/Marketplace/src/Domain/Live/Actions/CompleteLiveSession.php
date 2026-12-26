@@ -6,12 +6,12 @@ namespace Marketplace\Domain\Live\Actions;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Marketplace\Domain\Live\Services\LiveSessionGuard;
 use Marketplace\Domain\Market\Enums\MktLiveSessionStatus;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class CompleteLiveSession
 {
@@ -22,7 +22,7 @@ final readonly class CompleteLiveSession
 
     public function handle(string $sessionId, ?string $recordingFileId = null): void
     {
-        OwnerAdmission::require('commerce.domain.live.actions.completelivesession.handle');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.live.actions.completelivesession.handle', 'commerce');
         $this->tenant->runFor(TenantKey::platform(), function () use ($sessionId, $recordingFileId): void {
             DB::transaction(function () use ($sessionId, $recordingFileId): void {
                 DB::statement("SET LOCAL lock_timeout = '1s'");
@@ -47,7 +47,7 @@ final readonly class CompleteLiveSession
                     $session->recording_file_id = $recordingFileId;
                 }
 
-                OwnerAdmission::resolve($this->guard, LiveSessionGuard::class)->assertCanComplete(session: $session);
+                RuntimeOwnerAdmission::resolveCollaborator($this->guard, LiveSessionGuard::class)->assertCanComplete(session: $session);
                 $session->forceFill(['status' => MktLiveSessionStatus::Completed])->save();
             });
         });

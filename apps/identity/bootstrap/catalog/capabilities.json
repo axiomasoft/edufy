@@ -5,162 +5,194 @@
     "identity.account_merge": {
       "available": true,
       "owner": "identity",
-      "reason": "Merge checks the admin panel through AzGuard 0.6 (account.merge) and revokes the login session."
+      "reason": "Merge checks the admin panel through AzGuard 0.6 (account.merge) and revokes the login session.",
+      "evidence_tier": "contract_tested"
     },
     "identity.audited_school_read": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_protocol_pending"
+      "reason": "owner_protocol_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.abilities": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.cache_reset": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.context.grant": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.context.revoke": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.explain": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.grant": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.grants": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.install": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.list_scoped_roles": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.prune_grants": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.revoke_grant": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.role": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.role_permissions": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.super_admin": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.guard.sync_roles": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.make.guard_abilities": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.make.guard_panel": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.make.guard_permission": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.make.guard_policy": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.authorization.make.guard_role": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.business": {
       "available": false,
       "owner": "identity",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Owner business protocols and integration acceptance pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.consent_audit": {
       "available": true,
       "owner": "identity",
-      "reason": "Consent grant/revoke writes the owner-local audit carrier in the same transaction. Platform projection remains a separate owner capability."
+      "reason": "Consent grant/revoke writes the owner-local audit carrier in the same transaction. Platform projection remains a separate owner capability.",
+      "evidence_tier": "contract_tested"
     },
     "identity.platform_moderation": {
       "available": false,
       "owner": "identity",
-      "reason": "No implemented positive platform moderation provider; explicit unavailable, not a fabricated denial/grant."
+      "reason": "No implemented positive platform moderation provider; explicit unavailable, not a fabricated denial/grant.",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.privacy_review": {
       "available": true,
       "owner": "identity",
-      "reason": "Native privacy authorizer reads current School permission facts over wire; platform provider remains explicitly unavailable."
+      "reason": "Native privacy authorizer reads current School permission facts over wire; platform provider remains explicitly unavailable.",
+      "evidence_tier": "contract_tested"
     },
     "identity.queue.delivery": {
       "available": false,
       "owner": "identity",
-      "reason": "json_dispatcher_pending"
+      "reason": "json_dispatcher_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.school_context": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_protocol_pending"
+      "reason": "owner_protocol_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.school_creation": {
       "available": true,
       "owner": "identity",
-      "reason": "Identity evaluates school.create for the platform administrator in the requested country through the admin AzGuard panel."
+      "reason": "Identity evaluates school.create for the platform administrator in the requested country through the admin AzGuard panel.",
+      "evidence_tier": "contract_tested"
     },
     "identity.school_onboarding": {
       "available": false,
       "owner": "identity",
-      "reason": "owner_protocol_pending"
+      "reason": "owner_protocol_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "identity.view.render": {
       "available": false,
       "owner": "identity",
-      "reason": "compiled_view_seal_pending"
+      "reason": "compiled_view_seal_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.recipients.identity": {
       "available": false,
       "owner": "identity",
-      "reason": "Canonical contacts, recipients and parent/crisis facts pending."
+      "reason": "Canonical contacts, recipients and parent/crisis facts pending.",
+      "evidence_tier": "bound_unavailable"
     }
   }
 }

@@ -1,0 +1,20 @@
+{
+  "$schema": "../schemas/schedules.schema.json",
+  "schema_version": 1,
+  "always_on_one_server": true,
+  "lock_store": "database",
+  "cells": {
+    "ai": { "scheduler_service": "ai-scheduler", "worker_role": "ai_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "commerce": { "scheduler_service": "commerce-scheduler", "worker_role": "commerce_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "community": { "scheduler_service": "community-scheduler", "worker_role": "community_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "content": { "scheduler_service": "content-scheduler", "worker_role": "content_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "files": { "scheduler_service": "files-scheduler", "worker_role": "files_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "government": { "scheduler_service": "government-scheduler", "worker_role": "government_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "identity": { "scheduler_service": "identity-scheduler", "worker_role": "identity_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "moderation": { "scheduler_service": "moderation-scheduler", "worker_role": "moderation_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "notifications": { "scheduler_service": "notifications-scheduler", "worker_role": "notifications_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "platform": { "scheduler_service": "platform-scheduler", "worker_role": "platform_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "public": { "scheduler_service": "public-scheduler", "worker_role": "public_portal_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] },
+    "school": { "scheduler_service": "school-scheduler", "worker_role": "school_worker", "lock_store": "database", "always_on_one_server": true, "tasks": [] }
+  }
+}

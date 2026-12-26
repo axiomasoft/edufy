@@ -6,15 +6,30 @@ namespace Billing\Infrastructure\Billium\Payments;
 
 use Billing\Infrastructure\Billium\Fiscal\EdufyFiscalPolicySelector;
 use Billium\Contracts\Data\Money;
+use Billium\Contracts\Exceptions\ProblemException;
 use Billium\Core\Contracts\Runtime\CallerContext;
-use Billium\Execution\Contracts\{AttemptWorker, EvidenceReducer, ExecutionStore, PaymentDriver};
+use Billium\Execution\Contracts\AttemptWorker;
+use Billium\Execution\Contracts\EvidenceReducer;
+use Billium\Execution\Contracts\ExecutionStore;
+use Billium\Execution\Contracts\MerchantRegistry;
+use Billium\Execution\Contracts\PaymentDriver;
+use Billium\Execution\Data\CapabilitySnapshot;
+use Billium\Execution\Data\DriverRequest;
 use Billium\Execution\Data\ExecutionScope;
+use Billium\Execution\Data\InventoryPage;
+use Billium\Execution\Data\LookupRequest;
+use Billium\Execution\Data\MaterialSnapshot;
+use Billium\Execution\Data\MerchantRevision;
+use Billium\Execution\Data\ProviderEvidence;
+use Billium\Execution\Data\ProviderLookupResult;
+use Billium\Execution\Data\ResolvedCredentials;
 use Billium\Execution\Enums\AttemptState;
-use Billium\Execution\Internal\Identity\PaymentIdentity;
-use Billium\Execution\Data\{CapabilitySnapshot, DriverRequest, InventoryPage, LookupRequest, MaterialSnapshot, MerchantRevision, ProviderEvidence, ProviderLookupResult, ResolvedCredentials};
-use Billium\Execution\Enums\{EffectKind, ProviderLookupState};
+use Billium\Execution\Enums\EffectKind;
+use Billium\Execution\Enums\Fiscal\FiscalOperationKind;
 use Billium\Execution\Enums\Fiscal\FiscalRoute;
+use Billium\Execution\Enums\ProviderLookupState;
 use Billium\Execution\Internal\Authority\AuthorityClaims;
+use Billium\Execution\Internal\Identity\PaymentIdentity;
 use DateTimeImmutable;
 use DomainException;
 
@@ -39,7 +54,7 @@ final readonly class BankTransferPaymentDriver implements PaymentDriver
         if ($this->fiscal->select($plan['segment'], $plan['method']) !== FiscalRoute::None) {
             throw new DomainException('Bank transfer requires a business invoice');
         }
-        $this->fiscal->requireActive($r->binding->scope, $r->binding->executionProfile, \Billium\Execution\Enums\Fiscal\FiscalOperationKind::Charge, FiscalRoute::None);
+        $this->fiscal->requireActive($r->binding->scope, $r->binding->executionProfile, FiscalOperationKind::Charge, FiscalRoute::None);
         $invoice = $this->fiscal->document($r->binding->scope, $plan['legalDocumentRef'], $r->amount);
         $payload = ['operation' => $r->permit->operationRef, 'reference' => $r->providerReference,
             'binding' => AuthorityClaims::bindingDigest($r->binding), 'invoice_number' => $invoice->legalNumber,
@@ -73,6 +88,7 @@ final readonly class BankTransferPaymentDriver implements PaymentDriver
     private function unsupported(): ProviderLookupResult
     {
         EdufyDispatchEgress::assertTx0();
+
         return new ProviderLookupResult(ProviderLookupState::Unsupported, null, null, null, 'manual_bank_operation_required', null);
     }
 
@@ -81,14 +97,14 @@ final readonly class BankTransferPaymentDriver implements PaymentDriver
         EdufyDispatchEgress::assertTx0();
         $caller = app(CallerContext::class)->current();
         if ($caller->sellerRef !== $scope->sellerRef || $caller->installationRef !== $scope->installationRef || $caller->environment !== $scope->environment
-            || !in_array($scope->intentOwnerNamespace, $caller->intentOwnerNamespaces, true)
-            || !in_array('commerce.payments.reconcile', $caller->permissions, true)) {
+            || ! in_array($scope->intentOwnerNamespace, $caller->intentOwnerNamespaces, true)
+            || ! in_array('commerce.payments.reconcile', $caller->permissions, true)) {
             throw new DomainException('Bank reconciliation requires a scoped financial grant');
         }
         $store = app(ExecutionStore::class);
         $op = $store->operation($scope, $operationRef);
         $attempt = $store->attemptForOperation($scope, $operationRef);
-        if (!$attempt || $op?->binding->driverId !== 'bank_transfer' || $op->kind !== EffectKind::Charge) {
+        if (! $attempt || $op?->binding->driverId !== 'bank_transfer' || $op->kind !== EffectKind::Charge) {
             throw new DomainException('Unknown bank transfer attempt');
         }
         if ($attempt->state === AttemptState::Succeeded) {
@@ -97,18 +113,19 @@ final readonly class BankTransferPaymentDriver implements PaymentDriver
         $merchant = $store->merchantRevision($scope, $op->binding->merchantRevisionRef);
         $result = $this->lookup(new LookupRequest($op->binding, $operationRef, $attempt->providerReference, null,
             $this->authority->resolve($merchant, 'lookup')));
-        if (!$result->evidence) {
+        if (! $result->evidence) {
             return false;
         }
         $work = 'provider-work:'.substr(PaymentIdentity::digest(['scope' => get_object_vars($scope),
             'handler' => $this->contractVersion(), 'evidenceRef' => $result->evidence->evidenceRef]), 7);
-        if (!$store->providerWork($work)) {
+        if (! $store->providerWork($work)) {
             app(AttemptWorker::class)->recover($scope, $attempt->attemptRef, 'bank-reconcile', new DateTimeImmutable('+1 minute'))->orThrow();
         }
-        if (!$store->providerWork($work)) {
+        if (! $store->providerWork($work)) {
             return false;
         }
         app(EvidenceReducer::class)->reduce($work);
+
         return $store->attempt($scope, $attempt->attemptRef)?->state === AttemptState::Succeeded;
     }
 
@@ -125,12 +142,12 @@ final readonly class BankTransferPaymentDriver implements PaymentDriver
             return YooKassaPaymentDriver::unknown('bank_operation_unmatched');
         }
         $merchant = $store->merchantRevision($r->binding->scope, $r->binding->merchantRevisionRef);
-        $cap = app(\Billium\Execution\Contracts\MerchantRegistry::class)->capabilities($merchant->capabilitySnapshotRef);
+        $cap = app(MerchantRegistry::class)->capabilities($merchant->capabilitySnapshotRef);
         $plan = $this->authority->claims('payment', [$r->binding, $r->operationRef]);
         $document = $this->fiscal->document($r->binding->scope, $plan['legalDocumentRef'], $operation->requested);
         try {
             $statement = $this->authority->claims('bank-statement', [$merchant->scope, $merchant->merchantAccountRef, $document->legalNumber]);
-        } catch (\Billium\Contracts\Exceptions\ProblemException) {
+        } catch (ProblemException) {
             return YooKassaPaymentDriver::unknown('authenticated_statement_unavailable');
         }
         $bytes = base64_decode($statement['contentBase64'], true);
@@ -141,7 +158,7 @@ final readonly class BankTransferPaymentDriver implements PaymentDriver
         $matches = [];
         foreach ($rows as $row) {
             if ($row['ПолучательСчет'] !== $merchant->policy->settlementAccountRef || $row['ПлательщикИНН'] !== ($document->buyerSnapshot['taxId'] ?? null)
-                || !preg_match('/(?<![\pL\pN-])'.preg_quote($document->legalNumber, '/').'(?![\pL\pN-])/u', $row['НазначениеПлатежа'])
+                || ! preg_match('/(?<![\pL\pN-])'.preg_quote($document->legalNumber, '/').'(?![\pL\pN-])/u', $row['НазначениеПлатежа'])
                 || $row['amount'] != $operation->requested || $statement['documentId'] !== $row['documentId']) {
                 continue;
             }
@@ -155,12 +172,14 @@ final readonly class BankTransferPaymentDriver implements PaymentDriver
         }
         $event = array_key_first($matches);
         $evidence = $this->authority->evidence($r->binding->scope, 'bank_transfer', $merchant->merchantAccountRef, $event, $matches[$event]);
+
         return new ProviderLookupResult(ProviderLookupState::Found, $evidence, $this->normalize($evidence, $cap), null, null, null);
     }
 
     public function inventory(MerchantRevision $merchantRevision, ResolvedCredentials $resolvedCredentials, DateTimeImmutable $from, ?string $cursor): InventoryPage
     {
         EdufyDispatchEgress::assertTx0();
+
         // A single account statement cannot attest completeness across all statement files.
         return new InventoryPage([], null, null, false, $merchantRevision->merchantAccountRef, $merchantRevision->policy->continuityEvidenceRef);
     }
@@ -172,6 +191,7 @@ final readonly class BankTransferPaymentDriver implements PaymentDriver
         $zero = new Money(0, $amount->currency);
         $posted = $p['status'] === 'succeeded';
         $id = $p['bank_statement_doc_id'] ?? null;
+
         return new MaterialSnapshot($p['operation'], EffectKind::Charge, $providerEvidence->merchantAccountRef, $amount->currency->code,
             $posted ? $amount : $zero, $posted ? $amount : $zero, $zero, $zero, $p['status'], null,
             $id, $providerEvidence->payloadDigest, [$providerEvidence->evidenceRef], $providerEvidence->receivedAt,
@@ -184,7 +204,7 @@ final class BankStatementImporter
     /** Read the entire file before admitting any credit. A debit or an unposted instruction is never settlement. */
     public function parse(string $bytes): array
     {
-        if (!mb_check_encoding($bytes, 'UTF-8')) {
+        if (! mb_check_encoding($bytes, 'UTF-8')) {
             $bytes = mb_convert_encoding($bytes, 'UTF-8', 'Windows-1251');
         }
         $lines = preg_split('/\r\n|\r|\n/', trim($bytes));
@@ -205,7 +225,7 @@ final class BankStatementImporter
                     throw new DomainException('Malformed bank document');
                 }
                 if (($row['ДатаПоступило'] ?? '') !== '' && $row['type'] === 'Платежное поручение') {
-                    foreach (['Номер','Дата','Сумма','ПлательщикИНН','ПолучательСчет','НазначениеПлатежа'] as $field) {
+                    foreach (['Номер', 'Дата', 'Сумма', 'ПлательщикИНН', 'ПолучательСчет', 'НазначениеПлатежа'] as $field) {
                         if (($row[$field] ?? '') === '') {
                             throw new DomainException('Incomplete posted bank transfer');
                         }
@@ -225,6 +245,7 @@ final class BankStatementImporter
         if ($row !== null) {
             throw new DomainException('Truncated bank document');
         }
+
         return $records;
     }
 }

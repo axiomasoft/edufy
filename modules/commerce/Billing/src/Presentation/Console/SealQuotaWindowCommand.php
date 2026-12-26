@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Billing\Presentation\Console;
 
 use Billing\Infrastructure\Billium\Payments\EdufyExecutionReadiness;
-use Billing\Infrastructure\Billium\Relay\{PeriodBilling, WindowPublisher};
+use Billing\Infrastructure\Billium\Relay\PeriodBilling;
+use Billing\Infrastructure\Billium\Relay\WindowPublisher;
 use Illuminate\Console\Command;
 use Tariffler\Quotas\Contracts\BillableFeed;
 use Tariffler\Quotas\Data\BillableWindow;
@@ -15,6 +16,7 @@ use Tenant\Data\Context\Purpose;
 final class SealQuotaWindowCommand extends Command
 {
     protected $signature = 'billing:seal-quota-window {window} {generation=1}';
+
     protected $description = 'Verify the source closure, seal its window and bill the confirmed period';
 
     public function handle(BillableFeed $feed): int
@@ -28,11 +30,13 @@ final class SealQuotaWindowCommand extends Command
                         return self::SUCCESS;
                     }
                     $this->warn('source_completeness_pending');
+
                     return self::FAILURE;
                 }
             }
         }
         $this->error('window_unavailable');
+
         return self::FAILURE;
     }
 
@@ -42,6 +46,7 @@ final class SealQuotaWindowCommand extends Command
         if ($seller === null) {
             throw new \DomainException('window_seller_unavailable');
         }
+
         return app(TenantRuntime::class)->run(EdufyExecutionReadiness::sellerSelection($seller), new Purpose('billing:overage'),
             static function () use ($window, $generation) {
                 $manifest = app(WindowPublisher::class)->publish($window, $generation);
@@ -49,6 +54,7 @@ final class SealQuotaWindowCommand extends Command
                     return false;
                 }
                 app(PeriodBilling::class)->bill($manifest);
+
                 return true;
             });
     }

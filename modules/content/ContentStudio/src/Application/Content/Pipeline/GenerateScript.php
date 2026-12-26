@@ -8,8 +8,8 @@ use ContentStudio\Application\Ports\Ai\AgentCode;
 use ContentStudio\Application\Ports\Ai\AgentTaskReader;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\CntScript;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 
 final readonly class GenerateScript
@@ -28,12 +28,12 @@ final readonly class GenerateScript
      */
     public function execute(string $moduleId, string $schoolId, array $scopeIds, ?string $actorId = null): string
     {
-        OwnerAdmission::require('content.application.content.pipeline.generatescript.execute');
-        $actorId = OwnerAdmission::resolve($this->actors, RequirePipelineActor::class)->resolve(actorId: $actorId);
+        RuntimeOwnerAdmission::requireFor('content.application.content.pipeline.generatescript.execute', 'content');
+        $actorId = RuntimeOwnerAdmission::resolveCollaborator($this->actors, RequirePipelineActor::class)->resolve(actorId: $actorId);
         $module = CntModule::query()->whereKey($moduleId)->firstOrFail();
-        $template = OwnerAdmission::resolve($this->selectTemplate, SelectTemplate::class)->execute(courseId: $module->course_id, moduleId: $moduleId, scopeIds: $scopeIds);
+        $template = RuntimeOwnerAdmission::resolveCollaborator($this->selectTemplate, SelectTemplate::class)->execute(courseId: $module->course_id, moduleId: $moduleId, scopeIds: $scopeIds);
 
-        $taskId = OwnerAdmission::resolve($this->agentRunner, AgentRunnerGateway::class)->runAgent(
+        $taskId = RuntimeOwnerAdmission::resolveCollaborator($this->agentRunner, AgentRunnerGateway::class)->runAgent(
             agentCode: AgentCode::ContentScriptWriter,
             schoolId: $schoolId,
             subjectType: 'cnt_modules',
@@ -42,16 +42,16 @@ final readonly class GenerateScript
             actorId: $actorId,
         );
 
-        if (! OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->isAttested(taskId: $taskId)) {
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->tasks, AgentTaskReader::class)->isAttested(taskId: $taskId)) {
             throw new LogicException('Прогон сценариста должен завершиться до сохранения сценария.');
         }
 
-        $output = OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->output(taskId: $taskId);
+        $output = RuntimeOwnerAdmission::resolveCollaborator($this->tasks, AgentTaskReader::class)->output(taskId: $taskId);
         if ($output === null) {
             throw new LogicException('Прогон сценариста не вернул output.');
         }
 
-        $parsed = OwnerAdmission::resolve($this->scriptOutput, ContentScriptFromAiOutput::class)->parse(output: $output);
+        $parsed = RuntimeOwnerAdmission::resolveCollaborator($this->scriptOutput, ContentScriptFromAiOutput::class)->parse(output: $output);
         $maxVersion = CntScript::query()->where('module_id', $moduleId)->max('version');
         if ($maxVersion !== null && ! is_int($maxVersion) && (! is_string($maxVersion) || ! ctype_digit($maxVersion))) {
             throw new LogicException('Script version aggregate must be an integer.');
@@ -74,6 +74,6 @@ final readonly class GenerateScript
             'approved_by' => $actorId,
         ]);
 
-        return OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.script', moduleId: $moduleId, actorId: $actorId);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.script', moduleId: $moduleId, actorId: $actorId);
     }
 }

@@ -7,15 +7,15 @@ namespace AiCore\Application\Run;
 use AiCore\Application\Cost\LeafCostLedgerService;
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
+use AiCore\Application\Ports\ControLLM\RateCardSnapshotDecoder;
+use AiCore\Application\Ports\ControLLM\ReceiptAttestorPort;
 use AiCore\Contracts\PersonalArtifactWriter;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
-use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
-use AiCore\Infrastructure\ControLLM\ProviderReceiptAttestor;
-use AiCore\Infrastructure\ControLLM\RateCardAdminService;
 use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
 use ControLLM\Contracts\Data\AttemptBinding;
 use ControLLM\Contracts\Data\ModelSpec;
@@ -74,6 +74,7 @@ final readonly class SettleRunExecution
         if (($action === 'release' && $record->state !== 'released') || ($action === 'capture' && $record->state !== 'settled')) {
             return ReservationAnswer::unknown('settlement_pending');
         }
+
         return ReservationAnswer::settled($action === 'release' ? 'released' : 'captured', $intent->reservation_id);
     }
 
@@ -96,7 +97,7 @@ final readonly class SettleRunExecution
         } finally {
             sodium_memzero($key);
         }
-        $reply = app(EdufyTarifflerQuotaDebitAdapter::class)->releaseV2($execution->id, [
+        $reply = app(MeteredQuotaDebitPort::class)->releaseV2($execution->id, [
             'reservation_id' => $intent->reservation_id, 'attempt' => $execution->provider_attempt,
             'state_version' => $execution->dispatch_state_version, 'fence' => $execution->dispatch_fence, 'no_effect_ref' => $ref,
         ]);
@@ -115,7 +116,7 @@ final readonly class SettleRunExecution
             throw new LogicException('Provider receipt belongs to a different run.');
         }
         $plan = json_decode($intent->controllm_plan, true, flags: JSON_THROW_ON_ERROR);
-        $card = RateCardAdminService::snapshot($plan['signed']);
+        $card = RateCardSnapshotDecoder::snapshot($plan['signed']);
         $stored = json_decode($execution->provider_receipt ?? '{}', true, flags: JSON_THROW_ON_ERROR);
         $binding = new AttemptBinding(physicalCallId: $plan['physical_call_id'], logicalRequestId: $intent->operation_id,
             reservationId: $intent->reservation_id, dispatchFence: $execution->dispatch_fence);
@@ -131,7 +132,7 @@ final readonly class SettleRunExecution
             $store = app(ReceiptStore::class);
             $envelope = $store->inspect(config('controllm.receipts_path').'/'.$binding->physicalCallId.'.json', $receipt->pinnedReceiptSha256);
             $raw = json_decode($envelope, true, flags: JSON_THROW_ON_ERROR)['body'];
-            $proof = app(ProviderReceiptAttestor::class)->attest('provider:'.$card->entry->provider.':'.$binding->physicalCallId,
+            $proof = app(ReceiptAttestorPort::class)->attest('provider:'.$card->entry->provider.':'.$binding->physicalCallId,
                 $raw, $execution->provider_attempt, $intent->reservation_id, $execution->dispatch_fence, $breakdown);
             AiRunExecution::query()->where('ai_run_executions.school_id', $intent->school_id)->whereKey($execution->id)->whereNull('provider_receipt')
                 ->update(['provider_receipt' => json_encode(['proof' => $proof, 'breakdown' => $breakdown, 'digest' => $receipt->pinnedReceiptSha256], JSON_THROW_ON_ERROR)]);

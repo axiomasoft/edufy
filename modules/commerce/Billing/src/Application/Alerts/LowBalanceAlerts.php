@@ -6,11 +6,11 @@ namespace Billing\Application\Alerts;
 
 use Billing\Domain\Events\CreditBalanceLow;
 use Billing\Domain\Models\CreditAccount;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\Cache;
 
 final readonly class LowBalanceAlerts
@@ -24,7 +24,7 @@ final readonly class LowBalanceAlerts
     /** @param numeric-string $balanceAfter */
     public function evaluate(string $accountId, string $balanceAfter): void
     {
-        OwnerAdmission::require('commerce.application.alerts.lowbalancealerts.evaluate');
+        RuntimeOwnerAdmission::requireFor('commerce.application.alerts.lowbalancealerts.evaluate', 'commerce');
         $account = CreditAccount::query()->find($accountId);
         if ($account === null) {
             return;
@@ -52,9 +52,9 @@ final readonly class LowBalanceAlerts
 
         $cache->forever($cacheKey, true);
 
-        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new CreditBalanceLow(
-            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new CreditBalanceLow(
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+            registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
             payload: [
                 'account_id' => $accountId,
                 'balance_after' => (float) $balanceAfter,

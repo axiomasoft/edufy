@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Vaulter\Ai;
 
-use Edufy\Wire\Client\WireResult;
-use SensitiveParameter;
 use Closure;
 use Edufy\Wire\Client\CallContext as WireCallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\PersistentCurlTransport;
 use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Client\WireResult;
+use Edufy\Wire\Contracts\ContractCatalog;
 use Files\Application\Ports\Ai\AiRunClientPort;
+use GuzzleHttp\TransferStats;
+use Psr\Http\Message\ResponseInterface;
+use SensitiveParameter;
 use Vaulter\Ai\Core\Contracts\LlmPort;
 use Vaulter\Ai\Core\Data\HostProfile;
 use Vaulter\Ai\Core\Enums\ErrorCode;
@@ -35,25 +40,26 @@ final readonly class EdufyControLlmPort implements AiRunClientPort, LlmPort
         private int $maxPagesPerPoll = 100,
     ) {}
 
-    public static function wireClient(\Edufy\Wire\Contracts\ContractCatalog $catalog): WireClient
+    public static function wireClient(ContractCatalog $catalog): WireClient
     {
         $url = getenv('FILES_WIRE_AI_URL') ?: config('files.wire.owners.ai.base_url');
         $secret = getenv('FILES_WIRE_AI_CREDENTIAL') ?: config('files.wire.owners.ai.credential');
-        if (!is_string($url) || $url === '' || !is_string($secret) || strlen($secret) < 32) {
+        if (! is_string($url) || $url === '' || ! is_string($secret) || strlen($secret) < 32) {
             throw OfficeException::temporarilyUnavailable('ai.unavailable');
         }
-        $endpoint = new \Edufy\Wire\Client\OwnerEndpoint('files', 'ai', $url, $secret, !app()->environment('production'));
-        $http = \Edufy\Wire\Client\PersistentCurlTransport::createClient(['on_stats' => static function (\GuzzleHttp\TransferStats $stats) {
+        $endpoint = new OwnerEndpoint('files', 'ai', $url, $secret, ! app()->environment('production'));
+        $http = PersistentCurlTransport::createClient(['on_stats' => static function (TransferStats $stats) {
             $response = $stats->getResponse();
             if ($response !== null && str_ends_with($stats->getEffectiveUri()->getPath(), '/run-events/read')) {
                 self::assertEventCursor($response);
             }
         }]);
+
         return new WireClient($catalog, $endpoint, http: $http);
     }
 
     /** A closed-schema violation discards the reply body in WireResult. Preserve this specific pagination diagnostic. */
-    public static function assertEventCursor(\Psr\Http\Message\ResponseInterface $response): void
+    public static function assertEventCursor(ResponseInterface $response): void
     {
         if ($response->getStatusCode() === 200) {
             $body = json_decode((string) $response->getBody());

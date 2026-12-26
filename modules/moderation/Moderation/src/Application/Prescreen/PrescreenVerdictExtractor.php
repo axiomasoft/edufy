@@ -17,7 +17,7 @@ final readonly class PrescreenVerdictExtractor
      */
     public function extract(string $taskId, array $input): array
     {
-        $cached = Cache::get(self::CACHE_PREFIX.$taskId);
+        $cached = Cache::store('central')->get(self::CACHE_PREFIX.$taskId);
         if (is_array($cached)) {
             $result = [];
             foreach (['verdict', 'content_out', 'case_id', 'request_id', 'risk_tag'] as $key) {
@@ -41,6 +41,6 @@ final readonly class PrescreenVerdictExtractor
     /** @param array<string, mixed> $payload */
     public function remember(string $taskId, array $payload): void
     {
-        Cache::put(self::CACHE_PREFIX.$taskId, $payload, now()->addHour());
+        Cache::store('central')->put(self::CACHE_PREFIX.$taskId, $payload, now()->addHour());
     }
 }

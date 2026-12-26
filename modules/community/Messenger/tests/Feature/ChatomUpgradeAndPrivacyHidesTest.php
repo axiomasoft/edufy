@@ -31,6 +31,7 @@ use Edufy\Runtime\ServiceCatalog;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Testing\TestResourceGuard;
+use Edufy\Tools\Testing\AdmitsFixtureCapabilities;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -58,6 +59,7 @@ use Messenger\Infrastructure\Chatom\HideMessageCommand;
 use Messenger\Infrastructure\Chatom\MessengerChatomPlugin;
 use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
 use Messenger\Infrastructure\Chatom\ReleaseHeldCommand;
+use Messenger\Infrastructure\Chatom\Stages\ValidateTariffEntitlementStage;
 use Messenger\Infrastructure\Erasure\MessengerErasureHandler;
 use Psr\Http\Message\RequestInterface;
 
@@ -65,7 +67,7 @@ require_once dirname(__DIR__, 5).'/tools/testing/AdmitsFixtureCapabilities.php';
 
 final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
 {
-    use \Edufy\Tools\Testing\AdmitsFixtureCapabilities;
+    use AdmitsFixtureCapabilities;
     use CommittedDatabase;
 
     protected function setUp(): void
@@ -96,7 +98,7 @@ final class ChatomUpgradeAndPrivacyHidesTest extends ServiceTestCase
             foreach (['message.send', 'message.edit'] as $operation) {
                 $admissions = array_filter($pipelines->get($operation)->stages,
                     static fn ($stage) => $stage->effects === Effects::Admission && $stage->phase === Phase::Authorize
-                        && $stage->handler === \Messenger\Infrastructure\Chatom\Stages\ValidateTariffEntitlementStage::class);
+                        && $stage->handler === ValidateTariffEntitlementStage::class);
                 self::assertCount(1, $admissions);
             }
             foreach (app('router')->getRoutes() as $route) {

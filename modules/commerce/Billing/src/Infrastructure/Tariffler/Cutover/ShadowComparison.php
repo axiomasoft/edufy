@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Tariffler\Cutover;
 
+use Tariffler\Quotas\Storage\QuotaStore;
 
 final readonly class ShadowComparison
 {
@@ -18,9 +19,10 @@ final readonly class ShadowComparison
                 ->whereIn('pool_id', $pools)->orderBy('pool_id')->sharedLock()->get();
             $available = '0';
             foreach ($rows as $row) {
-                $available = bcadd($available, \Tariffler\Quotas\Storage\QuotaStore::free($row), 0);
+                $available = bcadd($available, QuotaStore::free($row), 0);
             }
             $legacy = bcmul((string) $account->balance, '10000', 0);
+
             return ['account_ref' => $account->id, 'legacy_minor' => $legacy, 'tariffler_minor' => $available,
                 'difference_minor' => bcsub($legacy, $available, 0)];
         });

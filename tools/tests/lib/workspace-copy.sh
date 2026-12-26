@@ -20,7 +20,7 @@ workspace_snapshot() (
       | xargs -0 -r cp --parents -t "$d"/ \
     && cp --parents modules/platform/Platform/config/settings.php "$d"/ \
     && { if [ -f architecture/manifests/version-exceptions.json ]; then cp --parents architecture/manifests/version-exceptions.json "$d"/; fi; } \
-    && find .private \( -path '*/packages/*/composer.json' -o -path '*/php/composer.json' \) -print0 | xargs -0 -r cp --parents -t "$d"/ \
+    && find .private \( -path '*/packages/*/composer.json' -o -path '*/php/composer.json' -o -path '*/bridges/*/composer.json' -o -path '*/integrations/*/composer.json' \) -print0 | xargs -0 -r cp --parents -t "$d"/ \
     && find apps -type d -name vendor -prune -o -type f \( -name .gitignore -o \( -not -path '*/node_modules/*' \
          -not -path '*/storage/*' -not -path '*/bootstrap/cache/*' \) \) -print0 \
       | xargs -0 -r cp --parents -t "$d"/ \

@@ -13,7 +13,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use SchoolOrg\Contracts\ClassGroupMembershipWriter;
-use SchoolOrg\Domain\Models\ClassGroup;
+use SchoolOrg\Contracts\SchoolClassGroupReadPort;
 
 final readonly class ClassGroupMembershipProcessHandler implements ClassGroupMembershipProcess
 {
@@ -103,14 +103,14 @@ final readonly class ClassGroupMembershipProcessHandler implements ClassGroupMem
     {
         $groupId = $payload['group_id'] ?? null;
         $group = is_string($groupId)
-            ? ClassGroup::query()->whereKey($groupId)->where('is_active', true)->first()
+            ? app(SchoolClassGroupReadPort::class)->findGroup($groupId, activeOnly: true)
             : null;
         $studentId = TypedArray::optionalString($payload, 'student_id');
 
         return $group !== null
             && $studentId !== null
-            && StudentEnrollment::query()->where('student_id', $studentId)->where('class_id', $group->class_id)->where('is_active', true)->exists()
-            && $this->memberships->canAssign(groupId: $group->id, studentId: $studentId);
+            && StudentEnrollment::query()->where('student_id', $studentId)->where('class_id', $group['class_id'])->where('is_active', true)->exists()
+            && $this->memberships->canAssign(groupId: $group['id'], studentId: $studentId);
     }
 
     /**
@@ -121,13 +121,13 @@ final readonly class ClassGroupMembershipProcessHandler implements ClassGroupMem
     {
         $groupId = $payload['group_id'] ?? null;
         $group = is_string($groupId)
-            ? ClassGroup::query()->whereKey($groupId)->where('is_active', true)->first()
+            ? app(SchoolClassGroupReadPort::class)->findGroup($groupId, activeOnly: true)
             : null;
         $studentId = TypedArray::string($snapshot, 'student_id');
 
         return $group !== null
-            && StudentEnrollment::query()->where('student_id', $studentId)->where('class_id', $group->class_id)->where('is_active', true)->exists()
-            && $this->memberships->canReassign(membershipId: TypedArray::string($snapshot, 'id'), groupId: $group->id);
+            && StudentEnrollment::query()->where('student_id', $studentId)->where('class_id', $group['class_id'])->where('is_active', true)->exists()
+            && $this->memberships->canReassign(membershipId: TypedArray::string($snapshot, 'id'), groupId: $group['id']);
     }
 
     /** @param array<string, mixed> $snapshot */

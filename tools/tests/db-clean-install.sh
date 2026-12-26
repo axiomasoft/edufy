@@ -22,6 +22,8 @@ roles=$(php tools/bin/db roles | php -r '$p=json_decode(stream_get_contents(STDI
 for role in $roles; do
   var="EDUFY_DB_PASSWORD_${role^^}"; [ -n "${!var:-}" ] || export "$var=$(php -r 'echo bin2hex(random_bytes(18));')"
 done
+[ -n "${TENANT_QUEUE_SIGNING_KEY:-}" ] || export TENANT_QUEUE_SIGNING_KEY="$(php -r 'echo bin2hex(random_bytes(24));')"
+[ "${QUEUE_CONNECTION:-}" != "sync" ] || export QUEUE_CONNECTION=database
 pdo_exec() { php -r '$p=new PDO("pgsql:host=".getenv("EDUFY_DB_HOST").";port=".(getenv("EDUFY_DB_PORT")?:5432).";dbname=".getenv("EDUFY_DB_DATABASE"),$argv[1],getenv($argv[2]));$p->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);$p->exec($argv[3]);' "$@"; }
 psql_admin() { pdo_exec "$EDUFY_DB_ADMIN_USER" EDUFY_DB_ADMIN_PASSWORD "$1"; }
 as_role() { pdo_exec "$1" "EDUFY_DB_PASSWORD_${1^^}" "$2" 2>/dev/null; }

@@ -6,11 +6,17 @@ namespace Marketplace\Infrastructure\Commerz\Outbox;
 
 use Billing\Contracts\Payments\CheckoutPaymentStatus;
 use Commerz\Sales\Gateways\Data\GatewayPaymentRequest;
+use Commerz\Sales\Gateways\Exceptions\InvalidGatewayResult;
 use Commerz\Sales\Payments\Contracts\Payments;
-use Commerz\Sales\Payments\Data\{PaymentId, ReconcilePayment};
+use Commerz\Sales\Payments\Data\PaymentId;
+use Commerz\Sales\Payments\Data\ReconcilePayment;
+use Commerz\Sales\Payments\Exceptions\PaymentInProgress;
+use Commerz\Sales\Payments\Exceptions\PaymentOutcomeUnknown;
 use Commerz\Sales\Refunds\Contracts\Refunds;
-use Commerz\Sales\Refunds\Data\{ReconcileRefund, RefundId};
-use Commerz\Sales\Refunds\Exceptions\{RefundInProgress, RefundOutcomeUnknown};
+use Commerz\Sales\Refunds\Data\ReconcileRefund;
+use Commerz\Sales\Refunds\Data\RefundId;
+use Commerz\Sales\Refunds\Exceptions\RefundInProgress;
+use Commerz\Sales\Refunds\Exceptions\RefundOutcomeUnknown;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -18,9 +24,10 @@ final class BilliumPaymentOutcomeToCommerzBridge
 {
     public function prepare(GatewayPaymentRequest $request, bool $invoice = false): object
     {
-        if (DB::transactionLevel() !== 0 || !str_starts_with($request->orderRef, 'order:')) {
+        if (DB::transactionLevel() !== 0 || ! str_starts_with($request->orderRef, 'order:')) {
             throw new LogicException('A persisted Sales order and Tx0 are required.');
         }
+
         return DB::transaction(function () use ($request, $invoice) {
             $order = DB::table('cmz_orders')->where('id', substr($request->orderRef, 6))->sole();
             $group = $order->order_group_id;
@@ -44,6 +51,7 @@ final class BilliumPaymentOutcomeToCommerzBridge
             if ((int) $allocation->allocated_minor !== $request->amount->amountMinor || $order->currency !== $request->amount->currency->code) {
                 throw new LogicException('Child payment must match its frozen allocation.');
             }
+
             return $allocation;
         });
     }
@@ -82,15 +90,17 @@ final class BilliumPaymentOutcomeToCommerzBridge
                     'quantity' => 1, 'total' => $delivery, 'tax' => $deliveryTax];
             }
         }
+
         return $items;
     }
 
     public function allocation(string $paymentReference): ?object
     {
-        return DB::table('cmz_payments as p')->join('mkt_payment_group_allocations as a', 'a.order_id', '=', 'p.order_id')
-            ->where('p.reference', $paymentReference)->where(function ($query) use ($paymentReference) {
-                $query->whereNotNull('a.order_group_id')->orWhereIn('a.payment_group_ref', [$paymentReference, 'b2b:'.$paymentReference]);
-            })->first(['a.*']);
+        $base = static fn () => DB::table('cmz_payments as p')->join('mkt_payment_group_allocations as a', 'a.order_id', '=', 'p.order_id')
+            ->where('p.reference', $paymentReference);
+
+        return $base()->whereNotNull('a.order_group_id')->first(['a.*'])
+            ?? $base()->whereIn('a.payment_group_ref', [$paymentReference, 'b2b:'.$paymentReference])->first(['a.*']);
     }
 
     public function observed(string $key, CheckoutPaymentStatus $outcome): void
@@ -128,7 +138,7 @@ final class BilliumPaymentOutcomeToCommerzBridge
                 $refunds->reconcile(new ReconcileRefund(new RefundId($id)));
             } catch (RefundInProgress) {
                 continue;
-            } catch (RefundOutcomeUnknown|\Commerz\Sales\Gateways\Exceptions\InvalidGatewayResult $error) {
+            } catch (RefundOutcomeUnknown|InvalidGatewayResult $error) {
                 report($error);
             }
         }
@@ -142,9 +152,9 @@ final class BilliumPaymentOutcomeToCommerzBridge
         foreach ($attempts as $id) {
             try {
                 $payments->reconcile(new ReconcilePayment(new PaymentId($id)));
-            } catch (\Commerz\Sales\Payments\Exceptions\PaymentInProgress) {
+            } catch (PaymentInProgress) {
                 continue;
-            } catch (\Commerz\Sales\Payments\Exceptions\PaymentOutcomeUnknown $error) {
+            } catch (PaymentOutcomeUnknown $error) {
                 report($error);
             }
         }

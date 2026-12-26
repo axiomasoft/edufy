@@ -4,28 +4,41 @@ declare(strict_types=1);
 
 namespace Marketplace\Tests\Feature;
 
-use Billing\Contracts\Segments\{ActorSegment, ActorSegmentRequest, ActorSegmentResolver, CanonicalRef, ResolvedActorSegment, ServiceContext};
+use Billing\Contracts\Segments\ActorSegment;
+use Billing\Contracts\Segments\ActorSegmentRequest;
+use Billing\Contracts\Segments\ActorSegmentResolver;
+use Billing\Contracts\Segments\CanonicalRef;
+use Billing\Contracts\Segments\ResolvedActorSegment;
+use Billing\Contracts\Segments\ServiceContext;
 use Billing\Tests\Feature\BilliumPgFixture;
 use Billium\Collection\Contracts\CollectionConsentGuard;
-use Billium\Collection\Data\{CollectionScope, HostConsentAuthoritySnapshot};
+use Billium\Collection\Data\CollectionScope;
+use Billium\Collection\Data\HostConsentAuthoritySnapshot;
 use Commerz\Context\Contracts\ContextResolver;
-use Commerz\Identity\{CustomerRef, SellableRef};
+use Commerz\Identity\CustomerRef;
+use Commerz\Identity\SellableRef;
 use Commerz\Money\Money;
 use Commerz\Ports\Customers\Contracts\CustomerDirectory;
 use Commerz\Ports\Customers\Data\CustomerProfile;
 use Commerz\Ports\Sellables\Data\SellableSnapshot;
 use Commerz\Ports\Sellables\Enums\SellableKind;
-use Commerz\Ports\Stock\Contracts\{StockAvailability, StockReservations};
+use Commerz\Ports\Stock\Contracts\StockAvailability;
+use Commerz\Ports\Stock\Contracts\StockReservations;
 use Commerz\Ports\Stock\Internal\UnlimitedStock;
 use Commerz\Sellable\SellingPlan;
 use Commerz\Subscriptions\Billing\Contracts\BillingSchedule;
 use Commerz\Subscriptions\Billing\Enums\BillingCycleStatus;
 use Commerz\Subscriptions\Lifecycle\Contracts\SubscriptionContracts;
-use Commerz\Subscriptions\Lifecycle\Data\{CreateSubscriptionContract, SubscriptionLineInput};
+use Commerz\Subscriptions\Lifecycle\Data\CreateSubscriptionContract;
+use Commerz\Subscriptions\Lifecycle\Data\SubscriptionLineInput;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
-use Edufy\Wire\Client\{CallContext, OwnerEndpoint, PrincipalClient, WireClient};
+use Edufy\Wire\Client\CallContext;
+use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\PrincipalClient;
+use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
 use GuzzleHttp\ClientInterface;
@@ -39,7 +52,9 @@ use Marketplace\Infrastructure\Clients\Identity\IdentityPrincipals;
 use Marketplace\Infrastructure\Commerz\B2b\B2bHierarchySyncService;
 use Marketplace\Presentation\Internal\StorefrontHandlers;
 use Tenant\Contracts\Runtime\TenantRuntime;
-use Tenant\Data\Context\{ProfileRef, Purpose, Selection};
+use Tenant\Data\Context\ProfileRef;
+use Tenant\Data\Context\Purpose;
+use Tenant\Data\Context\Selection;
 
 require_once dirname(__DIR__, 3).'/Billing/tests/Feature/BilliumSchemaGrantsAndRlsTest.php';
 
@@ -48,6 +63,7 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
     private const string TOKEN = 'storefront-wire-integration-test-credential';
 
     private string $adminConnection;
+
     private ContractCatalog $catalog;
 
     protected function setUp(): void
@@ -79,6 +95,7 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
             self::assertSame(0, DB::transactionLevel());
             self::assertSame($buyer, $request->actorId);
             $ref = new CanonicalRef(ActorSegment::Parent, $buyer);
+
             return new ResolvedActorSegment($ref, $ref->toBilliumAccountRef(), TenantKey::platform(), [], ServiceContext::PortalCommerce, ['identity']);
         });
         $this->app->bind(ActorSegmentResolver::class, fn () => $segments);
@@ -110,6 +127,7 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
         $previousProbe = (new \ReflectionProperty(WireClient::class, 'insideTransaction'))->getValue();
         WireClient::refuseInsideTransaction(static function () use (&$depths, $previousProbe): bool {
             $depths[] = DB::transactionLevel();
+
             return $previousProbe !== null && $previousProbe();
         });
         try {
@@ -137,9 +155,7 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
     public function test_billing_cycle_places_a_renewal_with_consent_from_the_checkout_tenant_frame(): void
     {
         $buyer = CallContext::uuid();
-        DB::connection($this->adminConnection)->table('identity.users')->insert([
-            'id' => $buyer, 'name' => 'Renewing buyer', 'email' => $buyer.'@example.test', 'password' => 'unused',
-        ]);
+        OwnerRuntimeFixture::seedIdentityUser(DB::connection($this->adminConnection), $buyer, 'Renewing buyer', $buyer.'@example.test');
         $entity = CallContext::uuid();
         $account = 'acct:'.$buyer;
         DB::table('bil_legal_entities')->insert(['id' => $entity, 'owner_type' => 'parent', 'owner_id' => $buyer,
@@ -154,6 +170,7 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
             ->willReturnCallback(static function (CollectionScope $scope, string $account, string $method) {
                 self::assertSame(0, DB::transactionLevel());
                 self::assertSame('central', app(TenantRuntime::class)->current()->kind);
+
                 return new HostConsentAuthoritySnapshot($scope->sellerRef, $scope->environment, $account, $method,
                     1, 1, 0, true, null, 'sha256:'.hash('sha256', $method), new DateTimeImmutable);
             });
@@ -199,9 +216,11 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
                     'status' => 'active', 'writable' => true, 'platform_administrator' => false, 'notifiable' => true,
                     'age' => ['years' => 30, 'minor' => false, 'band' => 'adult']]]];
             }
+
             return new Response(200, [], json_encode(['operation_id' => $body['operation_id'], 'status' => 'done',
                 'revision' => null, 'data' => ['result' => $result]], JSON_THROW_ON_ERROR));
         });
+
         return new WireClient($this->catalog, new OwnerEndpoint('commerce', 'identity', 'https://identity.test', self::TOKEN, true), http: $http);
     }
 
@@ -219,6 +238,7 @@ final class CommerzTransactionBoundaryTest extends ServiceTestCase
         $response = $kernel->handle($operation->method, $operation->path, ['authorization' => 'Bearer '.self::TOKEN],
             json_encode($context->envelope($payload, true), JSON_THROW_ON_ERROR));
         self::assertSame(200, $response->status, $purpose.' '.json_encode($response->body));
+
         return $response->body['data']->result;
     }
 }

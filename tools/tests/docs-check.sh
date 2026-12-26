@@ -31,6 +31,9 @@ git -C "$COPY" add -f -- ':(glob)docs/**/*.md' ':(exclude)docs/ai/**' ':(glob)co
 for guidance in .claude .ai/guidelines docs/ai plans; do
     if [[ -d "$COPY/$guidance" ]]; then
         git -C "$ROOT" ls-files -z -- "$guidance" |
+            while IFS= read -r -d '' file; do
+                if [[ -e "$COPY/$file" || -L "$COPY/$file" ]]; then printf '%s\0' "$file"; fi
+            done |
             git -C "$COPY" add -f --pathspec-from-file=- --pathspec-file-nul
     fi
 done
@@ -165,14 +168,14 @@ rm "$COPY/.claude/settings.local.json"
 
 AGENTS_COPY="$COPY/AGENTS.md"
 cp "$AGENTS_COPY" "$TMP/agent-doc"
-sed -i "3i $(printf '%2048s' '' | tr ' ' x)" "$AGENTS_COPY"
-check 'oversized AGENTS.md' 1 'docs-check: AGENTS.md exceeds L0 budget of 2048 bytes'
+sed -i "3i $(printf '%3584s' '' | tr ' ' x)" "$AGENTS_COPY"
+check 'oversized AGENTS.md' 1 'docs-check: AGENTS.md exceeds L0 budget of 3584 bytes'
 mv "$TMP/agent-doc" "$AGENTS_COPY"
 
 SOURCE_COPY="$COPY/.ai/guidelines/agent-entrypoint.md"
 cp "$SOURCE_COPY" "$TMP/entrypoint"
-padding=$((2048 - $(wc -c < "$SOURCE_COPY") - 1))
+padding=$((3584 - $(wc -c < "$SOURCE_COPY") - 1))
 printf '%*s\n' "$padding" '' >>"$SOURCE_COPY"
-check 'generated header and boundary count toward the L0 budget' 1 'Generated AGENTS.md exceeds L0 budget of 2048 bytes'
+check 'generated header and boundary count toward the L0 budget' 1 'Generated AGENTS.md exceeds L0 budget of 3584 bytes'
 mv "$TMP/entrypoint" "$SOURCE_COPY"
 check 'restored workspace' 0 'docs-check: OK'

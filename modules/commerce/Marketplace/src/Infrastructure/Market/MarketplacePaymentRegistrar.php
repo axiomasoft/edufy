@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Market;
 
-use Billing\Application\Payments\RegisterPayment;
-use Billing\Domain\LegacyMorphTypes;
+use Billing\Contracts\PaymentMorphTypes;
+use Billing\Contracts\PaymentRegistrarPort;
 use Illuminate\Support\Str;
 use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class MarketplacePaymentRegistrar
 {
-    public function __construct(private RegisterPayment|false|null $payments = null) {}
+    public function __construct(private PaymentRegistrarPort|false|null $payments = null) {}
 
     public function registerPending(
         string $buyerId,
@@ -22,9 +22,9 @@ final readonly class MarketplacePaymentRegistrar
         OwnerAdmission::require('commerce.infrastructure.market.marketplacepaymentregistrar.registerPending');
         $externalId ??= (string) Str::uuid7();
 
-        return OwnerAdmission::resolve($this->payments, RegisterPayment::class)->executeForBuyer(
+        return OwnerAdmission::resolve($this->payments, PaymentRegistrarPort::class)->executeForBuyer(
             buyerId: $buyerId,
-            customerType: LegacyMorphTypes::USER,
+            customerType: PaymentMorphTypes::USER,
             amount: $amount,
             currency: $currency,
             externalId: $externalId,

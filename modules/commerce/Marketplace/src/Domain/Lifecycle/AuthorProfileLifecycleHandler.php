@@ -11,9 +11,9 @@ use Edufy\Kernel\Lifecycle\ErasureReport;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
 use Edufy\Kernel\Lifecycle\RetentionPolicy;
 use Edufy\Kernel\Lifecycle\RetentionResult;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Application\Ports\Platform\RetentionDays;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final class AuthorProfileLifecycleHandler
 {
@@ -59,8 +59,8 @@ final readonly class AuthorProfileRetentionPolicy implements RetentionPolicy
 
     public function purge(CarbonImmutable $at): RetentionResult
     {
-        OwnerAdmission::require('commerce.domain.lifecycle.authorprofileretentionpolicy.purge');
-        $days = OwnerAdmission::resolve($this->retention, RetentionDays::class)->days(key: $this->settingKey());
+        RuntimeOwnerAdmission::requireFor('commerce.domain.lifecycle.authorprofileretentionpolicy.purge', 'commerce');
+        $days = RuntimeOwnerAdmission::resolveCollaborator($this->retention, RetentionDays::class)->days(key: $this->settingKey());
         if ($days <= 0) {
             return new RetentionResult;
         }
@@ -78,7 +78,7 @@ final readonly class AuthorProfileErasureHandler implements ErasureHandler
 {
     public function erase(string $subjectUserId, ?float $deadline = null): ErasureReport
     {
-        OwnerAdmission::require('commerce.domain.lifecycle.authorprofileerasurehandler.erase');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.lifecycle.authorprofileerasurehandler.erase', 'commerce');
         $count = MktAuthorProfile::query()
             ->where('user_id', $subjectUserId)
             ->update([

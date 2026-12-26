@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Crisis;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Moderation\Application\Ports\Ai\CrisisSourceType;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class CrisisSourceResolver
 {
     /** @param array<string, mixed> $request */
     public function resolve(array $request): CrisisSourceType
     {
-        OwnerAdmission::require('moderation.application.crisis.crisissourceresolver.resolve');
+        RuntimeOwnerAdmission::requireFor('moderation.application.crisis.crisissourceresolver.resolve', 'moderation');
         $explicit = $request['source_type'] ?? null;
         if (is_string($explicit) && $explicit !== '') {
             return CrisisSourceType::from($explicit);

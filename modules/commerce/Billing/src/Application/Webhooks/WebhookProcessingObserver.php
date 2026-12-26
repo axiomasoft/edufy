@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Billing\Application\Webhooks;
 
+use Billing\Contracts\WebhookProcessingObserverPort;
 use Closure;
 use Throwable;
 
-final class WebhookProcessingObserver
+final class WebhookProcessingObserver implements WebhookProcessingObserverPort
 {
     /** @var array<string, list<Closure(): void>> */
     private array $listeners = [];

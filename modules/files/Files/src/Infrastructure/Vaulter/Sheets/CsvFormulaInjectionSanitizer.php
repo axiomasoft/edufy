@@ -24,12 +24,13 @@ final readonly class CsvFormulaInjectionSanitizer implements WorkbookExchangeRun
             $request = clone $request;
             $request->options = clone $request->options;
             $request->options->formula_injection_mode = 'SingleQuote';
+
             return $this->runtime->exchange($request);
         }
 
         $response = $this->runtime->exchange($request);
         $workbook = StrictJson::decode(ExchangeWire::decodeOutput($response));
-        if (!($workbook->native->sheets ?? null) instanceof stdClass) {
+        if (! ($workbook->native->sheets ?? null) instanceof stdClass) {
             throw new WorkbookProblem('runtime_failed', 503);
         }
         // Work on parsed text cells so quoted separators, numeric values and embedded newlines retain their meaning.
@@ -46,6 +47,7 @@ final readonly class CsvFormulaInjectionSanitizer implements WorkbookExchangeRun
         $bytes = CanonicalJson::encode($workbook);
         $response->output_b64 = base64_encode($bytes);
         $response->report->output_sha256 = $response->output_sha256 = hash('sha256', $bytes);
+
         return $response;
     }
 }

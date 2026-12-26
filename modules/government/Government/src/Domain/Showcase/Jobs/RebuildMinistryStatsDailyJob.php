@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\Platform\LifecycleSchoolDirectory;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
 use Government\Domain\Models\GovProjectionGeneration;
@@ -16,7 +17,6 @@ use Government\Domain\Models\GovProjectionPublication;
 use Government\Domain\Showcase\IncrementalWindow;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
 use Government\Domain\Showcase\Services\MinistryDashboardBuilder;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +32,7 @@ final readonly class RebuildMinistryStatsDailyJob
         private JurisdictionFilter|\Closure|null $jurisdiction = null,
         private TenantContext|\Closure|null $tenant = null,
     ) {
-        GovernmentAdmission::require('government.school.daily_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.daily_projection', null);
     }
 
     public const string KIND = 'daily_stats';
@@ -55,7 +55,7 @@ final readonly class RebuildMinistryStatsDailyJob
      */
     public function run(DateTimeImmutable $runAt, ?IncrementalWindow $window = null): int
     {
-        GovernmentAdmission::require('government.school.daily_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.daily_projection', null);
         if (DB::transactionLevel() !== 0) {
             throw new \LogicException('Daily rebuild must run outside a SQL transaction.');
         }
@@ -71,7 +71,7 @@ final readonly class RebuildMinistryStatsDailyJob
     /** Production worker: claim only persisted work; commit at most one school/day per invocation. Null means idle. */
     public function workNext(): ?int
     {
-        GovernmentAdmission::require('government.school.daily_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.daily_projection', null);
         if (DB::transactionLevel() !== 0) {
             throw new \LogicException('Daily worker must run outside a SQL transaction.');
         }
@@ -166,7 +166,7 @@ final readonly class RebuildMinistryStatsDailyJob
     /** Admit a school-scoped replacement into the same serialized daily stream. Busy work remains pending. */
     public function recalculateSchool(string $schoolId, DateTimeImmutable $from, DateTimeImmutable $to): int
     {
-        GovernmentAdmission::require('government.school.daily_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.daily_projection', null);
         if (DB::transactionLevel() !== 0) {
             throw new \LogicException('Daily rebuild must run outside a SQL transaction.');
         }
@@ -325,21 +325,21 @@ final readonly class RebuildMinistryStatsDailyJob
 
     private function schools(): LifecycleSchoolDirectory
     {
-        return GovernmentAdmission::resolve($this->schools, LifecycleSchoolDirectory::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->schools, LifecycleSchoolDirectory::class);
     }
 
     private function builder(): MinistryDashboardBuilder
     {
-        return GovernmentAdmission::resolve($this->builder, MinistryDashboardBuilder::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->builder, MinistryDashboardBuilder::class);
     }
 
     private function jurisdiction(): JurisdictionFilter
     {
-        return GovernmentAdmission::resolve($this->jurisdiction, JurisdictionFilter::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->jurisdiction, JurisdictionFilter::class);
     }
 
     private function tenant(): TenantContext
     {
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
     }
 }

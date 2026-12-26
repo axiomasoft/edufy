@@ -8,12 +8,12 @@ use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Server\JsonCanonicalizer;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\HomeworkDecision\PersistHomeworkDecisionEffect;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Ports\Ai\AgentTaskReader;
 use Journal\Application\Ports\Ai\TaskConfirmation;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Journal\Policies\JournalPolicy;
 use Ramsey\Uuid\Uuid;
 
 final readonly class ConfirmAiCheck

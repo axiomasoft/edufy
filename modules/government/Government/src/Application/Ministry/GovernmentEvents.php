@@ -7,8 +7,8 @@ namespace Government\Application\Ministry;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Domain\Ministry\Events\SchoolJurisdictionChanged;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 
 final readonly class GovernmentEvents
 {
@@ -26,10 +26,10 @@ final readonly class GovernmentEvents
         int $revision,
         string $validFrom,
     ): void {
-        GovernmentAdmission::require('government.jurisdiction.change');
-        GovernmentAdmission::resolve($this->events, EventBus::class)->publish(new SchoolJurisdictionChanged(
-            tenant: GovernmentAdmission::resolve($this->tenant, TenantContext::class),
-            registry: GovernmentAdmission::resolve($this->registry, EventRegistry::class),
+        RuntimeOwnerAdmission::requireFor('government.jurisdiction.change', null);
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new SchoolJurisdictionChanged(
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+            registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
             payload: [
                 'school_id' => $schoolId,
                 'ministry_id' => $ministryId,

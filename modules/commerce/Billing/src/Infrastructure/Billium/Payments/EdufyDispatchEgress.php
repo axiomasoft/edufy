@@ -32,8 +32,9 @@ final class EdufyDispatchEgress implements DispatchEgress
      * Run an operation with a scoped pre-request guard executed before every outbound HTTP call (M5).
      *
      * @template T
-     * @param Closure(): void $beforeRequest
-     * @param Closure(): T $operation
+     *
+     * @param  Closure(): void  $beforeRequest
+     * @param  Closure(): T  $operation
      * @return T
      */
     public function withBeforeRequestHook(Closure $beforeRequest, Closure $operation): mixed
@@ -97,11 +98,11 @@ final class EdufyDispatchEgress implements DispatchEgress
     {
         self::assertTx0();
         $hosts = ['api.yookassa.ru', 'online.atol.ru'];
-        if (!app()->environment('production') && config('edufy-billing-host.environment') !== 'live') {
+        if (! app()->environment('production') && config('edufy-billing-host.environment') !== 'live') {
             $hosts[] = 'testonline.atol.ru';
         }
         $parts = parse_url($url);
-        if (($parts['scheme'] ?? null) !== 'https' || !in_array($parts['host'] ?? null, $hosts, true)
+        if (($parts['scheme'] ?? null) !== 'https' || ! in_array($parts['host'] ?? null, $hosts, true)
             || isset($parts['user']) || isset($parts['pass']) || isset($parts['fragment'])
             || isset($parts['port']) && $parts['port'] !== 443 || str_contains($url, '\\')
             || array_diff(array_keys($options), ['auth', 'json', 'query', 'body']) !== []) {
@@ -114,6 +115,7 @@ final class EdufyDispatchEgress implements DispatchEgress
         if ($this->beforeRequestHook !== null) {
             ($this->beforeRequestHook)();
         }
+
         return Http::acceptJson()->withHeaders($headers)->connectTimeout(5)->timeout(15)
             ->withoutRedirecting()->withOptions(['verify' => true])->send($method, $url, $options);
     }

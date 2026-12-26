@@ -33,11 +33,11 @@ final readonly class B2bHierarchySyncService
     /**
      * Mirrors a school path supplied by the organization owners, with their complete role rosters.
      *
-     * @param array{id: string, name: string} $ministry
-     * @param array{id: string, name: string, ministry_id: string} $region
-     * @param array{id: string, name: string, ministry_id: string, region_id: string} $school
-     * @param list<string> $directors Account UUIDs or canonical customer references
-     * @param list<string> $ministryOfficials Account UUIDs or canonical customer references
+     * @param  array{id: string, name: string}  $ministry
+     * @param  array{id: string, name: string, ministry_id: string}  $region
+     * @param  array{id: string, name: string, ministry_id: string, region_id: string}  $school
+     * @param  list<string>  $directors  Account UUIDs or canonical customer references
+     * @param  list<string>  $ministryOfficials  Account UUIDs or canonical customer references
      */
     public function sync(array $ministry, array $region, array $school, array $directors, array $ministryOfficials): BusinessUnitView
     {

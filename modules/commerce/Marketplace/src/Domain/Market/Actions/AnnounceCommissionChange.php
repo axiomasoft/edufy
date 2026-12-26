@@ -7,7 +7,7 @@ namespace Marketplace\Domain\Market\Actions;
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Infrastructure\Market\MktCommissionScheduleStoreRepository;
 
 final readonly class AnnounceCommissionChange
@@ -19,7 +19,7 @@ final readonly class AnnounceCommissionChange
 
     public function execute(string $commissionRate, CarbonImmutable $announcedAt, CarbonImmutable $effectiveAt): string
     {
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->schedule, MktCommissionScheduleStoreRepository::class)->insert(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->schedule, MktCommissionScheduleStoreRepository::class)->insert(
             commissionRate: $commissionRate,
             announcedAt: $announcedAt,
             effectiveAt: $effectiveAt,

@@ -13,7 +13,7 @@ final class AttendanceReportVersionsTest extends TestCase
     #[Test]
     public function policy_witness_rejects_withdrawn_policies_and_reports_hold_state(): void
     {
-        $witness = new SyntheticReportGovernanceWitness();
+        $witness = new SyntheticReportGovernanceWitness;
         $witness->policiesApproved = false;
         $witness->policyRejectionReason = 'retention_policy_withdrawn';
         $witness->holdActive = true;

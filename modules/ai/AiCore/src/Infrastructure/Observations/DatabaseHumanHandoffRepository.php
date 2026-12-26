@@ -200,7 +200,7 @@ final readonly class DatabaseHumanHandoffRepository implements HumanHandoffRepos
     }
 
     /**
-     * @param array<string, mixed> $changes
+     * @param  array<string, mixed>  $changes
      * @return array<string, mixed>
      */
     private function change(Builder $query, object $before, array $changes, string $actorId): array

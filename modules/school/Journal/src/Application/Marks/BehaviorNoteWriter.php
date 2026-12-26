@@ -6,13 +6,13 @@ namespace Journal\Application\Marks;
 
 use Contingent\Contracts\JournalStudentReader;
 use Illuminate\Support\Facades\DB;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\BehaviorWriter;
 use Journal\Contracts\JournalException;
 use Journal\Domain\Events\BehaviorRecorded;
 use Journal\Domain\Models\BehaviorNote;
 use Journal\Domain\Models\ClassSession;
-use Journal\Policies\JournalPolicy;
 use SchoolOrg\Contracts\JournalSubjectReader;
 
 final readonly class BehaviorNoteWriter implements BehaviorWriter

@@ -15,6 +15,7 @@ for role in $roles; do
   var="EDUFY_DB_PASSWORD_${role^^}"
   [ -n "${!var:-}" ] || export "$var=$(php -r 'echo bin2hex(random_bytes(18));')"
 done
+[ -n "${TENANT_QUEUE_SIGNING_KEY:-}" ] || export TENANT_QUEUE_SIGNING_KEY="$(php -r 'echo bin2hex(random_bytes(24));')"
 php tools/bin/db provision
 php tools/bin/db migrate notifications
 php tools/bin/db migrate school

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Government\Domain\Ministry\Actions;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ministry\GovernmentEvents;
 use Government\Domain\Ministry\Services\SchoolJurisdictionService;
 use Government\Domain\Models\SchoolMinistryHistory;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ChangeSchoolJurisdiction
@@ -16,7 +16,7 @@ final readonly class ChangeSchoolJurisdiction
         private SchoolJurisdictionService|\Closure|null $jurisdiction = null,
         private GovernmentEvents|\Closure|null $events = null,
     ) {
-        GovernmentAdmission::require('government.jurisdiction.change');
+        RuntimeOwnerAdmission::requireFor('government.jurisdiction.change', null);
     }
 
     public function execute(
@@ -26,10 +26,10 @@ final readonly class ChangeSchoolJurisdiction
         ?string $effectiveFrom = null,
         ?string $reason = null,
     ): SchoolMinistryHistory {
-        GovernmentAdmission::require('government.jurisdiction.change');
+        RuntimeOwnerAdmission::requireFor('government.jurisdiction.change', null);
 
         return DB::transaction(function () use ($schoolId, $newMinistryId, $actorId, $effectiveFrom, $reason): SchoolMinistryHistory {
-            $jurisdiction = GovernmentAdmission::resolve($this->jurisdiction, SchoolJurisdictionService::class);
+            $jurisdiction = RuntimeOwnerAdmission::resolveCollaborator($this->jurisdiction, SchoolJurisdictionService::class);
             $history = $jurisdiction->transfer(
                 schoolId: $schoolId,
                 newMinistryId: $newMinistryId,
@@ -38,7 +38,7 @@ final readonly class ChangeSchoolJurisdiction
                 reason: $reason,
             );
 
-            GovernmentAdmission::resolve($this->events, GovernmentEvents::class)->schoolJurisdictionChanged(
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, GovernmentEvents::class)->schoolJurisdictionChanged(
                 schoolId: $schoolId,
                 ministryId: $newMinistryId,
                 historyId: $history->id,

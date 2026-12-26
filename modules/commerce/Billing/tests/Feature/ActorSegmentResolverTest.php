@@ -32,16 +32,25 @@ final class ActorSegmentResolverTest extends TestCase
     use CommittedDatabase;
 
     private const ACTOR = '01920000-0000-7000-8000-000000000001';
+
     private const SCHOOL = '01920000-0000-7000-8000-000000000002';
+
     private const MINISTRY = '01920000-0000-7000-8000-000000000003';
+
     private const CHILD = '01920000-0000-7000-8000-000000000004';
+
     private const REGION = '01920000-0000-7000-8000-000000000005';
+
     private const NETWORK = '01920000-0000-7000-8000-000000000006';
 
     private array $answers = [];
+
     private array $calls = [];
+
     private ?string $unavailable = null;
+
     private bool $author = true;
+
     private ActorSegmentResolver $resolver;
 
     protected function setUp(): void

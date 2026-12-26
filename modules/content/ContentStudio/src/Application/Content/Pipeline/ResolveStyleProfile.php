@@ -6,13 +6,13 @@ namespace ContentStudio\Application\Content\Pipeline;
 
 use ContentStudio\Domain\Content\Models\CntCourse;
 use ContentStudio\Domain\Content\Models\CntModule;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 class ResolveStyleProfile
 {
     public function forModule(string $moduleId): ?string
     {
-        OwnerAdmission::require('content.application.content.pipeline.resolvestyleprofile.forModule');
+        RuntimeOwnerAdmission::requireFor('content.application.content.pipeline.resolvestyleprofile.forModule', 'content');
         $module = CntModule::query()->whereKey($moduleId)->first();
         if ($module === null) {
             return null;

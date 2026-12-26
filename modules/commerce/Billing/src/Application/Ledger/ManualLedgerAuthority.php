@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Billing\Application\Ledger;
 
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 
 final readonly class ManualLedgerAuthority
@@ -15,12 +15,12 @@ final readonly class ManualLedgerAuthority
 
     public function assertPlatformActor(bool $isPlatformAdmin, ?string $actorId, string $action): void
     {
-        OwnerAdmission::require('commerce.application.ledger.manualledgerauthority.assertPlatformActor');
+        RuntimeOwnerAdmission::requireFor('commerce.application.ledger.manualledgerauthority.assertPlatformActor', 'commerce');
         if ($isPlatformAdmin) {
             return;
         }
 
-        OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
+        RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(new AuditRecord(
             action: $action.'.denied',
             actorId: $actorId,
             payload: [

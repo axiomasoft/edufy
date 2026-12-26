@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Policies;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Validation\ValidationException;
-use Messenger\Infrastructure\Composition\OwnerAdmission;
 use Messenger\Infrastructure\Persistence\MessagePolicyStoreRepository;
 
 final readonly class StoreSchoolMessagePolicy
@@ -21,7 +21,7 @@ final readonly class StoreSchoolMessagePolicy
         ?string $updatedBy = null,
     ): void {
         try {
-            OwnerAdmission::resolve($this->store, MessagePolicyStoreRepository::class)->storeSchoolPolicy(
+            RuntimeOwnerAdmission::resolveCollaborator($this->store, MessagePolicyStoreRepository::class)->storeSchoolPolicy(
                 schoolId: $schoolId,
                 actorRole: $actorRole,
                 targetRole: $targetRole,

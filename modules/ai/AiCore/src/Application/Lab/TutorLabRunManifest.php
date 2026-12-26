@@ -22,10 +22,10 @@ final readonly class TutorLabRunManifest implements JsonSerializable
     public array $adapterBindings;
 
     /**
-     * @param array<array-key, string> $adapterBindings
-     * @param array<string, int> $counters
-     * @param list<string> $revocations
-     * @param list<string> $checks
+     * @param  array<array-key, string>  $adapterBindings
+     * @param  array<string, int>  $counters
+     * @param  list<string>  $revocations
+     * @param  list<string>  $checks
      */
     public function __construct(
         public string $scenarioId,

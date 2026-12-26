@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Billium\Cutover;
 
-use Billing\Contracts\Cutover\{BilliumCutoverDecision, BilliumCutoverQualificationPort, ExternalMoneyReconciliationReceipt};
+use Billing\Contracts\Cutover\BilliumCutoverDecision;
+use Billing\Contracts\Cutover\BilliumCutoverQualificationPort;
+use Billing\Contracts\Cutover\ExternalMoneyReconciliationReceipt;
 use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
 use Billium\Core\Contracts\Runtime\CallerContext;
 use Billium\Core\Data\Runtime\Caller;
@@ -56,6 +58,7 @@ final readonly class BilliumQualifiedMoneyAdapter implements BilliumCutoverQuali
             // A competing call could have committed the same request while readiness was changing.
             return $this->qualifyUnderLock($db, $caller, $request, $digest, ready: false) ?? throw $failure;
         }
+
         return $this->qualifyUnderLock($db, $caller, $request, $digest, ready: true);
     }
 
@@ -71,7 +74,7 @@ final readonly class BilliumQualifiedMoneyAdapter implements BilliumCutoverQuali
             if ($request['backfillSeq'] <= $head) {
                 throw new InvalidArgumentException('backfill_seq_regression');
             }
-            if (!$ready) {
+            if (! $ready) {
                 return null;
             }
             RlsSessionContext::apply($db, $caller);
@@ -89,6 +92,7 @@ final readonly class BilliumQualifiedMoneyAdapter implements BilliumCutoverQuali
                 'request_digest' => $digest, 'decision_payload' => json_encode($decision, JSON_THROW_ON_ERROR)]);
             $db->table('commerce.bil_monetary_qualification_heads')->where('account_id', $request['accountId'])
                 ->update(['last_backfill_seq' => $request['backfillSeq'], 'updated_at' => $db->raw('now()')]);
+
             return $decision;
         });
     }
@@ -112,6 +116,7 @@ final readonly class BilliumQualifiedMoneyAdapter implements BilliumCutoverQuali
         return $db->transaction(static function () use ($db, $accountId, $operation) {
             $heads = $db->table('commerce.bil_monetary_qualification_heads');
             $heads->insertOrIgnore(['account_id' => $accountId, 'last_backfill_seq' => 0, 'updated_at' => $db->raw('now()')]);
+
             return $operation((int) $heads->where('account_id', $accountId)->lockForUpdate()->value('last_backfill_seq'));
         });
     }
@@ -182,6 +187,7 @@ final readonly class BilliumQualifiedMoneyAdapter implements BilliumCutoverQuali
                 $providerOutcome, $state, $amountMinor, 'edufy.billing', $cutoverAdmitted, witnessKind: $evidence);
             $journal->insert($key + ['input_digest' => $digest, 'evidence_ref' => $evidence,
                 'receipt_payload' => json_encode($receipt, JSON_THROW_ON_ERROR)]);
+
             return $receipt;
         });
     }
@@ -193,9 +199,10 @@ final readonly class BilliumQualifiedMoneyAdapter implements BilliumCutoverQuali
 
     private function replay(string $digest, string $storedDigest, string $payload): array
     {
-        if (!hash_equals($storedDigest, $digest)) {
+        if (! hash_equals($storedDigest, $digest)) {
             throw new RuntimeException('billium_idempotency_conflict');
         }
+
         return ['replayed' => true] + json_decode($payload, true, flags: JSON_THROW_ON_ERROR);
     }
 }

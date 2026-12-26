@@ -8,7 +8,8 @@ use Billing\Contracts\Cutover\BilliumCutoverQualificationPort;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
-use Marketplace\Contracts\Cutover\{MarketplaceCutoverDecision, MarketplaceMoneyCutoverPort};
+use Marketplace\Contracts\Cutover\MarketplaceCutoverDecision;
+use Marketplace\Contracts\Cutover\MarketplaceMoneyCutoverPort;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktPurchase;
 use Marketplace\Domain\Market\Services\AuthorLedger;
@@ -42,15 +43,16 @@ final readonly class BilliumMarketplaceMoneyAdapter implements MarketplaceMoneyC
             }
             $this->assertPurchaseTerms($locked, $authorId, $grossMinor, $commissionMinor, $netMinor, $currency);
             $hold = $receipt->reservationState !== 'captured';
-            if (!$hold) {
+            if (! $hold) {
                 if ($locked->status !== MktPurchaseStatus::Paid) {
                     throw new DomainException('marketplace_paid_purchase_required');
                 }
                 $entry = $this->ledger->recordSaleIncome($locked, $authorId);
             }
+
             return new MarketplaceCutoverDecision(true, $hold ? 'held_external_no_payout_release' : 'settled_in_edufy_author_ledger',
                 $purchaseId, $authorId, $paymentId, $payoutKey, $grossMinor, $commissionMinor, $netMinor, $currency,
-                $externalStatus, $hold, 'edufy.marketplace', $cutoverAdmitted, $receipt->replayed && ($hold || !$entry->wasRecentlyCreated),
+                $externalStatus, $hold, 'edufy.marketplace', $cutoverAdmitted, $receipt->replayed && ($hold || ! $entry->wasRecentlyCreated),
                 witnessKind: $receipt->witnessKind);
         });
     }

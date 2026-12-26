@@ -1,0 +1,238 @@
+{
+    "schema_version": 1,
+    "manifest_hash": "jcs-sha256-v1:02fad989f01ab7ffd0f40c6b9b1d07a38fe08dc4b5e3562bc756a6172addfdac",
+    "modules": [
+        {
+            "slug": "ai-core",
+            "service": "ai",
+            "package": "edufy/ai-core",
+            "owned_schemas": [
+                "ai"
+            ],
+            "service_provider": "AiCore\\AiCoreServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "analytics",
+            "service": "school",
+            "package": "edufy/analytics",
+            "owned_schemas": [
+                "school"
+            ],
+            "service_provider": "Analytics\\AnalyticsServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "billing",
+            "service": "commerce",
+            "package": "edufy/billing",
+            "owned_schemas": [
+                "commerce"
+            ],
+            "service_provider": "Billing\\BillingServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "clubs",
+            "service": "school",
+            "package": "edufy/clubs",
+            "owned_schemas": [
+                "school"
+            ],
+            "service_provider": "Clubs\\ClubsServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "content-studio",
+            "service": "content",
+            "package": "edufy/content-studio",
+            "owned_schemas": [
+                "content"
+            ],
+            "service_provider": "ContentStudio\\ContentStudioServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "contingent",
+            "service": "school",
+            "package": "edufy/contingent",
+            "owned_schemas": [
+                "school"
+            ],
+            "service_provider": "Contingent\\ContingentServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "files",
+            "service": "files",
+            "package": "edufy/files",
+            "owned_schemas": [
+                "files"
+            ],
+            "service_provider": "Files\\FilesServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "government",
+            "service": "government",
+            "package": "edufy/government",
+            "owned_schemas": [
+                "government"
+            ],
+            "service_provider": "Government\\GovernmentServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "identity",
+            "service": "identity",
+            "package": "edufy/identity",
+            "owned_schemas": [
+                "identity"
+            ],
+            "service_provider": "Identity\\IdentityServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "journal",
+            "service": "school",
+            "package": "edufy/journal",
+            "owned_schemas": [
+                "school"
+            ],
+            "service_provider": "Journal\\JournalServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "library",
+            "service": "content",
+            "package": "edufy/library",
+            "owned_schemas": [
+                "content"
+            ],
+            "service_provider": "Library\\LibraryServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "marketplace",
+            "service": "commerce",
+            "package": "edufy/marketplace",
+            "owned_schemas": [
+                "commerce"
+            ],
+            "service_provider": "Marketplace\\MarketplaceServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "messenger",
+            "service": "community",
+            "package": "edufy/messenger",
+            "owned_schemas": [
+                "community"
+            ],
+            "service_provider": "Messenger\\MessengerServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "moderation",
+            "service": "moderation",
+            "package": "edufy/moderation",
+            "owned_schemas": [
+                "moderation"
+            ],
+            "service_provider": "Moderation\\ModerationServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "notifications",
+            "service": "notifications",
+            "package": "edufy/notifications",
+            "owned_schemas": [
+                "notifications"
+            ],
+            "service_provider": "Notifications\\NotificationsServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "platform",
+            "service": "platform",
+            "package": "edufy/platform",
+            "owned_schemas": [
+                "platform"
+            ],
+            "service_provider": "Platform\\PlatformServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "school-org",
+            "service": "school",
+            "package": "edufy/school-org",
+            "owned_schemas": [
+                "school"
+            ],
+            "service_provider": "SchoolOrg\\SchoolOrgServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "showcase",
+            "service": "public",
+            "package": "edufy/showcase",
+            "owned_schemas": [
+                "public_portal"
+            ],
+            "service_provider": "Showcase\\ShowcaseServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "social",
+            "service": "community",
+            "package": "edufy/social",
+            "owned_schemas": [
+                "community"
+            ],
+            "service_provider": "Social\\SocialServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "timetable",
+            "service": "school",
+            "package": "edufy/timetable",
+            "owned_schemas": [
+                "school"
+            ],
+            "service_provider": "Timetable\\TimetableServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        },
+        {
+            "slug": "tutoring",
+            "service": "content",
+            "package": "edufy/tutoring",
+            "owned_schemas": [
+                "content"
+            ],
+            "service_provider": "Tutoring\\TutoringServiceProvider",
+            "operation_count": 0,
+            "consumer_count": 0
+        }
+    ],
+    "operations": []
+}

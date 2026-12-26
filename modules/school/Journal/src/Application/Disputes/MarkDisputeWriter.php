@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Marks\JournalEvents;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Contracts\DisputeResolver;
 use Journal\Contracts\DisputeResult;
 use Journal\Contracts\DisputeWriter;
@@ -17,7 +18,6 @@ use Journal\Domain\Events\DisputeOpened;
 use Journal\Domain\Events\DisputeResolved;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\MarkDispute;
-use Journal\Policies\JournalPolicy;
 
 final readonly class MarkDisputeWriter implements DisputeWriter
 {

@@ -7,9 +7,9 @@ namespace Marketplace\Domain\Market\Actions;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Services\MarketNotice;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class VerifyAuthor
 {
@@ -38,21 +38,21 @@ final readonly class VerifyAuthor
         if (! is_string($profileId)) {
             return null;
         }
-        OwnerAdmission::require('commerce.domain.market.actions.verifyauthor.recorded');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.verifyauthor.recorded', 'commerce');
         MktAuthorProfile::query()->whereKey($profileId)->update([
             'verified_by' => $actorId,
             'verified_at' => now(),
         ]);
-        OwnerAdmission::resolve($this->notice, MarketNotice::class)->authorVerified(profileId: $profileId, actorId: $actorId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->notice, MarketNotice::class)->authorVerified(profileId: $profileId, actorId: $actorId);
 
         return null;
     }
 
     private function transition(string $edge, string $profileId, string $actorId): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.verifyauthor.transition');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.verifyauthor.transition', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'mkt_author_profile',
             subjectId: $profileId,

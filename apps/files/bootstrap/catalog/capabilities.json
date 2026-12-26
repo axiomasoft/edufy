@@ -5,87 +5,104 @@
     "files.attachments.owner-contract": {
       "available": true,
       "owner": "files",
-      "reason": "Owner authorization API is available. Approval binds with files.commit_binding_v1."
+      "reason": "Owner authorization API is available. Approval binds with files.commit_binding_v1.",
+      "evidence_tier": "contract_tested"
     },
     "files.business": {
       "available": false,
       "owner": "files",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Owner business protocols and integration acceptance pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "files.commerce_assets.issue_read_grant": {
       "available": true,
       "owner": "files",
-      "reason": "Files owner Wire operation is available."
+      "reason": "Files owner Wire operation is available.",
+      "evidence_tier": "contract_tested"
     },
     "files.crm_vault.ensure_folder": {
       "available": true,
       "owner": "files",
-      "reason": "Files owner Wire operation is available."
+      "reason": "Files owner Wire operation is available.",
+      "evidence_tier": "contract_tested"
     },
     "files.documents.apply_legal_hold": {
       "available": true,
       "owner": "files",
-      "reason": "Files owner Wire operation is available."
+      "reason": "Files owner Wire operation is available.",
+      "evidence_tier": "contract_tested"
     },
     "files.documents.issue_read_grant": {
       "available": true,
       "owner": "files",
-      "reason": "Files owner Wire operation is available."
+      "reason": "Files owner Wire operation is available.",
+      "evidence_tier": "contract_tested"
     },
     "files.documents.store_immutable": {
       "available": true,
       "owner": "files",
-      "reason": "Files owner Wire operation is available."
+      "reason": "Files owner Wire operation is available.",
+      "evidence_tier": "contract_tested"
     },
     "files.documents.uploads.init": {
       "available": true,
       "owner": "files",
-      "reason": "Files owner Wire operation is available."
+      "reason": "Files owner Wire operation is available.",
+      "evidence_tier": "contract_tested"
     },
     "files.documents.verify_integrity": {
       "available": true,
       "owner": "files",
-      "reason": "Files owner Wire operation is available."
+      "reason": "Files owner Wire operation is available.",
+      "evidence_tier": "contract_tested"
     },
     "files.drive.nodes.list": {
       "available": true,
       "owner": "files",
-      "reason": "Files owner Wire operation is available."
+      "reason": "Files owner Wire operation is available.",
+      "evidence_tier": "contract_tested"
     },
     "files.erasure.coordinator": {
       "available": false,
       "owner": "files",
-      "reason": "Lifecycle context coordinator owner contract pending."
+      "reason": "Lifecycle context coordinator owner contract pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "files.migrations.execute": {
       "available": true,
       "owner": "files",
-      "reason": "Owner schema installed by tools/bin/db migrate as files_migrator"
+      "reason": "Owner schema installed by tools/bin/db migrate as files_migrator",
+      "evidence_tier": "contract_tested"
     },
     "files.queue.delivery": {
       "available": false,
       "owner": "files",
-      "reason": "json_dispatcher_pending"
+      "reason": "json_dispatcher_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "files.retention.settings": {
       "available": false,
       "owner": "files",
-      "reason": "Retention settings owner contract pending."
+      "reason": "Retention settings owner contract pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "files.view.render": {
       "available": false,
       "owner": "files",
-      "reason": "compiled_view_seal_pending"
+      "reason": "compiled_view_seal_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.files.verification_visibility": {
       "available": false,
       "owner": "files",
-      "reason": "files_capability_protocol_pending"
+      "reason": "files_capability_protocol_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.files": {
       "available": false,
       "owner": "files",
-      "reason": "Owner file protocol pending; readiness metadata only, no current executable Files seam."
+      "reason": "Owner file protocol pending; readiness metadata only, no current executable Files seam.",
+      "evidence_tier": "bound_unavailable"
     }
   }
 }

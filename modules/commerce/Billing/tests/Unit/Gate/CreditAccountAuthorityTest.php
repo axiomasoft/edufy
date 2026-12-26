@@ -118,6 +118,7 @@ it('requires verified authority to use a granted school portal', function (strin
 
     if ($proof === 'valid') {
         expect(app(SchoolPortalEntitlementPort::class)->allowsSchoolPortal($school->externalId))->toBeTrue();
+
         return;
     }
 

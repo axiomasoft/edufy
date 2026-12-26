@@ -6,12 +6,16 @@ namespace AiCore\Infrastructure\ControLLM;
 
 use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Ports\Commerce\ReservationAnswer;
+use AiCore\Application\Ports\ControLLM\MeteredQuotaDebitPort;
+use AiCore\Application\Ports\ControLLM\QuotaDebitWireBody;
 use AiCore\Application\Run\ReserveRunIntent;
+use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use ControLLM\Contracts\Math\CanonicalJson;
 use ControLLM\Ledger\QuotaDebitPort;
 use ControLLM\Ledger\QuotaEffectResult;
 use ControLLM\Ledger\ReserveDeniedException;
+use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Client\WireResult;
@@ -21,7 +25,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Ramsey\Uuid\Uuid;
 
-interface EdufyTarifflerQuotaDebitAdapter extends QuotaDebitPort
+interface EdufyTarifflerQuotaDebitAdapter extends MeteredQuotaDebitPort, QuotaDebitPort
 {
     public function budgetPreview(string $key, array $payload): WireResult;
 
@@ -98,16 +102,14 @@ final readonly class CommerceWireQuotaDebitAdapter implements EdufyTarifflerQuot
         }
         CanonicalJson::assertNoFloats($payload);
         $id = Uuid::uuid5(Uuid::NAMESPACE_URL, 'edufy/ai/reservations/'.$operation.'/'.$key)->toString();
+
         return $this->client->call('commerce.reservations.'.$operation, $payload, new CallContext($id, CallContext::uuid(),
             ['type' => 'platform', 'owner' => 'commerce', 'id' => null, 'purpose' => 'reservations.'.$operation]));
     }
 
     public static function body(WireResult $result): array
     {
-        if (! $result->ok() || $result->pending() || ! is_array($result->data['result'] ?? null)) {
-            throw new WireException($result->error ?? ErrorCode::Unavailable);
-        }
-        return $result->data['result'];
+        return QuotaDebitWireBody::body($result);
     }
 
     public function reserve(string $key, array $request): QuotaEffectResult
@@ -132,6 +134,7 @@ final readonly class CommerceWireQuotaDebitAdapter implements EdufyTarifflerQuot
         if ($result->error === ErrorCode::Forbidden && ! $result->mustReconcile()) {
             throw new ReserveDeniedException('reserve_denied');
         }
+
         return $this->effect(self::body($result));
     }
 
@@ -150,12 +153,14 @@ final readonly class CommerceWireQuotaDebitAdapter implements EdufyTarifflerQuot
             $p['overdraft_follows'] = $request['overdraft_follows'];
             $p['overdraft_allowed'] = $request['overdraft_follows'];
         }
+
         return $this->effect(self::body($this->captureV2($key, $p)));
     }
 
     public function reconcileOverdraft(string $key, array $request): QuotaEffectResult
     {
         $p = $this->coordinates($request['reservation_id']) + $this->confirmed($request);
+
         return $this->effect(self::body($this->recordOverdraftV2($key, $p + [
             'overdraft_key' => $key, 'overdraft_credits_minor' => $request['overdraft_credits_minor'],
             'actual_total_credits_minor' => $request['actual_total_credits_minor'], 'reason' => 'verified_provider_usage',
@@ -168,30 +173,34 @@ final readonly class CommerceWireQuotaDebitAdapter implements EdufyTarifflerQuot
             'predecessor_digest', 'final_actual_credits_minor', 'refund_credits_minor']));
         $reply = self::body($this->refundV2($key, $p + $this->confirmed($request)
             + ['refund_key' => $key, 'reason' => 'verified_provider_usage']));
+
         return $this->effect($reply + ['fact_id' => $p['fact_id']]);
     }
 
     private function confirmed(array $request): array
     {
-        $tenant = app(\Edufy\Kernel\Tenancy\TenantContext::class)->key();
-        $stored = \AiCore\Domain\Models\AiRunExecution::query()
+        $tenant = app(TenantContext::class)->key();
+        $stored = AiRunExecution::query()
             ->where('ai_run_executions.school_id', $tenant->id)
             ->where('provider_reservation_id', $request['reservation_id'])
             ->value('provider_receipt')
             ?? DB::table('cllm_metering_records')->where(['external_reservation_ref' => $request['reservation_id'], 'provider' => 'loqum'])->soleValue('voice_receipt');
         $evidence = json_decode($stored, true, flags: JSON_THROW_ON_ERROR);
+
         return ['provider_receipt_proof' => $evidence['proof'], 'confirmed_breakdown' => $evidence['breakdown']];
     }
 
     private function coordinates(string $reservation): array
     {
         $status = self::body($this->statusV2($reservation, ['reservation_id' => $reservation]));
+
         return array_intersect_key($status, array_flip(['reservation_id', 'attempt', 'state_version', 'fence']));
     }
 
     public function release(string $key, array $request): QuotaEffectResult
     {
         $p = $this->coordinates($request['reservation_id']);
+
         return $this->effect(self::body($this->releaseV2($key, $p + ['no_effect_ref' => 'edufy:pre_dispatch_cancel:'.$request['reservation_id']])));
     }
 
@@ -213,6 +222,7 @@ final readonly class CommerceWireQuotaDebitAdapter implements EdufyTarifflerQuot
                 $body['state'] = 'held';
             }
         }
+
         return $this->effect($body);
     }
 
@@ -252,6 +262,7 @@ final readonly class RunLeaseReservations implements CommerceReservations
         $reply = CommerceWireQuotaDebitAdapter::body($this->wire->renewV2($operationId, [
             'reservation_id' => $reservationId, 'lease_seconds' => $leaseSeconds, 'state_version' => $status['state_version'], 'fence' => $status['fence'],
         ]));
+
         return ReservationAnswer::reserved($reply['reservation_id'], $reply['lease_expires_at']);
     }
 
@@ -261,6 +272,7 @@ final readonly class RunLeaseReservations implements CommerceReservations
             return $this->legacy->status($reservationId);
         }
         $reply = CommerceWireQuotaDebitAdapter::body($this->wire->statusV2($reservationId, ['reservation_id' => $reservationId]));
+
         return match ($reply['state']) {
             'held', 'dispatching' => ReservationAnswer::reserved($reservationId, $reply['lease_expires_at']),
             'settled', 'reconciled_overdraft' => ReservationAnswer::settled('captured', $reservationId),
@@ -271,7 +283,7 @@ final readonly class RunLeaseReservations implements CommerceReservations
 
     private function metered(string $reservationId): bool
     {
-        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', app(\Edufy\Kernel\Tenancy\TenantContext::class)->key()->id)
+        $intent = AiRunIntent::query()->where('ai_run_intents.school_id', app(TenantContext::class)->key()->id)
             ->where('reservation_id', $reservationId)->sole();
         ReserveRunIntent::assertProtocol($intent, $intent->protocol_version);
 

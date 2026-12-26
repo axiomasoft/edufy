@@ -38,6 +38,7 @@ use Billium\Execution\Data\CapabilitySnapshot;
 use Billium\Execution\Data\CapacitySnapshot;
 use Billium\Execution\Data\DispatchDecision;
 use Billium\Execution\Data\DispatchRequest;
+use Billium\Execution\Data\DispatchTicket;
 use Billium\Execution\Data\DriverRequest;
 use Billium\Execution\Data\ExecutionLockPlan;
 use Billium\Execution\Data\ExecutionReceipt;
@@ -124,9 +125,13 @@ final readonly class PullHostSpiWorker
     public const array DEFAULT_KINDS = ['dispatch_payment', 'render_document', 'fiscalize'];
 
     private const int FILES_INLINE_LIMIT_BYTES = 15_728_640;
+
     private const int FILES_MAX_BYTES = 524_288_000;
+
     private const string YOOKASSA_PAYMENTS_URL = 'https://api.yookassa.ru/v3/payments';
+
     private const string YOOKASSA_REFUNDS_URL = 'https://api.yookassa.ru/v3/refunds';
+
     private const string DOCUMENT_TIME_OFFSET = '+03:00';
 
     /** Conservative minimum remaining lease required before starting a bounded 15s HTTP operation (M6). */
@@ -142,16 +147,16 @@ final readonly class PullHostSpiWorker
     private const array LEASE_LOST_CODES = ['lease_expired', 'lease_lost', 'invalid_lease', 'lease_conflict', 'command_conflict'];
 
     /**
-     * @param ?Closure(array<string, mixed>, string, array<string, string>): array<string, mixed> $paymentDispatcher
-     * @param ?Closure(array<string, mixed>): array<string, mixed> $documentRenderer
-     * @param ?Closure(array<string, mixed>): array<string, mixed> $fiscalizer
-     * @param ?Closure(string, string, string, array<string, mixed>): array{shopId: string, secretKey: string, merchantAccountRef?: string, returnUrl?: string, method?: string} $merchantAuthResolver
-     * @param ?Closure(string, array<string, mixed>, string): void $dispatchAuthorizer
-     * @param ?Closure(string, array<string, mixed>): void $refundFreezeVerifier
-     * @param ?Closure(string, string): ?string $originalPaymentLookup
-     * @param ?Closure(string, string, array<string, mixed>, int): void $dispatchResultPersister
-     * @param ?Closure(string, array<string, mixed>): array{intent: FiscalIntentRecord, merchantRevision: MerchantRevision, credentials: ResolvedCredentials, route: FiscalRoute} $fiscalContextResolver
-     * @param ?Closure(): float $clock
+     * @param  ?Closure(array<string, mixed>, string, array<string, string>): array<string, mixed>  $paymentDispatcher
+     * @param  ?Closure(array<string, mixed>): array<string, mixed>  $documentRenderer
+     * @param  ?Closure(array<string, mixed>): array<string, mixed>  $fiscalizer
+     * @param  ?Closure(string, string, string, array<string, mixed>): array{shopId: string, secretKey: string, merchantAccountRef?: string, returnUrl?: string, method?: string}  $merchantAuthResolver
+     * @param  ?Closure(string, array<string, mixed>, string): void  $dispatchAuthorizer
+     * @param  ?Closure(string, array<string, mixed>): void  $refundFreezeVerifier
+     * @param  ?Closure(string, string): ?string  $originalPaymentLookup
+     * @param  ?Closure(string, string, array<string, mixed>, int): void  $dispatchResultPersister
+     * @param  ?Closure(string, array<string, mixed>): array{intent: FiscalIntentRecord, merchantRevision: MerchantRevision, credentials: ResolvedCredentials, route: FiscalRoute}  $fiscalContextResolver
+     * @param  ?Closure(): float  $clock
      */
     public function __construct(
         private ExecutionTaskClient $execution,
@@ -201,7 +206,7 @@ final readonly class PullHostSpiWorker
     /**
      * Poll one batch of Host SPI tasks for a single seller and execute them outside FPM.
      *
-     * @param ?list<string> $kinds
+     * @param  ?list<string>  $kinds
      * @return array{
      *   seller_ref: string,
      *   leased: int,
@@ -259,7 +264,7 @@ final readonly class PullHostSpiWorker
                     return $summary;
                 }
                 $table = self::isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
-                if (!self::hasProjectionTable($db, $table, 'bil_document_projections')) {
+                if (! self::hasProjectionTable($db, $table, 'bil_document_projections')) {
                     return $summary;
                 }
 
@@ -303,7 +308,8 @@ final readonly class PullHostSpiWorker
      * financial authority inside Tx1+.
      *
      * @template T
-     * @param Closure(): T $callback
+     *
+     * @param  Closure(): T  $callback
      * @return T
      */
     private function runInSellerFrame(string $sellerRef, Closure $callback): mixed
@@ -360,7 +366,7 @@ final readonly class PullHostSpiWorker
     }
 
     /**
-     * @param ?list<string> $kinds
+     * @param  ?list<string>  $kinds
      * @return array{
      *   seller_ref: string,
      *   leased: int,
@@ -420,7 +426,7 @@ final readonly class PullHostSpiWorker
         }
 
         $tasks = $leaseResponse['tasks'] ?? $leaseResponse['receipt']['tasks'] ?? [];
-        if (!is_array($tasks)) {
+        if (! is_array($tasks)) {
             return $stats;
         }
 
@@ -428,10 +434,10 @@ final readonly class PullHostSpiWorker
         $stats['leased'] = count($tasks);
 
         foreach ($tasks as $task) {
-            if (!is_array($task)) {
+            if (! is_array($task)) {
                 continue;
             }
-            if (!isset($task['journal_seq']) && $leaseSeq >= 1) {
+            if (! isset($task['journal_seq']) && $leaseSeq >= 1) {
                 $task['journal_seq'] = $leaseSeq;
             }
             $outcome = $this->processTask($sellerRef, $currentEpoch, $task, $leasedAt, $effectiveTtl);
@@ -458,7 +464,7 @@ final readonly class PullHostSpiWorker
     }
 
     /**
-     * @param array<string, mixed> $task
+     * @param  array<string, mixed>  $task
      * @return array<string, mixed>
      */
     private function processTask(
@@ -506,7 +512,7 @@ final readonly class PullHostSpiWorker
                     'dispatched' => false,
                 ];
             }
-            if (!$this->config->canDispatchOutgoingPayments()) {
+            if (! $this->config->canDispatchOutgoingPayments()) {
                 return [
                     'task_id' => $taskId,
                     'kind' => $kind,
@@ -676,10 +682,10 @@ final readonly class PullHostSpiWorker
             $confirmed = is_bool($corroborated)
                 && is_string($fact) && (string) (int) $fact === $fact && (int) $fact > 0
                 && ($corroborated ? (int) $fact < $completionSeq : (int) $fact === $completionSeq)
-                && (!array_key_exists('state', $completion) || $completionState === 'completed')
-                && (!array_key_exists('task_id', $completion) || $completionTaskId === $taskId);
+                && (! array_key_exists('state', $completion) || $completionState === 'completed')
+                && (! array_key_exists('task_id', $completion) || $completionTaskId === $taskId);
         }
-        if (!$confirmed || ($completion['seller_ref'] ?? null) !== $sellerRef
+        if (! $confirmed || ($completion['seller_ref'] ?? null) !== $sellerRef
             || $completionSeq < 1 || ($completion['journal_seq'] ?? null) !== (string) $completionSeq
         ) {
             return [
@@ -718,13 +724,13 @@ final readonly class PullHostSpiWorker
     }
 
     /**
-     * @param array<string, mixed> $task
-     * @param Closure(float): void $guardLease
+     * @param  array<string, mixed>  $task
+     * @param  Closure(float): void  $guardLease
      * @return array<string, mixed>
      */
     private function handleDispatchPayment(string $sellerRef, int $currentEpoch, array $task, Closure $guardLease): array
     {
-        if (!$this->config->canDispatchOutgoingPayments()) {
+        if (! $this->config->canDispatchOutgoingPayments()) {
             throw new LogicException('Real outgoing payment dispatch is forbidden unless BILLING_ENGINE=rust and outgoing_enabled=true.');
         }
 
@@ -734,7 +740,7 @@ final readonly class PullHostSpiWorker
         }
 
         $executionId = $payload['execution_id'] ?? null;
-        if (!is_string($executionId) || preg_match('/\A[!-~]{1,64}\z/', $executionId) !== 1) {
+        if (! is_string($executionId) || preg_match('/\A[!-~]{1,64}\z/', $executionId) !== 1) {
             throw new DomainException('dispatch_payment task payload requires execution_id matching YooKassa Idempotence-Key constraint (1..64 printable ASCII).');
         }
 
@@ -760,7 +766,7 @@ final readonly class PullHostSpiWorker
         }
 
         $operationKind = (string) ($payload['operation_kind'] ?? 'charge');
-        if (!in_array($operationKind, ['charge', 'refund'], true)) {
+        if (! in_array($operationKind, ['charge', 'refund'], true)) {
             throw new DomainException("Unsupported dispatch_payment operation_kind '{$operationKind}'.");
         }
 
@@ -852,7 +858,7 @@ final readonly class PullHostSpiWorker
                 default => throw new DomainException('Unsupported YooKassa payment method.'),
             };
             $returnUrl = (string) ($auth['returnUrl'] ?? $this->config->returnUrl);
-            if ($returnUrl === '' || !filter_var($returnUrl, FILTER_VALIDATE_URL)) {
+            if ($returnUrl === '' || ! filter_var($returnUrl, FILTER_VALIDATE_URL)) {
                 throw new DomainException('YooKassa charge dispatch requires a valid return_url.');
             }
 
@@ -1016,9 +1022,9 @@ final readonly class PullHostSpiWorker
      * B5: Validate provider response against immutable local evidence. Any mismatch records an
      * unresolved discrepancy and throws DomainException to prohibit false financial confirmation.
      *
-     * @param array<string, mixed> $response
-     * @param array{shopId: string, secretKey: string, returnUrl?: string, method?: string} $auth
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $response
+     * @param  array{shopId: string, secretKey: string, returnUrl?: string, method?: string}  $auth
+     * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
     private function verifyProviderDispatchResponse(
@@ -1036,19 +1042,19 @@ final readonly class PullHostSpiWorker
         array $payload,
     ): array {
         $providerId = $response['id'] ?? null;
-        if (!is_string($providerId) || trim($providerId) === '') {
+        if (! is_string($providerId) || trim($providerId) === '') {
             $this->recordDiscrepancy($sellerRef, $expectedOpRef, $payload, 'missing_provider_id');
             throw new DomainException('Provider returned an invalid payment/refund response without id.');
         }
 
         $rawStatus = $response['status'] ?? null;
-        if (!is_string($rawStatus) || !in_array($rawStatus, ['pending', 'waiting_for_capture', 'succeeded', 'canceled'], true)) {
+        if (! is_string($rawStatus) || ! in_array($rawStatus, ['pending', 'waiting_for_capture', 'succeeded', 'canceled'], true)) {
             $this->recordDiscrepancy($sellerRef, $expectedOpRef, $payload, 'unrecognized_provider_status');
             throw new DomainException('Provider returned an unrecognized status.');
         }
 
         $amount = $response['amount'] ?? null;
-        if (!is_array($amount)
+        if (! is_array($amount)
             || ($amount['value'] ?? null) !== $expectedAmountValue
             || ($amount['currency'] ?? null) !== $expectedCurrency
         ) {
@@ -1063,7 +1069,7 @@ final readonly class PullHostSpiWorker
         }
 
         $meta = $response['metadata'] ?? null;
-        if (!is_array($meta)
+        if (! is_array($meta)
             || ($meta['operation'] ?? null) !== $expectedOpRef
             || ($meta['execution_id'] ?? null) !== $executionId
             || ($meta['seller_ref'] ?? null) !== $sellerRef
@@ -1076,11 +1082,11 @@ final readonly class PullHostSpiWorker
         $expectedTestEnv = $this->vaultEnvironment() === 'test';
         if ($operationKind === 'charge') {
             $recipientAccount = $response['recipient']['account_id'] ?? null;
-            if (!is_string($recipientAccount) || $recipientAccount !== $auth['shopId']) {
+            if (! is_string($recipientAccount) || $recipientAccount !== $auth['shopId']) {
                 $this->recordDiscrepancy($sellerRef, $expectedOpRef, $payload, 'provider_recipient_mismatch');
                 throw new DomainException('Provider response recipient.account_id does not match authenticated shopId.');
             }
-            if (!is_bool($response['test'] ?? null) || $response['test'] !== $expectedTestEnv) {
+            if (! is_bool($response['test'] ?? null) || $response['test'] !== $expectedTestEnv) {
                 $this->recordDiscrepancy($sellerRef, $expectedOpRef, $payload, 'provider_environment_mismatch');
                 throw new DomainException('Provider response environment flag does not match host environment.');
             }
@@ -1093,7 +1099,7 @@ final readonly class PullHostSpiWorker
                 $this->recordDiscrepancy($sellerRef, $expectedOpRef, $payload, 'provider_recipient_mismatch');
                 throw new DomainException('Provider refund response recipient.account_id does not match authenticated shopId.');
             }
-            if (array_key_exists('test', $response) && (!is_bool($response['test']) || $response['test'] !== $expectedTestEnv)) {
+            if (array_key_exists('test', $response) && (! is_bool($response['test']) || $response['test'] !== $expectedTestEnv)) {
                 $this->recordDiscrepancy($sellerRef, $expectedOpRef, $payload, 'provider_environment_mismatch');
                 throw new DomainException('Provider refund response environment flag does not match host environment.');
             }
@@ -1155,8 +1161,8 @@ final readonly class PullHostSpiWorker
      * upload to Files Vault (`HttpDocumentVaultClient`) with lease checks before and between requests,
      * validate the immutable confirmation, and record local projection.
      *
-     * @param array<string, mixed> $task
-     * @param Closure(float): void $guardLease
+     * @param  array<string, mixed>  $task
+     * @param  Closure(float): void  $guardLease
      * @return array<string, mixed>
      */
     private function handleRenderDocument(string $sellerRef, array $task, Closure $guardLease): array
@@ -1185,8 +1191,8 @@ final readonly class PullHostSpiWorker
         if ($artifact->contentType !== 'application/pdf'
             || $size < 1
             || $size > self::FILES_MAX_BYTES
-            || !str_starts_with($bytes, '%PDF-')
-            || !hash_equals($expectedPrefixedDigest, $artifact->outputDigest)
+            || ! str_starts_with($bytes, '%PDF-')
+            || ! hash_equals($expectedPrefixedDigest, $artifact->outputDigest)
         ) {
             throw new DomainException('Renderer produced an invalid or mismatched PDF artifact.');
         }
@@ -1227,7 +1233,7 @@ final readonly class PullHostSpiWorker
         ];
 
         $forceStaged = ($payload['force_staged_upload'] ?? false) === true;
-        if ($size <= self::FILES_INLINE_LIMIT_BYTES && !$forceStaged) {
+        if ($size <= self::FILES_INLINE_LIMIT_BYTES && ! $forceStaged) {
             $storePayload['content_base64'] = base64_encode($bytes);
         } else {
             // M6: Verify/renew lease BEFORE starting staged upload sequence.
@@ -1277,9 +1283,9 @@ final readonly class PullHostSpiWorker
         $blobRef = $stored['blob_ref'] ?? null;
         $storedSha = $stored['sha256'] ?? null;
         $storedSize = $stored['size_bytes'] ?? null;
-        if (!is_string($nodeId) || !Str::isUuid($nodeId)
-            || !is_string($revisionId) || !Str::isUuid($revisionId)
-            || !is_string($blobRef) || $blobRef === ''
+        if (! is_string($nodeId) || ! Str::isUuid($nodeId)
+            || ! is_string($revisionId) || ! Str::isUuid($revisionId)
+            || ! is_string($blobRef) || $blobRef === ''
             || $storedSha !== $expectedHexSha256
             || (int) $storedSize !== $size
         ) {
@@ -1326,7 +1332,7 @@ final readonly class PullHostSpiWorker
      */
     private function renderDocumentArtifact(RenderDocumentInput $input, DateTimeImmutable $issuedAt): RenderedArtifact
     {
-        if ($this->renderer !== null && !($this->renderer instanceof EdufyDocumentRenderer)) {
+        if ($this->renderer !== null && ! ($this->renderer instanceof EdufyDocumentRenderer)) {
             return $this->renderer->render($input);
         }
 
@@ -1335,8 +1341,8 @@ final readonly class PullHostSpiWorker
                 return $this->renderer->render($input);
             } catch (DomainException $e) {
                 $msg = $e->getMessage();
-                if (!str_contains($msg, 'Frozen legal document was not found')
-                    && !str_contains($msg, 'No matching Billium render request')
+                if (! str_contains($msg, 'Frozen legal document was not found')
+                    && ! str_contains($msg, 'No matching Billium render request')
                 ) {
                     throw $e;
                 }
@@ -1418,8 +1424,8 @@ final readonly class PullHostSpiWorker
      * M5 & M6: Invoke real `FiscalDriver::registerReceipt()` (or `findReceipt()` for recovery)
      * with lookup-first credentials and durable Rust execution/document evidence.
      *
-     * @param array<string, mixed> $task
-     * @param Closure(float): void $guardLease
+     * @param  array<string, mixed>  $task
+     * @param  Closure(float): void  $guardLease
      * @return array<string, mixed>
      */
     private function handleFiscalize(string $sellerRef, int $currentEpoch, array $task, Closure $guardLease): array
@@ -1494,8 +1500,8 @@ final readonly class PullHostSpiWorker
         $receiptId = $outcome->providerReceiptId;
 
         if ($outcome->state === FiscalDriverOutcomeState::Registered) {
-            if (!is_string($receiptId) || trim($receiptId) === ''
-                || !is_string($outcome->fiscalDocumentNumber) || trim($outcome->fiscalDocumentNumber) === ''
+            if (! is_string($receiptId) || trim($receiptId) === ''
+                || ! is_string($outcome->fiscalDocumentNumber) || trim($outcome->fiscalDocumentNumber) === ''
             ) {
                 throw new DomainException('Fiscal driver returned Registered without providerReceiptId and fiscalDocumentNumber.');
             }
@@ -1511,7 +1517,7 @@ final readonly class PullHostSpiWorker
         }
 
         if ($outcome->state === FiscalDriverOutcomeState::Submitted) {
-            if (!is_string($receiptId) || trim($receiptId) === '') {
+            if (! is_string($receiptId) || trim($receiptId) === '') {
                 throw new DomainException('Fiscal driver returned Submitted without providerReceiptId.');
             }
 
@@ -1532,8 +1538,8 @@ final readonly class PullHostSpiWorker
     }
 
     /**
-     * @param array<string, mixed> $task
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $task
+     * @param  array<string, mixed>  $payload
      * @return array{0: RenderDocumentInput, 1: array{billing_account_ref: string, invoice_ref: string, reporting_year: int, document_category: string, issued_at: DateTimeImmutable}}
      */
     private function buildRenderDocumentInput(string $sellerRef, array $task, array $payload): array
@@ -1593,7 +1599,7 @@ final readonly class PullHostSpiWorker
             : (is_array($localReplay['lines'] ?? null) ? $localReplay['lines'] : []);
         $linesSnapshot = [];
         foreach ($rawOrderLines as $idx => $line) {
-            if (!is_array($line)) {
+            if (! is_array($line)) {
                 continue;
             }
             $lineTotal = (int) ($line['total'] ?? $totalMinor);
@@ -1702,7 +1708,7 @@ final readonly class PullHostSpiWorker
      * An observation can have a different causation_ref from the original dispatch.
      * In that case the PSP reference must identify exactly one local acquisition.
      *
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      * @return array{string, string}
      */
     private function fiscalPaymentRefs(
@@ -1715,7 +1721,7 @@ final readonly class PullHostSpiWorker
     ): array {
         $externalRef = $payload['external_payment_ref'] ?? null;
         $provider = $payload['provider'] ?? null;
-        if (!is_string($externalRef) || trim($externalRef) === '' || !is_string($provider) || trim($provider) === '') {
+        if (! is_string($externalRef) || trim($externalRef) === '' || ! is_string($provider) || trim($provider) === '') {
             throw new DomainException('Fiscal task requires a provider and external payment reference.');
         }
 
@@ -1748,7 +1754,7 @@ final readonly class PullHostSpiWorker
         }
 
         $root = $kind === FiscalReceiptKind::Refund ? ($replay['original_payment_ref'] ?? null) : $row->payment_ref;
-        if (!is_string($root) || trim($root) === '') {
+        if (! is_string($root) || trim($root) === '') {
             throw new DomainException('Missing original fiscal payment reference.');
         }
 
@@ -1759,8 +1765,8 @@ final readonly class PullHostSpiWorker
      * M5: Build authenticated fiscal request context.
      * Selects `'lookup'` credentials FIRST whenever `provider_receipt_id` is present (regardless of sale/refund kind!).
      *
-     * @param array<string, mixed> $task
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $task
+     * @param  array<string, mixed>  $payload
      * @return array{intent: FiscalIntentRecord, merchantRevision: MerchantRevision, credentials: ResolvedCredentials, route: FiscalRoute}
      */
     private function resolveFiscalContext(string $sellerRef, array $task, array $payload): array
@@ -1789,8 +1795,8 @@ final readonly class PullHostSpiWorker
         if (array_key_exists('money', $payload)) {
             $minor = $payload['money']['minor'] ?? null;
             $currency = $payload['money']['currency'] ?? null;
-            if (!is_string($minor) || (int) $minor <= 0 || (string) (int) $minor !== $minor
-                || !is_string($currency) || preg_match('/\A[A-Z]{3}\z/', $currency) !== 1
+            if (! is_string($minor) || (int) $minor <= 0 || (string) (int) $minor !== $minor
+                || ! is_string($currency) || preg_match('/\A[A-Z]{3}\z/', $currency) !== 1
             ) {
                 throw new DomainException('Invalid canonical fiscal money.');
             }
@@ -1891,7 +1897,7 @@ final readonly class PullHostSpiWorker
     /**
      * B3: Require durable, matching local acquisition and execution evidence BEFORE real PSP egress.
      *
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      * @return array{0: array<string, mixed>, 1: array<string, mixed>}
      */
     private function verifyLocalAdmissionForDispatch(
@@ -1954,13 +1960,13 @@ final readonly class PullHostSpiWorker
         $hasCompensation = is_array($replay['compensation_intent'] ?? null)
             || is_array($replay['compensation_evidence'] ?? null)
             || $state === 'compensated';
-        if ($hasCompensation && !$hasPersistedVerified) {
+        if ($hasCompensation && ! $hasPersistedVerified) {
             throw new DomainException('Compensation intent is recorded on local acquisition; forward PSP dispatch is prohibited.');
         }
         $allowedStates = $hasPersistedVerified
             ? ['admitted', 'dispatched', 'unknown', 'succeeded', 'failed', 'compensated']
             : ['admitted', 'dispatched', 'unknown'];
-        if (!in_array($state, $allowedStates, true)) {
+        if (! in_array($state, $allowedStates, true)) {
             throw new DomainException("Local acquisition state '{$state}' is not authorized for PSP dispatch.");
         }
 
@@ -2004,8 +2010,8 @@ final readonly class PullHostSpiWorker
      * B3: Coordinate forward PSP dispatch with competing compensation transitions via seller-scoped CAS
      * BEFORE acquiring a DispatchTicket or sending any provider request.
      *
-     * @param array<string, mixed> $localRow
-     * @param array<string, mixed> $localReplay
+     * @param  array<string, mixed>  $localRow
+     * @param  array<string, mixed>  $localReplay
      * @return array<string, mixed>
      */
     private function claimAcquisitionForDispatch(
@@ -2042,7 +2048,7 @@ final readonly class PullHostSpiWorker
         }
 
         $allowedFrom = ['admitted', 'dispatched', 'unknown'];
-        if (!in_array($currentState, $allowedFrom, true)) {
+        if (! in_array($currentState, $allowedFrom, true)) {
             throw new DomainException("Local acquisition state '{$currentState}' cannot be claimed for PSP dispatch.");
         }
 
@@ -2103,8 +2109,8 @@ final readonly class PullHostSpiWorker
      * M2: If a verified provider dispatch result was already durably persisted locally prior to a
      * worker crash before `completeHostTask()`, reuse it safely on task re-lease.
      *
-     * @param array<string, mixed> $localRow
-     * @param array<string, mixed> $localReplay
+     * @param  array<string, mixed>  $localRow
+     * @param  array<string, mixed>  $localReplay
      * @return array<string, mixed>|null
      */
     private function tryResumePersistedDispatch(
@@ -2118,8 +2124,8 @@ final readonly class PullHostSpiWorker
     ): ?array {
         $persisted = $localReplay['verified_dispatch'] ?? null;
         $extRef = $localRow['external_payment_ref'] ?? null;
-        if (!is_array($persisted)
-            || !is_string($extRef) || $extRef === ''
+        if (! is_array($persisted)
+            || ! is_string($extRef) || $extRef === ''
             || ($persisted['external_payment_ref'] ?? null) !== $extRef
             || ($persisted['execution_id'] ?? null) !== $executionId
             || (int) ($persisted['verified_amount_minor'] ?? 0) !== $amountMinor
@@ -2144,11 +2150,11 @@ final readonly class PullHostSpiWorker
     /**
      * B3: Construct and authenticate a signed `DispatchTicket` via `WriterAdmission` for `EdufyDispatchEgress::invoke()`.
      *
-     * @param array<string, mixed> $task
-     * @param array<string, mixed> $payload
-     * @param array<string, mixed> $localRow
-     * @param array{scope: ExecutionScope, revisionRef: string, accountRef: string, capabilities: CapabilitySnapshot, resolvedCredentials: ResolvedCredentials} $merchantContext
-     * @return array{0: \Billium\Execution\Data\DispatchTicket, 1: DriverRequest}
+     * @param  array<string, mixed>  $task
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $localRow
+     * @param  array{scope: ExecutionScope, revisionRef: string, accountRef: string, capabilities: CapabilitySnapshot, resolvedCredentials: ResolvedCredentials}  $merchantContext
+     * @return array{0: DispatchTicket, 1: DriverRequest}
      */
     private function issueDispatchTicket(
         string $sellerRef,
@@ -2244,7 +2250,7 @@ final readonly class PullHostSpiWorker
     }
 
     /**
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      * @return array{0: array{shopId: string, secretKey: string, returnUrl?: string, method?: string}, 1: array{scope: ExecutionScope, revisionRef: string, accountRef: string, capabilities: CapabilitySnapshot, resolvedCredentials: ResolvedCredentials}}
      */
     private function resolveMerchantAuth(string $sellerRef, string $provider, string $operationKind, array $payload): array
@@ -2294,8 +2300,8 @@ final readonly class PullHostSpiWorker
             throw new DomainException('Local merchant credential resolver is required for YooKassa dispatch.');
         }
 
-        if (!is_string($auth['shopId'] ?? null) || trim($auth['shopId']) === ''
-            || !is_string($auth['secretKey'] ?? null) || trim($auth['secretKey']) === ''
+        if (! is_string($auth['shopId'] ?? null) || trim($auth['shopId']) === ''
+            || ! is_string($auth['secretKey'] ?? null) || trim($auth['secretKey']) === ''
         ) {
             throw new DomainException('Resolved merchant credentials must include non-empty shopId and secretKey.');
         }
@@ -2361,8 +2367,8 @@ final readonly class PullHostSpiWorker
      * `reason='checkout_refund'`, canonical `Tariffler\Core\Data\Ref` JSONB `evidence_ref`, and amount)
      * immediately before PSP refund dispatch. Never uses non-JSON SQL LIKE against JSONB.
      *
-     * @param array<string, mixed> $payload
-     * @param array<string, mixed> $localReplay
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $localReplay
      */
     private function verifyRefundFreezeForDispatch(string $sellerRef, array $payload, array $localReplay, int $amountMinor): void
     {
@@ -2442,7 +2448,7 @@ final readonly class PullHostSpiWorker
     /**
      * M3 & B3: Fail-closed shadow-origin detection. Never swallows DB errors on real egress paths.
      *
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      */
     private function isShadowOriginatedTask(string $sellerRef, array $payload): bool
     {
@@ -2489,8 +2495,8 @@ final readonly class PullHostSpiWorker
      * `execution_id`, verified provider evidence in `replay_payload`, and target state) BEFORE
      * calling irreversible `completeHostTask()`. Fails loud on missing row or CAS conflict!
      *
-     * @param array<string, mixed> $payload
-     * @param array<string, mixed> $result
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $result
      */
     private function persistVerifiedDispatchResult(string $sellerRef, array $payload, array $result, int $completionSeq): void
     {
@@ -2622,7 +2628,7 @@ final readonly class PullHostSpiWorker
     /**
      * M2: Advance monotonic `min_required_seq` after Rust acknowledges `completeHostTask`.
      *
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      */
     private function advanceAcquisitionMinSeq(string $sellerRef, array $payload, int $completionSeq): void
     {
@@ -2669,7 +2675,7 @@ final readonly class PullHostSpiWorker
         try {
             $table = self::isSqlite($db) ? 'bil_payment_reconcile_projections' : 'commerce.bil_payment_reconcile_projections';
             $plain = 'bil_payment_reconcile_projections';
-            if (!self::hasProjectionTable($db, $table, $plain)) {
+            if (! self::hasProjectionTable($db, $table, $plain)) {
                 return;
             }
             $invoiceRef = (string) ($payload['invoice_ref'] ?? ('invoice:'.$operationRef));
@@ -2754,7 +2760,7 @@ final readonly class PullHostSpiWorker
         }
         try {
             $table = self::isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
-            if (!self::hasProjectionTable($db, $table, 'bil_document_projections')) {
+            if (! self::hasProjectionTable($db, $table, 'bil_document_projections')) {
                 return;
             }
             $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
@@ -2764,7 +2770,7 @@ final readonly class PullHostSpiWorker
             // `cancelled`, `superseded`, `failed`, or newer projections!
             $affected = $db->affectingStatement(
                 "UPDATE {$table} SET status = 'rendered', vaulter_file_ref = ?, pdf_sha256 = ?, source_seq = ?, updated_at = ? "
-                ."WHERE seller_ref = ? AND legal_document_ref = ? AND economic_ref = ? AND billing_account_ref = ? AND document_type = ? "
+                .'WHERE seller_ref = ? AND legal_document_ref = ? AND economic_ref = ? AND billing_account_ref = ? AND document_type = ? '
                 ."AND status IN ('draft', 'rendered') AND source_seq <= ?",
                 [
                     $vaulterFileRef,
@@ -2814,7 +2820,7 @@ final readonly class PullHostSpiWorker
      * from receivables-only render completion and enabling lost-acknowledgement recovery), then
      * atomically promote the local projection if eligible.
      *
-     * @param array<string, mixed> $legalDocument
+     * @param  array<string, mixed>  $legalDocument
      * @return array{promoted: bool, issued_seq: ?int, error: bool}
      */
     private function verifyAndPromoteIssuedDocument(
@@ -2861,11 +2867,11 @@ final readonly class PullHostSpiWorker
                 $docs = is_array($page['documents'] ?? null) ? $page['documents'] : [];
                 $maxPageSeq = $afterSeq;
                 foreach ($docs as $doc) {
-                    if (!is_array($doc)) {
+                    if (! is_array($doc)) {
                         continue;
                     }
                     $rawSeq = $doc['journal_seq'] ?? null;
-                    if (!is_int($rawSeq) && !(is_string($rawSeq) && ctype_digit($rawSeq))) {
+                    if (! is_int($rawSeq) && ! (is_string($rawSeq) && ctype_digit($rawSeq))) {
                         continue;
                     }
                     $seq = (int) $rawSeq;
@@ -2924,8 +2930,8 @@ final readonly class PullHostSpiWorker
      * stranded in `rendered` (e.g., after a lost `completeHostTask()` acknowledgement) and reconcile
      * it against Rust's authoritative `listLegalDocuments()` stream.
      *
-     * @param array<string, mixed> $payload
-     * @param Closure(float): void $guardLease
+     * @param  array<string, mixed>  $payload
+     * @param  Closure(float): void  $guardLease
      */
     private function reconcileRenderedDocumentForFiscal(
         string $sellerRef,
@@ -2939,7 +2945,7 @@ final readonly class PullHostSpiWorker
             return;
         }
         $docTable = self::isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
-        if (!self::hasProjectionTable($db, $docTable, 'bil_document_projections')) {
+        if (! self::hasProjectionTable($db, $docTable, 'bil_document_projections')) {
             return;
         }
 
@@ -3029,14 +3035,14 @@ final readonly class PullHostSpiWorker
         }
 
         $table = self::isSqlite($db) ? 'bil_document_projections' : 'commerce.bil_document_projections';
-        if (!self::hasProjectionTable($db, $table, 'bil_document_projections')) {
+        if (! self::hasProjectionTable($db, $table, 'bil_document_projections')) {
             return false;
         }
 
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.uP');
         $affected = $db->affectingStatement(
             "UPDATE {$table} SET status = 'issued', source_seq = ?, updated_at = ? "
-            ."WHERE seller_ref = ? AND legal_document_ref = ? AND economic_ref = ? AND billing_account_ref = ? AND document_type = ? "
+            .'WHERE seller_ref = ? AND legal_document_ref = ? AND economic_ref = ? AND billing_account_ref = ? AND document_type = ? '
             ."AND status IN ('draft', 'rendered') AND source_seq < ?",
             [
                 $issuedSeq,
@@ -3071,7 +3077,7 @@ final readonly class PullHostSpiWorker
     /**
      * M6: Compute conservative server-relative deadline from pre-request lease timestamp.
      *
-     * @param array<string, mixed> $task
+     * @param  array<string, mixed>  $task
      */
     private function computeTaskDeadline(array $task, float $leasedAt, int $leaseTtlSeconds): float
     {
@@ -3270,7 +3276,7 @@ final readonly class PullHostSpiWorker
      * Mirrors `DocumentRenderBindingStore::vaultScope()`: central B2B invoices with a valid
      * `school_scope_id` default their scopeType to `school` when `scopeType` was not explicitly set.
      *
-     * @param array<string, mixed> $terms
+     * @param  array<string, mixed>  $terms
      * @return array{0: string, 1: string}
      */
     private static function resolveVaultScope(string $sellerRef, array $terms): array
@@ -3282,7 +3288,7 @@ final readonly class PullHostSpiWorker
             $type = $parts[1];
             $id = $parts[2];
         }
-        if (!is_string($type) || !in_array($type, ['school', 'ministry'], true) || !is_string($id) || !Str::isUuid($id)) {
+        if (! is_string($type) || ! in_array($type, ['school', 'ministry'], true) || ! is_string($id) || ! Str::isUuid($id)) {
             throw new DomainException('Valid tenant UUID scope (school or ministry) is required for Files document custody.');
         }
 
@@ -3342,7 +3348,7 @@ final readonly class PullHostSpiWorker
 
     private static function hasProjectionTable(ConnectionInterface $db, string $table, string $plain): bool
     {
-        if (!method_exists($db, 'getSchemaBuilder')) {
+        if (! method_exists($db, 'getSchemaBuilder')) {
             return false;
         }
         $schema = $db->getSchemaBuilder();
@@ -3378,7 +3384,7 @@ final readonly class PullHostSpiWorker
 
     private static function assertConsoleOnly(): void
     {
-        if (!in_array(PHP_SAPI, ['cli', 'phpdbg'], true)) {
+        if (! in_array(PHP_SAPI, ['cli', 'phpdbg'], true)) {
             throw new LogicException('PullHostSpiWorker must execute only in a dedicated console worker, never inside PHP-FPM.');
         }
     }
@@ -3427,7 +3433,7 @@ final readonly class PullHostSpiWorker
                 // M4b: Require durable affirmative issuance evidence (`status = 'issued'`, `source_seq >= 1`)
                 // in `bil_document_projections`. Missing, draft, rendered, voided, or unreadable states fail closed!
                 try {
-                    if (!method_exists($db, 'getSchemaBuilder') || !$db->getSchemaBuilder()->hasTable($docProjTable)) {
+                    if (! method_exists($db, 'getSchemaBuilder') || ! $db->getSchemaBuilder()->hasTable($docProjTable)) {
                         return null;
                     }
                     $docProj = $db->table($docProjTable)
@@ -3500,9 +3506,9 @@ final readonly class PullHostSpiWorker
                     $rawLines = is_array($replay['lines'] ?? null) ? $replay['lines'] : [];
 
                     if ($approvedDigest === ''
-                        || !is_string($sellerSnapshot['taxId'] ?? null) || trim($sellerSnapshot['taxId']) === ''
-                        || !is_string($buyerSnapshot['email'] ?? null) || trim($buyerSnapshot['email']) === ''
-                        || !is_array($taxSnapshot['lines'] ?? null) || $taxSnapshot['lines'] === []
+                        || ! is_string($sellerSnapshot['taxId'] ?? null) || trim($sellerSnapshot['taxId']) === ''
+                        || ! is_string($buyerSnapshot['email'] ?? null) || trim($buyerSnapshot['email']) === ''
+                        || ! is_array($taxSnapshot['lines'] ?? null) || $taxSnapshot['lines'] === []
                         || $rawLines === []
                     ) {
                         continue;
@@ -3510,7 +3516,7 @@ final readonly class PullHostSpiWorker
 
                     $linesSnapshot = [];
                     foreach ($rawLines as $idx => $line) {
-                        if (!is_array($line)) {
+                        if (! is_array($line)) {
                             continue;
                         }
                         $linesSnapshot[] = [
@@ -3575,7 +3581,7 @@ final readonly class PullHostSpiWorker
                 $docProjTable = $isSqlite ? 'bil_document_projections' : 'commerce.bil_document_projections';
 
                 try {
-                    if (!method_exists($db, 'getSchemaBuilder') || !$db->getSchemaBuilder()->hasTable($docProjTable)) {
+                    if (! method_exists($db, 'getSchemaBuilder') || ! $db->getSchemaBuilder()->hasTable($docProjTable)) {
                         return null;
                     }
                     $docProj = $db->table($docProjTable)
@@ -3587,7 +3593,7 @@ final readonly class PullHostSpiWorker
                 } catch (Throwable) {
                     return null;
                 }
-                if ($docProj === null || !is_string($docProj->legal_document_ref ?? null) || trim($docProj->legal_document_ref) === '') {
+                if ($docProj === null || ! is_string($docProj->legal_document_ref ?? null) || trim($docProj->legal_document_ref) === '') {
                     return null;
                 }
 
@@ -3683,7 +3689,7 @@ final readonly class PullHostSpiWorker
                     'source_context',
                 ];
                 foreach ($requiredFields as $field) {
-                    if (!is_string($frozen[$field] ?? null) || trim($frozen[$field]) === '') {
+                    if (! is_string($frozen[$field] ?? null) || trim($frozen[$field]) === '') {
                         return null;
                     }
                 }
@@ -3734,65 +3740,300 @@ final readonly class PullHostSpiWorker
                 );
             }
 
-            public function plan(ExecutionScope $executionScope, string $operationRef, bool $includeChildren = false, ?TransactionContext $context = null): ExecutionLockPlan { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function lock(TransactionContext $transactionContext, ExecutionLockPlan $executionLockPlan): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function namespace(ExecutionScope $executionScope, ?TransactionContext $context = null): NamespaceRecord { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function lockNamespace(TransactionContext $context, ExecutionScope $scope): NamespaceRecord { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function recordAdmissionConflict(TransactionContext $context, AdmissionConflict $conflict): string { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function cancelAdmitted(TransactionContext $context, OperationRecord $operation, string $attemptRef, string $receiptRef): bool { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function finishDispatchWork(TransactionContext $context, string $attemptRef, int $expectedFence, WorkState $state, ?DateTimeImmutable $dueAt, ?string $errorCode): bool { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function importOriginalIdentity(TransactionContext $ctx, ArchivedExecutionIdentity $identity, bool $verifyOnly = false): ExecutionReceipt { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function insertBinding(TransactionContext $transactionContext, FrozenBinding $frozenBinding): ?OperationRecord { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function claimChildBinding(TransactionContext $context, AdmissionPlan $plan, string $businessIntentRef, ?string $reasonCode = null, ?string $category = null): ?OperationRecord { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function childByIdentity(ExecutionScope $scope, EffectKind $kind, string $sourceContext, string $businessIntentRef, ?TransactionContext $context = null): ?OperationRecord { return null; }
-            public function prepareObservationPartition(TransactionContext $context, FrozenBinding $binding, string $lineage): ObservationPartition { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function insertOperation(TransactionContext $transactionContext, AdmissionPlan $admissionPlan): OperationRecord { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function insertAttempt(TransactionContext $transactionContext, OperationRecord $operationRecord, string $attemptRef, string $providerReference): AttemptRecord { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function insertDispatchWork(TransactionContext $transactionContext, AttemptRecord $attemptRecord, string $workRef, string $handlerVersion): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function claimAttempt(TransactionContext $transactionContext, string $attemptRef, string $leaseOwner, DateTimeImmutable $leaseUntil): AttemptRecord { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function startDispatch(TransactionContext $transactionContext, DispatchDecision $dispatchDecision): bool { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function capacity(TransactionContext $transactionContext, string $rootRef): CapacitySnapshot { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function reserveCapacity(TransactionContext $transactionContext, Reservation $reservation, CapacitySnapshot $expected): CapacitySnapshot { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function settleReservation(TransactionContext $transactionContext, string $reservationRef, ReservationState $reservationState, Money $consumed, ?string $releaseEvidenceRef, CapacitySnapshot $next): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function appendEvidence(TransactionContext $transactionContext, ProviderEvidence $providerEvidence): string { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function enqueueProviderWork(TransactionContext $transactionContext, string $evidenceRef, string $workRef, string $handlerVersion, ?string $operationHint = null): string { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function providerWork(string $workRef, ?TransactionContext $context = null): ?ProviderWorkInput { return null; }
-            public function attemptForOperation(ExecutionScope $scope, string $operationRef, ?TransactionContext $context = null): ?AttemptRecord { return null; }
-            public function reservationForOperation(TransactionContext $context, string $operationRef): ?Reservation { return null; }
-            public function reservation(TransactionContext $context, string $reservationRef): ?Reservation { return null; }
-            public function lastObserved(TransactionContext $context, string $operationRef): ?MaterialSnapshot { return null; }
-            public function rootOrderingFrontier(TransactionContext $context, string $rootRef, MaterialSnapshot $incoming): ?MaterialSnapshot { return null; }
-            public function latestRootObservation(TransactionContext $context, string $rootRef): ?MaterialSnapshot { return null; }
-            public function providerOperationId(ExecutionScope $scope, string $attemptRef): ?string { return null; }
-            public function operationByProviderId(ExecutionScope $scope, string $providerId, string $merchantAccountRef, string $providerNamespace, string $providerOperationId): ?OperationRecord { return null; }
-            public function bindProviderOperationId(TransactionContext $context, AttemptRecord $attempt, ProviderFact $fact): bool { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function factByIdentity(TransactionContext $context, string $providerIdentityScope, string $factIdentity): ?ProviderFact { return null; }
-            public function factForEvidence(TransactionContext $context, string $evidenceRef, string $operationRef): ?ProviderFact { return null; }
-            public function applyAttemptFact(TransactionContext $context, AttemptRecord $attempt, ProviderFact $fact, AttemptState $state, ?DateTimeImmutable $lookupDueAt): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function applyCertifiedAbsence(TransactionContext $context, AttemptRecord $attempt, ProviderWorkClaim $claim, VerifiedAbsence $proof, ?CapacitySnapshot $releasedCapacity): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function claimProviderWork(TransactionContext $transactionContext, string $workRef, string $leaseOwner, DateTimeImmutable $until): ?ProviderWorkClaim { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function finishProviderWork(TransactionContext $transactionContext, ProviderWorkClaim $providerWorkClaim, string $state, ?string $resultRef, ?string $errorCode, ?DateTimeImmutable $dueAt): bool { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function appendFact(TransactionContext $transactionContext, ProviderFact $providerFact): bool { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function assertMaterialRevision(TransactionContext $context, MaterialChange $change): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function assertCertifiedDecision(TransactionContext $context, OperationRecord $operation, VerifiedAbsence $proof): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function appendRevision(TransactionContext $transactionContext, MaterialChange $materialChange, string $receiptRef): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function appendDiscrepancy(TransactionContext $transactionContext, string $ref, MaterialChange $materialChange): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function recordQuarantineHold(TransactionContext $context, ProviderWorkClaim $claim, MaterialSnapshot $conflict, string $discrepancyRef, string $reason): ?OperationRecord { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function ensureObservationPartition(TransactionContext $transactionContext, ExecutionScope $executionScope, string $sourceAuthority, string $lineage, string $rootRef): ObservationPartition { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function nextObservationSequence(TransactionContext $transactionContext, int $partitionId): int { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function appendEmission(TransactionContext $transactionContext, ObservationEmission $observationEmission): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function bindEmissionCommandRow(TransactionContext $transactionContext, string $commandRef, int $commandRowId): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function merchantRevision(ExecutionScope $executionScope, string $revisionRef): MerchantRevision { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function appendMerchantRevision(TransactionContext $transactionContext, MerchantRevision $merchantRevision, CapabilitySnapshot $capabilitySnapshot): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function recordRecoveryAction(TransactionContext $transactionContext, RecoveryAction $recoveryAction): ExecutionReceipt { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function authorization(TransactionContext $transactionContext, string $rootOperationRef): ?AuthorizationRecord { return null; }
-            public function applyAuthorization(TransactionContext $transactionContext, AuthorizationRecord $authorizationRecord, int $expectedRevision): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function appendReconciliationRun(TransactionContext $transactionContext, ReconciliationRun $reconciliationRun): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function advanceReconciliationRun(TransactionContext $transactionContext, ReconciliationRun $reconciliationRun, string $expectedState): void { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function appendRepairReceipt(TransactionContext $transactionContext, RecoveryAction $recoveryAction, string $beforeDigest, string $afterDigest, array $correctionRefs): ExecutionReceipt { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function transitionNamespace(TransactionContext $transactionContext, ExecutionScope $executionScope, NamespaceState $namespaceState, int $expectedGeneration, string $authorityEvidenceRef): NamespaceRecord { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function finishAttempt(TransactionContext $transactionContext, string $attemptRef, int $expectedFence, AttemptState $attemptState, string $evidenceRef): bool { throw new LogicException('Read-only Rust fiscal execution store.'); }
-            public function attempt(ExecutionScope $executionScope, string $attemptRef, ?TransactionContext $context = null): ?AttemptRecord { return null; }
+            public function plan(ExecutionScope $executionScope, string $operationRef, bool $includeChildren = false, ?TransactionContext $context = null): ExecutionLockPlan
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function lock(TransactionContext $transactionContext, ExecutionLockPlan $executionLockPlan): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function namespace(ExecutionScope $executionScope, ?TransactionContext $context = null): NamespaceRecord
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function lockNamespace(TransactionContext $context, ExecutionScope $scope): NamespaceRecord
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function recordAdmissionConflict(TransactionContext $context, AdmissionConflict $conflict): string
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function cancelAdmitted(TransactionContext $context, OperationRecord $operation, string $attemptRef, string $receiptRef): bool
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function finishDispatchWork(TransactionContext $context, string $attemptRef, int $expectedFence, WorkState $state, ?DateTimeImmutable $dueAt, ?string $errorCode): bool
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function importOriginalIdentity(TransactionContext $ctx, ArchivedExecutionIdentity $identity, bool $verifyOnly = false): ExecutionReceipt
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function insertBinding(TransactionContext $transactionContext, FrozenBinding $frozenBinding): ?OperationRecord
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function claimChildBinding(TransactionContext $context, AdmissionPlan $plan, string $businessIntentRef, ?string $reasonCode = null, ?string $category = null): ?OperationRecord
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function childByIdentity(ExecutionScope $scope, EffectKind $kind, string $sourceContext, string $businessIntentRef, ?TransactionContext $context = null): ?OperationRecord
+            {
+                return null;
+            }
+
+            public function prepareObservationPartition(TransactionContext $context, FrozenBinding $binding, string $lineage): ObservationPartition
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function insertOperation(TransactionContext $transactionContext, AdmissionPlan $admissionPlan): OperationRecord
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function insertAttempt(TransactionContext $transactionContext, OperationRecord $operationRecord, string $attemptRef, string $providerReference): AttemptRecord
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function insertDispatchWork(TransactionContext $transactionContext, AttemptRecord $attemptRecord, string $workRef, string $handlerVersion): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function claimAttempt(TransactionContext $transactionContext, string $attemptRef, string $leaseOwner, DateTimeImmutable $leaseUntil): AttemptRecord
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function startDispatch(TransactionContext $transactionContext, DispatchDecision $dispatchDecision): bool
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function capacity(TransactionContext $transactionContext, string $rootRef): CapacitySnapshot
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function reserveCapacity(TransactionContext $transactionContext, Reservation $reservation, CapacitySnapshot $expected): CapacitySnapshot
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function settleReservation(TransactionContext $transactionContext, string $reservationRef, ReservationState $reservationState, Money $consumed, ?string $releaseEvidenceRef, CapacitySnapshot $next): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function appendEvidence(TransactionContext $transactionContext, ProviderEvidence $providerEvidence): string
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function enqueueProviderWork(TransactionContext $transactionContext, string $evidenceRef, string $workRef, string $handlerVersion, ?string $operationHint = null): string
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function providerWork(string $workRef, ?TransactionContext $context = null): ?ProviderWorkInput
+            {
+                return null;
+            }
+
+            public function attemptForOperation(ExecutionScope $scope, string $operationRef, ?TransactionContext $context = null): ?AttemptRecord
+            {
+                return null;
+            }
+
+            public function reservationForOperation(TransactionContext $context, string $operationRef): ?Reservation
+            {
+                return null;
+            }
+
+            public function reservation(TransactionContext $context, string $reservationRef): ?Reservation
+            {
+                return null;
+            }
+
+            public function lastObserved(TransactionContext $context, string $operationRef): ?MaterialSnapshot
+            {
+                return null;
+            }
+
+            public function rootOrderingFrontier(TransactionContext $context, string $rootRef, MaterialSnapshot $incoming): ?MaterialSnapshot
+            {
+                return null;
+            }
+
+            public function latestRootObservation(TransactionContext $context, string $rootRef): ?MaterialSnapshot
+            {
+                return null;
+            }
+
+            public function providerOperationId(ExecutionScope $scope, string $attemptRef): ?string
+            {
+                return null;
+            }
+
+            public function operationByProviderId(ExecutionScope $scope, string $providerId, string $merchantAccountRef, string $providerNamespace, string $providerOperationId): ?OperationRecord
+            {
+                return null;
+            }
+
+            public function bindProviderOperationId(TransactionContext $context, AttemptRecord $attempt, ProviderFact $fact): bool
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function factByIdentity(TransactionContext $context, string $providerIdentityScope, string $factIdentity): ?ProviderFact
+            {
+                return null;
+            }
+
+            public function factForEvidence(TransactionContext $context, string $evidenceRef, string $operationRef): ?ProviderFact
+            {
+                return null;
+            }
+
+            public function applyAttemptFact(TransactionContext $context, AttemptRecord $attempt, ProviderFact $fact, AttemptState $state, ?DateTimeImmutable $lookupDueAt): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function applyCertifiedAbsence(TransactionContext $context, AttemptRecord $attempt, ProviderWorkClaim $claim, VerifiedAbsence $proof, ?CapacitySnapshot $releasedCapacity): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function claimProviderWork(TransactionContext $transactionContext, string $workRef, string $leaseOwner, DateTimeImmutable $until): ?ProviderWorkClaim
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function finishProviderWork(TransactionContext $transactionContext, ProviderWorkClaim $providerWorkClaim, string $state, ?string $resultRef, ?string $errorCode, ?DateTimeImmutable $dueAt): bool
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function appendFact(TransactionContext $transactionContext, ProviderFact $providerFact): bool
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function assertMaterialRevision(TransactionContext $context, MaterialChange $change): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function assertCertifiedDecision(TransactionContext $context, OperationRecord $operation, VerifiedAbsence $proof): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function appendRevision(TransactionContext $transactionContext, MaterialChange $materialChange, string $receiptRef): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function appendDiscrepancy(TransactionContext $transactionContext, string $ref, MaterialChange $materialChange): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function recordQuarantineHold(TransactionContext $context, ProviderWorkClaim $claim, MaterialSnapshot $conflict, string $discrepancyRef, string $reason): ?OperationRecord
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function ensureObservationPartition(TransactionContext $transactionContext, ExecutionScope $executionScope, string $sourceAuthority, string $lineage, string $rootRef): ObservationPartition
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function nextObservationSequence(TransactionContext $transactionContext, int $partitionId): int
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function appendEmission(TransactionContext $transactionContext, ObservationEmission $observationEmission): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function bindEmissionCommandRow(TransactionContext $transactionContext, string $commandRef, int $commandRowId): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function merchantRevision(ExecutionScope $executionScope, string $revisionRef): MerchantRevision
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function appendMerchantRevision(TransactionContext $transactionContext, MerchantRevision $merchantRevision, CapabilitySnapshot $capabilitySnapshot): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function recordRecoveryAction(TransactionContext $transactionContext, RecoveryAction $recoveryAction): ExecutionReceipt
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function authorization(TransactionContext $transactionContext, string $rootOperationRef): ?AuthorizationRecord
+            {
+                return null;
+            }
+
+            public function applyAuthorization(TransactionContext $transactionContext, AuthorizationRecord $authorizationRecord, int $expectedRevision): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function appendReconciliationRun(TransactionContext $transactionContext, ReconciliationRun $reconciliationRun): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function advanceReconciliationRun(TransactionContext $transactionContext, ReconciliationRun $reconciliationRun, string $expectedState): void
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function appendRepairReceipt(TransactionContext $transactionContext, RecoveryAction $recoveryAction, string $beforeDigest, string $afterDigest, array $correctionRefs): ExecutionReceipt
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function transitionNamespace(TransactionContext $transactionContext, ExecutionScope $executionScope, NamespaceState $namespaceState, int $expectedGeneration, string $authorityEvidenceRef): NamespaceRecord
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function finishAttempt(TransactionContext $transactionContext, string $attemptRef, int $expectedFence, AttemptState $attemptState, string $evidenceRef): bool
+            {
+                throw new LogicException('Read-only Rust fiscal execution store.');
+            }
+
+            public function attempt(ExecutionScope $executionScope, string $attemptRef, ?TransactionContext $context = null): ?AttemptRecord
+            {
+                return null;
+            }
         };
 
         return new AtolFiscalDriver(

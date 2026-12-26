@@ -13,18 +13,20 @@ use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\School\SchoolMembershipReader;
 use AiCore\Application\Voice\CoordinateLiveVoiceContinuity;
+use AiCore\Application\Workspace\StudentWorkspaceOperations;
 use AiCore\Contracts\Observations\HumanHandoffReceiverPort;
+use AiCore\Contracts\TopicRef;
 use AiCore\Contracts\TopicResolutionPort;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
 use AiCore\Domain\Enums\AgentCode;
+use AiCore\Domain\Lessons\LearningContext;
 use AiCore\Domain\Models\AiTask;
 use AiCore\Domain\Models\AiTaskPayload;
 use AiCore\Domain\Models\RunRequestAdmission;
 use AiCore\Domain\Models\WireCommand;
 use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Models\AiSession;
-use AiCore\Domain\Lessons\LearningContext;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Wire\Contracts\ContractCatalog;
@@ -51,23 +53,7 @@ use Ramsey\Uuid\Uuid;
 final readonly class StudentWorkspaceHandlers
 {
     /** @var array<string, array{string, bool}> */
-    public const array OPERATIONS = [
-        'learning-sessions/list' => ['listSessions', false],
-        'learning-sessions/create' => ['createSession', true],
-        'learning-sessions/read' => ['readSession', false],
-        'learning-sessions/update-context' => ['updateContext', true],
-        'learning-sessions/reconcile' => ['reconcileSession', false],
-        'learning-sessions/continue' => ['continueSession', true],
-        'learning-sessions/handoff' => ['handoff', true],
-        'learning-sessions/handoff-status' => ['handoffStatus', false],
-        'turns/list' => ['listTurns', false],
-        'turns/status' => ['turnStatus', false],
-        'turns/continue' => ['continueTurns', true],
-        'voice/utterance' => ['utterance', true],
-        'voice/playout' => ['playout', true],
-        'voice/revoke' => ['revoke', true],
-        'voice/transcript' => ['transcript', false],
-    ];
+    public const array OPERATIONS = StudentWorkspaceOperations::OPERATIONS;
 
     public function __construct(
         private TenantContext $tenant,
@@ -176,7 +162,26 @@ final readonly class StudentWorkspaceHandlers
     private function handle(string $method, OperationRequest $request, string $actor): HandlerResult
     {
         try {
-            return new HandlerResult(['result' => $this->$method($request, $actor)]);
+            $result = match ($method) {
+                'listSessions' => $this->listSessions($request, $actor),
+                'createSession' => $this->createSession($request, $actor),
+                'readSession' => $this->readSession($request, $actor),
+                'updateContext' => $this->updateContext($request, $actor),
+                'reconcileSession' => $this->reconcileSession($request, $actor),
+                'continueSession' => $this->continueSession($request, $actor),
+                'handoff' => $this->handoff($request, $actor),
+                'handoffStatus' => $this->handoffStatus($request, $actor),
+                'listTurns' => $this->listTurns($request, $actor),
+                'turnStatus' => $this->turnStatus($request, $actor),
+                'continueTurns' => $this->continueTurns($request, $actor),
+                'utterance' => $this->utterance($request, $actor),
+                'playout' => $this->playout($request, $actor),
+                'revoke' => $this->revoke($request, $actor),
+                'transcript' => $this->transcript($request, $actor),
+                default => throw new InvalidArgumentException('Unknown workspace operation.'),
+            };
+
+            return new HandlerResult(['result' => $result]);
         } catch (AuthorizationException|ValidationException) {
             throw new WireException(ErrorCode::Forbidden);
         } catch (CapabilityUnavailable) {
@@ -232,7 +237,7 @@ final readonly class StudentWorkspaceHandlers
         return [...$this->projection($session), 'operation_id' => $request->operationId];
     }
 
-    private function topic(string $id): \AiCore\Contracts\TopicRef
+    private function topic(string $id): TopicRef
     {
         $topics = app(TopicResolutionPort::class);
 

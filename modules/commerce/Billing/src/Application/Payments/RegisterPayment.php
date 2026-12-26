@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Billing\Application\Payments;
 
+use Billing\Contracts\PaymentRegistrarPort;
 use Billing\Domain\Enums\PaymentProvider;
 use Billing\Domain\Enums\PaymentStatus;
 use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\Invoice;
 use Billing\Domain\Models\Payment;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Payments\PaymentProviderManager;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 
-final readonly class RegisterPayment
+final readonly class RegisterPayment implements PaymentRegistrarPort
 {
     public function __construct(
         private PaymentProviderManager|false|null $providers = null,
@@ -29,9 +30,9 @@ final readonly class RegisterPayment
         ?string $actorId = null,
         bool $autoTopup = false,
     ): string {
-        OwnerAdmission::require('commerce.application.payments.registerpayment.execute');
+        RuntimeOwnerAdmission::requireFor('commerce.application.payments.registerpayment.execute', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($invoiceId, $provider, $externalId, $autoTopup): string {
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($invoiceId, $provider, $externalId, $autoTopup): string {
             $invoice = Invoice::query()->findOrFail($invoiceId);
             $customerType = $invoice->getAttribute('customer_type');
             $customerId = $invoice->getAttribute('customer_id');
@@ -43,7 +44,7 @@ final readonly class RegisterPayment
             }
 
             if ($externalId === null && in_array($provider, [PaymentProvider::Manual, PaymentProvider::BankTransfer], true)) {
-                $created = OwnerAdmission::resolve($this->providers, PaymentProviderManager::class)->createPayment(
+                $created = RuntimeOwnerAdmission::resolveCollaborator($this->providers, PaymentProviderManager::class)->createPayment(
                     invoiceId: $invoiceId,
                     amount: $amount,
                     currency: $currency,
@@ -79,9 +80,9 @@ final readonly class RegisterPayment
         ?string $invoiceId = null,
         ?string $externalId = null,
     ): string {
-        OwnerAdmission::require('commerce.application.payments.registerpayment.executeForSchool');
+        RuntimeOwnerAdmission::requireFor('commerce.application.payments.registerpayment.executeForSchool', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($schoolId, $amount, $provider, $invoiceId, $externalId): string {
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($schoolId, $amount, $provider, $invoiceId, $externalId): string {
             $payment = Payment::query()->create([
                 'invoice_id' => $invoiceId,
                 'customer_type' => LegacyMorphTypes::SCHOOL,
@@ -109,9 +110,9 @@ final readonly class RegisterPayment
         string $currency,
         ?string $externalId = null,
     ): string {
-        OwnerAdmission::require('commerce.application.payments.registerpayment.executeForBuyer');
+        RuntimeOwnerAdmission::requireFor('commerce.application.payments.registerpayment.executeForBuyer', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($buyerId, $customerType, $amount, $currency, $externalId): string {
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($buyerId, $customerType, $amount, $currency, $externalId): string {
             $payment = Payment::query()->create([
                 'invoice_id' => null,
                 'customer_type' => $customerType,

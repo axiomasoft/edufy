@@ -98,8 +98,7 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
         $school = $query->beneficiary->type === 'school' ? $query->beneficiary : $query->seller;
         $grants = config('commerce.wire.billing_profile_grants.'.$viewer->externalId, []);
         if ($query->serviceContext !== 'school_lesson' || $school?->type !== 'school' || $ministry->type !== 'ministry'
-            || ! array_any($grants, static fn (array $grant): bool =>
-                ($grant['scope'] ?? null) === 'ministry' && ($grant['id'] ?? null) === $ministry->externalId
+            || ! array_any($grants, static fn (array $grant): bool => ($grant['scope'] ?? null) === 'ministry' && ($grant['id'] ?? null) === $ministry->externalId
                 && in_array($grant['role'] ?? null, ['ministry_official', 'ministry_finance_officer'], true))) {
             throw new WireException(ErrorCode::Forbidden);
         }
@@ -186,8 +185,7 @@ final class EdufyAuthorityVerifier implements AuthorityVerifier
                 'on_date' => null,
                 'period' => null,
             ], $schoolId);
-            $enrolled = array_any($enrollment['students'], static fn (array $row): bool =>
-                $row['student_id'] === $student->externalId && $row['enrolled'] === true);
+            $enrolled = array_any($enrollment['students'], static fn (array $row): bool => $row['student_id'] === $student->externalId && $row['enrolled'] === true);
             $proofs[] = $this->coverage->attest($query, $action, 'enrollment', $school, $student, $revision, $enrolled);
         }
 

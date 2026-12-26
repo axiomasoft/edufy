@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Actions;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Domain\Market\Services\CommissionResolver;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Market\MarketplacePaymentRegistrar;
 use Marketplace\Infrastructure\Market\MktPurchaseStoreRepository;
 
@@ -29,20 +29,20 @@ final readonly class PurchaseListingWriter
         $externalId = $payload['external_id'] ?? null;
         $externalId = is_string($externalId) && $externalId !== '' ? $externalId : null;
 
-        OwnerAdmission::require('commerce.domain.market.actions.purchaselistingwriter.createFromPayload');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.purchaselistingwriter.createFromPayload', 'commerce');
 
         return DB::transaction(function () use ($listingId, $buyerId, $studentId, $externalId): string {
             $listing = MktListing::query()->lockForUpdate()->findOrFail($listingId);
-            $amounts = OwnerAdmission::resolve($this->commission, CommissionResolver::class)->amountsForListing(listing: $listing);
+            $amounts = RuntimeOwnerAdmission::resolveCollaborator($this->commission, CommissionResolver::class)->amountsForListing(listing: $listing);
 
-            $paymentId = OwnerAdmission::resolve($this->payments, MarketplacePaymentRegistrar::class)->registerPending(
+            $paymentId = RuntimeOwnerAdmission::resolveCollaborator($this->payments, MarketplacePaymentRegistrar::class)->registerPending(
                 buyerId: $buyerId,
                 amount: $amounts['amount'],
                 currency: 'RUB',
                 externalId: $externalId,
             );
 
-            return OwnerAdmission::resolve($this->purchases, MktPurchaseStoreRepository::class)->insertPending([
+            return RuntimeOwnerAdmission::resolveCollaborator($this->purchases, MktPurchaseStoreRepository::class)->insertPending([
                 'listing_id' => $listingId,
                 'buyer_id' => $buyerId,
                 'student_id' => $studentId,

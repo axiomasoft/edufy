@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/version-exceptions.schema.json",
+  "title": "EdufyVersionExceptionsManifest",
+  "type": "object",
+  "required": ["schema_version", "exceptions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "forbid_dev_main": { "type": "boolean" },
+    "forbid_corex": { "type": "boolean" },
+    "exceptions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["versions", "reason", "remove_in"],
+        "properties": {
+          "versions": { "type": "array", "items": { "type": "string" } },
+          "services": { "type": "object" },
+          "reason": { "type": "string", "minLength": 1 },
+          "remove_in": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

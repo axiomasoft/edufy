@@ -1,6 +1,8 @@
 <?php
 
 declare(strict_types=1);
+use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
+use Billing\Infrastructure\Tariffler\EdufyQualifiedBillingRoute;
 
 /**
  * Эталон конфигурации Tariffler в apps/commerce/config/tariffler.php (P6.1–P6.4, v3.0).
@@ -22,7 +24,7 @@ return [
     ],
     'digest_version' => 1,
     'authority' => [
-        'verifier' => \Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier::class,
+        'verifier' => EdufyAuthorityVerifier::class,
         'max_staleness_seconds' => (int) env('TARIFFLER_AUTHORITY_MAX_STALENESS_SECONDS', 60),
         'require_proof_for_read' => true,
     ],
@@ -33,7 +35,7 @@ return [
     'space_slug' => env('TARIFFLER_SPACE_SLUG', 'edufy_prod'),
 
     'quotas' => [
-        'billing_route_support' => \Billing\Infrastructure\Tariffler\EdufyQualifiedBillingRoute::class,
+        'billing_route_support' => EdufyQualifiedBillingRoute::class,
         'default_timezone' => 'Europe/Moscow',
         'academic_year_anchor' => ['month' => 9, 'day' => 1],
         'legacy_credit_scale_multiplier' => 10000, // bil_credit_accounts.balance decimal(14,4) -> minor units

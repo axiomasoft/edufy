@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Social\Application\Resolvers;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use InvalidArgumentException;
 use Social\Application\Ports\Identity\AccountFacts;
 use Social\Application\Ports\Identity\StudentAgeReader;
 use Social\Application\Ports\School\SchoolMembershipReader;
 use Social\Domain\Enums\AgeBand;
-use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ActorResolver
 {
@@ -23,7 +23,7 @@ final readonly class ActorResolver
 
     public function resolve(string $userId, ?string $schoolId = null, bool $asServiceActor = false): ResolvedActor
     {
-        OwnerAdmission::require('community.application.resolvers.actorresolver.resolve');
+        RuntimeOwnerAdmission::requireFor('community.application.resolvers.actorresolver.resolve', 'community');
         if (! app(AccountFacts::class)->exists($userId)) {
             throw new InvalidArgumentException('Actor user does not exist.');
         }
@@ -48,19 +48,19 @@ final readonly class ActorResolver
 
     private function ageBand(string $userId): AgeBand
     {
-        OwnerAdmission::require('community.application.resolvers.actorresolver.ageBand');
+        RuntimeOwnerAdmission::requireFor('community.application.resolvers.actorresolver.ageBand', 'community');
 
-        return AgeBand::from(OwnerAdmission::resolve($this->studentAge, StudentAgeReader::class)->ageBand(userId: $userId)->value);
+        return AgeBand::from(RuntimeOwnerAdmission::resolveCollaborator($this->studentAge, StudentAgeReader::class)->ageBand(userId: $userId)->value);
     }
 
     private function assertServiceActorGrant(string $userId, ?string $schoolId): void
     {
-        OwnerAdmission::require('community.application.resolvers.actorresolver.assertServiceActorGrant');
+        RuntimeOwnerAdmission::requireFor('community.application.resolvers.actorresolver.assertServiceActorGrant', 'community');
         if ($schoolId === null) {
             throw new InvalidArgumentException('Service actor requires a school context.');
         }
 
-        $membership = OwnerAdmission::resolve($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $userId, schoolId: $schoolId);
+        $membership = RuntimeOwnerAdmission::resolveCollaborator($this->memberships, SchoolMembershipReader::class)->inSchool(userId: $userId, schoolId: $schoolId);
         $allowed = array_intersect($membership->positions, self::SERVICE_ACTOR_ROLES);
 
         if ($allowed === []) {

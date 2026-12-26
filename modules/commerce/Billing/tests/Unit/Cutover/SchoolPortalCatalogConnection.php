@@ -28,6 +28,7 @@ final class SchoolPortalCatalogConnection extends PostgresConnection
         if ($query !== 'SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY') {
             throw new LogicException('Unexpected portal catalog statement: '.$query);
         }
+
         return true;
     }
 
@@ -40,13 +41,12 @@ final class SchoolPortalCatalogConnection extends PostgresConnection
                 'epoch' => in_array((new Ref('edufy', 'authority', 'billing_profile'))->key(), $bindings, true) ? 2 : 0,
                 'observed_through' => 3, 'blocked' => false, 'stream_gap' => false,
             ]],
-            str_contains($query, 'from "trf_assignment_revisions"') =>
-                in_array($this->school->key(), $bindings, true) && in_array('school_lesson', $bindings, true) ? [(object) [
-                    'id' => 'revision', 'assignment_id' => 'assignment', 'plan_version_id' => 'plan',
-                    'service_context' => 'school_lesson', 'funding_mode' => 'self_pay', 'priority' => 0,
-                    'included_basis_ref' => null, 'overage_basis_ref' => null, 'payer_ref' => null,
-                    'agreement_ref' => null, 'agreement_revision' => null, 'component_ref' => null,
-                ]] : [],
+            str_contains($query, 'from "trf_assignment_revisions"') => in_array($this->school->key(), $bindings, true) && in_array('school_lesson', $bindings, true) ? [(object) [
+                'id' => 'revision', 'assignment_id' => 'assignment', 'plan_version_id' => 'plan',
+                'service_context' => 'school_lesson', 'funding_mode' => 'self_pay', 'priority' => 0,
+                'included_basis_ref' => null, 'overage_basis_ref' => null, 'payer_ref' => null,
+                'agreement_ref' => null, 'agreement_revision' => null, 'component_ref' => null,
+            ]] : [],
             str_contains($query, 'from "trf_plan_versions"') => [(object) ['state' => 'published', 'draft_revision' => 1]],
             str_contains($query, 'from "trf_plan_terms"') && in_array('platform.school_portal', $bindings, true) => [(object) [
                 'id' => 'term', 'feature_key' => 'platform.school_portal', 'feature_id' => 'portal',

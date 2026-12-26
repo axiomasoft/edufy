@@ -41,8 +41,8 @@ final class EscalateBreachedCrisisWatchdog implements ShouldBeUnique, ShouldQueu
     }
 
     /**
-     * @param array<string, string> $schoolLeads
-     * @param callable(string, string): void $send
+     * @param  array<string, string>  $schoolLeads
+     * @param  callable(string, string): void  $send
      */
     public function escalate(Connection $db, array $schoolLeads, ?string $onCall, callable $send): void
     {

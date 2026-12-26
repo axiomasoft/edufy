@@ -113,6 +113,25 @@ final class OwnerRuntimeFixture
         self::$administrator->delete('DELETE FROM integration.publications WHERE producer = ?', [$producer]);
     }
 
+    /** Seed a minimal identity actor row via an admin connection for cross-service FK fixtures. */
+    public static function seedIdentityUser(Connection|\PDO $connection, string $id, string $name, string $email, string $password = 'unused', bool $onConflictDoNothing = false): void
+    {
+        if ($connection instanceof \PDO) {
+            $sql = 'INSERT INTO identity.users (id,name,email,password,created_at,updated_at) VALUES (?, ?, ?, ?, now(), now())'
+                .($onConflictDoNothing ? ' ON CONFLICT (id) DO NOTHING' : '');
+            $connection->prepare($sql)->execute([$id, $name, $email, $password]);
+
+            return;
+        }
+
+        $row = ['id' => $id, 'name' => $name, 'email' => $email, 'password' => $password];
+        if ($onConflictDoNothing) {
+            $connection->table('identity.users')->insertOrIgnore($row);
+        } else {
+            $connection->table('identity.users')->insert($row);
+        }
+    }
+
     public static function restore(): void
     {
         if (self::$administrator !== null) {

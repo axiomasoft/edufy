@@ -1,0 +1,72 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/prod-doctor [--strict-compose] [--verify-secret-rotation] [--json]
+ *
+ * Production hardening & runtime readiness diagnostics aligned with FlexCRM's prod-doctor.
+ */
+$root = dirname(__DIR__, 2);
+$args = array_slice($argv, 1);
+$strictCompose = in_array('--strict-compose', $args, true);
+$jsonMode = in_array('--json', $args, true);
+
+$checks = [];
+$record = static function (string $name, bool $ok, string $detail) use (&$checks): void {
+    $checks[] = ['check' => $name, 'ok' => $ok, 'detail' => $detail];
+};
+
+// 1. Required hardening configs exist
+foreach ([
+    'docker/php/php.ini',
+    'docker/php/fpm-pool.conf.tmpl',
+    'docker/php/fpm-entrypoint.sh',
+    'docker/nginx/default.conf',
+    'docker/nginx/edge-prod.conf',
+    'docker/pgbouncer/pgbouncer.ini',
+    'docker/postgres/pg_hba.conf',
+    'docker/artifacts.lock',
+] as $rel) {
+    $record("file:{$rel}", is_file($root.'/'.$rel), is_file($root.'/'.$rel) ? 'present' : 'missing');
+}
+
+// 2. Hardened PHP INI directives
+$ini = is_file($root.'/docker/php/php.ini') ? (string) file_get_contents($root.'/docker/php/php.ini') : '';
+foreach (['expose_php = Off', 'zend.assertions = -1', 'zend.exception_ignore_args = On', 'session.upload_progress.enabled = 0', 'pgsql.allow_persistent = Off'] as $directive) {
+    $normalizedIni = preg_replace('/\s*=\s*/', ' = ', $ini) ?? $ini;
+    $record("php_ini:{$directive}", str_contains($normalizedIni, $directive), str_contains($normalizedIni, $directive) ? 'ok' : "missing '{$directive}'");
+}
+
+// 3. PgBouncer transaction pool + TLSv1.3
+$pgb = is_file($root.'/docker/pgbouncer/pgbouncer.ini') ? (string) file_get_contents($root.'/docker/pgbouncer/pgbouncer.ini') : '';
+$record('pgbouncer:pool_mode', str_contains($pgb, 'pool_mode = transaction'), 'transaction pooling required');
+$record('pgbouncer:tls', str_contains($pgb, 'client_tls_sslmode = require') && str_contains($pgb, 'server_tls_sslmode = verify-full'), 'mTLS required');
+
+// 4. pg_hba.conf denies hostnossl
+$hba = is_file($root.'/docker/postgres/pg_hba.conf') ? (string) file_get_contents($root.'/docker/postgres/pg_hba.conf') : '';
+$record('pg_hba:deny_nossl', str_contains($hba, 'hostnossl') && str_contains($hba, 'reject'), 'hostnossl reject required');
+
+// 5. Strict Compose check
+if ($strictCompose) {
+    $out = [];
+    $code = 0;
+    exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($root.'/tools/bin/compose-prod').' --check 2>&1', $out, $code);
+    $record('compose_prod:default', $code === 0, $code === 0 ? 'ok' : implode(' | ', $out));
+    $out2 = [];
+    $code2 = 0;
+    exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($root.'/tools/bin/compose-prod').' --check --files 2>&1', $out2, $code2);
+    $record('compose_prod:files', $code2 === 0, $code2 === 0 ? 'ok' : implode(' | ', $out2));
+}
+
+$failed = array_values(array_filter($checks, static fn (array $c): bool => ! $c['ok']));
+if ($jsonMode) {
+    echo json_encode(['ok' => $failed === [], 'checks' => $checks], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n";
+} else {
+    foreach ($checks as $c) {
+        fwrite(STDOUT, sprintf("%s %s — %s\n", $c['ok'] ? 'OK  ' : 'FAIL', $c['check'], $c['detail']));
+    }
+    fwrite(STDOUT, $failed === [] ? "prod-doctor: OK\n" : 'prod-doctor: '.count($failed)." failure(s)\n");
+}
+exit($failed === [] ? 0 : 1);

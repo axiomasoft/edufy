@@ -6,6 +6,7 @@ namespace Journal\Application\Homework;
 
 use Illuminate\Support\Facades\DB;
 use Journal\Application\Marks\JournalEvents;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Contracts\AssignmentData;
 use Journal\Contracts\AssignmentInput;
 use Journal\Contracts\AssignmentWriter;
@@ -13,7 +14,6 @@ use Journal\Contracts\JournalException;
 use Journal\Domain\Events\HomeworkIssued;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
-use Journal\Policies\JournalPolicy;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
 use SchoolOrg\Contracts\JournalSubjectData;
 use SchoolOrg\Contracts\JournalSubjectReader;

@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contingent;
+
+use Edufy\Sdk\ModuleManifest;
+
+/**
+ * Declarative module manifest for Contingent (compiled by tools/bin/manifest-compile).
+ * Zero runtime reflection and zero I/O.
+ */
+final readonly class ContingentModuleManifest implements ModuleManifest
+{
+    public function moduleSlug(): string
+    {
+        return 'contingent';
+    }
+
+    public function serviceId(): string
+    {
+        return 'school';
+    }
+
+    public function composerPackage(): string
+    {
+        return 'edufy/contingent';
+    }
+
+    /** @return list<string> */
+    public function ownedSchemas(): array
+    {
+        return ['school'];
+    }
+
+    /** @return list<class-string> */
+    public function operationClasses(): array
+    {
+        return [];
+    }
+
+    public function eventConsumers(): array
+    {
+        return [];
+    }
+
+    /** @return class-string|null */
+    public function serviceProviderClass(): ?string
+    {
+        return ContingentServiceProvider::class;
+    }
+
+    public function entityTypeContributors(): array
+    {
+        return [];
+    }
+
+    public function permissionCatalogContributors(): array
+    {
+        return [];
+    }
+
+    public function settingsContributors(): array
+    {
+        return [];
+    }
+}

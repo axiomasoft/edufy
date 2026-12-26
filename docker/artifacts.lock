@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "policy": "All base OCI images and external build artifacts must be pinned to SHA-256 digests (S16).",
+  "images": {
+    "pgsql": "pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5",
+    "redis": "redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99",
+    "node_26_slim": "node:26.13.1-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc",
+    "node_26_bookworm_slim": "node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9",
+    "edge_proxy": "nginx:1.27.5-bookworm@sha256:6784fb0834aa7dbbe12e3d7471e69c290df3e6ba810dc38b34ae33d3c1c05f7d",
+    "pgbouncer": "edoburu/pgbouncer:v1.26.1-p0@sha256:488422e38cff912895d0d65d8963fcd306e6ac589a724398b6eb8e294e94d624",
+    "php_fpm_base": "php:8.6-fpm-bookworm@sha256:ca011d23187931fef48cac15c66a298cf16ee0bc3b83830ccaa5f0daa699dab3"
+  },
+  "artifacts": {
+    "composer": {
+      "version": "2.11.3",
+      "sha256": "04f8b003da4e3a2459056591fbfebd02b4dc3e5adeb158616b90cf55a65113ec"
+    },
+    "oasdiff_linux_amd64": {
+      "version": "1.11.7",
+      "sha256": "97f1052365f74e6fd6f4d8fa108606e09391aebb8ecbf3b5e7a4059d54327224"
+    },
+    "oasdiff_linux_arm64": {
+      "version": "1.11.7",
+      "sha256": "6a7394ec7129ccfbfcf4837db8426198b9e933341a96adf53b0f33498846b45"
+    }
+  }
+}

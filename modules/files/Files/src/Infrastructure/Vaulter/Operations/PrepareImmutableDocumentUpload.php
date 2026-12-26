@@ -21,6 +21,7 @@ use Vaulter\Media\Content\ScanResult;
 use Vaulter\Media\Contracts\Cas\BlobStore;
 use Vaulter\Media\Contracts\Cas\ContentScanner;
 use Vaulter\Media\Contracts\Cas\ContentStore;
+use Vaulter\Media\Contracts\Cas\StagedObject;
 use Vaulter\Media\Enums\Cas\ScanVerdict;
 use Vaulter\Media\ValueObjects\Cas\BlobScope;
 use Vaulter\ValueObjects\Access\Actor;
@@ -51,7 +52,7 @@ final readonly class PrepareImmutableDocumentUpload
             if ($drive !== null) {
                 $this->access->authorizeCreate(DriveContext::for($drive, $actor, $correlation), $drive->rootNode()->firstOrFail());
             }
-            if (!isset($payload['staged_upload_id'])) {
+            if (! isset($payload['staged_upload_id'])) {
                 return [$drive, null];
             }
             $session = $this->uploads->session($payload['staged_upload_id'], (string) $actor->ref()->id, $caller);
@@ -59,7 +60,7 @@ final readonly class PrepareImmutableDocumentUpload
                 || $session->target_name !== $payload['filename'] || $session->mime_type !== $payload['content_type']) {
                 throw new WireException(ErrorCode::Forbidden);
             }
-            if (!in_array($session->status, [UploadStatus::Assembled, UploadStatus::Committed], true)
+            if (! in_array($session->status, [UploadStatus::Assembled, UploadStatus::Committed], true)
                 || $session->total_size_bytes <= InitDocumentUpload::INLINE_LIMIT
                 || $session->total_size_bytes > InitDocumentUpload::MAX_BYTES
                 || $session->total_size_bytes !== $session->received_bytes) {
@@ -79,7 +80,7 @@ final readonly class PrepareImmutableDocumentUpload
         $stream = $session === null ? $this->inline($payload['content_base64'])
             : ($session->assembled_blob_id === null ? $this->stagedUploads->readStream($session)
                 : $this->database->transaction(fn () => $this->blobs->read($session->assembled_blob_id)));
-        if (!is_resource($stream)) {
+        if (! is_resource($stream)) {
             throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/staged_upload_id', 'reason' => 'files.staged_upload_missing']]);
         }
 
@@ -92,8 +93,8 @@ final readonly class PrepareImmutableDocumentUpload
             }
             $size = $staged->sizeBytes();
             $digest = $staged->sha256();
-            if (($session !== null && $size !== $session->total_size_bytes) || !hash_equals($payload['expected_sha256'], $digest)
-                || ($session !== null && !hash_equals($session->expected_sha256 ?? '', $digest))) {
+            if (($session !== null && $size !== $session->total_size_bytes) || ! hash_equals($payload['expected_sha256'], $digest)
+                || ($session !== null && ! hash_equals($session->expected_sha256 ?? '', $digest))) {
                 throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/expected_sha256', 'reason' => 'sha256_mismatch']]);
             }
             $this->vault->assertUpload($payload['drive_profile'], $payload['content_type'], $size, $payload['filename']);
@@ -117,7 +118,7 @@ final readonly class PrepareImmutableDocumentUpload
             throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/content_base64', 'reason' => 'files.invalid_inline_bytes']]);
         }
         $stream = fopen('php://temp', 'w+b');
-        if ($stream === false || fwrite($stream, $bytes) !== strlen($bytes) || !rewind($stream)) {
+        if ($stream === false || fwrite($stream, $bytes) !== strlen($bytes) || ! rewind($stream)) {
             if (is_resource($stream)) {
                 fclose($stream);
             }
@@ -127,7 +128,7 @@ final readonly class PrepareImmutableDocumentUpload
         return $stream;
     }
 
-    private function scan(\Vaulter\Media\Contracts\Cas\StagedObject $staged, BlobScope $scope, string $tenant, string $drive,
+    private function scan(StagedObject $staged, BlobScope $scope, string $tenant, string $drive,
         string $operation, string $mime, string $policyVersion): ScanResult
     {
         $stream = $staged->readStream();

@@ -7,6 +7,7 @@ namespace Government\Domain\Reporting\Services;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\Platform\SettingsPort;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Domain\Models\GovAnnualStaging;
@@ -15,7 +16,6 @@ use Government\Domain\Reporting\AnnualReportProof;
 use Government\Domain\Reporting\ContingentFormRevision;
 use Government\Domain\Reporting\Schema\PayloadSchemaValidator;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class ContingentSnapshotBuilder
@@ -27,7 +27,7 @@ final readonly class ContingentSnapshotBuilder
         private TenantContext|\Closure|null $tenant = null,
         private GovernmentSchoolFacts|\Closure|null $schoolFacts = null,
     ) {
-        GovernmentAdmission::require('government.school.contingent_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.contingent_projection', null);
     }
 
     /** @param array<string, mixed> $payload */
@@ -51,7 +51,7 @@ final readonly class ContingentSnapshotBuilder
         ?ContingentFormRevision $revision = null,
         array $payload = [],
     ): GovSchoolContingentSnapshot {
-        GovernmentAdmission::require('government.school.contingent_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.contingent_projection', null);
 
         return $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $snapshotDate, $submittedAt, $ministryId, $revision, $payload): GovSchoolContingentSnapshot {
             if (DB::transactionLevel() !== 0) {
@@ -117,7 +117,7 @@ final readonly class ContingentSnapshotBuilder
     /** Local SQL only. The unique school/date key arbitrates concurrent builders without changing the first row. */
     public function storePreparedAnnual(GovSchoolContingentSnapshot $snapshot, ?string $generationId = null): GovSchoolContingentSnapshot
     {
-        GovernmentAdmission::require('government.school.contingent_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.contingent_projection', null);
         if ($generationId === null || DB::transactionLevel() === 0) {
             throw new \LogicException('Annual official persistence requires fenced reconciled staging.');
         }
@@ -164,26 +164,26 @@ final readonly class ContingentSnapshotBuilder
 
     private function tenant(): TenantContext
     {
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
     }
 
     private function payloadValidator(): PayloadSchemaValidator
     {
-        return GovernmentAdmission::resolve($this->payloadValidator, PayloadSchemaValidator::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->payloadValidator, PayloadSchemaValidator::class);
     }
 
     private function jurisdiction(): JurisdictionFilter
     {
-        return GovernmentAdmission::resolve($this->jurisdiction, JurisdictionFilter::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->jurisdiction, JurisdictionFilter::class);
     }
 
     private function settings(): SettingsPort
     {
-        return GovernmentAdmission::resolve($this->settings, SettingsPort::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class);
     }
 
     private function facts(): GovernmentSchoolFacts
     {
-        return GovernmentAdmission::resolve($this->schoolFacts, GovernmentSchoolFacts::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->schoolFacts, GovernmentSchoolFacts::class);
     }
 }

@@ -20,6 +20,7 @@ final class PrivateSchoolSelfPayService
         }
         $ensurePool($school, 'seats', 'tariffler.seats', PoolMode::Seats, $seats);
         $ensurePool($school, 'capacity', 'tariffler.storage_bytes', PoolMode::Capacity, $bytes);
+
         return $ensurePool($school);
     }
 }

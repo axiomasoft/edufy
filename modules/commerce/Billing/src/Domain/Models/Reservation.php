@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Domain\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @property string $id
  * @property string $state
- * @property \Carbon\CarbonImmutable $lease_until
+ * @property CarbonImmutable $lease_until
  */
 #[Table(name: 'bil_reservations')]
 final class Reservation extends Model

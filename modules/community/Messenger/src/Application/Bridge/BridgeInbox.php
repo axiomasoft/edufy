@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Messenger\Application\Bridge;
 
 use DateTimeImmutable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Messenger\Domain\Enums\BridgeEventStatus;
 use Messenger\Domain\Models\BridgeEvent;
-use Messenger\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class BridgeInbox
 {
@@ -23,7 +23,7 @@ final readonly class BridgeInbox
         string $scope,
     ): BridgeEvent {
         /** @var BridgeEvent|null $existing */
-        OwnerAdmission::require('community.application.bridge.bridgeinbox.ingest');
+        RuntimeOwnerAdmission::requireFor('community.application.bridge.bridgeinbox.ingest', 'community');
         $existing = BridgeEvent::query()->find($eventId);
 
         if ($existing !== null) {

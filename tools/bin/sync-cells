@@ -1,0 +1,81 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/sync-cells --check [--json]
+ *
+ * Single Source of Truth validator (G-CELL-01 / G-CELL-02) verifying `architecture/manifests/cells.json`
+ * matches service manifests, module directories, contracts, and Deptrac module configs.
+ */
+$root = dirname(__DIR__, 2);
+$args = array_slice($argv, 1);
+$jsonMode = in_array('--json', $args, true);
+
+$cellsFile = $root.'/architecture/manifests/cells.json';
+if (! is_file($cellsFile)) {
+    fwrite(STDERR, "sync-cells: missing architecture/manifests/cells.json\n");
+    exit(1);
+}
+
+$data = json_decode((string) file_get_contents($cellsFile), true, 512, JSON_THROW_ON_ERROR);
+$errors = [];
+$seenIds = [];
+
+foreach ($data['cells'] ?? [] as $cell) {
+    $id = (string) $cell['id'];
+    if (isset($seenIds[$id])) {
+        $errors[] = "Duplicate cell id '{$id}' in cells.json";
+    }
+    $seenIds[$id] = true;
+
+    $serviceJson = $root.'/'.$cell['app_path'].'/service.json';
+    if (! is_file($serviceJson)) {
+        $errors[] = "Missing service manifest: {$cell['app_path']}/service.json";
+
+        continue;
+    }
+    $svc = json_decode((string) file_get_contents($serviceJson), true, 512, JSON_THROW_ON_ERROR);
+
+    if (($svc['id'] ?? null) !== $id) {
+        $errors[] = "Cell '{$id}' id mismatch in {$cell['app_path']}/service.json";
+    }
+    if (($svc['kind'] ?? null) !== $cell['kind']) {
+        $errors[] = "Cell '{$id}' kind mismatch: cells.json={$cell['kind']} vs service.json=".($svc['kind'] ?? 'null');
+    }
+    $expectedModules = $cell['modules'] ?? [];
+    $actualModules = $svc['modules'] ?? [];
+    sort($expectedModules);
+    sort($actualModules);
+    if ($expectedModules !== $actualModules) {
+        $errors[] = "Cell '{$id}' modules mismatch: cells.json=[".implode(',', $expectedModules).'] vs service.json=['.implode(',', $actualModules).']';
+    }
+    if ($cell['kind'] === 'owner') {
+        $expectedSchema = $cell['owned_schemas'][0] ?? null;
+        if (($svc['db']['schema'] ?? null) !== $expectedSchema) {
+            $errors[] = "Cell '{$id}' schema mismatch: cells.json={$expectedSchema} vs service.json=".($svc['db']['schema'] ?? 'null');
+        }
+        if ($cell['contracts_path'] !== null && ! is_dir($root.'/'.$cell['contracts_path'])) {
+            $errors[] = "Cell '{$id}' missing contracts dir: {$cell['contracts_path']}";
+        }
+    }
+}
+
+foreach (glob($root.'/apps/*/service.json') ?: [] as $svcPath) {
+    $svc = json_decode((string) file_get_contents($svcPath), true, 512, JSON_THROW_ON_ERROR);
+    $id = (string) ($svc['id'] ?? basename(dirname($svcPath)));
+    if (! isset($seenIds[$id])) {
+        $errors[] = "Service '{$id}' in apps/{$id}/service.json is missing from architecture/manifests/cells.json";
+    }
+}
+
+if ($jsonMode) {
+    echo json_encode(['ok' => $errors === [], 'cells' => count($seenIds), 'errors' => $errors], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n";
+} else {
+    foreach ($errors as $error) {
+        fwrite(STDOUT, 'ERROR '.$error."\n");
+    }
+    fwrite(STDOUT, $errors === [] ? 'sync-cells: OK ('.count($seenIds)." cells)\n" : 'sync-cells: '.count($errors)." violation(s)\n");
+}
+exit($errors === [] ? 0 : 1);

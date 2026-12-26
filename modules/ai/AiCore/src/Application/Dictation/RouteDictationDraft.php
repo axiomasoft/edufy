@@ -9,9 +9,9 @@ use AiCore\Contracts\AgentRunRequest;
 use AiCore\Contracts\VoiceSessionHandle;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Domain\Enums\AgentCode;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class RouteDictationDraft
 {
@@ -28,10 +28,10 @@ final readonly class RouteDictationDraft
         string $teacherId,
         ?string $studentId = null,
     ): string {
-        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
-        OwnerAdmission::resolve($this->voice, VoiceSessionPort::class)->close($handle);
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->voice, VoiceSessionPort::class)->close($handle);
 
-        $result = OwnerAdmission::resolve($this->runner, AgentRunner::class)->run(new AgentRunRequest(
+        $result = RuntimeOwnerAdmission::resolveCollaborator($this->runner, AgentRunner::class)->run(new AgentRunRequest(
             agentCode: AgentCode::ReportDictation->value,
             schoolId: $schoolId,
             input: [

@@ -74,10 +74,10 @@ final readonly class ServeReceipt
 
     public static function requireClean(File $file, string $scopeType, ?string $scopeId): void
     {
-        if (!in_array($file->scan_status, ['clean', 'legacy_grandfathered'], true)) {
+        if (! in_array($file->scan_status, ['clean', 'legacy_grandfathered'], true)) {
             throw new DownloadDenied('file_scan_not_clean');
         }
-        if ($file->vaulter_blob_id !== null && !UploadIntent::query()->whereKey($file->id)
+        if ($file->vaulter_blob_id !== null && ! UploadIntent::query()->whereKey($file->id)
             ->where('scope_type', $scopeType)->where('scope_id', $scopeId)->exists()) {
             throw new DownloadDenied('revoked');
         }
@@ -89,8 +89,10 @@ final readonly class ServeReceipt
         if ($this->disk instanceof ReadableFileBytes) {
             if ($download->storageKey === 'cas/'.$download->fileId) {
                 $intent = UploadIntent::query()->findOrFail($download->fileId);
+
                 return $this->scopes->run($intent->scope_type, $intent->scope_id, fn () => $this->disk->readStream($download->storageKey));
             }
+
             return $this->disk->readStream($download->storageKey);
         }
 

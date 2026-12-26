@@ -17,8 +17,9 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use LogicException;
-use SchoolOrg\Domain\Models\SchoolClass;
+use SchoolOrg\Contracts\SchoolClassGroupReadPort;
 
 final readonly class ClassTransferProcessHandler implements ClassTransferProcess
 {
@@ -54,24 +55,33 @@ final readonly class ClassTransferProcessHandler implements ClassTransferProcess
     public function create(array $payload, ?string $actorId): string
     {
         $from = StudentEnrollment::query()->whereKey($payload['from_class_enrollment_id'] ?? null)->where('is_active', true)->firstOrFail();
-        $target = SchoolClass::query()->whereKey($payload['to_class_id'] ?? null)->where('school_id', $from->school_id)->where('is_active', true)->firstOrFail();
-        if ($from->class_id === $target->id) {
+        $targetId = $payload['to_class_id'] ?? null;
+        $target = is_string($targetId)
+            ? app(SchoolClassGroupReadPort::class)->findClass($targetId, schoolId: $from->school_id, activeOnly: true)
+            : null;
+        if ($target === null) {
+            throw new ModelNotFoundException('Target class not found.');
+        }
+        if ($from->class_id === $target['id']) {
             throw new LogicException('Target class must differ from the current class.');
         }
 
-        return ClassTransfer::query()->create(['school_id' => $from->school_id, 'student_id' => $from->student_id, 'from_class_id' => $from->class_id, 'to_class_id' => $target->id, 'initiated_by' => $actorId, 'reason' => $payload['reason'] ?? null, 'requested_at' => now()])->id;
+        return ClassTransfer::query()->create(['school_id' => $from->school_id, 'student_id' => $from->student_id, 'from_class_id' => $from->class_id, 'to_class_id' => $target['id'], 'initiated_by' => $actorId, 'reason' => $payload['reason'] ?? null, 'requested_at' => now()])->id;
     }
 
     /** @param array<string, mixed> $snapshot */
     public function canApprove(array $snapshot): bool
     {
-        $source = SchoolClass::query()->whereKey($snapshot['from_class_id'] ?? null)->where('is_active', true)->first();
-        $target = SchoolClass::query()->whereKey($snapshot['to_class_id'] ?? null)->where('is_active', true)->first();
+        $schoolOrg = app(SchoolClassGroupReadPort::class);
+        $fromId = $snapshot['from_class_id'] ?? null;
+        $toId = $snapshot['to_class_id'] ?? null;
+        $source = is_string($fromId) ? $schoolOrg->findClass($fromId, activeOnly: true) : null;
+        $target = is_string($toId) ? $schoolOrg->findClass($toId, activeOnly: true) : null;
 
         return $source !== null
             && $target !== null
-            && $source->school_id === $target->school_id
-            && $source->academic_year_id === $target->academic_year_id;
+            && $source['school_id'] === $target['school_id']
+            && $source['academic_year_id'] === $target['academic_year_id'];
     }
 
     /** @param array<string, mixed> $payload */
@@ -83,11 +93,11 @@ final readonly class ClassTransferProcessHandler implements ClassTransferProcess
             ->where('student_id', $payload['student_id'] ?? null)
             ->where('status', 'active')
             ->first();
-        $target = SchoolClass::query()
-            ->whereKey($payload['to_class_id'] ?? null)
-            ->where('school_id', $payload['school_id'] ?? null)
-            ->where('is_active', true)
-            ->first();
+        $targetId = $payload['to_class_id'] ?? null;
+        $schoolId = $payload['school_id'] ?? null;
+        $target = is_string($targetId) && is_string($schoolId)
+            ? app(SchoolClassGroupReadPort::class)->findClass($targetId, schoolId: $schoolId, activeOnly: true)
+            : null;
 
         return $school !== null
             && $target !== null

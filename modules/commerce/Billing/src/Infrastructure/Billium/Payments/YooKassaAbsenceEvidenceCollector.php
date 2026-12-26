@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Billing\Infrastructure\Billium\Payments;
 
 use Billium\Contracts\Exceptions\ProblemException;
+use Billium\Execution\Contracts\ExecutionStore;
 use Billium\Execution\Data\AbsenceCertificate;
 use Billium\Execution\Data\CapabilitySnapshot;
 use Billium\Execution\Data\LookupRequest;
@@ -24,11 +25,11 @@ final readonly class YooKassaAbsenceEvidenceCollector
     {
         EdufyDispatchEgress::assertTx0();
         $binding = $request->binding;
-        $store = app(\Billium\Execution\Contracts\ExecutionStore::class);
+        $store = app(ExecutionStore::class);
         $attempt = $store->attemptForOperation($binding->scope, $request->operationRef);
         $operation = $store->operation($binding->scope, $request->operationRef);
-        if (!$attempt || !$operation || $operation->binding != $binding || $attempt->providerReference !== $request->providerReference
-            || !$attempt->startedAt || !$attempt->requestDeadlineAt || !$cap->absenceCertification || !$cap->inventoryComplete || $binding->scope != $merchant->scope
+        if (! $attempt || ! $operation || $operation->binding != $binding || $attempt->providerReference !== $request->providerReference
+            || ! $attempt->startedAt || ! $attempt->requestDeadlineAt || ! $cap->absenceCertification || ! $cap->inventoryComplete || $binding->scope != $merchant->scope
             || $binding->merchantRevisionRef !== $merchant->revisionRef || $binding->merchantAccountRef !== $merchant->merchantAccountRef
             || $binding->capabilityDigest !== $cap->digest || $merchant->capabilityDigest !== $cap->digest) {
             return YooKassaPaymentDriver::unknown('inventory_not_qualified');
@@ -38,7 +39,7 @@ final readonly class YooKassaAbsenceEvidenceCollector
                 $cap->details->lookupNamespace, $cap->qualificationEvidenceRef]);
             if (($closed['retired'] ?? null) !== true || ($closed['egressClosed'] ?? null) !== true
                 || ($closed['effectKind'] ?? null) !== $operation->kind->value
-                || !in_array($closed['effectKind'] ?? null, ['charge', 'authorize', 'refund'], true)) {
+                || ! in_array($closed['effectKind'] ?? null, ['charge', 'authorize', 'refund'], true)) {
                 return YooKassaPaymentDriver::unknown('dispatch_not_closed');
             }
             $from = new DateTimeImmutable($closed['coverageFrom']);
@@ -62,6 +63,7 @@ final readonly class YooKassaAbsenceEvidenceCollector
                         if ($snapshot->providerReference !== $request->providerReference || $snapshot->operationRef !== $request->operationRef) {
                             return YooKassaPaymentDriver::unknown('inventory_identity_conflict');
                         }
+
                         return new ProviderLookupResult($snapshot->normalizedStatus === 'pending' ? ProviderLookupState::Pending : ProviderLookupState::Found,
                             $evidence, $snapshot, null, null, null);
                     }
@@ -74,8 +76,8 @@ final readonly class YooKassaAbsenceEvidenceCollector
                 $seen[$cursor ?? ''] = true;
             } while ($cursor !== null);
             sort($items, SORT_STRING);
-            if (!$page->complete || $page->completenessWatermark !== $window['watermark']
-                || !hash_equals($window['inventoryDigest'], 'sha256:'.hash('sha256', EdufyMerchantCredentials::json($items)))) {
+            if (! $page->complete || $page->completenessWatermark !== $window['watermark']
+                || ! hash_equals($window['inventoryDigest'], 'sha256:'.hash('sha256', EdufyMerchantCredentials::json($items)))) {
                 return YooKassaPaymentDriver::unknown('inventory_not_complete');
             }
             $fields = ['certificateRef' => $closed['certificateRef'], 'binding' => $binding, 'providerReference' => $request->providerReference,
@@ -88,6 +90,7 @@ final readonly class YooKassaAbsenceEvidenceCollector
             $mac = hash_hmac('sha256', YooKassaAbsenceVerifier::canonicalSigningPayload($unsigned, $binding), $this->authority->key('absence'));
             $certificate = new AbsenceCertificate(...($fields + ['signatureDigest' => 'hmac-sha256:'.$mac]));
             $this->verifier->verify($certificate, $binding);
+
             return new ProviderLookupResult(ProviderLookupState::CertifiedAbsent, null, null, $certificate, null, null);
         } catch (ProblemException|ConnectionException|RequestException|LogicException) {
             return YooKassaPaymentDriver::unknown('absence_unproven');

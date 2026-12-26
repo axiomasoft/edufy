@@ -1,4 +1,5 @@
 {
+  "$schema": "../schemas/data-ownership.schema.json",
   "schema_version": 1,
   "authority": "Static ownership target reconciled with the recorded disposable clean-install catalog (tools/bin/db catalog/verify on PostgreSQL 16); source declarations do not assert current runtime installation",
   "catalog_source": "apps/*/service.json + modules/*/*/composer.json",
@@ -910,5 +911,40 @@
       ]
     }
   ],
+  "pg_policies": {
+    "postgres_major": 19,
+    "banned_types": [
+      "float4",
+      "float8",
+      "real",
+      "double precision",
+      "citext"
+    ],
+    "banned_constraints": [
+      "cross_schema_foreign_key",
+      "btree_gist_on_inet_or_cidr",
+      "default_range_partition"
+    ],
+    "locale_provider": "builtin",
+    "builtin_locale": "PG_UNICODE_FAST",
+    "default_toast_compression": "lz4",
+    "role_timeouts": {
+      "runtime": {
+        "statement_timeout": "15s",
+        "lock_timeout": "3s",
+        "idle_in_transaction_session_timeout": "15s"
+      },
+      "worker": {
+        "statement_timeout": "60s",
+        "lock_timeout": "5s",
+        "idle_in_transaction_session_timeout": "30s"
+      },
+      "migrator": {
+        "statement_timeout": "300s",
+        "lock_timeout": "10s",
+        "idle_in_transaction_session_timeout": "60s"
+      }
+    }
+  },
   "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/data-ownership.json for service notifications)"
 }

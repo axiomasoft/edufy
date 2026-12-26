@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Files\Infrastructure\Vaulter\Ai\SatelliteQueueHandler;
 use Files\Infrastructure\Vaulter\VaulterQueueHandler;
 
 $database = [
@@ -14,7 +15,7 @@ $database = [
 ];
 
 return [
-    'central_jobs' => [VaulterQueueHandler::class.'@call', \Files\Infrastructure\Vaulter\Ai\SatelliteQueueHandler::class.'@call'],
+    'central_jobs' => [VaulterQueueHandler::class.'@call', SatelliteQueueHandler::class.'@call'],
     'connections' => [
         'database' => $database,
         'sheets-commands' => ['driver' => 'files-sheets-recovery', 'queue' => 'sheets-exchange'] + $database,

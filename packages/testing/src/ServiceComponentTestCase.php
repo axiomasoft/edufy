@@ -26,6 +26,28 @@ use Throwable;
  */
 abstract class ServiceComponentTestCase extends ServiceTestCase
 {
+    /** @return list<string> tables explicitly revoked from the runtime role (migrations or runtime_privileges: [] in catalog). */
+    private function unreadableTables(): array
+    {
+        $out = ['migrations'];
+        $catalog = $this->app->basePath('bootstrap/catalog/data-ownership.json');
+        if (! is_file($catalog)) {
+            return $out;
+        }
+        $data = json_decode((string) file_get_contents($catalog), true, 512, JSON_THROW_ON_ERROR);
+        $id = $this->serviceManifest()['id'];
+        foreach ($data['objects'] ?? [] as $object) {
+            if (($object['kind'] ?? '') === 'table'
+                && ($object['owner_service'] ?? '') === $id
+                && array_key_exists('runtime_privileges', $object)
+                && $object['runtime_privileges'] === []) {
+                $out[] = (string) $object['name'];
+            }
+        }
+
+        return array_values(array_unique($out));
+    }
+
     /** @return array<string, mixed> apps/<s>/service.json */
     protected function serviceManifest(): array
     {
@@ -105,11 +127,12 @@ abstract class ServiceComponentTestCase extends ServiceTestCase
         foreach ($tables as $table) {
             self::assertContains($table, $installed, "owned table {$schema}.{$table} is not installed");
         }
-        // Every installed table (owned and framework) is readable by runtime, except migrations (revoked).
+        // Every installed table (owned and framework) is readable by runtime, except revoked tables.
         // A grant probe on the raw PDO: application query guards (tenant SQL guard) are not what is tested here.
         $pdo = DB::connection()->getPdo();
+        $unreadable = $this->unreadableTables();
         foreach ($installed as $table) {
-            if ($table !== 'migrations') {
+            if (! in_array($table, $unreadable, true)) {
                 $pdo->query('SELECT 1 FROM '.$this->ident($schema).'.'.$this->ident($table).' LIMIT 0');
             }
         }

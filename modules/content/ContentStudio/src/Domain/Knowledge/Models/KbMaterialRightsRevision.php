@@ -58,7 +58,7 @@ final class KbMaterialRightsRevision extends Model
 
     public function getDateFormat(): string
     {
-        return static::$resolver !== null ? parent::getDateFormat() : 'Y-m-d H:i:s';
+        return self::$resolver !== null ? parent::getDateFormat() : 'Y-m-d H:i:s';
     }
 
     protected function casts(): array

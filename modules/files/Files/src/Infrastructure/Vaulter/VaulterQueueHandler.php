@@ -26,7 +26,7 @@ final class VaulterQueueHandler extends CallQueuedHandler
     {
         $command = $payload['data']['command'] ?? null;
         if (($payload['job'] ?? null) !== CallQueuedHandler::class.'@call'
-            || (!$command instanceof ScanFileRevision && !$command instanceof PurgeDriveJob)) {
+            || (! $command instanceof ScanFileRevision && ! $command instanceof PurgeDriveJob)) {
             return [];
         }
 
@@ -45,12 +45,12 @@ final class VaulterQueueHandler extends CallQueuedHandler
     protected function getCommand(array $data): ScanFileRevision|PurgeDriveJob
     {
         $name = $data['commandName'] ?? null;
-        if (!in_array($name, self::JOBS, true) || !is_string($data['command'] ?? null)) {
+        if (! in_array($name, self::JOBS, true) || ! is_string($data['command'] ?? null)) {
             throw new TenantFailure('denied');
         }
 
         $command = unserialize($data['command'], ['allowed_classes' => [$name]]);
-        if (!$command instanceof $name || $command->middleware !== [] || $command->chained !== []) {
+        if (! $command instanceof $name || $command->middleware !== [] || $command->chained !== []) {
             throw new TenantFailure('denied');
         }
 

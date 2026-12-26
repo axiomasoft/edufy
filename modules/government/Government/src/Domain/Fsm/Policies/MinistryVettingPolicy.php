@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Government\Domain\Fsm\Policies;
 
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\Identity\AccountReader;
-use Government\Authorization\MinistryContextualRoleGrantSource;
 use Government\Contracts\VettingOwnerFacts;
+use Government\Domain\Authorization\MinistryContextualRoleGrantSource;
 use Government\Domain\Models\Ministry;
 use Government\Domain\Models\MinistryStaff;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 
 final readonly class MinistryVettingPolicy
 {
@@ -21,9 +21,9 @@ final readonly class MinistryVettingPolicy
      */
     public function creation(?string $actorId, array $payload): bool
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
         if (! $this->tenant()->isPlatform() || $actorId === null || ! app(VettingOwnerFacts::class)->exists($actorId,
-            fn (): bool => GovernmentAdmission::resolve($this->accounts, AccountReader::class)->exists(userId: $actorId))
+            fn (): bool => RuntimeOwnerAdmission::resolveCollaborator($this->accounts, AccountReader::class)->exists(userId: $actorId))
             || ! Ministry::query()->whereKey($payload['ministry_id'])->exists()) {
             return false;
         }
@@ -48,11 +48,11 @@ final readonly class MinistryVettingPolicy
      */
     public function reviewer(?string $actorId, array $subject): bool
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
 
         return $this->tenant()->isPlatform() && $actorId !== null && $actorId !== $subject['user_id']
             && app(VettingOwnerFacts::class)->administrator($actorId,
-                fn (): bool => GovernmentAdmission::resolve($this->accounts, AccountReader::class)->isPlatformAdministrator(userId: $actorId));
+                fn (): bool => RuntimeOwnerAdmission::resolveCollaborator($this->accounts, AccountReader::class)->isPlatformAdministrator(userId: $actorId));
     }
 
     public function system(?string $actorId): bool
@@ -62,6 +62,6 @@ final readonly class MinistryVettingPolicy
 
     private function tenant(): TenantContext
     {
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
     }
 }

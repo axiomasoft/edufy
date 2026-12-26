@@ -6,10 +6,10 @@ namespace Marketplace\Domain\Live\Services;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Lifecycle\LifecycleRegistrar;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Marketplace\Domain\Live\Models\MktRecordingDestruction;
 use Marketplace\Domain\Market\Models\MktLiveSession;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Marketplace\Infrastructure\Lifecycle\MktLiveRecordingRetentionPolicy;
 
 final class RecordingRetentionHandler
@@ -29,7 +29,7 @@ final class RecordingRetentionHandler
         string $basis,
         ?array $evidence = null,
     ): void {
-        OwnerAdmission::require('commerce.domain.live.services.recordingretentionhandler.recordDestruction');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.live.services.recordingretentionhandler.recordDestruction', 'commerce');
         MktRecordingDestruction::query()->create([
             'live_session_id' => $session->id,
             'recording_file_id' => $recordingFileId,
@@ -46,7 +46,7 @@ final class RecordingRetentionHandler
             return;
         }
 
-        OwnerAdmission::require('commerce.domain.live.services.recordingretentionhandler.purgeSessionRecording');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.live.services.recordingretentionhandler.purgeSessionRecording', 'commerce');
         DB::transaction(function () use ($session, $fileId, $at): void {
             $locked = MktLiveSession::query()->lockForUpdate()->findOrFail($session->id);
             if ($locked->recording_file_id !== $fileId) {

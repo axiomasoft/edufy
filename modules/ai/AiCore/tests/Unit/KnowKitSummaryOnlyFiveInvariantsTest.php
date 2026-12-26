@@ -43,7 +43,9 @@ final class KnowKitSummaryOnlyFiveInvariantsTest extends TestCase
     use LoadsKnowKit;
 
     private const string SCHOOL = 'school:11111111-1111-4111-8111-111111111111';
+
     private const string FORMULA = 'При x ≠ 0 дробь x/x равна 1';
+
     private const string ELEVEN_MORE_TOKENS = ' два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать';
 
     public function test_index_artifact_autoloads_and_round_trips_without_the_source(): void
@@ -127,7 +129,7 @@ final class KnowKitSummaryOnlyFiveInvariantsTest extends TestCase
         $size = grapheme_strlen($text);
         self::assertIsInt($size);
         self::assertSame("и\u{0306}👩‍🏫", $guard->truncate($text, 2, [self::FORMULA]));
-        for ($budget = 3; $budget < $size; ++$budget) {
+        for ($budget = 3; $budget < $size; $budget++) {
             self::assertSame($intro, $guard->truncate($text, $budget, [self::FORMULA]));
         }
         self::assertSame($text, $guard->truncate($text, $size, [self::FORMULA]));

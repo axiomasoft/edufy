@@ -16,18 +16,21 @@ final readonly class RustDocumentListQuery
         DateTimeImmutable $from, DateTimeImmutable $until): Collection
     {
         // Issuance sets updated_at to the event's issue instant. A seller sequence is unique and numeric.
-        $rows = $db->table('commerce.bil_document_projections as d')
+        $baseQuery = static fn () => $db->table('commerce.bil_document_projections as d')
             ->where('d.seller_ref', $seller)
-            ->where(static fn ($q) => $q->where('d.billing_account_ref', $account)
-                ->orWhereExists(static fn ($b) => $b->selectRaw('1')->from('commerce.bil_document_render_bindings as b')
-                    ->whereColumn('b.seller_ref', 'd.seller_ref')->whereColumn('b.legal_document_ref', 'd.legal_document_ref')
-                    ->where(['b.environment' => $environment, 'b.billing_account_ref' => $account])))
             ->whereIn('d.document_type', $payload['document_types'])
             ->whereIn('d.status', ['issued', 'corrected', 'voided'])
             ->where('d.updated_at', '>=', $from)->where('d.updated_at', '<', $until)
             ->when($payload['cursor'] !== null, static fn ($q) => $q->where('d.source_seq', '<', $payload['cursor']))
-            ->orderByDesc('d.source_seq')->limit($payload['limit'] + 1)
+            ->orderByDesc('d.source_seq')->limit($payload['limit'] + 1);
+        $directRows = $baseQuery()->where('d.billing_account_ref', $account)
             ->get(['d.*', 'd.source_seq as id', 'd.updated_at as issued_at']);
+        $boundRefs = $db->table('commerce.bil_document_render_bindings')
+            ->where(['seller_ref' => $seller, 'environment' => $environment, 'billing_account_ref' => $account])
+            ->pluck('legal_document_ref')->all();
+        $boundRows = $boundRefs === [] ? collect() : $baseQuery()->whereIn('d.legal_document_ref', $boundRefs)
+            ->get(['d.*', 'd.source_seq as id', 'd.updated_at as issued_at']);
+        $rows = $directRows->concat($boundRows)->unique('id')->sortByDesc('id')->take($payload['limit'] + 1)->values();
 
         // The frozen projection omits the legal number and tax breakdown. Read the local issuance metadata in bulk.
         $ids = $rows->map(static fn ($row) => BilliumProjectionConsumer::eventId($seller, (int) $row->id));

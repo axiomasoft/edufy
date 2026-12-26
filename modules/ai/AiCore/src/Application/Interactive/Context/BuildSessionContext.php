@@ -7,7 +7,7 @@ namespace AiCore\Application\Interactive\Context;
 use AiCore\Contracts\SessionKnowledgePort;
 use AiCore\Domain\Sessions\Guards\SocraticPromptContract;
 use AiCore\Domain\Sessions\Models\AiSession;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class BuildSessionContext
 {
@@ -28,7 +28,7 @@ final readonly class BuildSessionContext
         ];
 
         return [
-            'prompt' => OwnerAdmission::resolve($this->socratic, SocraticPromptContract::class)->apply(prompt: implode("\n\n", $parts)),
+            'prompt' => RuntimeOwnerAdmission::resolveCollaborator($this->socratic, SocraticPromptContract::class)->apply(prompt: implode("\n\n", $parts)),
             'kb_trace' => $injection->trace,
         ];
     }
@@ -39,7 +39,7 @@ final readonly class BuildSessionContext
             return new KbInjection(text: '', trace: []);
         }
 
-        $injection = OwnerAdmission::resolve($this->knowledge, SessionKnowledgePort::class)->forTopic(
+        $injection = RuntimeOwnerAdmission::resolveCollaborator($this->knowledge, SessionKnowledgePort::class)->forTopic(
             topicId: $session->kb_topic_id,
             schoolId: $session->school_id,
             classId: $session->class_id,

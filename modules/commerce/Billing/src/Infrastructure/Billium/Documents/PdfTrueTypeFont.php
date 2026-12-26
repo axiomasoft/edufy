@@ -12,9 +12,13 @@ final class PdfTrueTypeFont
     public readonly string $bytes;
 
     private int $unitsPerEm;
+
     private int $metricsOffset;
+
     private int $metricCount;
+
     private int $cmapOffset;
+
     private int $cmapGroups;
 
     /** @var array<array-key, int> */

@@ -8,10 +8,10 @@ use ContentStudio\Application\Ports\Commerce\EntitlementPort;
 use ContentStudio\Contracts\LegalPublicationGate;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Knowledge\Models\KbEntry;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class PublicationGuards
 {
@@ -29,7 +29,7 @@ final readonly class PublicationGuards
      */
     public function canPublish(array $snapshot, array $payload): bool
     {
-        $report = OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->report;
+        $report = RuntimeOwnerAdmission::resolveCollaborator($this->context, ModulePublicationContext::class)->report;
         $moduleId = $snapshot['id'] ?? null;
         if (! is_string($moduleId) || $moduleId === '') {
             $report->blockingGuard = 'legal';
@@ -38,7 +38,7 @@ final readonly class PublicationGuards
             return false;
         }
 
-        OwnerAdmission::require('content.application.content.publication.publicationguards.canPublish');
+        RuntimeOwnerAdmission::requireFor('content.application.content.publication.publicationguards.canPublish', 'content');
         $module = CntModule::query()
             ->with(['course.kbEntry.source'])
             ->whereKey($moduleId)
@@ -66,7 +66,7 @@ final readonly class PublicationGuards
 
             return false;
         }
-        $legal = OwnerAdmission::resolve($this->legalGate, LegalPublicationGate::class)->isCleared(kbEntryId: $kbEntryId);
+        $legal = RuntimeOwnerAdmission::resolveCollaborator($this->legalGate, LegalPublicationGate::class)->isCleared(kbEntryId: $kbEntryId);
         if (! $legal->cleared) {
             $report->blockingGuard = 'legal';
             $report->legalOutcome = 'blocked: '.($legal->reason ?? 'legal_gate');
@@ -104,21 +104,21 @@ final readonly class PublicationGuards
 
     private function hasApprovedQaReview(string $moduleId): bool
     {
-        OwnerAdmission::require('content.application.content.publication.publicationguards.hasApprovedQaReview');
+        RuntimeOwnerAdmission::requireFor('content.application.content.publication.publicationguards.hasApprovedQaReview', 'content');
 
-        return app(ModuleMaterialQa::class)->currentApproved($moduleId, OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->scope) !== null;
+        return app(ModuleMaterialQa::class)->currentApproved($moduleId, RuntimeOwnerAdmission::resolveCollaborator($this->context, ModulePublicationContext::class)->scope) !== null;
     }
 
     private function entitlementAllowsPublication(KbEntry $entry, string $moduleId, PublicationReport $report): bool
     {
-        OwnerAdmission::require('content.application.content.publication.publicationguards.entitlementAllowsPublication');
+        RuntimeOwnerAdmission::requireFor('content.application.content.publication.publicationguards.entitlementAllowsPublication', 'content');
         if ($entry->scope_type === null && $entry->scope_id === null
-            && OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->isPlatform()) {
+            && RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->isPlatform()) {
             $line = 'инв. 45 — n/a (platform-scope, держателя нет)';
             $report->entitlementOutcome = $line;
-            OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
+            RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(new AuditRecord(
                 action: 'content.module.publication.entitlement_na',
-                schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId(),
+                schoolId: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId(),
                 objectType: 'cnt_module',
                 objectId: $moduleId,
                 payload: ['line' => $line],

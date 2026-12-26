@@ -57,7 +57,7 @@ final readonly class R1SummaryArtifact
         if (! preg_match_all('/[\p{L}\p{M}\p{N}]+|\p{S}/u', $text, $matches)) {
             throw new DomainException('Missing or invalid source or summary.');
         }
-        for ($i = 0; $i + self::WINDOW <= count($matches[0]); ++$i) {
+        for ($i = 0; $i + self::WINDOW <= count($matches[0]); $i++) {
             yield implode(' ', array_slice($matches[0], $i, self::WINDOW));
         }
     }

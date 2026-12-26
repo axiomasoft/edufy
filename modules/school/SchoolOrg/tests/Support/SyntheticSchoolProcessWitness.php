@@ -13,10 +13,7 @@ use SchoolOrg\Contracts\SchoolProcessPolicyPort;
 /**
  * Synthetic witness for P03 (I16, I17) school processes, recipient visibility, and out-of-lock notifications.
  */
-final class SyntheticSchoolProcessWitness implements
-    SchoolProcessAuthorityPort,
-    SchoolProcessNotificationPort,
-    SchoolProcessPolicyPort
+final class SyntheticSchoolProcessWitness implements SchoolProcessAuthorityPort, SchoolProcessNotificationPort, SchoolProcessPolicyPort
 {
     /** @var array<string, array<string, mixed>> */
     public array $actorGrants = [];
@@ -25,6 +22,7 @@ final class SyntheticSchoolProcessWitness implements
     public array $recipientVisibility = [];
 
     public bool $policyAllowed = true;
+
     public ?string $policyReason = null;
 
     /** @var list<array<string, mixed>> */

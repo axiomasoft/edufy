@@ -7,8 +7,8 @@ namespace Marketplace\Domain\Market\Actions;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Domain\Market\Services\MarketNotice;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class RemoveListing
 {
@@ -38,7 +38,7 @@ final readonly class RemoveListing
     {
         $listingId = $subject['id'] ?? null;
         if (is_string($listingId)) {
-            OwnerAdmission::resolve($this->notice, MarketNotice::class)->authorStatus(listingId: $listingId, status: $status);
+            RuntimeOwnerAdmission::resolveCollaborator($this->notice, MarketNotice::class)->authorStatus(listingId: $listingId, status: $status);
         }
 
         return null;
@@ -46,9 +46,9 @@ final readonly class RemoveListing
 
     private function edge(string $edge, string $listingId, string $actorId): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.removelisting.edge');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.removelisting.edge', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: $edge,
             subjectType: 'mkt_listing',
             subjectId: $listingId,

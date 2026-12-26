@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Services;
 
 use Closure;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 use Marketplace\Application\Ports\Identity\ParentRelationshipReader;
 use Marketplace\Application\Ports\Identity\StudentAgeReader;
@@ -14,7 +15,6 @@ use Marketplace\Contracts\Purchase\PurchaseAdmissionPort;
 use Marketplace\Contracts\Purchase\PurchaseAdmissionRequest;
 use Marketplace\Domain\Market\Enums\MktListingStatus;
 use Marketplace\Domain\Market\Models\MktListing;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final class PurchaseGuard
@@ -32,7 +32,7 @@ final class PurchaseGuard
     /** @param array<string, mixed> $payload */
     public function forCreate(array $payload): bool
     {
-        OwnerAdmission::require('commerce.domain.market.services.purchaseguard.forCreate');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.purchaseguard.forCreate', 'commerce');
         $admitted = $this->admitted;
         $decision = $this->decision;
         if ($admitted === null || $decision?->studentAge === null
@@ -76,30 +76,30 @@ final class PurchaseGuard
 
     public function buyerLinkedToStudent(string $buyerId, string $studentId, ?ParentRelationshipReader $reader = null): bool
     {
-        OwnerAdmission::require('commerce.domain.market.services.purchaseguard.buyerLinkedToStudent');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.purchaseguard.buyerLinkedToStudent', 'commerce');
 
-        return OwnerAdmission::resolve($reader ?? $this->parents, ParentRelationshipReader::class)
+        return RuntimeOwnerAdmission::resolveCollaborator($reader ?? $this->parents, ParentRelationshipReader::class)
             ->linksParentToStudent(parentId: $buyerId, studentId: $studentId);
     }
 
     public function isBuyerAdult(string $buyerId): bool
     {
-        OwnerAdmission::require('commerce.domain.market.services.purchaseguard.isBuyerAdult');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.purchaseguard.isBuyerAdult', 'commerce');
         $threshold = $this->adultThresholdYears();
         if ($threshold === null) {
             return false;
         }
 
-        $ageYears = OwnerAdmission::resolve($this->studentAge, StudentAgeReader::class)->ageYears(userId: $buyerId);
+        $ageYears = RuntimeOwnerAdmission::resolveCollaborator($this->studentAge, StudentAgeReader::class)->ageYears(userId: $buyerId);
 
         return $ageYears !== null && $ageYears >= $threshold;
     }
 
     public function adultThresholdYears(): ?int
     {
-        OwnerAdmission::require('commerce.domain.market.services.purchaseguard.adultThresholdYears');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.purchaseguard.adultThresholdYears', 'commerce');
         try {
-            $explained = OwnerAdmission::resolve($this->settings, SettingsPort::class)->explain(key: 'marketplace.adult_age_years', scopeIds: []);
+            $explained = RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->explain(key: 'marketplace.adult_age_years', scopeIds: []);
         } catch (Throwable) {
             return null;
         }

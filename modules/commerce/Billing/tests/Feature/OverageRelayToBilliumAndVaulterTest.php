@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
-use Billing\Infrastructure\Tariffler\Alerts\QuotaThresholdAlertService;
-use Billing\Database\Seeders\{BilliumDocumentProfilesSeeder, BilliumUsageAndRatingSeeder, TarifflerCatalogSeeder};
+use Billing\Database\Seeders\BilliumDocumentProfilesSeeder;
+use Billing\Database\Seeders\BilliumUsageAndRatingSeeder;
+use Billing\Database\Seeders\TarifflerCatalogSeeder;
 use Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage;
-use Billing\Infrastructure\Billium\Relay\{BillableRelay, PeriodBilling, SourceWindowCloseConsumer, WindowPublisher};
+use Billing\Infrastructure\Billium\Relay\BillableRelay;
+use Billing\Infrastructure\Billium\Relay\PeriodBilling;
+use Billing\Infrastructure\Billium\Relay\SourceWindowCloseConsumer;
+use Billing\Infrastructure\Billium\Relay\WindowPublisher;
 use Billing\Infrastructure\Clients\Files\HttpDocumentVaultClient;
+use Billing\Infrastructure\Tariffler\Alerts\QuotaThresholdAlertService;
 use Billium\Contracts\Contracts\Codec;
 use Billium\Core\Database\RlsSessionContext;
-use Billium\Documents\Contracts\{DocumentProfileRegistry, DocumentSeriesRegistry};
+use Billium\Documents\Contracts\DocumentProfileRegistry;
+use Billium\Documents\Contracts\DocumentSeriesRegistry;
 use Billium\Documents\Data\DocumentScope;
 use Billium\Rating\Contracts\PriceVersionStore;
 use Billium\Schedule\Contracts\OccurrenceService;
@@ -20,18 +26,25 @@ use Billium\Schedule\Enums\OccurrencePurpose;
 use Billium\Usage\Contracts\Usage;
 use DateTimeImmutable;
 use DomainException;
-use Edufy\Kernel\Tenancy\{TenantContext, TenantKey};
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Wire\Client\OwnerEndpoint;
-use Edufy\Wire\Contracts\{ContractCatalog, SchemaValidator};
+use Edufy\Wire\Contracts\ContractCatalog;
+use Edufy\Wire\Contracts\SchemaValidator;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\RequestInterface;
-use Tariffler\Core\Data\{CanonicalJson, CommandEffect, Ref};
+use Tariffler\Core\Data\CanonicalJson;
+use Tariffler\Core\Data\CommandEffect;
+use Tariffler\Core\Data\Ref;
 use Tariffler\Quotas\Contracts\BillableFeed;
-use Tariffler\Quotas\Data\{SourcePosition, UsageFact};
+use Tariffler\Quotas\Data\BillableWindow;
+use Tariffler\Quotas\Data\SourcePosition;
+use Tariffler\Quotas\Data\UsageFact;
 use Tariffler\Quotas\Delivery\RecordSourceInput;
 use Tariffler\Quotas\Storage\StreamStore;
 use Tests\TestCase;
@@ -43,6 +56,7 @@ final class OverageRelayToBilliumAndVaulterTest extends TestCase
     use BilliumCommerceScenario;
 
     private const FROM = '2026-01-01T00:00:00.000000Z';
+
     private const TO = '2026-02-01T00:00:00.000000Z';
 
     public function test_an_empty_window_requires_an_authentic_empty_proof(): void
@@ -71,7 +85,7 @@ final class OverageRelayToBilliumAndVaulterTest extends TestCase
         return ['50.2500 credits' => [false], 'proven empty' => [true]];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('volumes')]
+    #[DataProvider('volumes')]
     public function test_a_confirmed_generation_reaches_billium_and_replays_once(bool $empty): void
     {
         $school = (string) Str::uuid7();
@@ -99,6 +113,7 @@ final class OverageRelayToBilliumAndVaulterTest extends TestCase
         $catalog->registerSchedule($this->caller, $prices, $schedules, $agreement, new DateTimeImmutable($from));
         $inputs = DB::transaction(function () use ($component) {
             RlsSessionContext::apply(DB::connection(), $this->caller);
+
             return DB::table('billium_schedule_billing_schedule as s')->join('billium_schedule_billing_schedule_revision as r', 'r.schedule_id', '=', 's.id')
                 ->where('s.component_ref', $component)->where('r.revision', 1)->soleValue('r.inputs_digest');
         });
@@ -121,7 +136,7 @@ final class OverageRelayToBilliumAndVaulterTest extends TestCase
             $this->rejectChange($close, 'facts_merkle_digest', str_repeat('a', 64));
             $this->rejectChange($close, 'signature', base64_encode(str_repeat('x', 64)));
             $record = app(RecordSourceInput::class);
-            for ($i = 1; $i <= 9; ++$i) {
+            for ($i = 1; $i <= 9; $i++) {
                 $record->recordNoUsage($space, $source, new SourcePosition($window->id, $partition, (string) $i, $digests[$i - 1]), 'no_overage');
                 if ($i === 8) {
                     self::assertSame('awaiting_facts', app(SourceWindowCloseConsumer::class)->receive($close));
@@ -190,10 +205,11 @@ final class OverageRelayToBilliumAndVaulterTest extends TestCase
         app(RecordSourceInput::class)->registerWindow($space, $id, $id, '2026-01', new DateTimeImmutable(self::FROM),
             new DateTimeImmutable(self::TO), [$basis], [$partition => $source], new Ref('billium', 'seller', $this->caller->sellerRef),
             'test', new Ref('billium', 'source', 'tariffler'));
+
         return [StreamStore::window(DB::table('trf_stream_windows')->where('id', $id)->sole(), '0'), $source, $basis, $partition];
     }
 
-    private function recordBillableFact(\Tariffler\Quotas\Data\BillableWindow $window, Ref $basis, Ref $source, string $partition, string $meter, object $mapping, string $digest): void
+    private function recordBillableFact(BillableWindow $window, Ref $basis, Ref $source, string $partition, string $meter, object $mapping, string $digest): void
     {
         $snapshot = (string) Str::uuid7();
         $revision = (string) Str::uuid7();
@@ -257,6 +273,7 @@ final class OverageRelayToBilliumAndVaulterTest extends TestCase
             'facts_merkle_digest' => $leaves ? bin2hex($leaves[0]) : null, 'key_id' => 'test',
             'producer_seq_watermark' => count($digests), 'source_generation' => 1, 'window_id' => $window];
         $close['signature'] = base64_encode(sodium_crypto_sign_detached(json_encode($close), sodium_crypto_sign_secretkey($key)));
+
         return $close;
     }
 
@@ -305,6 +322,7 @@ final class OverageRelayToBilliumAndVaulterTest extends TestCase
             $calls[] = $payload['document_category'];
             $result = array_replace($response, ['node_id' => (string) Str::uuid7(), 'revision_id' => (string) Str::uuid7(),
                 'sha256' => $payload['expected_sha256'], 'size_bytes' => strlen($bytes), 'effective_hold_until' => $payload['legal_hold']['requested_until']]);
+
             return Create::promiseFor(new Response(200, [], json_encode(['operation_id' => $wire['operation_id'], 'status' => 'done',
                 'revision' => 1, 'data' => ['result' => $result]], JSON_THROW_ON_ERROR)));
         }]);
@@ -315,6 +333,7 @@ final class OverageRelayToBilliumAndVaulterTest extends TestCase
             static fn () => new OwnerEndpoint('commerce', 'files', 'https://files.test', str_repeat('w', 32), testing: true),
             new ContractCatalog($root.'/contracts'), $client));
         $this->app->forgetInstance(VaulterDocumentStorage::class);
+
         return $calls;
     }
 }

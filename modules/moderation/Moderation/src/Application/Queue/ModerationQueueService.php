@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Moderation\Application\Queue;
 
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Str;
 use Moderation\Contracts\ModerationQueue;
 use Moderation\Domain\Enums\HeldContentStatus;
 use Moderation\Domain\Models\HeldContent;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ModerationQueueService implements ModerationQueue
 {
     public function enqueueHeldWithoutCase(array $payload): string
     {
-        OwnerAdmission::require('moderation.application.queue.moderationqueueservice.enqueueHeldWithoutCase');
+        RuntimeOwnerAdmission::requireFor('moderation.application.queue.moderationqueueservice.enqueueHeldWithoutCase', 'moderation');
 
         return ModelSnapshot::scalarKeyString(model: HeldContent::query()->create([
             'school_id' => $payload['school_id'] ?? null,
@@ -33,7 +33,7 @@ final readonly class ModerationQueueService implements ModerationQueue
     /** @param array<string, mixed> $payload */
     public function resolve(string $heldId, string $verdict, ?string $actorId, array $payload = []): void
     {
-        OwnerAdmission::require('moderation.application.queue.moderationqueueservice.resolve');
+        RuntimeOwnerAdmission::requireFor('moderation.application.queue.moderationqueueservice.resolve', 'moderation');
         $held = HeldContent::query()->whereKey($heldId)->where('status', HeldContentStatus::Held)->lockForUpdate()->firstOrFail();
         $held->forceFill([
             'status' => HeldContentStatus::Resolved,
@@ -47,7 +47,7 @@ final readonly class ModerationQueueService implements ModerationQueue
     {
         $threshold = now('UTC')->subHours($slaHours);
 
-        OwnerAdmission::require('moderation.application.queue.moderationqueueservice.overdueHeldIds');
+        RuntimeOwnerAdmission::requireFor('moderation.application.queue.moderationqueueservice.overdueHeldIds', 'moderation');
 
         return ModelSnapshot::stringList(HeldContent::query()
             ->where('status', HeldContentStatus::Held)

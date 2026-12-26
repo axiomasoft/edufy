@@ -11,7 +11,7 @@ final class FilesRunDatabase
     public static function admits(Connection $db, bool $allowMaintenance = false): bool
     {
         $run = getenv('TEST_RUN_ID');
-        if (!is_string($run) || !preg_match('/\A[a-z][a-z0-9_]{0,31}\z/', $run)) {
+        if (! is_string($run) || ! preg_match('/\A[a-z][a-z0-9_]{0,31}\z/', $run)) {
             return false;
         }
 

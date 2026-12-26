@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Clubs\Application\Policies\ClubAttendancePolicy;
 use Clubs\Application\Ports\School\SchoolMembershipData;
 use Clubs\Application\Ports\School\SchoolMembershipReader;
 use Clubs\Application\Ports\School\SchoolReader;
@@ -10,7 +11,6 @@ use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubAttendance;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
-use Clubs\Policies\ClubAttendancePolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Database\QueryException;

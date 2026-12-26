@@ -6,11 +6,11 @@ namespace Timetable\Application;
 
 use Carbon\CarbonImmutable;
 use Edufy\Kernel\Support\ModelSnapshot;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
-use SchoolOrg\Domain\Models\ClassSubject;
-use SchoolOrg\Domain\Models\School;
+use SchoolOrg\Contracts\SchoolClassGroupReadPort;
 use Timetable\Application\Ports\Platform\SettingsPort;
 use Timetable\Contracts\LessonChangeInput;
 use Timetable\Contracts\SubstitutionInput;
@@ -89,9 +89,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
                 ]);
             }
 
-            $substitutedTeacherId = $entry->teacher_id ?? ClassSubject::query()
-                ->whereKey($entry->class_subject_id)
-                ->value('teacher_id');
+            $substitutedTeacherId = $entry->teacher_id ?? (app(SchoolClassGroupReadPort::class)->findSubject($entry->class_subject_id)['teacher_id'] ?? null);
 
             if (! is_string($substitutedTeacherId) || $substitutedTeacherId === '') {
                 throw ValidationException::withMessages([
@@ -122,9 +120,9 @@ final readonly class TimetableWriter implements TimetableWriterContract
     {
         $schoolId = $this->stringAttribute(attributes: $attributes, key: 'school_id');
         $validFrom = $this->stringAttribute(attributes: $attributes, key: 'valid_from');
-        $school = School::query()->findOrFail($schoolId);
-        $schoolToday = now($school->timezone)->startOfDay();
-        $effectiveDate = CarbonImmutable::parse($validFrom, $school->timezone)->startOfDay();
+        $timezone = app(SchoolClassGroupReadPort::class)->schoolTimezone($schoolId);
+        $schoolToday = now($timezone)->startOfDay();
+        $effectiveDate = CarbonImmutable::parse($validFrom, $timezone)->startOfDay();
 
         if ($effectiveDate->lt($schoolToday)) {
             throw ValidationException::withMessages([
@@ -194,7 +192,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
         $subjectId = $entry === null
             ? $this->stringAttribute(attributes: $attributes, key: 'class_subject_id')
             : $entry->class_subject_id;
-        $subject = ClassSubject::query()->findOrFail($subjectId);
+        $subject = app(SchoolClassGroupReadPort::class)->findSubject($subjectId) ?? throw new ModelNotFoundException('Class subject not found.');
         $date = $type === 'moved'
             ? $this->stringAttribute(attributes: $attributes, key: 'moved_to_date')
             : $this->stringAttribute(attributes: $attributes, key: 'date');
@@ -224,7 +222,7 @@ final readonly class TimetableWriter implements TimetableWriterContract
             'weekday' => $day->dayOfWeekIso,
             'period_id' => $periodId,
             'room_id' => $attributes['room_id'] ?? $entry?->room_id,
-            'teacher_id' => $attributes['substitute_teacher_id'] ?? ($entry === null ? null : $entry->teacher_id) ?? $subject->teacher_id,
+            'teacher_id' => $attributes['substitute_teacher_id'] ?? ($entry === null ? null : $entry->teacher_id) ?? $subject['teacher_id'],
             'week_parity' => 'any',
             'valid_from' => $day->toDateString(),
             'valid_to' => $day->toDateString(),

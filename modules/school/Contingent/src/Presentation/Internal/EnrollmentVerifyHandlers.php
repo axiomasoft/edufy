@@ -12,7 +12,7 @@ use Edufy\Wire\Server\HandlerResult;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Illuminate\Support\Str;
-use SchoolOrg\Presentation\Internal\SchoolWireScope;
+use SchoolOrg\Contracts\SchoolWireScope;
 
 /**
  * school.enrollment.verify: per-student enrollment facts of the caller's school, batched (1..200). Without date, class

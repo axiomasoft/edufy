@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
 
 /**
  * Эталон конфигурации ControLLM в apps/ai/config/controllm.php
@@ -62,5 +63,5 @@ return [
      *    `reservation_id | external_reserve_key | external_capture_key | external_overdraft_key | external_refund_key`,
      *    возвращающий поэффектную карту `reserve_effect`, `capture_effect`, `overdraft_effect`, `refund_effect`).
      */
-    'quota_debit_port' => \AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::class,
+    'quota_debit_port' => EdufyTarifflerQuotaDebitAdapter::class,
 ];

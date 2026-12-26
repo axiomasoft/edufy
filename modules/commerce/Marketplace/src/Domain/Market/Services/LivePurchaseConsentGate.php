@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Market\Services;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Application\Ports\Identity\ConsentService;
 use Marketplace\Application\Ports\Identity\ConsentType;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class LivePurchaseConsentGate
 {
@@ -14,7 +14,7 @@ final readonly class LivePurchaseConsentGate
 
     public function allows(string $listingKind, string $listingId, string $studentId): bool
     {
-        OwnerAdmission::require('commerce.domain.market.services.livepurchaseconsentgate.allows');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.livepurchaseconsentgate.allows', 'commerce');
         if ($listingKind === 'recorded') {
             return true;
         }
@@ -23,7 +23,7 @@ final readonly class LivePurchaseConsentGate
             return false;
         }
 
-        $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->currentScoped(
+        $consent = RuntimeOwnerAdmission::resolveCollaborator($this->consents, ConsentService::class)->currentScoped(
             studentId: $studentId,
             type: ConsentType::MarketplaceLiveParticipation->value,
             scopeType: 'mkt_listings',

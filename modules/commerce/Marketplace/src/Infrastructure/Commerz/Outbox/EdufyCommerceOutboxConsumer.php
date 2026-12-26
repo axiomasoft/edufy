@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Commerz\Outbox;
 
-use Marketplace\Infrastructure\Commerz\SchoolPortalChannelOwner;
 use Billing\Contracts\CommerceFulfillmentPort;
-use Billing\Contracts\Fulfillment\{CreditPackFulfillmentRequest, PlanFulfillmentRequest, RefundFinalizeRequest, TutorSecondsFulfillmentRequest};
+use Billing\Contracts\Fulfillment\CreditPackFulfillmentRequest;
+use Billing\Contracts\Fulfillment\PlanFulfillmentRequest;
+use Billing\Contracts\Fulfillment\RefundFinalizeRequest;
+use Billing\Contracts\Fulfillment\TutorSecondsFulfillmentRequest;
 use Carbon\CarbonImmutable;
-use Commerz\Identity\{CustomerRef, IdempotencyKey};
+use Commerz\Identity\CustomerRef;
+use Commerz\Identity\IdempotencyKey;
 use Commerz\Outbox\Contracts\OutboxConsumer;
 use Commerz\Outbox\Data\IntegrationEvent;
 use Commerz\Sales\Orders\Data\OrderId;
@@ -17,10 +20,14 @@ use Commerz\Sales\Payments\Data\InitiatePayment;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use LogicException;
-use Marketplace\Domain\Market\Models\{MktListing, MktPurchase};
-use Marketplace\Domain\Market\Services\{AuthorLedger, CommissionResolver};
-use Marketplace\Infrastructure\Commerz\Fulfillment\{PhysicalShipmentFulfillmentPort, UnsupportedSellableFulfillmentTypeException};
+use Marketplace\Domain\Market\Models\MktListing;
+use Marketplace\Domain\Market\Models\MktPurchase;
+use Marketplace\Domain\Market\Services\AuthorLedger;
+use Marketplace\Domain\Market\Services\CommissionResolver;
+use Marketplace\Infrastructure\Commerz\Fulfillment\PhysicalShipmentFulfillmentPort;
+use Marketplace\Infrastructure\Commerz\Fulfillment\UnsupportedSellableFulfillmentTypeException;
 use Marketplace\Infrastructure\Commerz\Refunds\RefundPreAuthorizationCoordinator;
+use Marketplace\Infrastructure\Commerz\SchoolPortalChannelOwner;
 use Marketplace\Infrastructure\Commerz\Sellables\EdufyMarketplaceSellableProvider;
 
 final readonly class EdufyCommerceOutboxConsumer implements OutboxConsumer
@@ -65,7 +72,7 @@ final readonly class EdufyCommerceOutboxConsumer implements OutboxConsumer
     {
         $order = DB::table('cmz_orders')->where('id', $orderId)->lockForUpdate()->sole();
         $timestamp = DB::table('cmz_order_events')->where(['order_id' => $orderId, 'type' => 'payment_state_changed'])
-            ->whereRaw("data->>'to' = ?", ['paid'])->orderBy('id')->value('created_at');
+            ->where('data->to', 'paid')->orderBy('id')->value('created_at');
         $paidAt = $timestamp === null ? $occurredAt : new DateTimeImmutable($timestamp);
         foreach (DB::table('cmz_order_lines')->where('order_id', $orderId)->orderBy('position')->get() as $line) {
             $key = "cmz:order:{$orderId}:line:{$line->id}:fulfill";
@@ -113,7 +120,7 @@ final readonly class EdufyCommerceOutboxConsumer implements OutboxConsumer
                     $ref = $purchase->id;
                     break;
                 default:
-                    if ($type !== 'edufy.physical_merchandise' && !($type === 'variant' && ($line->kind === 'physical' || $line->requires_shipping))) {
+                    if ($type !== 'edufy.physical_merchandise' && ! ($type === 'variant' && ($line->kind === 'physical' || $line->requires_shipping))) {
                         throw new UnsupportedSellableFulfillmentTypeException($line->sellable_ref);
                     }
                     $dispatch = $this->shipments->enqueueShipment($key, $orderId, $line->id, $line->quantity)->shipmentDispatchId;
@@ -135,6 +142,7 @@ final readonly class EdufyCommerceOutboxConsumer implements OutboxConsumer
         $unit = DB::table('cmz_b2b_negotiated_quotes as q')
             ->join('cmz_b2b_business_units as s', 's.id', '=', 'q.business_unit_id')
             ->where('q.converted_order_ref', 'order:'.$order->id)->value('s.code');
+
         return str_starts_with($unit ?? '', 'school_') ? substr($unit, 7)
             : SchoolPortalChannelOwner::forChannel($order->channel_id);
     }
@@ -148,6 +156,7 @@ final readonly class EdufyCommerceOutboxConsumer implements OutboxConsumer
             if (in_array($gateway, ['billium_b2b_invoice', 'billium_acquiring'], true)) {
                 throw new LogicException('Missing Billium refund binding.');
             }
+
             return;
         }
         if ($binding->state === 'settled') {

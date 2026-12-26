@@ -5,43 +5,75 @@ declare(strict_types=1);
 namespace Billing\Infrastructure\Contracts;
 
 use Billing\Contracts\Fulfillment\RefundFinalizeRequest;
-use Billing\Contracts\Payments\{BillingPaymentPort, CheckoutPaymentRequest, CheckoutPaymentStatus, CheckoutRefundRequest, CheckoutRefundStatus};
+use Billing\Contracts\Payments\BillingPaymentPort;
+use Billing\Contracts\Payments\CheckoutPaymentRequest;
+use Billing\Contracts\Payments\CheckoutPaymentStatus;
+use Billing\Contracts\Payments\CheckoutRefundRequest;
+use Billing\Contracts\Payments\CheckoutRefundStatus;
 use Billing\Contracts\Segments\CanonicalRef;
 use Billing\Infrastructure\Billium\Documents\EdufyDocumentRenderer;
-use Billing\Infrastructure\Billium\Payments\{EdufyDispatchEgress, EdufyMerchantCredentials};
+use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
+use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
 use Billing\Infrastructure\Billium\Runtime\CheckoutFinancialCaller;
 use Billium\Contracts\Contracts\Codec;
-use Billium\Contracts\Data\{Currency, Money};
-use Billium\Core\Contracts\Runtime\CallerContext;
-use Billium\Core\Contracts\Runner\{OperationRunner, TransactionContext};
-use Billium\Core\Data\Runner\OperationSpec;
-use Billium\Core\Data\Runtime\FinancialScope;
-use Billium\Core\Database\{BilliumSchema, RlsSessionContext};
-use Billium\Core\Enums\Modules\ModuleOperationClass;
-use Billium\Core\Enums\Runtime\FinancialMode;
-use Billium\Ledger\Contracts\LedgerParticipants;
-use Billium\Ledger\Internal\Repositories\CommandPayload;
-use Billium\Execution\Contracts\EvidenceReducer;
+use Billium\Contracts\Data\Currency;
+use Billium\Contracts\Data\Envelopes\FindResult;
+use Billium\Contracts\Data\Money;
 use Billium\Contracts\Enums\ProblemCode;
 use Billium\Contracts\Exceptions\ProblemException;
-use Billium\Documents\Contracts\{DocumentFinalizationService, DocumentRenderService, LegalDocumentIssuer};
-use Billium\Documents\Data\{CreateDocumentDraft, DocumentLineBasis, DocumentScope, IssueClosingDocument, IssueLegalDocument, ReadDocumentRender, RequestDocumentRender};
-use Billium\Documents\Enums\{DiscountTaxOrder, DocumentType, TaxConvention};
-use Billium\Execution\Contracts\{AttemptWorker, ExecutionOriginResolver, ExecutionQueries, ExecutionStore, MerchantRegistry, RefundCommands, RootPaymentCommands};
+use Billium\Core\Contracts\Runner\OperationRunner;
+use Billium\Core\Contracts\Runner\TransactionContext;
+use Billium\Core\Contracts\Runtime\CallerContext;
+use Billium\Core\Data\Runner\OperationSpec;
+use Billium\Core\Data\Runtime\FinancialScope;
+use Billium\Core\Database\BilliumSchema;
+use Billium\Core\Database\RlsSessionContext;
+use Billium\Core\Enums\Modules\ModuleOperationClass;
+use Billium\Core\Enums\Runtime\FinancialMode;
+use Billium\Documents\Contracts\DocumentFinalizationService;
+use Billium\Documents\Contracts\DocumentRenderService;
+use Billium\Documents\Contracts\LegalDocumentIssuer;
+use Billium\Documents\Data\CreateDocumentDraft;
+use Billium\Documents\Data\DocumentLineBasis;
+use Billium\Documents\Data\DocumentScope;
+use Billium\Documents\Data\IssueClosingDocument;
+use Billium\Documents\Data\IssueLegalDocument;
+use Billium\Documents\Data\ReadDocumentRender;
+use Billium\Documents\Data\RequestDocumentRender;
+use Billium\Documents\Enums\DiscountTaxOrder;
+use Billium\Documents\Enums\DocumentType;
+use Billium\Documents\Enums\TaxConvention;
+use Billium\Execution\Contracts\AttemptWorker;
+use Billium\Execution\Contracts\EvidenceReducer;
+use Billium\Execution\Contracts\ExecutionOriginResolver;
+use Billium\Execution\Contracts\ExecutionQueries;
+use Billium\Execution\Contracts\ExecutionStore;
 use Billium\Execution\Contracts\Fiscal\FiscalOrchestrator;
+use Billium\Execution\Contracts\MerchantRegistry;
+use Billium\Execution\Contracts\RefundCommands;
+use Billium\Execution\Contracts\RootPaymentCommands;
 use Billium\Execution\Data\ExecutionScope;
-use Billium\Execution\Enums\{AttemptState, NamespaceState};
-use Billium\Ledger\Contracts\{Ledger, LedgerQueries};
-use Billium\Ledger\Data\Invoices\{CreateInvoice, CreditNoteLine, CreditNoteMode, InvoiceLineInput, IssueCreditNote};
+use Billium\Execution\Enums\AttemptState;
+use Billium\Execution\Enums\NamespaceState;
+use Billium\Ledger\Contracts\Ledger;
+use Billium\Ledger\Contracts\LedgerParticipants;
+use Billium\Ledger\Contracts\LedgerQueries;
+use Billium\Ledger\Data\Invoices\CreateInvoice;
+use Billium\Ledger\Data\Invoices\CreditNoteLine;
+use Billium\Ledger\Data\Invoices\CreditNoteMode;
+use Billium\Ledger\Data\Invoices\InvoiceLineInput;
+use Billium\Ledger\Data\Invoices\IssueCreditNote;
 use Billium\Ledger\Data\Obligations\RecordObligation;
 use Billium\Ledger\Data\Runtime\BillingAccountScope;
 use Billium\Ledger\Data\Settlements\DeclareSettlementIntent;
+use Billium\Ledger\Internal\Repositories\CommandPayload;
 use Closure;
 use DateTimeImmutable;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Ramsey\Uuid\Uuid;
+use Tariffler\Core\Data\Ref;
 
 final readonly class BilliumPaymentAdapter implements BillingPaymentPort
 {
@@ -63,9 +95,10 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
     {
         $caller = $this->caller->current();
         $namespace = config('edufy-billing-host.execution.callback_namespace');
-        if (!$namespace || !in_array($namespace, $caller->intentOwnerNamespaces, true)) {
+        if (! $namespace || ! in_array($namespace, $caller->intentOwnerNamespaces, true)) {
             throw new DomainException('Checkout namespace is unavailable for this caller.');
         }
+
         return new ExecutionScope($caller->installationRef, $caller->sellerRef, $caller->environment, $namespace);
     }
 
@@ -107,6 +140,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
                 'merchantAccountRef' => $merchant->merchantAccountRef, 'bindingRevision' => $revision]);
         app(RootPaymentCommands::class)->admit($scope, $command)->orThrow();
         $this->dispatch($scope, $key);
+
         return $this->paymentStatus($scope, $key, recover: false) ?? throw new LogicException('Admitted payment is absent.');
     }
 
@@ -125,6 +159,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
         $db = DB::connection(config('billium.connection'));
         $work = $db->transaction(function () use ($db, $scope, $operation) {
             RlsSessionContext::apply($db, $this->caller->current(), ['billium.intent_owner_namespace' => $scope->intentOwnerNamespace]);
+
             return $db->table(BilliumSchema::qualify('billium_execution_provider_work').' as w')
                 ->join(BilliumSchema::qualify('billium_execution_provider_evidence').' as e', function ($join) {
                     foreach (['installation_ref', 'environment', 'seller_ref', 'evidence_ref'] as $field) {
@@ -150,8 +185,8 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
         $scope = $this->scope();
         $freeze = DB::table('trf_grant_freezes')->where(['space_id' => config('tariffler.space_id'), 'id' => $request->freezeToken,
             'state' => 'frozen', 'reason' => 'checkout_refund'])->first();
-        $evidence = new \Tariffler\Core\Data\Ref('edufy', 'refund', $request->refundReference);
-        if ($freeze === null || \Tariffler\Core\Data\Ref::fromKey($freeze->evidence_ref)?->key() !== $evidence->key()) {
+        $evidence = new Ref('edufy', 'refund', $request->refundReference);
+        if ($freeze === null || Ref::fromKey($freeze->evidence_ref)?->key() !== $evidence->key()) {
             throw new DomainException('Refund authorization is no longer active.');
         }
         $original = $this->store->operation($scope, $request->paymentReference) ?? throw new DomainException('Original payment is unavailable.');
@@ -163,10 +198,11 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
             ]);
         app(RefundCommands::class)->admit($scope, $command)->orThrow();
         $this->dispatch($scope, $request->refundReference);
+
         return $this->refundStatus($scope, $request->refundReference, recover: false) ?? throw new LogicException('Admitted refund is absent.');
     }
 
-    private function lookup(ExecutionScope $scope, string $reference, bool $recover): ?\Billium\Contracts\Data\Envelopes\FindResult
+    private function lookup(ExecutionScope $scope, string $reference, bool $recover): ?FindResult
     {
         if ($recover) {
             $this->reduceEvidence($scope, $reference);
@@ -178,6 +214,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
             if ($history->state !== NamespaceState::Open || $history->completenessReceiptRef === null) {
                 throw new LogicException('Execution history unavailable.');
             }
+
             return null;
         }
         if ($recover && in_array($attempt?->state, [AttemptState::Admitted, AttemptState::Dispatching, AttemptState::Pending, AttemptState::Unknown], true)) {
@@ -185,6 +222,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
             $this->reduceEvidence($scope, $reference);
         }
         $found = $this->queries->find($scope, $reference);
+
         return $found->status === 'absent' && $found->absenceCertificate !== null ? null : $found;
     }
 
@@ -209,9 +247,11 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
             }
             $total = Money::fromWire($invoice['total']);
             $captured = Money::fromWire($invoice['allocated']);
+
             return new CheckoutPaymentStatus($captured->minor === $total->minor ? 'captured' : 'pending',
                 $invoice['legalDocumentRef'], $total->currency->code, capturedMinor: $captured->minor === $total->minor ? $captured->minor : null);
         }
+
         return $this->paymentStatus($this->scope(), $reference, recover: true);
     }
 
@@ -231,6 +271,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
             $this->registerReceipts($scope, $reference);
         }
         $url = $status === 'pending' ? $this->confirmationUrl($scope, $reference) : null;
+
         return new CheckoutPaymentStatus($url === null ? $status : 'requires_action', $reference, $currency,
             capturedMinor: $found->capturedTotal->minor, confirmationUrl: $url);
     }
@@ -253,6 +294,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
         if (($payment['id'] ?? null) !== $external || ($payment['metadata']['operation'] ?? null) !== $reference) {
             throw new DomainException('Provider confirmation identity mismatch.');
         }
+
         return $payment['confirmation']['confirmation_url'] ?? null;
     }
 
@@ -264,6 +306,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
     private function refundStatus(ExecutionScope $scope, string $reference, bool $recover): ?CheckoutRefundStatus
     {
         $found = $this->lookup($scope, $reference, $recover);
+
         return $found === null ? null : new CheckoutRefundStatus(match ($found->status) {
             'succeeded' => 'succeeded', 'failed-terminal', 'cancelled' => 'failed',
             'pending', 'accepted-unknown' => 'pending',
@@ -275,6 +318,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
     {
         $school = str_starts_with($customer, 'school:');
         $id = $school ? substr($customer, 7) : CanonicalRef::commerzUserId($customer);
+
         return DB::table('bil_billing_profiles as p')->join('bil_legal_entities as e', 'e.id', '=', 'p.legal_entity_id')
             ->where('e.owner_id', $id)->whereIn('e.owner_type', $school ? ['school'] : ['parent', 'student', 'tutor'])
             ->whereIn('e.status', ['active_individual', 'verified'])->whereNull('p.archived_at')->where('p.is_default', true)
@@ -297,6 +341,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
             'ru-primary-v1', 'ru', EdufyDocumentRenderer::NAME, EdufyDocumentRenderer::VERSION, 'edufy-primary-v1'));
         $render->executeRender($docScope, $job->renderRequestRef);
         $pdf = $render->readRender(new ReadDocumentRender($docScope, $economic, 'ru-primary', 'ru', renderRequestRef: $job->renderRequestRef));
+
         return new CheckoutPaymentStatus('pending', $economic, $request->currency, confirmationUrl: $pdf->temporaryUrl);
     }
 
@@ -356,6 +401,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
                 $issuer->issueClosingDocument(new IssueClosingDocument('act:'.$key, $docScope, $type, ...$args))->orThrow();
             }
         }
+
         return [$account, $basis, $economic];
     }
 
@@ -378,8 +424,7 @@ final readonly class BilliumPaymentAdapter implements BillingPaymentPort
         $key = $refund->paymentReference;
         $invoice = app(LedgerQueries::class)->invoice('invoice:'.$key);
         $account = new BillingAccountScope($scope->sellerRef, $scope->environment, $invoice['billingAccountRef']);
-        $eligible = array_values(array_filter($invoice['lines'], static fn ($line) =>
-            $refund->orderLineId !== null && ($line['snapshot']->orderLineId ?? null) === $refund->orderLineId));
+        $eligible = array_values(array_filter($invoice['lines'], static fn ($line) => $refund->orderLineId !== null && ($line['snapshot']->orderLineId ?? null) === $refund->orderLineId));
         if (count($eligible) !== 1) {
             throw new DomainException('The refund must identify one frozen invoice line.');
         }

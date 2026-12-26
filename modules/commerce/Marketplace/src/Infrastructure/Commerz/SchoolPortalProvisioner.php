@@ -80,7 +80,8 @@ final readonly class SchoolPortalProvisioner
 
     /**
      * @template T of object
-     * @param Closure(ChannelId): T $create
+     *
+     * @param  Closure(ChannelId): T  $create
      * @return T
      */
     public function create(string $type, ChannelId $channel, Closure $create): object

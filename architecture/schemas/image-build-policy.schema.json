@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/image-build-policy.schema.json",
+  "title": "EdufyImageBuildPolicyManifest",
+  "type": "object",
+  "required": ["schema_version", "builder", "attestations", "exporters", "secret_hygiene"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "string" },
+    "builder": { "type": "object" },
+    "attestations": { "type": "object" },
+    "exporters": { "type": "object" },
+    "secret_hygiene": { "type": "object" }
+  }
+}

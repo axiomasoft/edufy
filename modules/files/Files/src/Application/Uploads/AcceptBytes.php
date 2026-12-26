@@ -115,9 +115,10 @@ final readonly class AcceptBytes
 
     private function accepted(File $existing): File
     {
-        if (!in_array($existing->scan_status, ['clean', 'legacy_grandfathered'], true)) {
+        if (! in_array($existing->scan_status, ['clean', 'legacy_grandfathered'], true)) {
             throw new UploadRejected('file_scan_not_clean');
         }
+
         return $existing;
     }
 

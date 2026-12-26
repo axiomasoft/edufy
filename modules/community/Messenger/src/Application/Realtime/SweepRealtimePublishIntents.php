@@ -56,10 +56,13 @@ final readonly class SweepRealtimePublishIntents
         return DB::transaction(static function (): ?object {
             $now = now();
             $intent = DB::table(self::TABLE)
-                ->where(fn ($query) => $query->where('status', 'pending')->where('next_attempt_at', '<=', $now))
-                ->orWhere(fn ($query) => $query->where('status', 'leased')->where('lease_until', '<=', $now))
+                ->where('status', 'pending')->where('next_attempt_at', '<=', $now)
                 ->orderBy('next_attempt_at')->orderBy('delivery_intent_id')
-                ->lock('FOR UPDATE SKIP LOCKED')->first();
+                ->lock('FOR UPDATE SKIP LOCKED')->first()
+                ?? DB::table(self::TABLE)
+                    ->where('status', 'leased')->where('lease_until', '<=', $now)
+                    ->orderBy('next_attempt_at')->orderBy('delivery_intent_id')
+                    ->lock('FOR UPDATE SKIP LOCKED')->first();
             if ($intent === null) {
                 return null;
             }

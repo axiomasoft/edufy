@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Vaulter;
 
-use Illuminate\Database\Query\Builder;
 use LogicException;
 use Vaulter\Database\VaulterDatabase;
 use Vaulter\Drive\Contracts\Deletion\DriveContext;
@@ -47,35 +46,66 @@ final readonly class EdufyLegalHoldDeletionGuard implements NodeDeletionGuard
             $subtreeIds = array_values(array_unique([...array_column($ancestors, 'id'), ...$nodeIds]));
         }
 
-        $hold = $db->table('att_legal_holds')->where($scope)
-            ->where('status', 'active')->whereNull('released_at')
-            ->where(static fn (Builder $until) => $until->whereNull('hold_until')->orWhereRaw('clock_timestamp() < hold_until'))
-            ->where(function (Builder $targets) use ($driveId, $nodeIds, $subtreeIds): void {
-                $targets->where(static fn (Builder $drive) => $drive->where('target_kind', 'drive')->where('target_id', $driveId));
-                if ($nodeIds === []) {
-                    $this->driveTargets($targets);
-                } else {
-                    $this->targets($targets, [
-                        'subtree' => $subtreeIds,
-                        'node' => $nodeIds,
-                    ]);
-                    $targets->orWhere(static fn (Builder $target) => $target->where('target_kind', 'file')
-                        ->whereExists(static fn (Builder $file) => $file->from('v_files')
-                            ->whereColumn('v_files.id', 'att_legal_holds.target_id')
-                            ->join('v_nodes', 'v_nodes.id', '=', 'v_files.node_id')
-                            ->whereColumn('v_nodes.tenant_id', 'att_legal_holds.tenant_id')
-                            ->whereColumn('v_nodes.drive_id', 'att_legal_holds.drive_id')
-                            ->whereIn('v_nodes.id', $nodeIds)));
-                    $targets->orWhere(static fn (Builder $target) => $target->where('target_kind', 'revision')
-                        ->whereExists(static fn (Builder $rev) => $rev->from('v_file_revisions')
-                            ->join('v_files', 'v_files.id', '=', 'v_file_revisions.file_id')
-                            ->whereColumn('v_file_revisions.id', 'att_legal_holds.target_id')
-                            ->join('v_nodes', 'v_nodes.id', '=', 'v_files.node_id')
-                            ->whereColumn('v_nodes.tenant_id', 'att_legal_holds.tenant_id')
-                            ->whereColumn('v_nodes.drive_id', 'att_legal_holds.drive_id')
-                            ->whereIn('v_nodes.id', $nodeIds)));
+        $holdBase = static fn () => $db->table('att_legal_holds')->where($scope)
+            ->where('status', 'active')->whereNull('released_at');
+        $holds = [];
+        $targetQueries = [
+            ['target_kind' => 'drive', 'ids' => [$driveId]],
+        ];
+        if ($nodeIds === []) {
+            $driveNodeIds = $db->table('v_nodes')->where($scope)->pluck('id')->all();
+            $driveFileIds = $db->table('v_files')->join('v_nodes', 'v_nodes.id', '=', 'v_files.node_id')
+                ->where('v_nodes.tenant_id', $tenantId)->where('v_nodes.drive_id', $driveId)
+                ->pluck('v_files.id')->all();
+            $driveRevIds = $db->table('v_file_revisions')
+                ->join('v_files', 'v_files.id', '=', 'v_file_revisions.file_id')
+                ->join('v_nodes', 'v_nodes.id', '=', 'v_files.node_id')
+                ->where('v_nodes.tenant_id', $tenantId)->where('v_nodes.drive_id', $driveId)
+                ->pluck('v_file_revisions.id')->all();
+            if ($driveNodeIds !== []) {
+                $targetQueries[] = ['target_kind' => 'subtree', 'ids' => $driveNodeIds];
+                $targetQueries[] = ['target_kind' => 'node', 'ids' => $driveNodeIds];
+            }
+            if ($driveFileIds !== []) {
+                $targetQueries[] = ['target_kind' => 'file', 'ids' => $driveFileIds];
+            }
+            if ($driveRevIds !== []) {
+                $targetQueries[] = ['target_kind' => 'revision', 'ids' => $driveRevIds];
+            }
+        } else {
+            if ($subtreeIds !== []) {
+                $targetQueries[] = ['target_kind' => 'subtree', 'ids' => $subtreeIds];
+            }
+            $targetQueries[] = ['target_kind' => 'node', 'ids' => $nodeIds];
+            $fileIds = $db->table('v_files')->join('v_nodes', 'v_nodes.id', '=', 'v_files.node_id')
+                ->where('v_nodes.tenant_id', $tenantId)->where('v_nodes.drive_id', $driveId)
+                ->whereIn('v_nodes.id', $nodeIds)->pluck('v_files.id')->all();
+            $revIds = $db->table('v_file_revisions')
+                ->join('v_files', 'v_files.id', '=', 'v_file_revisions.file_id')
+                ->join('v_nodes', 'v_nodes.id', '=', 'v_files.node_id')
+                ->where('v_nodes.tenant_id', $tenantId)->where('v_nodes.drive_id', $driveId)
+                ->whereIn('v_nodes.id', $nodeIds)->pluck('v_file_revisions.id')->all();
+            if ($fileIds !== []) {
+                $targetQueries[] = ['target_kind' => 'file', 'ids' => $fileIds];
+            }
+            if ($revIds !== []) {
+                $targetQueries[] = ['target_kind' => 'revision', 'ids' => $revIds];
+            }
+        }
+        $nowDb = $db->selectOne('SELECT clock_timestamp() AS now_ts')->now_ts;
+        foreach ($targetQueries as $spec) {
+            foreach ([
+                $holdBase()->where('target_kind', $spec['target_kind'])->whereIn('target_id', $spec['ids'])->whereNull('hold_until'),
+                $holdBase()->where('target_kind', $spec['target_kind'])->whereIn('target_id', $spec['ids'])->where('hold_until', '>', $nowDb),
+            ] as $branch) {
+                $candidate = $branch->orderBy('id')->sharedLock()->first(['id', 'reason']);
+                if ($candidate !== null) {
+                    $holds[(string) $candidate->id] = $candidate;
                 }
-            })->orderBy('id')->sharedLock()->first(['reason']);
+            }
+        }
+        ksort($holds, SORT_STRING);
+        $hold = $holds === [] ? null : reset($holds);
 
         if ($hold !== null) {
             throw NodeDeletionBlockedException::forOperation($context->operation, (string) $hold->reason);
@@ -89,37 +119,5 @@ final readonly class EdufyLegalHoldDeletionGuard implements NodeDeletionGuard
             'node.purge', 'revision.delete' => $grants->whereIn('node_id', $nodeIds)->delete(),
             'node.trash' => null,
         };
-    }
-
-    /** @param array<string, list<string>> $idsByKind */
-    private function targets(Builder $query, array $idsByKind): void
-    {
-        foreach ($idsByKind as $kind => $ids) {
-            if ($ids !== []) {
-                $query->orWhere(static fn (Builder $target) => $target->where('target_kind', $kind)->whereIn('target_id', $ids));
-            }
-        }
-    }
-
-    private function driveTargets(Builder $query): void
-    {
-        $query->orWhere(static fn (Builder $target) => $target->whereIn('target_kind', ['subtree', 'node'])
-            ->whereExists(static fn (Builder $node) => $node->from('v_nodes')
-                ->whereColumn('v_nodes.id', 'att_legal_holds.target_id')
-                ->whereColumn('v_nodes.drive_id', 'att_legal_holds.drive_id')
-                ->whereColumn('v_nodes.tenant_id', 'att_legal_holds.tenant_id')));
-        $query->orWhere(static fn (Builder $target) => $target->where('target_kind', 'file')
-            ->whereExists(static fn (Builder $file) => $file->from('v_files')
-                ->join('v_nodes', 'v_nodes.id', '=', 'v_files.node_id')
-                ->whereColumn('v_files.id', 'att_legal_holds.target_id')
-                ->whereColumn('v_nodes.drive_id', 'att_legal_holds.drive_id')
-                ->whereColumn('v_nodes.tenant_id', 'att_legal_holds.tenant_id')));
-        $query->orWhere(static fn (Builder $target) => $target->where('target_kind', 'revision')
-            ->whereExists(static fn (Builder $revision) => $revision->from('v_file_revisions')
-                ->join('v_files', 'v_files.id', '=', 'v_file_revisions.file_id')
-                ->join('v_nodes', 'v_nodes.id', '=', 'v_files.node_id')
-                ->whereColumn('v_file_revisions.id', 'att_legal_holds.target_id')
-                ->whereColumn('v_nodes.drive_id', 'att_legal_holds.drive_id')
-                ->whereColumn('v_nodes.tenant_id', 'att_legal_holds.tenant_id')));
     }
 }

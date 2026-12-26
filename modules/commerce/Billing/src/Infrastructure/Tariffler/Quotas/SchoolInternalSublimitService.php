@@ -81,6 +81,7 @@ final readonly class SchoolInternalSublimitService
     private function writeBinding(string $key, int $revision, array $args, callable $proof): string
     {
         $admin = $proof(ConfigureFunding::BIND_POOL, $key, $revision, ConfigureFunding::bindingInput(...$args));
+
         return $this->funding->bindPool($admin, $revision, ...$args)->resultRef ?? throw new WireException(ErrorCode::Conflict);
     }
 }

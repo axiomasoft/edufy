@@ -4,26 +4,49 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
-use Billing\Database\Seeders\{BilliumDocumentProfilesSeeder, BilliumUsageAndRatingSeeder};
+use Billing\Database\Seeders\BilliumDocumentProfilesSeeder;
+use Billing\Database\Seeders\BilliumUsageAndRatingSeeder;
 use Billing\Infrastructure\Billium\Documents\VaulterDocumentStorage;
 use Billing\Infrastructure\Clients\Files\HttpDocumentVaultClient;
 use Billium\Contracts\Contracts\Codec;
 use Billium\Contracts\Exceptions\ProblemException;
 use Billium\Core\Database\RlsSessionContext;
-use Billium\Documents\Contracts\{DocumentFinalizationService, DocumentProfileRegistry, DocumentRenderer, DocumentRenderService, DocumentSeriesRegistry, LegalDocumentIssuer};
-use Billium\Documents\Data\{CreateDocumentDraft, DocumentLineBasis, DocumentScope, IssueClosingDocument, IssueLegalDocument, RequestDocumentRender};
-use Billium\Documents\Enums\{DiscountTaxOrder, DocumentType, TaxConvention};
+use Billium\Documents\Contracts\DocumentFinalizationService;
+use Billium\Documents\Contracts\DocumentProfileRegistry;
+use Billium\Documents\Contracts\DocumentRenderer;
+use Billium\Documents\Contracts\DocumentRenderService;
+use Billium\Documents\Contracts\DocumentSeriesRegistry;
+use Billium\Documents\Contracts\LegalDocumentIssuer;
+use Billium\Documents\Data\CreateDocumentDraft;
+use Billium\Documents\Data\DocumentLineBasis;
+use Billium\Documents\Data\DocumentScope;
+use Billium\Documents\Data\IssueClosingDocument;
+use Billium\Documents\Data\IssueLegalDocument;
+use Billium\Documents\Data\RequestDocumentRender;
+use Billium\Documents\Enums\DiscountTaxOrder;
+use Billium\Documents\Enums\DocumentType;
+use Billium\Documents\Enums\TaxConvention;
 use Billium\Ledger\Contracts\Ledger;
-use Billium\Ledger\Data\Invoices\{CreateInvoice, InvoiceLineInput};
+use Billium\Ledger\Data\Invoices\CreateInvoice;
+use Billium\Ledger\Data\Invoices\InvoiceLineInput;
 use Billium\Ledger\Data\Runtime\BillingAccountScope;
-use Billium\Rating\Contracts\{PriceVersionStore, RatingBooking, RatingPreparer};
-use Billium\Rating\Data\Rating\{BookRatedBasis, PreparedRating, PrepareRating};
+use Billium\Rating\Contracts\PriceVersionStore;
+use Billium\Rating\Contracts\RatingBooking;
+use Billium\Rating\Contracts\RatingPreparer;
+use Billium\Rating\Data\Rating\BookRatedBasis;
+use Billium\Rating\Data\Rating\PreparedRating;
+use Billium\Rating\Data\Rating\PrepareRating;
 use Billium\Schedule\Contracts\OccurrenceService;
 use Billium\Schedule\Data\Commands\EnsureOccurrence;
 use Billium\Schedule\Enums\OccurrencePurpose;
-use Billium\Usage\Contracts\{AggregationQueries, AggregationService, SourceCompletenessIntake, Usage};
-use Billium\Usage\Data\{FreezeAggregate, SourceCompleteness, WindowSelector};
+use Billium\Usage\Contracts\AggregationQueries;
+use Billium\Usage\Contracts\AggregationService;
+use Billium\Usage\Contracts\SourceCompletenessIntake;
+use Billium\Usage\Contracts\Usage;
 use Billium\Usage\Data\Commands\RecordSourceCompleteness;
+use Billium\Usage\Data\FreezeAggregate;
+use Billium\Usage\Data\SourceCompleteness;
+use Billium\Usage\Data\WindowSelector;
 use Billium\Usage\Enums\CompletenessStatus;
 use DateTimeImmutable;
 use Edufy\Wire\Client\OwnerEndpoint;
@@ -92,6 +115,7 @@ final class BilliumUsageRatingOverageInvoiceTest extends TestCase
         $component = 'ai_credits_overage:'.$agreement;
         $inputsDigest = DB::transaction(function () use ($component) {
             RlsSessionContext::apply(DB::connection(), $this->caller);
+
             return DB::table('commerce.billium_schedule_billing_schedule as s')->join('commerce.billium_schedule_billing_schedule_revision as r',
                 'r.schedule_id', '=', 's.id')->where('s.component_ref', $component)->where('r.revision', 1)->value('r.inputs_digest');
         });
@@ -207,6 +231,7 @@ final class BilliumUsageRatingOverageInvoiceTest extends TestCase
             $calls[] = $payload['document_category'];
             $result = array_replace($response, ['node_id' => (string) Str::uuid7(), 'revision_id' => (string) Str::uuid7(),
                 'sha256' => $payload['expected_sha256'], 'size_bytes' => strlen($bytes)]);
+
             return Create::promiseFor(new Response(200, [], json_encode(['operation_id' => $wire['operation_id'], 'status' => 'done',
                 'revision' => 1, 'data' => ['result' => $result]], JSON_THROW_ON_ERROR)));
         }]);
@@ -217,6 +242,7 @@ final class BilliumUsageRatingOverageInvoiceTest extends TestCase
             static fn () => new OwnerEndpoint('commerce', 'files', 'https://files.test', str_repeat('w', 32), testing: true),
             new ContractCatalog($root.'/contracts'), $client));
         $this->app->forgetInstance(VaulterDocumentStorage::class);
+
         return $calls;
     }
 }

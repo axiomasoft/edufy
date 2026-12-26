@@ -63,7 +63,7 @@ final readonly class EdufyEdoDocumentDelivery
             'type' => $binding->scope_type, 'owner' => 'notifications', 'id' => $binding->scope_id, 'purpose' => 'intents.submit',
         ]));
         $intent = $result->data['result']['intent_id'] ?? null;
-        if (!$result->ok() || !is_string($intent)) {
+        if (! $result->ok() || ! is_string($intent)) {
             throw new RuntimeException('Notifications did not acknowledge document delivery');
         }
 
@@ -76,7 +76,7 @@ final readonly class EdufyEdoDocumentDelivery
     public function queuePartner(RecordDocumentDeliveryAttempt $attempt): DocumentDeliveryStatus
     {
         DocumentRenderBindingStore::assertOutsideTransaction();
-        if (!in_array($attempt->channel, ['diadoc', 'sbis'], true)) {
+        if (! in_array($attempt->channel, ['diadoc', 'sbis'], true)) {
             throw new DomainException('Unsupported electronic document delivery channel');
         }
 

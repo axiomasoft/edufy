@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Moderation\Tests\Unit\Clients;
 
 use Edufy\Runtime\CapabilityUnavailable;
-use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Client\OwnerEndpoint;
+use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;

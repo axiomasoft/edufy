@@ -106,7 +106,7 @@ return new class extends Migration
                 throw new LogicException("Billium RLS group size differs for {$group}");
             }
             foreach ($tables as $table) {
-                if (!isset($columns[$table]) || array_diff($definition['columns'] ?? [], $columns[$table]) !== []) {
+                if (! isset($columns[$table]) || array_diff($definition['columns'] ?? [], $columns[$table]) !== []) {
                     throw new LogicException("Billium scope columns differ for {$table}");
                 }
                 if (isset($definition['parents'])) {
@@ -153,7 +153,7 @@ return new class extends Migration
             throw new LogicException($error, previous: $cause);
         }
         $run = getenv('TEST_RUN_ID');
-        if (getenv('EDUFY_DB_DISPOSABLE') !== '1' || !is_string($run) || !preg_match('/\A[a-z][a-z0-9_]{0,31}\z/', $run)) {
+        if (getenv('EDUFY_DB_DISPOSABLE') !== '1' || ! is_string($run) || ! preg_match('/\A[a-z][a-z0-9_]{0,31}\z/', $run)) {
             throw new LogicException($error);
         }
         $db = DB::connection();

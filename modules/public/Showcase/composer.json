@@ -5,15 +5,16 @@
     "license": "proprietary",
     "require": {
         "edufy/kernel": "dev-main",
+        "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/sdk": "dev-main",
         "edufy/wire": "dev-main",
         "ext-intl": "*",
         "ext-mbstring": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
         "php": "^8.4",
-        "symfony/http-foundation": "^8.1",
-        "edufy/outbox": "dev-main"
+        "symfony/http-foundation": "^8.1"
     },
     "require-dev": {
         "pestphp/pest": "^5.0"

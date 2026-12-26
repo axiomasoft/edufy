@@ -21,7 +21,9 @@ use Throwable;
 final readonly class PublicSchoolCardShowcaseService
 {
     public const int MAX_REVISION = 9007199254740991;
+
     public const int MAX_TTL_SECONDS = 300;
+
     public const int MAX_PAGE_LIMIT = 100;
 
     private const array EVENT_TOP_KEYS = [
@@ -367,6 +369,7 @@ final readonly class PublicSchoolCardShowcaseService
                             ]);
                         });
                     });
+
                     continue;
                 }
                 throw $e;

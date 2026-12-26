@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\DB;
 use Moderation\Application\Boundary\BoundaryRejected;
 use Moderation\Application\Ports\HeldReview\HeldReviewAuthorityPort;
 use Moderation\Application\Ports\HeldReview\HeldReviewObjectObserverPort;
-use Moderation\Application\Ports\HeldReview\HeldReviewPostApprovalRevokePort;
 use SensitiveParameter;
 
 /**

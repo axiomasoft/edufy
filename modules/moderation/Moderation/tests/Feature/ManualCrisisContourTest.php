@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Outbox\Jobs\OutboxPublishedJob;
 use Edufy\Outbox\Relay;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Tools\Testing\OwnerApplications;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Moderation\Application\Crisis\ManualCrisisEscalation;
 use Moderation\Domain\Enums\ReportStatus;
@@ -24,6 +26,7 @@ const MANUAL_CONTOUR_TEACHER = '01920000-0000-7000-8000-0000000000b3';
 const MANUAL_CONTOUR_INACTIVE = '01920000-0000-7000-8000-0000000000b4';
 
 beforeEach(function (): void {
+    Queue::fake([OutboxPublishedJob::class]);
     $this->school = (string) Str::uuid7();
     $this->owners = new OwnerApplications;
     OwnerRuntimeFixture::connect();

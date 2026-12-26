@@ -103,8 +103,7 @@ final class RussianRequisitesValidator
                 && preg_match('/^40102[0-9]{15}$/D', $accountNumber) === 1
                 && $this->cbrChecksumValid($prefix, $accountNumber)
                 && $corrAccount === null && $eksAccountNumber === null && $treasuryPersonalAccount === null,
-            RussianAccountKind::TreasuryAccount, RussianAccountKind::PersonalTreasury =>
-                preg_match('/^(?:01[0-9]{7}|0045[0-9]{5})$/D', $bik) === 1
+            RussianAccountKind::TreasuryAccount, RussianAccountKind::PersonalTreasury => preg_match('/^(?:01[0-9]{7}|0045[0-9]{5})$/D', $bik) === 1
                 && preg_match('/^(?:03100|0321[1-6]|0322[1-6]|0323[1-6]|0326[1-6])[0-9]{15}$/D', $accountNumber) === 1
                 && $eksAccountNumber !== null
                 && $this->isValidAccount(RussianAccountKind::TreasuryEks, $bik, $eksAccountNumber)

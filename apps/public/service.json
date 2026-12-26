@@ -1,57 +1,69 @@
 {
-  "id": "public",
-  "display_name": "public-showcase",
-  "domain": "public",
-  "criticality": "tier-2",
-  "data": {
-    "classifications": [
-      "public"
-    ]
-  },
-  "kind": "owner",
-  "modules": [
-    "Showcase"
-  ],
-  "skeleton_modules": [],
-  "suites_absent": [],
-  "db": {
-    "schema": "public_portal",
-    "sql_capabilities": [],
-    "sql_capability_consumes": [
-      "K1"
-    ]
-  },
-  "processes": {
-    "http": {},
-    "worker": {
-      "queues": [
-        "public"
-      ]
+    "id": "public",
+    "display_name": "public-showcase",
+    "domain": "public",
+    "criticality": "tier-2",
+    "data": {
+        "classifications": [
+            "public"
+        ]
     },
-    "console": {},
-    "scheduler": {}
-  },
-  "provides": {
-    "http": [
-      "public.enrollment_funnel_reader.pending_request_count",
-      "public.projections.read"
+    "kind": "owner",
+    "modules": [
+        "Showcase"
     ],
-    "events": [
-      "showcase.enrollment.activated",
-      "showcase.enrollment_request.created",
-      "showcase.enrollment_request.decided"
-    ]
-  },
-  "consumes": {
-    "http": [
-      "commerce.entitlements.check_many",
-      "commerce.storefront.catalog",
-      "community.public_posts.read",
-      "files.crm_vault.ensure_folder",
-      "identity.guardianship.read",
-      "school.actor_context.resolve",
-      "school.enrollment.activate"
-    ],
-    "events": []
-  }
+    "skeleton_modules": [],
+    "suites_absent": [],
+    "db": {
+        "schema": "public_portal",
+        "sql_capabilities": [],
+        "sql_capability_consumes": [
+            "K1"
+        ]
+    },
+    "processes": {
+        "http": {},
+        "worker": {
+            "queues": [
+                "public"
+            ]
+        },
+        "console": {},
+        "scheduler": {}
+    },
+    "provides": {
+        "http": [
+            "public.enrollment_funnel_reader.pending_request_count",
+            "public.projections.read"
+        ],
+        "events": [
+            "showcase.enrollment.activated",
+            "showcase.enrollment_request.created",
+            "showcase.enrollment_request.decided"
+        ]
+    },
+    "consumes": {
+        "http": [
+            "commerce.entitlements.check_many",
+            "commerce.storefront.catalog",
+            "community.public_posts.read",
+            "files.crm_vault.ensure_folder",
+            "identity.guardianship.read",
+            "school.actor_context.resolve",
+            "school.enrollment.activate"
+        ],
+        "events": []
+    },
+    "runtime": {
+        "php": "^8.6",
+        "dont_discover": [
+            "*"
+        ],
+        "discover_events": false,
+        "packman_auto_load_migrations": false,
+        "octane_forbidden": true,
+        "forbidden_packages": [
+            "axiomasoft/corex"
+        ]
+    }
 }

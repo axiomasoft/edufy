@@ -102,7 +102,7 @@ final class Phase04ExitVoiceAndKnowKitSmokeTest extends TestCase
         self::assertSame(1, $state['bindings'][$key]['epoch']);
         self::assertArrayNotHasKey('pending_speak', $state);
 
-        ++$epoch;
+        $epoch++;
         self::assertNull($cache->get('secret', $context, $authorize, $grant));
     }
 }

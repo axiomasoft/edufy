@@ -26,6 +26,7 @@ final class VoiceEventGapRecovery
     private array $revoked = [];
 
     private bool $recovering = false;
+
     private bool $subscribed = false;
 
     /** @param list<Command> $activeCommands */
@@ -76,7 +77,7 @@ final class VoiceEventGapRecovery
      * The subscriber must install the listener before returning. Deliveries during
      * pullEvents stay buffered even if the missing sequence arrives in the meantime.
      *
-     * @param callable(string, callable(Event): void): void $subscribe
+     * @param  callable(string, callable(Event): void): void  $subscribe
      */
     public function recover(VoicePluginPort $voice, callable $subscribe): void
     {

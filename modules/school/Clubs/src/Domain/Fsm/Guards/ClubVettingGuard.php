@@ -7,7 +7,7 @@ namespace Clubs\Domain\Fsm\Guards;
 use Clubs\Application\Ports\School\SanctionGate;
 use Clubs\Application\Ports\School\TeachingSanctionReader;
 use Clubs\Domain\Models\ClubStaff;
-use Clubs\Infrastructure\Composition\SchoolAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Str;
 
 final readonly class ClubVettingGuard
@@ -33,10 +33,10 @@ final readonly class ClubVettingGuard
         if (! is_string($userId) || ! $this->creation($payload)) {
             return false;
         }
-        SchoolAdmission::require('school.vetting.school_sanctions');
+        RuntimeOwnerAdmission::requireFor('school.vetting.school_sanctions', 'school');
 
-        return SchoolAdmission::resolve($this->teaching, TeachingSanctionReader::class)->hasNoActiveTeachingSanction(userId: $userId)
-            && SchoolAdmission::resolve($this->fastTrack, SanctionGate::class)->permitsFastTrack(userId: $userId);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->teaching, TeachingSanctionReader::class)->hasNoActiveTeachingSanction(userId: $userId)
+            && RuntimeOwnerAdmission::resolveCollaborator($this->fastTrack, SanctionGate::class)->permitsFastTrack(userId: $userId);
     }
 
     /**
@@ -44,14 +44,14 @@ final readonly class ClubVettingGuard
      */
     public function approval(array $subject): bool
     {
-        SchoolAdmission::require('school.vetting.school_sanctions');
+        RuntimeOwnerAdmission::requireFor('school.vetting.school_sanctions', 'school');
         $staff = ClubStaff::query()->whereKey($subject['club_staff_id'])->first();
         $notes = $subject['review_notes'] ?? null;
         if (is_string($notes) && str_contains($notes, 'Пре-скрин не завершён')) {
             return false;
         }
 
-        return $staff !== null && SchoolAdmission::resolve($this->teaching, TeachingSanctionReader::class)->hasNoActiveTeachingSanction(userId: $staff->user_id);
+        return $staff !== null && RuntimeOwnerAdmission::resolveCollaborator($this->teaching, TeachingSanctionReader::class)->hasNoActiveTeachingSanction(userId: $staff->user_id);
     }
 
     /**

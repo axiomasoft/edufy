@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Journal\Application\Marks\JournalEvents;
 use Journal\Application\Marks\MarkValueValidator;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Ports\Platform\SettingsPort;
 use Journal\Contracts\FinalMarkInput;
 use Journal\Contracts\JournalException;
@@ -30,7 +31,6 @@ use Journal\Domain\Models\Mark;
 use Journal\Domain\Models\Submission;
 use Journal\Domain\Queries\ActiveTeachingsQuery;
 use Journal\Domain\Queries\EffectiveMarkQuery;
-use Journal\Policies\JournalPolicy;
 use SchoolOrg\Contracts\JournalSubjectReader;
 
 final readonly class FinalizeTerm implements TermMarkFinalizer

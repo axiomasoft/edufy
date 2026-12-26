@@ -1,7 +1,7 @@
 {
     "schema_version": "edufy.ast-facts.v1",
     "service": "admin",
-    "kind": "bff_empty",
+    "kind": "bff",
     "modules": [],
     "analyzer": {
         "tool": "phpstan",
@@ -11,20 +11,778 @@
         "retry": null
     },
     "fingerprints": {
-        "sources_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "config_sha256": "ea8b2ef83285832ba0db6fdbdd2e522313a38d0beafd80620b44a24b0f375a3b",
-        "vendor_sha256": "f6f3a320fedbe85f738393910d300bdd6f9c192ca2a755e2bb856e8240656450"
+        "sources_sha256": "0881f813a5271b5c49bd37a23ca5f369891d917271bdb27fa619cdd60f429b0d",
+        "config_sha256": "969881ee99ff565e726f23303a69058d146c9993098aacee13943663e9c72aec",
+        "vendor_sha256": "52f363e1d8eb25ec698265305b8bd76c696c7079273f53b968ba35fbffe693af"
     },
     "coverage": {
         "status": "complete",
-        "scanned_php_files": 0,
+        "scanned_php_files": 11,
         "phpstan_exit": 0,
         "general_errors": [],
         "gaps": []
     },
     "wire_handlers": [],
-    "container_bindings": [],
+    "container_bindings": [
+        {
+            "file": "apps/admin/src/Providers/AdminBffServiceProvider.php",
+            "line": 15,
+            "abstract": "Edufy\\Wire\\Contracts\\ContractCatalog",
+            "binding_kind": "live_only",
+            "concretes": [
+                "Edufy\\Wire\\Contracts\\ContractCatalog"
+            ],
+            "live_concretes": [
+                "Edufy\\Wire\\Contracts\\ContractCatalog"
+            ],
+            "unavailable_concretes": [],
+            "method": "singleton",
+            "provider_class": "App\\Providers\\AdminBffServiceProvider",
+            "provider_method": "register"
+        }
+    ],
     "table_accesses": [],
-    "call_edges": [],
-    "capability_uses": []
+    "call_edges": [
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 30,
+            "from": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "to": "App\\Auth\\StaffIdentityRelay::url",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 30,
+            "from": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "to": "GuzzleHttp\\Client::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 30,
+            "from": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "to": "GuzzleHttp\\ClientInterface::request",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 31,
+            "from": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "to": "App\\Auth\\StaffIdentityRelay::cookie",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 40,
+            "from": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "to": "Psr\\Http\\Message\\ResponseInterface::getStatusCode",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 41,
+            "from": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "to": "Psr\\Http\\Message\\ResponseInterface::getStatusCode",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 42,
+            "from": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "to": "Psr\\Http\\Message\\ResponseInterface::getBody",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 43,
+            "from": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 55,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 56,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 63,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "GuzzleHttp\\Client::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 66,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "GuzzleHttp\\Client::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 66,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "GuzzleHttp\\ClientInterface::sendAsync",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 67,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "App\\Auth\\StaffIdentityRelay::cookie",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 67,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "Psr\\Http\\Message\\RequestInterface::withHeader",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 67,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "Psr\\Http\\Message\\RequestInterface::withHeader",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 71,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "App\\Auth\\StaffIdentityRelay::client",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 71,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "Edufy\\Wire\\Client\\CallContext::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 71,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "Edufy\\Wire\\Client\\WireClient::call",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 72,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "Edufy\\Wire\\Client\\CallContext::uuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 78,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 81,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "App\\Auth\\StaffIdentityRelay::facts",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 87,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "App\\Auth\\StaffIdentityRelay::call",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 87,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "App\\Auth\\StaffIdentityRelay::facts",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 88,
+            "from": "App\\Auth\\StaffIdentityRelay::credential",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 105,
+            "from": "App\\Auth\\StaffIdentityRelay::call",
+            "to": "App\\Auth\\StaffIdentityRelay::client",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 105,
+            "from": "App\\Auth\\StaffIdentityRelay::call",
+            "to": "Edufy\\Wire\\Client\\CallContext::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 105,
+            "from": "App\\Auth\\StaffIdentityRelay::call",
+            "to": "Edufy\\Wire\\Client\\WireClient::call",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 106,
+            "from": "App\\Auth\\StaffIdentityRelay::call",
+            "to": "Edufy\\Wire\\Client\\CallContext::uuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 115,
+            "from": "App\\Auth\\StaffIdentityRelay::facts",
+            "to": "App\\Auth\\StaffIdentityRelay::status",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 115,
+            "from": "App\\Auth\\StaffIdentityRelay::facts",
+            "to": "Edufy\\Wire\\Client\\WireResult::ok",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 117,
+            "from": "App\\Auth\\StaffIdentityRelay::facts",
+            "to": "Edufy\\Wire\\Client\\WireResult::pending",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 124,
+            "from": "App\\Auth\\StaffIdentityRelay::forward",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 125,
+            "from": "App\\Auth\\StaffIdentityRelay::forward",
+            "to": "App\\Auth\\StaffIdentityRelay::call",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 125,
+            "from": "App\\Auth\\StaffIdentityRelay::forward",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 131,
+            "from": "App\\Auth\\StaffIdentityRelay::forward",
+            "to": "Edufy\\Wire\\Client\\WireResult::ok",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 131,
+            "from": "App\\Auth\\StaffIdentityRelay::forward",
+            "to": "Illuminate\\Http\\JsonResponse::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 134,
+            "from": "App\\Auth\\StaffIdentityRelay::forward",
+            "to": "App\\Auth\\StaffIdentityRelay::status",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 139,
+            "from": "App\\Auth\\StaffIdentityRelay::status",
+            "to": "Edufy\\Wire\\Client\\WireResult::ok",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 139,
+            "from": "App\\Auth\\StaffIdentityRelay::status",
+            "to": "Edufy\\Wire\\ErrorCode::http",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 144,
+            "from": "App\\Auth\\StaffIdentityRelay::client",
+            "to": "Illuminate\\Support\\Env::get",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 147,
+            "from": "App\\Auth\\StaffIdentityRelay::client",
+            "to": "App\\Auth\\StaffIdentityRelay::url",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 147,
+            "from": "App\\Auth\\StaffIdentityRelay::client",
+            "to": "Edufy\\Wire\\Client\\OwnerEndpoint::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 147,
+            "from": "App\\Auth\\StaffIdentityRelay::client",
+            "to": "Edufy\\Wire\\Client\\WireClient::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 147,
+            "from": "App\\Auth\\StaffIdentityRelay::client",
+            "to": "Illuminate\\Foundation\\Application::environment",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 156,
+            "from": "App\\Auth\\StaffIdentityRelay::url",
+            "to": "Illuminate\\Support\\Env::get",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Auth/StaffIdentityRelay.php",
+            "line": 161,
+            "from": "App\\Auth\\StaffIdentityRelay::url",
+            "to": "Illuminate\\Foundation\\Application::environment",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Controllers/BillingAdminController.php",
+            "line": 17,
+            "from": "App\\Http\\Controllers\\BillingAdminController::__invoke",
+            "to": "App\\Auth\\StaffIdentityRelay::forward",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Controllers/CommerzAdminController.php",
+            "line": 17,
+            "from": "App\\Http\\Controllers\\CommerzAdminController::__invoke",
+            "to": "App\\Auth\\StaffIdentityRelay::forward",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Controllers/CommunityAdminController.php",
+            "line": 17,
+            "from": "App\\Http\\Controllers\\CommunityAdminController::__invoke",
+            "to": "App\\Auth\\StaffIdentityRelay::forward",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Controllers/ControLlmAdminController.php",
+            "line": 17,
+            "from": "App\\Http\\Controllers\\ControLlmAdminController::__invoke",
+            "to": "App\\Auth\\StaffIdentityRelay::forward",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Controllers/ModerationAdminController.php",
+            "line": 17,
+            "from": "App\\Http\\Controllers\\ModerationAdminController::__invoke",
+            "to": "App\\Auth\\StaffIdentityRelay::forward",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Controllers/TariffAdminController.php",
+            "line": 17,
+            "from": "App\\Http\\Controllers\\TariffAdminController::__invoke",
+            "to": "App\\Auth\\StaffIdentityRelay::forward",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Controllers/VaultAdminController.php",
+            "line": 17,
+            "from": "App\\Http\\Controllers\\VaultAdminController::__invoke",
+            "to": "App\\Auth\\StaffIdentityRelay::forward",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 20,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Http\\Request::route",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 21,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 22,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 23,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Http\\Request::input",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 24,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Http\\Request::input",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 25,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Http\\Request::input",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 29,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 33,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 38,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::payload",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 51,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 60,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "App\\Auth\\StaffIdentityRelay::credential",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 74,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::authorizeMinistry",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 77,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "App\\Auth\\StaffIdentityRelay::call",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 77,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "App\\Auth\\StaffIdentityRelay::facts",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 88,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Http\\Request::header",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 89,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Http\\Request::input",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 90,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Illuminate\\Support\\Str::isUuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 92,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::set",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 100,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::payload",
+            "to": "Illuminate\\Http\\Request::all",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 102,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::payload",
+            "to": "Illuminate\\Http\\Request::isMethod",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 112,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::payload",
+            "to": "Illuminate\\Http\\Request::isMethod",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 123,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::authorizeMinistry",
+            "to": "Illuminate\\Support\\Env::get",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 127,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::authorizeMinistry",
+            "to": "App\\Auth\\StaffIdentityRelay::credential",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 128,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::authorizeMinistry",
+            "to": "App\\Auth\\StaffIdentityRelay::call",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminScopeAuthorizationMiddleware.php",
+            "line": 128,
+            "from": "App\\Http\\Middleware\\AdminScopeAuthorizationMiddleware::authorizeMinistry",
+            "to": "App\\Auth\\StaffIdentityRelay::facts",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminSessionAuthMiddleware.php",
+            "line": 19,
+            "from": "App\\Http\\Middleware\\AdminSessionAuthMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\InputBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminSessionAuthMiddleware.php",
+            "line": 20,
+            "from": "App\\Http\\Middleware\\AdminSessionAuthMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\HeaderBag::get",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminSessionAuthMiddleware.php",
+            "line": 24,
+            "from": "App\\Http\\Middleware\\AdminSessionAuthMiddleware::handle",
+            "to": "App\\Auth\\StaffIdentityRelay::sessionAccount",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminSessionAuthMiddleware.php",
+            "line": 24,
+            "from": "App\\Http\\Middleware\\AdminSessionAuthMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::set",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminSessionAuthMiddleware.php",
+            "line": 25,
+            "from": "App\\Http\\Middleware\\AdminSessionAuthMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::set",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminSessionAuthMiddleware.php",
+            "line": 26,
+            "from": "App\\Http\\Middleware\\AdminSessionAuthMiddleware::handle",
+            "to": "Edufy\\Wire\\Client\\CallContext::uuid",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminSessionAuthMiddleware.php",
+            "line": 26,
+            "from": "App\\Http\\Middleware\\AdminSessionAuthMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::set",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminSessionAuthMiddleware.php",
+            "line": 31,
+            "from": "App\\Http\\Middleware\\AdminSessionAuthMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::remove",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Http/Middleware/AdminSessionAuthMiddleware.php",
+            "line": 32,
+            "from": "App\\Http\\Middleware\\AdminSessionAuthMiddleware::handle",
+            "to": "Symfony\\Component\\HttpFoundation\\ParameterBag::remove",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Providers/AdminBffServiceProvider.php",
+            "line": 15,
+            "from": "App\\Providers\\AdminBffServiceProvider::register",
+            "to": "Edufy\\Wire\\Contracts\\ContractCatalog::__construct",
+            "kind": "new",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Providers/AdminBffServiceProvider.php",
+            "line": 15,
+            "from": "App\\Providers\\AdminBffServiceProvider::register",
+            "to": "Illuminate\\Contracts\\Foundation\\Application::singleton",
+            "kind": "method",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Providers/AdminBffServiceProvider.php",
+            "line": 16,
+            "from": "App\\Providers\\AdminBffServiceProvider::register",
+            "to": "Illuminate\\Support\\Env::get",
+            "kind": "static",
+            "commit_boundary": false
+        },
+        {
+            "file": "apps/admin/src/Providers/AdminBffServiceProvider.php",
+            "line": 22,
+            "from": "App\\Providers\\AdminBffServiceProvider::boot",
+            "to": "App\\Providers\\AdminBffServiceProvider::loadRoutesFrom",
+            "kind": "method",
+            "commit_boundary": false
+        }
+    ],
+    "capability_uses": [],
+    "rls_migrations": [],
+    "azguard_permissions": [],
+    "tariff_gates": [],
+    "mcp_tool_bindings": []
 }

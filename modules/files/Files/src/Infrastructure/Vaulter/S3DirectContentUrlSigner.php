@@ -58,7 +58,7 @@ final readonly class S3DirectContentUrlSigner implements DirectContentUrlSigner
                     'v_blobs.quarantined_at', 'v_file_revisions.quarantined_at', 'v_nodes.trashed_at',
                 ])->exists();
         });
-        if (!$public) {
+        if (! $public) {
             throw new AccessDeniedHttpException;
         }
 

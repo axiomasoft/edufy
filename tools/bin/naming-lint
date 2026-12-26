@@ -1,0 +1,29 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/naming-lint [--strict] [--json]
+ *
+ * Runs the 7 bijective naming & module layout rules (`NamingLintRunner`).
+ */
+$root = dirname(__DIR__, 2);
+require_once $root.'/tools/vendor/autoload.php';
+
+use EdufyTools\Lint\NamingLintRunner;
+
+$args = array_slice($argv, 1);
+$jsonMode = in_array('--json', $args, true);
+
+$violations = (new NamingLintRunner)->run($root);
+
+if ($jsonMode) {
+    echo json_encode(['ok' => $violations === [], 'count' => count($violations), 'violations' => $violations], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n";
+} else {
+    foreach ($violations as $v) {
+        fwrite(STDOUT, sprintf("ERROR [%s] %s: %s\n", $v['rule'], $v['path'], $v['message']));
+    }
+    fwrite(STDOUT, $violations === [] ? "naming-lint: OK (0 violations)\n" : 'naming-lint: '.count($violations)." violation(s)\n");
+}
+exit($violations === [] ? 0 : 1);

@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use LogicException;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -104,7 +105,7 @@ SQL);
         $actor = (string) Str::uuid7();
         app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor, $reason, $holdDays): void {
             $file = $this->fileWithPersistedHold($school, $actor, $reason, $holdDays);
-            /** @var Factory&\Mockery\MockInterface $provider */
+            /** @var Factory&MockInterface $provider */
             $provider = \Mockery::mock(Factory::class);
             $provider->shouldNotReceive('disk');
             $at = CarbonImmutable::now('UTC');

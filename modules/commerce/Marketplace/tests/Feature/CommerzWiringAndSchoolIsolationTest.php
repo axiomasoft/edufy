@@ -84,7 +84,9 @@ use Tenant\Data\Context\Selection;
 final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
 {
     private const string SCHOOL_A = '01920000-0000-7000-8000-0000000000a1';
+
     private const string SCHOOL_B = '01920000-0000-7000-8000-0000000000b1';
+
     private const string SCHOOL_WITHOUT_ENTITLEMENT = '01920000-0000-7000-8000-0000000000c1';
 
     public function test_s21_real_boot_keeps_commerz_migrations_in_marketplace(): void
@@ -280,8 +282,7 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
     public function test_postgres_catalog_matches_commerz_ownership_and_rollback_rejects_suite_database(): void
     {
         $this->withCommerzSchema(function (): void {
-            $objects = array_filter(ServiceCatalog::read('data-ownership.json')['objects'], static fn (array $object): bool =>
-                $object['owner_module'] === 'Marketplace'
+            $objects = array_filter(ServiceCatalog::read('data-ownership.json')['objects'], static fn (array $object): bool => $object['owner_module'] === 'Marketplace'
                 && str_ends_with($object['creator']['path'] ?? '', '2026_12_05_000100_install_commerz_schema_and_school_portals.php'));
             self::assertCount(137, $objects);
             $actual = DB::select(<<<'SQL'
@@ -403,6 +404,7 @@ final class CommerzWiringAndSchoolIsolationTest extends ServiceTestCase
         $cart = $carts->create(new CreateCart($context->withCustomer($customer)));
         $carts->addLine(new AddCartLine($cart->id, $ref, 1));
         $carts->setAddress(new SetCartAddress($cart->id, AddressRole::Billing, new Address('RU', lines: ['Test address'])));
+
         return app(Checkout::class)->place(new PlaceOrder($cart->id, $carts->quote($cart->id)->total));
     }
 }

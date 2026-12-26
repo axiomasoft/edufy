@@ -9,7 +9,7 @@ use ContentStudio\Contracts\ProviderDescriptor;
 use ContentStudio\Contracts\ProviderDispatchDenyReason;
 use ContentStudio\Contracts\ProviderGateDecision;
 use ContentStudio\Contracts\ProviderResidency;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class CrossBorderTransferGate
 {
@@ -20,12 +20,12 @@ final readonly class CrossBorderTransferGate
      */
     public function authorize(ProviderDescriptor $descriptor, array $scopeIds): ProviderGateDecision
     {
-        OwnerAdmission::require('content.application.content.providers.crossbordertransfergate.authorize');
+        RuntimeOwnerAdmission::requireFor('content.application.content.providers.crossbordertransfergate.authorize', 'content');
         if ($descriptor->residency !== ProviderResidency::Foreign) {
             return ProviderGateDecision::allow();
         }
 
-        $allowed = (bool) OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+        $allowed = (bool) RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(
             key: 'content.allow_cross_border_generation',
             scopeIds: $scopeIds,
         );

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Billing\Tests\Feature;
 
+use Billing\Contracts\Segments\VerifiedAuthorPort;
 use Billing\Database\Seeders\TarifflerCatalogSeeder;
 use Billing\Infrastructure\Tariffler\AuthorityRevocationConsumer;
 use Billing\Infrastructure\Tariffler\EdufyAuthorityVerifier;
 use Billing\Infrastructure\Tariffler\EdufyCoverageEvidence;
 use Billing\Infrastructure\Tariffler\TutorSecondsMeterDefinition;
-use Billing\Contracts\Segments\VerifiedAuthorPort;
 use ControLLM\Tariffler\AiCreditsMeterDefinition;
 use ControLLM\Tariffler\ControLLMTarifflerServiceProvider;
 use DateTimeImmutable;
@@ -26,6 +26,7 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Packman\Plugins\Contracts\Contributions\Extensions;
+use PHPUnit\Framework\Assert;
 use Psr\Http\Message\RequestInterface;
 use Tariffler\Core\Access\AuthorityHeads;
 use Tariffler\Core\Access\DecideAccess;
@@ -41,6 +42,7 @@ use Tariffler\Core\Enums\DecisionReason;
 use Tariffler\Core\Enums\EvidenceOutcome;
 use Tariffler\Core\TarifflerServiceProvider;
 use Tariffler\Quotas\Contracts\MeterDefinition;
+use Tariffler\Quotas\Data\ReservationReceipt;
 use Tariffler\Quotas\Enums\PoolMode;
 use Tariffler\Quotas\Funding\ConfigureFunding;
 use Tariffler\Quotas\Funding\FundingCalendar;
@@ -245,17 +247,29 @@ final class TarifflerCatalogAndAuthorityTest extends ServiceTestCase
 final class TarifflerP61Fixture
 {
     public readonly string $actor;
+
     public readonly string $school;
+
     public readonly string $student;
+
     public readonly string $ministry;
+
     public array $calls = [];
+
     public ?string $role = 'school_teacher';
+
     public bool $classified = true;
+
     public bool $delegated = true;
+
     public bool $active = true;
+
     public ?string $credentialSchool = null;
+
     public bool $enrolled = true;
+
     public bool $tutorVerified = true;
+
     public int $revision = 2;
 
     public function __construct()
@@ -282,7 +296,8 @@ final class TarifflerP61Fixture
 
     public function bindOwners(): void
     {
-        $tutors = new class($this) implements VerifiedAuthorPort {
+        $tutors = new class($this) implements VerifiedAuthorPort
+        {
             public function __construct(private TarifflerP61Fixture $fixture) {}
 
             public function isVerifiedAuthorForUser(string $userId): bool
@@ -310,7 +325,7 @@ final class TarifflerP61Fixture
             str_starts_with($name, 'identity.') ? null : $this->school, ['type' => 'system', 'id' => null], $payload);
     }
 
-    public function reserve(AccessQuery $query): \Tariffler\Quotas\Data\ReservationReceipt
+    public function reserve(AccessQuery $query): ReservationReceipt
     {
         $meter = DB::table('trf_meters')->where(['space_id' => $query->space->externalId, 'meter_key' => 'ai.credits'])->value('id');
         $id = CommandIdentity::fromPayload($query->space, new Ref('edufy', 'service', 'ai'), ReserveUsage::ACTION,
@@ -339,11 +354,11 @@ final class TarifflerP61Fixture
         $args = [$beneficiary, $meter, PoolMode::FiniteGrants, $calendar];
         $proof = $this->proof(ConfigureFunding::REGISTER_POOL, (string) Str::uuid7(), 0, ConfigureFunding::poolInput(...$args));
         $pool = $funding->registerPool($proof, ...$args);
-        \PHPUnit\Framework\Assert::assertSame(CommandResultCode::Succeeded, $pool->resultCode);
+        Assert::assertSame(CommandResultCode::Succeeded, $pool->resultCode);
         $args = [(string) Str::uuid7(), $beneficiary, '1', $amount, new DateTimeImmutable('-1 minute'), null, $proof->actor];
         $proof = $this->proof(GrantLedger::ISSUE_GRANT, $pool->resultRef, 0, GrantLedger::issueInput(...$args));
         $grant = app(GrantLedger::class)->issueGrant($proof, ...$args);
-        \PHPUnit\Framework\Assert::assertSame(CommandResultCode::Succeeded, $grant->resultCode);
+        Assert::assertSame(CommandResultCode::Succeeded, $grant->resultCode);
 
         return $pool->resultRef;
     }
@@ -352,7 +367,7 @@ final class TarifflerP61Fixture
     {
         $catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');
         $client = new Client(['handler' => function (RequestInterface $request) {
-            \PHPUnit\Framework\Assert::assertSame(0, DB::transactionLevel());
+            Assert::assertSame(0, DB::transactionLevel());
             $call = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
             $path = $request->getUri()->getPath();
             $this->calls[$path] = $call;

@@ -7,8 +7,8 @@ namespace AiCore\Application\Interactive\Media;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 
 final readonly class DegradeMode
@@ -18,7 +18,7 @@ final readonly class DegradeMode
     /** @return list<string> */
     public function forNetwork(string $sessionId, ?string $actorId = null): array
     {
-        OwnerAdmission::require('ai.application.interactive.media.degrademode.forNetwork');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.media.degrademode.forNetwork', 'ai');
         $session = AiSession::query()->whereKey($sessionId)->firstOrFail();
         $path = [];
         $current = $session->realtime_media_mode;
@@ -32,7 +32,7 @@ final readonly class DegradeMode
                 throw new LogicException('У текущего медиа-режима нет соседней нижней ступени.');
             }
 
-            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+            RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
                 edge: $edge,
                 subjectType: 'ai_session_media',
                 subjectId: $sessionId,

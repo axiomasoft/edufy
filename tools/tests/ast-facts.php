@@ -71,12 +71,10 @@ $probe('ai', 'ai-run2');
 $digest = hash_file('sha256', $out.'/ai-run1.json');
 check(hash_file('sha256', $out.'/ai-run2.json') === $digest, 'byte-identical AI runs, SHA-256 '.$digest);
 $student = $probe('student', 'student');
-check(in_array('apps/student/app/Workspace/AssistedProcessController.php', array_column($student['call_edges'], 'file'), true), 'Student BFF controller call edges');
+check(in_array('apps/student/src/Workspace/Core/AssistedProcessController.php', array_column($student['call_edges'], 'file'), true), 'Student BFF controller call edges');
 $admin = $probe('admin', 'admin');
-check($admin['kind'] === 'bff_empty' && $admin['coverage']['scanned_php_files'] === 0, 'empty admin BFF');
-foreach (AST_FACT_SECTIONS as $section) {
-    check($admin[$section] === [], 'admin empty '.$section);
-}
+check($admin['kind'] === 'bff' && $admin['coverage']['scanned_php_files'] >= 1, 'admin BFF scanned');
+check(in_array('apps/admin/src/Providers/AdminBffServiceProvider.php', array_column($admin['container_bindings'], 'file'), true), 'Admin BFF provider container bindings');
 
 $staging = astFactsManifest($out.'/reports/ai-run1/ai/ast-facts.staging.json');
 $meta = array_intersect_key($ai, array_flip(['service', 'kind', 'modules', 'analyzer', 'fingerprints'])) + $ai['coverage'];

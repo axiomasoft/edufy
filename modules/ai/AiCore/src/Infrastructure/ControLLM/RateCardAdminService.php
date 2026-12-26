@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AiCore\Infrastructure\ControLLM;
 
+use AiCore\Application\Ports\ControLLM\RateCardSnapshotDecoder;
+use AiCore\Application\Ports\ControLLM\RateCardSnapshotPort;
 use ControLLM\Catalog\RateCardManager;
-use ControLLM\Contracts\Data\CreditPolicy;
-use ControLLM\Contracts\Data\RateCardEntry;
 use ControLLM\Contracts\Data\RateCardSnapshot;
 use ControLLM\Contracts\Data\SignedRateCardSnapshot;
 use ControLLM\Contracts\Math\CanonicalJson;
@@ -17,7 +17,7 @@ use Edufy\Wire\WireException;
 use Illuminate\Support\Facades\DB;
 use Opis\JsonSchema\Validator;
 
-final readonly class RateCardAdminService
+final readonly class RateCardAdminService implements RateCardSnapshotPort
 {
     public function __construct(private RateCardManager $catalog) {}
 
@@ -51,6 +51,7 @@ final readonly class RateCardAdminService
                 if (json_decode($existing, true, flags: JSON_THROW_ON_ERROR)['snapshot_sha256'] !== $signed['snapshot_sha256']) {
                     throw new WireException(ErrorCode::Conflict);
                 }
+
                 return;
             }
             $native = $this->nativeSignature($snapshot, $signed['issued_at']);
@@ -62,13 +63,14 @@ final readonly class RateCardAdminService
         });
     }
 
+    public static function decodeSnapshot(array $signed): RateCardSnapshot
+    {
+        return self::snapshot($signed);
+    }
+
     public static function snapshot(array $signed): RateCardSnapshot
     {
-        $w = json_decode($signed['canonical_snapshot_json'], true, flags: JSON_THROW_ON_ERROR);
-        return new RateCardSnapshot($w['slug'], $signed['issuer_id'], $w['issuer_key_id'],
-            new DateTimeImmutable($w['valid_from']), new DateTimeImmutable($w['valid_until']),
-            entry: RateCardEntry::fromSnapshotArray($w['entry'], $w['currency']), creditPolicy: CreditPolicy::fromArray($w['credit_policy']),
-            version: $w['version'], boundEvidence: $w['bound_evidence']);
+        return RateCardSnapshotDecoder::snapshot($signed);
     }
 
     public function nativeSignature(RateCardSnapshot $snapshot, string $issuedAt): SignedRateCardSnapshot

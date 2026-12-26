@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Marketplace\Infrastructure\Commerz\Outbox;
 
-use Marketplace\Infrastructure\Commerz\SchoolPortalChannelOwner;
 use Commerz\Outbox\Data\IntegrationEvent;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\CarrierScope;
 use Illuminate\Support\Facades\DB;
+use Marketplace\Infrastructure\Commerz\SchoolPortalChannelOwner;
 use Ramsey\Uuid\Uuid;
 
 final class SubscriptionEventPublisher

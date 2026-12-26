@@ -9,9 +9,9 @@ use AiCore\Application\Ports\Identity\ConsentScope;
 use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Application\Ports\Identity\StudentAgeReader;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 /**
  * Потолок медиа-режима и право дать согласие.
@@ -32,7 +32,7 @@ final readonly class ResolveConsentCeiling
 
     public function maximum(string $studentId, ?int $selfConsentAgeThreshold = null): RealtimeMediaMode
     {
-        OwnerAdmission::require('ai.application.interactive.consent.resolveconsentceiling.maximum');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.consent.resolveconsentceiling.maximum', 'ai');
         $consent = $this->platform(studentId: $studentId, type: self::BIOMETRIC_TYPE);
         if ($consent === null || ! $consent->granted) {
             return RealtimeMediaMode::LibraryAssist;
@@ -40,7 +40,7 @@ final readonly class ResolveConsentCeiling
 
         $ageYears = $selfConsentAgeThreshold === null
             ? null
-            : OwnerAdmission::resolve($this->ages, StudentAgeReader::class)->ageYears(userId: $studentId);
+            : RuntimeOwnerAdmission::resolveCollaborator($this->ages, StudentAgeReader::class)->ageYears(userId: $studentId);
 
         if (! $this->writerIsAuthorized(
             actorId: $consent->actorId,
@@ -80,10 +80,10 @@ final readonly class ResolveConsentCeiling
 
     private function platform(string $studentId, string $type): ?ConsentRecord
     {
-        OwnerAdmission::require('ai.application.interactive.consent.resolveconsentceiling.platform');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.consent.resolveconsentceiling.platform', 'ai');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(),
-            operation: fn (): ?ConsentRecord => OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(),
+            operation: fn (): ?ConsentRecord => RuntimeOwnerAdmission::resolveCollaborator($this->consents, ConsentService::class)->current(
                 studentId: $studentId,
                 type: $type,
                 scope: ConsentScope::Platform,

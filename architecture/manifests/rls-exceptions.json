@@ -1,0 +1,34 @@
+{
+  "$schema": "../schemas/rls-exceptions.schema.json",
+  "schema_version": 1,
+  "default_tenant_posture": "enable_and_force",
+  "exceptions": [
+    {
+      "target": "integration.*",
+      "schema": "integration",
+      "table_pattern": "*",
+      "enable_rls": false,
+      "force_rls": false,
+      "mode": "control_plane_shared",
+      "rationale": "Shared cross-service carrier schema owned by integration_owner; accessed strictly through SECURITY DEFINER routines with pinned search_path."
+    },
+    {
+      "target": "identity.*",
+      "schema": "identity",
+      "table_pattern": "*",
+      "enable_rls": false,
+      "force_rls": false,
+      "mode": "control_plane_shared",
+      "rationale": "Control-plane identity schema scoped by opaque principal credentials and dedicated identity roles."
+    },
+    {
+      "target": "platform.*",
+      "schema": "platform",
+      "table_pattern": "*",
+      "enable_rls": false,
+      "force_rls": false,
+      "mode": "control_plane_shared",
+      "rationale": "Control-plane settings, lifecycle, and audit catalog schema isolated by dedicated platform roles."
+    }
+  ]
+}

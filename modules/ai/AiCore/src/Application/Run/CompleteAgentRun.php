@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Run;
 
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class CompleteAgentRun
 {
@@ -13,8 +13,8 @@ final readonly class CompleteAgentRun
 
     public function execute(string $taskId, ?string $actorId = null): void
     {
-        OwnerAdmission::require('ai.application.run.completeagentrun.execute');
-        OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        RuntimeOwnerAdmission::requireFor('ai.application.run.completeagentrun.execute', 'ai');
+        RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'task.complete',
             subjectType: 'ai_task',
             subjectId: $taskId,

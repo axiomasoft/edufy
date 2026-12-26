@@ -14,13 +14,13 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
-use SchoolOrg\Application\Reports\ContextSnapshotUnavailable;
 use SchoolOrg\Contracts\AttendanceMaterializationClosureUnavailable;
 use SchoolOrg\Contracts\AttendanceSessionReadAdmission;
 use SchoolOrg\Contracts\ClassTermContext;
 use SchoolOrg\Contracts\ClassTermContextReader;
 use SchoolOrg\Contracts\ClassTermTeachingReader;
 use SchoolOrg\Contracts\ClassTermTeachingSnapshot;
+use SchoolOrg\Contracts\ContextSnapshotUnavailableException;
 use SchoolOrg\Contracts\ReportingCapture;
 use SchoolOrg\Contracts\ReportingCaptureCut;
 use SchoolOrg\Contracts\ScheduleAudience;
@@ -161,7 +161,7 @@ final readonly class TimetableAttendanceMaterializationEloquentReader implements
             if (! $cut->equals($afterCut) || $afterTeaching->revision !== $teaching->revision) {
                 throw new AttendanceMaterializationClosureUnavailable('timetable_materialization_concurrent_change');
             }
-        } catch (ContextSnapshotUnavailable|SessionInventoryUnavailable $error) {
+        } catch (ContextSnapshotUnavailableException|SessionInventoryUnavailable $error) {
             throw new AttendanceMaterializationClosureUnavailable($error->getMessage());
         } catch (QueryException) {
             throw new AttendanceMaterializationClosureUnavailable('timetable_materialization_source_unavailable');

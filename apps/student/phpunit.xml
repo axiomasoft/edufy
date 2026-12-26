@@ -2,7 +2,7 @@
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="vendor/autoload.php" colors="false" cacheDirectory="storage/framework/phpunit"
-         failOnWarning="true" failOnRisky="true" failOnEmptyTestSuite="true" failOnSkipped="true">
+         failOnWarning="true" failOnRisky="true" failOnEmptyTestSuite="true" failOnSkipped="true" failOnIncomplete="true" failOnNotice="true" failOnDeprecation="true" failOnPhpunitDeprecation="true">
     <testsuites>
         <testsuite name="Boot"><directory>tests/Boot</directory></testsuite>
         <testsuite name="Component"><directory>tests/Component</directory></testsuite>

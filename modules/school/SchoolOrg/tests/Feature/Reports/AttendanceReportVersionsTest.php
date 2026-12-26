@@ -22,11 +22,17 @@ final class AttendanceReportVersionsTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string SCHOOL_A = '01960000-0000-7000-8000-000000000301';
+
     private const string CLASS_A = '01960000-0000-7000-8000-000000000302';
+
     private const string YEAR_A = '01960000-0000-7000-8000-000000000303';
+
     private const string TERM_A = '01960000-0000-7000-8000-000000000304';
+
     private const string AUTHOR_A = '01960000-0000-7000-8000-000000000305';
+
     private const string EDITOR_B = '01960000-0000-7000-8000-000000000306';
+
     private const string STUDENT_1 = '01960000-0000-7000-8000-000000000307';
 
     /**
@@ -46,7 +52,7 @@ final class AttendanceReportVersionsTest extends ServiceTestCase
     #[Test]
     public function persists_versioned_drafts_with_predecessor_hash_idempotent_replay_and_audit(): void
     {
-        $witness = new SyntheticReportGovernanceWitness();
+        $witness = new SyntheticReportGovernanceWitness;
         $witness->grantActor(self::AUTHOR_A, self::SCHOOL_A, ['create', 'edit', 'read', 'reconcile']);
         $witness->grantActor(self::EDITOR_B, self::SCHOOL_A, ['edit', 'read']);
         $this->app->instance(ReportAuthorityPort::class, $witness);

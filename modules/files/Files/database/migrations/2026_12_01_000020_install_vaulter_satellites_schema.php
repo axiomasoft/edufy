@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use Files\Infrastructure\Composition\FilesRunDatabase;
 use Files\Infrastructure\Composition\OwnerAdmission;
+use Files\Infrastructure\Tenancy\FilesVaulterCarrierRule;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
-use Vaulter\Database\VaulterDatabase;
-use Files\Infrastructure\Tenancy\FilesVaulterCarrierRule;
 use Vaulter\Ai\Core\OfficeServiceProvider;
 use Vaulter\Ai\Core\Persistence\OfficeDatabase;
 use Vaulter\Ai\Documents\DocumentsAiServiceProvider;
 use Vaulter\Collaboration\Schema\CollaborationSchemaSets;
+use Vaulter\Database\VaulterDatabase;
 use Vaulter\EditorPro\Exchange\Schema\ExchangeSchemaSets;
 use Vaulter\EditorPro\Review\Schema\ReviewSchemaSets;
 use Vaulter\Sheets\Realtime\SheetsRealtimeSchema;
@@ -23,8 +23,8 @@ return new class extends Migration
     {
         OwnerAdmission::require('files.migrations.execute');
         $this->requireFilesSchema();
-        if (!in_array(DB::connection()->scalar('SELECT session_user', useReadPdo: false), ['files_migrator', 'files_maintenance'], true)
-            && !FilesRunDatabase::admits(DB::connection())) {
+        if (! in_array(DB::connection()->scalar('SELECT session_user', useReadPdo: false), ['files_migrator', 'files_maintenance'], true)
+            && ! FilesRunDatabase::admits(DB::connection())) {
             throw new LogicException('Vaulter installation requires a Files migration login or the disposable database owner.');
         }
 
@@ -54,7 +54,7 @@ return new class extends Migration
         } catch (Throwable $cause) {
             throw new LogicException($error, previous: $cause);
         }
-        if (getenv('EDUFY_DB_DISPOSABLE') !== '1' || !FilesRunDatabase::admits(DB::connection(), allowMaintenance: true)) {
+        if (getenv('EDUFY_DB_DISPOSABLE') !== '1' || ! FilesRunDatabase::admits(DB::connection(), allowMaintenance: true)) {
             throw new LogicException($error);
         }
         $this->requireFilesSchema();
@@ -95,6 +95,7 @@ return new class extends Migration
             OR EXISTS (SELECT FROM files.v_drives d WHERE scope_key = 'drive:' || d.id)
             OR EXISTS (SELECT FROM files.v_nodes n WHERE scope_key = 'node:' || n.id)
             OR EXISTS (SELECT FROM files.v_node_grants g WHERE scope_key = 'subject:' || g.subject_type || ':' || g.subject_id))";
+
         return $predicates;
     }
 
@@ -120,17 +121,17 @@ return new class extends Migration
         foreach ([OfficeServiceProvider::class, DocumentsAiServiceProvider::class] as $providerClass) {
             $directories[] = method_exists($providerClass, 'migrationPath')
                 ? $providerClass::migrationPath()
-                : dirname((string) (new \ReflectionClass($providerClass))->getFileName(), 2).'/database/migrations';
+                : dirname((string) (new ReflectionClass($providerClass))->getFileName(), 2).'/database/migrations';
         }
         $paths = [];
         foreach ($directories as $directory) {
             $migrations = glob($directory.'/*.php');
-            if (!$migrations) {
+            if (! $migrations) {
                 throw new LogicException('Missing satellite migrations in '.$directory);
             }
             foreach ($migrations as $path) {
                 // These optional tables are outside the host schema and its tenant policies.
-                if (!in_array(basename($path), [
+                if (! in_array(basename($path), [
                     '0001_01_01_000613_create_v_sheets_workbook_provisions_table.php',
                     '0001_01_01_000710_create_ai_review_projections.php',
                     '0001_01_01_000806_create_review_proposal_mirrors.php',
@@ -139,6 +140,7 @@ return new class extends Migration
                 }
             }
         }
+
         return $paths;
     }
 };

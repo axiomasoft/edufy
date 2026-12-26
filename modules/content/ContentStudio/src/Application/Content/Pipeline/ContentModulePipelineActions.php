@@ -8,7 +8,7 @@ use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Events\ModuleAssembled;
 use ContentStudio\Domain\Content\Events\ModulePublished;
 use ContentStudio\Domain\Content\Events\ModuleStatusChanged;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ContentModulePipelineActions
 {
@@ -35,7 +35,7 @@ final readonly class ContentModulePipelineActions
             throw new \LogicException('Content module snapshot requires a string status.');
         }
 
-        OwnerAdmission::resolve($this->events, ContentEvents::class)->publish(
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, ContentEvents::class)->publish(
             class: ModuleStatusChanged::class,
             payload: [
                 'module_id' => $moduleId,
@@ -47,7 +47,7 @@ final readonly class ContentModulePipelineActions
         );
 
         if ($edge === 'module.assemble') {
-            OwnerAdmission::resolve($this->events, ContentEvents::class)->publish(
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, ContentEvents::class)->publish(
                 class: ModuleAssembled::class,
                 payload: ['module_id' => $moduleId],
                 actorId: $actorId,
@@ -55,7 +55,7 @@ final readonly class ContentModulePipelineActions
         }
 
         if ($edge === 'module.publish' && $target === ContentModuleStatus::Published->value) {
-            OwnerAdmission::resolve($this->events, ContentEvents::class)->publish(
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, ContentEvents::class)->publish(
                 class: ModulePublished::class,
                 payload: ['module_id' => $moduleId],
                 actorId: $actorId,

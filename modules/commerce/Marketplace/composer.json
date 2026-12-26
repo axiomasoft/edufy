@@ -10,12 +10,14 @@
         "axiomasoft/commerz-pricing": "0.1.0",
         "axiomasoft/commerz-sales": "0.1.0",
         "axiomasoft/commerz-subscriptions": "0.1.0",
+        "axiomasoft/packman-panels": "0.1.2",
         "axiomasoft/packman-plugins": "0.1.2",
         "axiomasoft/tenant": "^1.0",
         "edufy/billing": "dev-main",
         "edufy/kernel": "dev-main",
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
+        "edufy/sdk": "dev-main",
         "edufy/wire": "dev-main",
         "ext-bcmath": "*",
         "ext-openssl": "*",
@@ -23,7 +25,6 @@
         "nesbot/carbon": "^3.13",
         "php": "^8.4",
         "ramsey/uuid": "^4.10",
-        "axiomasoft/packman-panels": "0.1.2",
         "symfony/http-kernel": "^8.1"
     },
     "require-dev": {

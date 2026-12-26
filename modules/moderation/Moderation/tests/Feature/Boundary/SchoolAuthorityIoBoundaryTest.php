@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Moderation\Tests\Feature\Boundary;
 
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\OwnerRuntimeFixture;
@@ -28,9 +28,9 @@ use Moderation\Application\Ports\School\SchoolPermissionReader;
 use Moderation\Application\Ports\School\SchoolStaffDirectory;
 use Moderation\Application\Processes\ComplaintProcess;
 use Moderation\Application\Processes\SanctionProcess;
+use Moderation\Domain\Events\ModerationSanctionIssuedV2;
 use Moderation\Domain\Models\Report;
 use Moderation\Domain\Models\Sanction;
-use Moderation\Domain\Events\ModerationSanctionIssuedV2;
 use Moderation\Infrastructure\Clients\School\HttpSchoolPermissionReader;
 use Moderation\Infrastructure\Clients\School\HttpSchoolStaffDirectory;
 
@@ -292,8 +292,7 @@ final class SchoolAuthorityIoBoundaryTest extends ServiceTestCase
                 'status' => 'in_review', 'resolution' => null]);
             $before = $this->snapshot();
             $machines = Mockery::mock(StateMachinePort::class);
-            $machines->shouldReceive('fire')->once()->andReturnUsing(fn ($edge, $subjectType, $subjectId, $actorId, $payload): string =>
-                $native->fire('sanctions.dismiss', $subjectType, $subjectId, $actorId, $payload));
+            $machines->shouldReceive('fire')->once()->andReturnUsing(fn ($edge, $subjectType, $subjectId, $actorId, $payload): string => $native->fire('sanctions.dismiss', $subjectType, $subjectId, $actorId, $payload));
             $this->rejected(fn () => (new ComplaintProcess($machines))->fire('sanctions.resolve_no_sanction', $report->id, [], $this->actor));
             self::assertSame($before, $this->snapshot());
             // Every failed callback cleared its observation; a fresh legitimate command still succeeds.

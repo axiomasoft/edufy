@@ -6,6 +6,7 @@ namespace Government\Domain\Reporting\Jobs;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Domain\Ministry\Services\JurisdictionAuthority;
 use Government\Domain\Ministry\ValueObjects\JurisdictionAuthorityCut;
 use Government\Domain\Models\GovAnnualMember;
@@ -17,7 +18,6 @@ use Government\Domain\Reporting\AnnualReportProof;
 use Government\Domain\Reporting\AnnualReportSource;
 use Government\Domain\Reporting\Services\ContingentSnapshotBuilder;
 use Government\Domain\Showcase\Services\JurisdictionFilter;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -42,7 +42,7 @@ final readonly class BuildAnnualContingentSnapshotJob
         private ContingentSnapshotBuilder|\Closure|null $builder = null,
         private JurisdictionFilter|\Closure|null $jurisdiction = null,
     ) {
-        GovernmentAdmission::require('government.school.contingent_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.contingent_projection', null);
     }
 
     /** Legacy trusted local entry: admit durably, then advance that request through bounded school transactions. */
@@ -64,7 +64,7 @@ final readonly class BuildAnnualContingentSnapshotJob
     /** Production polling never creates work. One invocation advances at most one intended school. */
     public function workNext(?string $requestId = null): ?int
     {
-        GovernmentAdmission::require('government.school.contingent_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.contingent_projection', null);
         if (DB::transactionLevel() !== 0) {
             throw new \LogicException('Annual worker must run outside a SQL transaction.');
         }
@@ -342,6 +342,6 @@ final readonly class BuildAnnualContingentSnapshotJob
 
     private function builder(): ContingentSnapshotBuilder
     {
-        return GovernmentAdmission::resolve($this->builder, ContingentSnapshotBuilder::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->builder, ContingentSnapshotBuilder::class);
     }
 }

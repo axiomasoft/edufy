@@ -80,7 +80,8 @@ final readonly class SchoolChannelIsolationGuard
      * Run a host-owned create operation and bind its newly allocated entity in the same transaction.
      *
      * @template T of object
-     * @param Closure(ChannelId): T $create
+     *
+     * @param  Closure(ChannelId): T  $create
      * @return T
      */
     public function create(string $type, SchoolPortal $portal, Closure $create): object

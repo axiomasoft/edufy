@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Timetable\Domain\Invariants;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 use SchoolOrg\Contracts\ClassSubjectStudentReader;
-use SchoolOrg\Domain\Models\ClassSubject;
+use SchoolOrg\Contracts\SchoolClassGroupReadPort;
 use Timetable\Domain\Models\LessonChange;
 use Timetable\Domain\Models\Period;
 use Timetable\Domain\Models\TimetableEntry;
@@ -23,10 +24,11 @@ final readonly class SlotOverlapPredicate
      */
     public function detect(array $attributes, array $ignoreEntryIds = []): Collection
     {
+        $schoolOrg = app(SchoolClassGroupReadPort::class);
         $candidatePeriod = Period::query()->findOrFail($this->string($attributes, 'period_id'));
-        $candidateSubject = ClassSubject::query()->findOrFail($this->string($attributes, 'class_subject_id'));
-        $candidateTeacherId = $this->nullableString($attributes, 'teacher_id') ?? $candidateSubject->teacher_id;
-        $candidateStudents = $this->students->studentIds(classSubjectId: $candidateSubject->id);
+        $candidateSubject = $schoolOrg->findSubject($this->string($attributes, 'class_subject_id')) ?? throw new ModelNotFoundException('Class subject not found.');
+        $candidateTeacherId = $this->nullableString($attributes, 'teacher_id') ?? $candidateSubject['teacher_id'];
+        $candidateStudents = $this->students->studentIds(classSubjectId: $candidateSubject['id']);
         $candidateStart = CarbonImmutable::parse($this->string($attributes, 'valid_from'));
         $candidateEnd = $this->nullableDate($attributes, 'valid_to');
 
@@ -36,7 +38,7 @@ final readonly class SlotOverlapPredicate
             ->when($ignoreEntryIds !== [], fn ($query) => $query->whereKeyNot($ignoreEntryIds))
             ->with('period')
             ->get()
-            ->filter(function (TimetableEntry $entry) use ($attributes, $candidatePeriod, $candidateTeacherId, $candidateStudents, $candidateStart, $candidateEnd): bool {
+            ->filter(function (TimetableEntry $entry) use ($attributes, $candidatePeriod, $candidateTeacherId, $candidateStudents, $candidateStart, $candidateEnd, $schoolOrg): bool {
                 if (! $this->datesOverlap(
                     leftStart: $candidateStart,
                     leftEnd: $candidateEnd,
@@ -57,23 +59,23 @@ final readonly class SlotOverlapPredicate
                     return false;
                 }
 
-                $subject = ClassSubject::query()->findOrFail($entry->class_subject_id);
-                $teacherId = $entry->teacher_id ?? $subject->teacher_id;
+                $subject = $schoolOrg->findSubject($entry->class_subject_id) ?? throw new ModelNotFoundException('Class subject not found.');
+                $teacherId = $entry->teacher_id ?? $subject['teacher_id'];
                 $teacherConflict = $candidateTeacherId !== null && $candidateTeacherId === $teacherId;
                 $roomId = $this->nullableString($attributes, 'room_id');
                 $roomConflict = $roomId !== null && $roomId === $entry->room_id;
-                $studentConflict = array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject->id)) !== [];
+                $studentConflict = array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject['id'])) !== [];
 
                 return $teacherConflict || $roomConflict || $studentConflict;
             })
-            ->map(function (TimetableEntry $entry) use ($attributes, $candidateTeacherId, $candidateStudents): SlotOverlap {
-                $subject = ClassSubject::query()->findOrFail($entry->class_subject_id);
+            ->map(function (TimetableEntry $entry) use ($attributes, $candidateTeacherId, $candidateStudents, $schoolOrg): SlotOverlap {
+                $subject = $schoolOrg->findSubject($entry->class_subject_id) ?? throw new ModelNotFoundException('Class subject not found.');
                 $roomId = $this->nullableString($attributes, 'room_id');
 
                 return new SlotOverlap(
                     entryId: $entry->id,
-                    teacher: $candidateTeacherId !== null && $candidateTeacherId === ($entry->teacher_id ?? $subject->teacher_id),
-                    students: array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject->id)) !== [],
+                    teacher: $candidateTeacherId !== null && $candidateTeacherId === ($entry->teacher_id ?? $subject['teacher_id']),
+                    students: array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject['id'])) !== [],
                     room: $roomId !== null && $roomId === $entry->room_id,
                 );
             })
@@ -92,10 +94,11 @@ final readonly class SlotOverlapPredicate
     public function detectOnDate(array $attributes, array $ignoreEntryIds = []): Collection
     {
         $date = $this->string($attributes, 'valid_from');
+        $schoolOrg = app(SchoolClassGroupReadPort::class);
         $candidatePeriod = Period::query()->findOrFail($this->string($attributes, 'period_id'));
-        $candidateSubject = ClassSubject::query()->findOrFail($this->string($attributes, 'class_subject_id'));
-        $candidateTeacherId = $this->nullableString($attributes, 'teacher_id') ?? $candidateSubject->teacher_id;
-        $candidateStudents = $this->students->studentIds(classSubjectId: $candidateSubject->id);
+        $candidateSubject = $schoolOrg->findSubject($this->string($attributes, 'class_subject_id')) ?? throw new ModelNotFoundException('Class subject not found.');
+        $candidateTeacherId = $this->nullableString($attributes, 'teacher_id') ?? $candidateSubject['teacher_id'];
+        $candidateStudents = $this->students->studentIds(classSubjectId: $candidateSubject['id']);
         $candidateRoomId = $this->nullableString($attributes, 'room_id');
         $day = CarbonImmutable::parse($date);
         $changes = LessonChange::query()
@@ -114,15 +117,15 @@ final readonly class SlotOverlapPredicate
             ->with('period')
             ->get()
             ->filter(fn (TimetableEntry $entry): bool => $entry->valid_to === null || $entry->valid_to->toDateString() >= $date)
-            ->map(function (TimetableEntry $entry) use ($changes): ?array {
+            ->map(function (TimetableEntry $entry) use ($changes, $schoolOrg): ?array {
                 $entryChanges = $changes->get($entry->id, collect());
 
                 if ($entryChanges->contains(fn (LessonChange $change): bool => in_array($change->change_type->value, ['cancelled', 'moved'], true))) {
                     return null;
                 }
 
-                $subject = ClassSubject::query()->findOrFail($entry->class_subject_id);
-                $teacherId = $entry->teacher_id ?? $subject->teacher_id;
+                $subject = $schoolOrg->findSubject($entry->class_subject_id) ?? throw new ModelNotFoundException('Class subject not found.');
+                $teacherId = $entry->teacher_id ?? $subject['teacher_id'];
                 $roomId = $entry->room_id;
 
                 foreach ($entryChanges as $change) {
@@ -152,7 +155,7 @@ final readonly class SlotOverlapPredicate
         return $weeklyEntries
             ->concat($this->oneOffEntries(date: $date, schoolId: $this->string($attributes, 'school_id')))
             ->filter(function (array $effective) use ($candidatePeriod, $candidateTeacherId, $candidateStudents, $candidateRoomId): bool {
-                /** @var ClassSubject $subject */
+                /** @var array{id: string, school_id: string, class_id: ?string, group_id: ?string, teacher_id: ?string} $subject */
                 $subject = $effective['subject'];
                 /** @var Period $period */
                 $period = $effective['period'];
@@ -165,17 +168,17 @@ final readonly class SlotOverlapPredicate
                 ) && (
                     ($candidateTeacherId !== null && $candidateTeacherId === $effective['teacherId'])
                     || ($candidateRoomId !== null && $candidateRoomId === $effective['roomId'])
-                    || array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject->id)) !== []
+                    || array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject['id'])) !== []
                 );
             })
             ->map(function (array $effective) use ($candidateTeacherId, $candidateStudents, $candidateRoomId): SlotOverlap {
-                /** @var ClassSubject $subject */
+                /** @var array{id: string, school_id: string, class_id: ?string, group_id: ?string, teacher_id: ?string} $subject */
                 $subject = $effective['subject'];
 
                 return new SlotOverlap(
                     entryId: $effective['entryId'],
                     teacher: $candidateTeacherId !== null && $candidateTeacherId === $effective['teacherId'],
-                    students: array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject->id)) !== [],
+                    students: array_intersect($candidateStudents, $this->students->studentIds(classSubjectId: $subject['id'])) !== [],
                     room: $candidateRoomId !== null && $candidateRoomId === $effective['roomId'],
                 );
             })
@@ -183,10 +186,11 @@ final readonly class SlotOverlapPredicate
     }
 
     /**
-     * @return Collection<int, array{entryId: string, subject: ClassSubject, period: Period, teacherId: ?string, roomId: ?string}>
+     * @return Collection<int, array{entryId: string, subject: array{id: string, school_id: string, class_id: ?string, group_id: ?string, teacher_id: ?string}, period: Period, teacherId: ?string, roomId: ?string}>
      */
     private function oneOffEntries(string $date, string $schoolId): Collection
     {
+        $schoolOrg = app(SchoolClassGroupReadPort::class);
         $added = LessonChange::query()
             ->where(column: 'school_id', operator: '=', value: $schoolId)
             ->where(column: 'date', operator: '=', value: $date)
@@ -195,14 +199,14 @@ final readonly class SlotOverlapPredicate
             ->orderBy('created_at')
             ->orderBy('id')
             ->get()
-            ->map(function (LessonChange $change): array {
-                $subject = ClassSubject::query()->findOrFail($change->class_subject_id);
+            ->map(function (LessonChange $change) use ($schoolOrg): array {
+                $subject = $schoolOrg->findSubject($change->class_subject_id) ?? throw new ModelNotFoundException('Class subject not found.');
 
                 return [
                     'entryId' => $change->id,
                     'subject' => $subject,
                     'period' => Period::query()->findOrFail($change->period_id),
-                    'teacherId' => $change->substitute_teacher_id ?? $subject->teacher_id,
+                    'teacherId' => $change->substitute_teacher_id ?? $subject['teacher_id'],
                     'roomId' => $change->room_id,
                 ];
             });
@@ -213,7 +217,7 @@ final readonly class SlotOverlapPredicate
             ->orderBy('created_at')
             ->orderBy('id')
             ->get()
-            ->map(function (LessonChange $move): ?array {
+            ->map(function (LessonChange $move) use ($schoolOrg): ?array {
                 $entry = TimetableEntry::query()->with('period')->findOrFail($move->timetable_entry_id);
                 $changes = LessonChange::query()
                     ->where(column: 'timetable_entry_id', operator: '=', value: $entry->id)
@@ -226,8 +230,8 @@ final readonly class SlotOverlapPredicate
                     return null;
                 }
 
-                $subject = ClassSubject::query()->findOrFail($entry->class_subject_id);
-                $teacherId = $entry->teacher_id ?? $subject->teacher_id;
+                $subject = $schoolOrg->findSubject($entry->class_subject_id) ?? throw new ModelNotFoundException('Class subject not found.');
+                $teacherId = $entry->teacher_id ?? $subject['teacher_id'];
                 $roomId = $entry->room_id;
 
                 foreach ($changes as $change) {

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
+use Clubs\Application\Policies\ClubAttendancePolicy;
 use Clubs\Application\Ports\School\SchoolMembershipReader;
 use Clubs\Application\Ports\School\SchoolReader;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Domain\Models\ClubAttendance;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Models\ClubSession;
-use Clubs\Policies\ClubAttendancePolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

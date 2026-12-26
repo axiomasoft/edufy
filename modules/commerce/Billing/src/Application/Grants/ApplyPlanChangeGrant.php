@@ -8,7 +8,6 @@ use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Contracts\CreditLedger;
 use Billing\Domain\Events\GrantApplied;
 use Billing\Domain\Models\CreditAccount;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Billing\Infrastructure\Ledger\AccountRowLock;
 use Edufy\Kernel\Events\EventBus;
@@ -16,6 +15,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -34,10 +34,10 @@ final readonly class ApplyPlanChangeGrant
     /** @param numeric-string $delta */
     public function execute(string $accountId, string $delta, string $label, ?string $periodKey = null): void
     {
-        OwnerAdmission::require('commerce.application.grants.applyplanchangegrant.execute');
-        OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($accountId, $delta, $label, $periodKey): void {
+        RuntimeOwnerAdmission::requireFor('commerce.application.grants.applyplanchangegrant.execute', 'commerce');
+        RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($accountId, $delta, $label, $periodKey): void {
             $mode = ModelSnapshot::stringValue(
-                OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.plan_change_grant_mode'),
+                RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'billing.plan_change_grant_mode'),
                 'billing.plan_change_grant_mode must be a string.',
             );
             if ($mode !== 'upgrade_immediate_delta') {
@@ -50,21 +50,21 @@ final readonly class ApplyPlanChangeGrant
 
             $periodKey ??= now()->format('Y-m').':plan-change:'.$label;
             $account = CreditAccount::query()->findOrFail($accountId);
-            $schoolId = OwnerAdmission::resolve($this->entitlements, EntitlementRepository::class)->schoolIdForAccount(account: $account);
+            $schoolId = RuntimeOwnerAdmission::resolveCollaborator($this->entitlements, EntitlementRepository::class)->schoolIdForAccount(account: $account);
 
             $operation = function () use ($accountId, $delta, $periodKey): void {
                 DB::transaction(function () use ($accountId, $delta, $periodKey): void {
-                    OwnerAdmission::resolve($this->lock, AccountRowLock::class)->lock(accountId: $accountId);
+                    RuntimeOwnerAdmission::resolveCollaborator($this->lock, AccountRowLock::class)->lock(accountId: $accountId);
 
-                    $entry = OwnerAdmission::resolve($this->ledger, CreditLedger::class)->grant(
+                    $entry = RuntimeOwnerAdmission::resolveCollaborator($this->ledger, CreditLedger::class)->grant(
                         accountId: $accountId,
                         amount: $delta,
                         periodKey: $periodKey,
                     );
 
-                    OwnerAdmission::resolve($this->events, EventBus::class)->publish(new GrantApplied(
-                        tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                        registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+                    RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new GrantApplied(
+                        tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+                        registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
                         payload: [
                             'account_id' => $accountId,
                             'entry_id' => $entry->id,
@@ -81,7 +81,7 @@ final readonly class ApplyPlanChangeGrant
                 return;
             }
 
-            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $operation);
+            RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $operation);
         });
     }
 }

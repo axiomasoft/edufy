@@ -19,81 +19,93 @@ The owner declares its modules, data classification, database capabilities, work
 
 ```json
 {
-  "id": "government",
-  "display_name": "government",
-  "domain": "government",
-  "criticality": "tier-1",
-  "data": {
-    "classifications": [
-      "pii",
-      "aggregated"
-    ]
-  },
-  "kind": "owner",
-  "modules": [
-    "Government"
-  ],
-  "skeleton_modules": [],
-  "suites_absent": [
-    "Government:unit"
-  ],
-  "db": {
-    "schema": "government",
-    "sql_capabilities": [],
-    "sql_capability_consumes": [
-      "K1",
-      "K2"
-    ]
-  },
-  "processes": {
-    "http": {},
-    "worker": {
-      "queues": [
-        "government"
-      ]
+    "id": "government",
+    "display_name": "government",
+    "domain": "government",
+    "criticality": "tier-1",
+    "data": {
+        "classifications": [
+            "pii",
+            "aggregated"
+        ]
     },
-    "scheduler": {},
-    "console": {}
-  },
-  "provides": {
-    "http": [
-      "government.jurisdictions.change",
-      "government.jurisdictions.read",
-      "government.reports.request",
-      "government.reports.status",
-      "government.tenants.read",
-      "government.territories.read",
-      "government.vetting.approval_status",
-      "government.vetting.approve",
-      "government.visibility.check"
+    "kind": "owner",
+    "modules": [
+        "Government"
     ],
-    "events": [
-      "gov.school.jurisdiction_changed",
-      "gov.vetting_notification.requested"
-    ]
-  },
-  "consumes": {
-    "http": [
-      "files.attach_file.attach",
-      "files.attachments.prepare",
-      "files.attachments.status",
-      "files.downloads.authorize",
-      "files.replace_attachments.replace",
-      "files.uploads.create",
-      "identity.global_grants.holders",
-      "identity.principal.resolve",
-      "identity.principals.validate",
-      "moderation.prescreen.request",
-      "moderation.prescreen.status",
-      "platform.lifecycle_school_directory.read",
-      "platform.settings.snapshot_v2",
-      "school.facts.read"
+    "skeleton_modules": [],
+    "suites_absent": [
+        "Government:unit"
     ],
-    "events": [
-      "analytics.school_facts.published",
-      "platform.settings.snapshot_changed"
-    ]
-  }
+    "db": {
+        "schema": "government",
+        "sql_capabilities": [],
+        "sql_capability_consumes": [
+            "K1",
+            "K2"
+        ]
+    },
+    "processes": {
+        "http": {},
+        "worker": {
+            "queues": [
+                "government"
+            ]
+        },
+        "scheduler": {},
+        "console": {}
+    },
+    "provides": {
+        "http": [
+            "government.jurisdictions.change",
+            "government.jurisdictions.read",
+            "government.reports.request",
+            "government.reports.status",
+            "government.tenants.read",
+            "government.territories.read",
+            "government.vetting.approval_status",
+            "government.vetting.approve",
+            "government.visibility.check"
+        ],
+        "events": [
+            "gov.school.jurisdiction_changed",
+            "gov.vetting_notification.requested"
+        ]
+    },
+    "consumes": {
+        "http": [
+            "files.attach_file.attach",
+            "files.attachments.prepare",
+            "files.attachments.status",
+            "files.downloads.authorize",
+            "files.replace_attachments.replace",
+            "files.uploads.create",
+            "identity.global_grants.holders",
+            "identity.principal.resolve",
+            "identity.principals.validate",
+            "moderation.prescreen.request",
+            "moderation.prescreen.status",
+            "platform.lifecycle_school_directory.read",
+            "platform.settings.snapshot_v2",
+            "school.facts.read"
+        ],
+        "events": [
+            "analytics.school_facts.published",
+            "platform.settings.snapshot_changed"
+        ]
+    },
+    "runtime": {
+        "php": "^8.6",
+        "dont_discover": [
+            "*"
+        ],
+        "discover_events": false,
+        "packman_auto_load_migrations": false,
+        "octane_forbidden": true,
+        "forbidden_packages": [
+            "axiomasoft/corex"
+        ]
+    }
 }
 ```
 

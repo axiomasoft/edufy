@@ -1,0 +1,194 @@
+# Canonical 4-Net Zero-Trust modular production manifest (aligned with FlexCRM compose.prod.yaml).
+# Uses Compose include: for all 14 service cells, hardened edge-proxy, PgBouncer 1.26.1, proxyma egress gate.
+name: ${EDUFY_PROJECT:-edufy-prod}
+
+include:
+  - path: docker/cells/admin/compose.yaml
+    project_directory: .
+  - path: docker/cells/ai/compose.yaml
+    project_directory: .
+  - path: docker/cells/commerce/compose.yaml
+    project_directory: .
+  - path: docker/cells/community/compose.yaml
+    project_directory: .
+  - path: docker/cells/content/compose.yaml
+    project_directory: .
+  - path: docker/cells/files/compose.yaml
+    project_directory: .
+  - path: docker/cells/government/compose.yaml
+    project_directory: .
+  - path: docker/cells/identity/compose.yaml
+    project_directory: .
+  - path: docker/cells/moderation/compose.yaml
+    project_directory: .
+  - path: docker/cells/notifications/compose.yaml
+    project_directory: .
+  - path: docker/cells/platform/compose.yaml
+    project_directory: .
+  - path: docker/cells/public/compose.yaml
+    project_directory: .
+  - path: docker/cells/school/compose.yaml
+    project_directory: .
+  - path: docker/cells/student/compose.yaml
+    project_directory: .
+
+services:
+  edge-proxy:
+    image: nginx:1.27.5-bookworm@sha256:6784fb0834aa7dbbe12e3d7471e69c290df3e6ba810dc38b34ae33d3c1c05f7d
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 256
+    user: '101:101'
+    ports:
+      - '80:8080'
+      - '443:8443'
+    tmpfs:
+      - '/tmp:mode=1777,noexec,nosuid,nodev'
+      - '/var/cache/nginx:mode=0755,uid=101,gid=101,noexec,nosuid,nodev'
+    volumes:
+      - ./docker/nginx/edge-prod.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ['CMD', 'nginx', '-t']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks: [net-edge, net-mesh]
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.26.1-p0@sha256:488422e38cff912895d0d65d8963fcd306e6ac589a724398b6eb8e294e94d624
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 256
+    user: '10001:10001'
+    tmpfs:
+      - '/tmp:mode=1777,noexec,nosuid,nodev'
+    volumes:
+      - ./docker/pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/pgbouncer
+        target: /run/secrets/pgbouncer
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-p', '6432']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      pgsql: { condition: service_healthy }
+    networks: [net-data]
+
+  pgsql:
+    image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    user: '999:999'
+    pids_limit: 512
+    mem_limit: 4096M
+    stop_signal: SIGINT
+    stop_grace_period: 60s
+    tmpfs:
+      - '/tmp:mode=1777,noexec,nosuid,nodev'
+      - '/var/run/postgresql:mode=0755,uid=999,gid=999,noexec,nosuid,nodev'
+    environment:
+      PGDATA: /var/lib/postgresql/19/docker
+      POSTGRES_DB: ${DB_DATABASE:?Set DB_DATABASE}
+      POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME}
+      POSTGRES_PASSWORD_FILE: /run/secrets/pgsql/POSTGRES_PASSWORD
+      POSTGRES_INITDB_ARGS: '--auth-host=scram-sha-256 --auth-local=scram-sha-256 --locale-provider=builtin --builtin-locale=PG_UNICODE_FAST'
+    volumes:
+      - type: volume
+        source: pgsql_data
+        target: /var/lib/postgresql
+        volume:
+          nocopy: true
+      - ./docker/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - type: bind
+        source: ${EDUFY_SECRETS_DIR:?Set EDUFY_SECRETS_DIR}/pgsql
+        target: /run/secrets/pgsql
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    networks: [net-data]
+
+  redis:
+    image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    user: '999:999'
+    pids_limit: 256
+    mem_limit: 1024M
+    command: ['redis-server', '--save', '', '--appendonly', 'yes', '--appendfsync', 'everysec', '--maxmemory', '${REDIS_MAXMEMORY:-512mb}', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - type: volume
+        source: redis_data
+        target: /data
+        volume:
+          nocopy: true
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    networks: [net-data]
+
+  proxyma:
+    image: "${EDUFY_PROXYMA_IMAGE:?Set EDUFY_PROXYMA_IMAGE to immutable @sha256 digest}"
+    pull_policy: never
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    pids_limit: 256
+    user: '10001:10001'
+    tmpfs:
+      - '/tmp:mode=1777,noexec,nosuid,nodev'
+    networks: [net-mesh, net-egress]
+
+networks:
+  net-edge:
+    driver: bridge
+  net-mesh:
+    driver: bridge
+    internal: true
+  net-data:
+    driver: bridge
+    internal: true
+  net-egress:
+    driver: bridge
+
+volumes:
+  pgsql_data:
+  redis_data:
+  admin_storage:
+  ai_storage:
+  commerce_storage:
+  community_storage:
+  content_storage:
+  files_storage:
+  government_storage:
+  identity_storage:
+  moderation_storage:
+  notifications_storage:
+  platform_storage:
+  public_storage:
+  school_storage:
+  student_storage:

@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Contingent\Domain\Fsm\Policies;
 
 use Contingent\Contracts\SchoolMembershipReader;
-use SchoolOrg\Domain\Models\ClassGroup;
-use SchoolOrg\Domain\Models\ClassSubject;
+use SchoolOrg\Contracts\SchoolClassGroupReadPort;
 
 final readonly class CanManageClassGroupMembership
 {
-    public function __construct(private SchoolMembershipReader $memberships) {}
+    public function __construct(
+        private SchoolMembershipReader $memberships,
+        private ?SchoolClassGroupReadPort $schoolOrg = null,
+    ) {}
 
     /** @param array<string, mixed> $payload */
     public function assign(?string $actorId, array $payload): bool
@@ -44,15 +46,16 @@ final readonly class CanManageClassGroupMembership
 
     private function canManageGroup(string $actorId, string $groupId): bool
     {
-        $group = ClassGroup::query()->whereKey($groupId)->first();
+        $schoolOrg = $this->schoolOrg ?? app(SchoolClassGroupReadPort::class);
+        $group = $schoolOrg->findGroup($groupId);
         if ($group === null) {
             return false;
         }
 
-        if (array_intersect(['admin', 'secretary'], $this->memberships->inSchool(userId: $actorId, schoolId: $group->school_id)->positions) !== []) {
+        if (array_intersect(['admin', 'secretary'], $this->memberships->inSchool(userId: $actorId, schoolId: $group['school_id'])->positions) !== []) {
             return true;
         }
 
-        return ClassSubject::query()->where('group_id', $group->id)->where('teacher_id', $actorId)->exists();
+        return $schoolOrg->teacherTeachesGroup($group['id'], $actorId);
     }
 }

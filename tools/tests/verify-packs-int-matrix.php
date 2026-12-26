@@ -126,6 +126,7 @@ try {
             }
         } catch (Throwable $error) {
             $failures[] = "{$batchDir}/batch.json: ".$error->getMessage();
+
             continue;
         }
         foreach ($expected as $n => $selection) {
@@ -135,6 +136,7 @@ try {
                 || ($tuple['raw_exit'] ?? null) !== 0 || ($tuple['runner_status'] ?? null) !== 'passed'
                 || ! is_string($tuple['run_id'] ?? null) || basename($tuple['result'] ?? '') !== $resultName) {
                 $failures[] = "{$batchDir}/{$resultName}: invalid batch tuple";
+
                 continue;
             }
             runEvidence("{$batchDir}/{$resultName}", [

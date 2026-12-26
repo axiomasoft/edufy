@@ -7,6 +7,7 @@ namespace Billing\Infrastructure\Billium\Tax;
 use Billing\Domain\Models\LegalEntity;
 use Billing\Domain\Tax\RussianTaxCalculator;
 use Billing\Domain\Tax\TaxComputationInput;
+use Billium\Core\Contracts\Runtime\CallerContext;
 use Billium\Rating\Contracts\TaxSnapshotPort;
 use Billium\Rating\Data\Tax\TaxCorrectionPolicySnapshot;
 use Billium\Rating\Data\Tax\TaxCorrectionRequest;
@@ -36,7 +37,7 @@ final readonly class EdufyRatingTaxSnapshotAdapter implements TaxSnapshotPort
     public function resolve(TaxResolutionRequest $request): TaxSnapshot
     {
         self::assertOutsideTransaction();
-        if ($request->currency !== 'RUB' || !in_array($request->jurisdictionHint, ['', 'RU'], true)) {
+        if ($request->currency !== 'RUB' || ! in_array($request->jurisdictionHint, ['', 'RU'], true)) {
             throw new DomainException('Russian tax policy requires RUB and jurisdiction RU');
         }
 
@@ -59,7 +60,7 @@ final readonly class EdufyRatingTaxSnapshotAdapter implements TaxSnapshotPort
         self::assertOutsideTransaction();
         [$original, $category] = $this->originalSnapshots->findAndVerify($request);
         if ($original->snapshotRef !== $request->originalTaxSnapshotRef
-            || !hash_equals(CanonicalJson::digest($original), $request->originalTaxSnapshotDigest)) {
+            || ! hash_equals(CanonicalJson::digest($original), $request->originalTaxSnapshotDigest)) {
             throw new DomainException('Original tax snapshot digest mismatch');
         }
         $evidence = CanonicalJson::digest([$original->evidenceDigest, $request->originalTaxSnapshotDigest, $category]);
@@ -155,7 +156,7 @@ readonly class OriginalTaxSnapshotRepository
     public function __construct(
         private ScheduleOccurrenceAdapter $occurrences,
         private RatingStore $rating,
-        private \Billium\Core\Contracts\Runtime\CallerContext $callers,
+        private CallerContext $callers,
     ) {}
 
     /** @return array{TaxSnapshot, string} */

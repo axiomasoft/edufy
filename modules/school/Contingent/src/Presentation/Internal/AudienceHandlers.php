@@ -14,7 +14,7 @@ use Edufy\Wire\WireException;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
 use SchoolOrg\Contracts\SchoolPermissionReader;
-use SchoolOrg\Presentation\Internal\SchoolWireScope;
+use SchoolOrg\Contracts\SchoolWireScope;
 
 /**
  * school.audience.resolve: recipient ids of one school audience selector, ids only. Every selector runs in the caller's

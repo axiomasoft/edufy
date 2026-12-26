@@ -5,182 +5,218 @@
     "government.aggregate.settings": {
       "available": true,
       "owner": "government",
-      "reason": "Government reads settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)"
+      "reason": "Government reads settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)",
+      "evidence_tier": "contract_tested"
     },
     "government.authorization.guard.abilities": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.cache_reset": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.context.grant": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.context.revoke": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.explain": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.grant": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.grants": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.install": {
       "available": false,
       "owner": "government",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.list_scoped_roles": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.prune_grants": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.revoke_grant": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.role": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.role_permissions": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.super_admin": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.guard.sync_roles": {
       "available": false,
       "owner": "government",
-      "reason": "owner_grant_scope_pending"
+      "reason": "owner_grant_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.make.guard_abilities": {
       "available": false,
       "owner": "government",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.make.guard_panel": {
       "available": false,
       "owner": "government",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.make.guard_permission": {
       "available": false,
       "owner": "government",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.make.guard_policy": {
       "available": false,
       "owner": "government",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.authorization.make.guard_role": {
       "available": false,
       "owner": "government",
-      "reason": "owner_tooling_scope_pending"
+      "reason": "owner_tooling_scope_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.business": {
       "available": false,
       "owner": "government",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Owner business protocols and integration acceptance pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "government.contingent.export": {
       "available": true,
       "owner": "government",
-      "reason": "Export bytes go to Files bound to gov_contingent_exports; every download re-checks jurisdiction and ministry permission via government.visibility.check. Closed while any period is incomplete."
+      "reason": "Export bytes go to Files bound to gov_contingent_exports; every download re-checks jurisdiction and ministry permission via government.visibility.check. Closed while any period is incomplete.",
+      "evidence_tier": "contract_tested"
     },
     "government.dashboard.read": {
       "available": true,
       "owner": "government",
-      "reason": "The reader checks jurisdiction and the ministry permission at read time, audits the read and shows only complete daily generations."
+      "reason": "The reader checks jurisdiction and the ministry permission at read time, audits the read and shows only complete daily generations.",
+      "evidence_tier": "contract_tested"
     },
     "government.identity.ministry_context": {
       "available": true,
       "owner": "government",
-      "reason": "Ministry grants are read from government tables through AzGuard 0.6. Identity is not asked."
+      "reason": "Ministry grants are read from government tables through AzGuard 0.6. Identity is not asked.",
+      "evidence_tier": "contract_tested"
     },
     "government.jurisdiction.change": {
       "available": true,
       "owner": "government",
-      "reason": "Government owns history/current/outbox atomically; school keeps a revisioned projection from gov.school.jurisdiction_changed"
+      "reason": "Government owns history/current/outbox atomically; school keeps a revisioned projection from gov.school.jurisdiction_changed",
+      "evidence_tier": "contract_tested"
     },
     "government.lifecycle.staff_erasure": {
       "available": false,
       "owner": "government",
-      "reason": "owner_erasure_protocol_pending"
+      "reason": "owner_erasure_protocol_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.membership.expire": {
       "available": false,
       "owner": "government",
-      "reason": "B_C_membership_expiry_protocol_pending"
+      "reason": "B_C_membership_expiry_protocol_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.perimeter.discovery": {
       "available": false,
       "owner": "government",
-      "reason": "perimeter_reference_manifest_pending"
+      "reason": "perimeter_reference_manifest_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.platform.lifecycle_school_directory.read": {
       "available": true,
       "owner": "government",
-      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup."
+      "reason": "Dedicated acknowledged directory read only; requires configured caller credential and owner ACK grant. Does not admit lifecycle cleanup.",
+      "evidence_tier": "contract_tested"
     },
     "government.queue.delivery": {
       "available": false,
       "owner": "government",
-      "reason": "json_dispatcher_pending"
+      "reason": "json_dispatcher_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "government.school.contingent_projection": {
       "available": true,
       "owner": "government",
-      "reason": "Snapshot builder reads school aggregates (school.facts.read) with provenance; incomplete periods stay marked incomplete"
+      "reason": "Snapshot builder reads school aggregates (school.facts.read) with provenance; incomplete periods stay marked incomplete",
+      "evidence_tier": "contract_tested"
     },
     "government.school.daily_projection": {
       "available": true,
       "owner": "government",
-      "reason": "Daily stats rebuilt from school.facts.read into durable generations (checkpointed, resumable; visible only when complete)"
+      "reason": "Daily stats rebuilt from school.facts.read into durable generations (checkpointed, resumable; visible only when complete)",
+      "evidence_tier": "contract_tested"
     },
     "government.vetting.execute": {
       "available": true,
       "owner": "government",
-      "reason": "Vetting reads online Identity (identity.principal.resolve), Files prepare/K2, and the current moderation request; prescreen transport is pending moderation owner transport and fails closed as incomplete (never an approval)"
+      "reason": "Vetting reads online Identity (identity.principal.resolve), Files prepare/K2, and the current moderation request; prescreen transport is pending moderation owner transport and fails closed as incomplete (never an approval)",
+      "evidence_tier": "contract_tested"
     },
     "government.vetting.guard_expiry": {
       "available": true,
       "owner": "government",
-      "reason": "Government reads settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)"
+      "reason": "Government reads settings from the local Platform policy snapshot (platform.settings.snapshot pull, fail closed)",
+      "evidence_tier": "contract_tested"
     },
     "government.view.render": {
       "available": false,
       "owner": "government",
-      "reason": "compiled_view_seal_pending"
+      "reason": "compiled_view_seal_pending",
+      "evidence_tier": "bound_unavailable"
     }
   }
 }

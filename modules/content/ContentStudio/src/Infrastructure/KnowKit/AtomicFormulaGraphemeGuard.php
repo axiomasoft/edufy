@@ -10,7 +10,8 @@ final class AtomicFormulaGraphemeGuard
 {
     /**
      * Each reviewed span includes both the condition and the formula it qualifies.
-     * @param list<string> $groups
+     *
+     * @param  list<string>  $groups
      */
     public function truncate(string $text, int $limit, array $groups): string
     {

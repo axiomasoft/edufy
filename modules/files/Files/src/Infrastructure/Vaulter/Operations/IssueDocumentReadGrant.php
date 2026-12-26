@@ -69,6 +69,7 @@ final readonly class IssueDocumentReadGrant
             $token = basename($grant['stream_url']);
             $row = $this->database->connection()->table('att_document_stream_grants')
                 ->where(['tenant_id' => $drive->tenant_id, 'token_hash' => hash('sha256', $token)])->first(['id', 'mime_type']);
+
             return [
                 'grant_id' => $row->id, 'delivery_mode' => 'stream_grant',
                 'stream_url' => route($commerceAsset ? 'files.commerce-assets.stream' : 'files.document-vault.stream',

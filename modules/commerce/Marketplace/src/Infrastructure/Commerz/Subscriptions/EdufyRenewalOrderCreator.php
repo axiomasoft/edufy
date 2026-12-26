@@ -6,18 +6,21 @@ namespace Marketplace\Infrastructure\Commerz\Subscriptions;
 
 use Billing\Contracts\CommerceFulfillmentPort;
 use Commerz\Subscriptions\Billing\Contracts\BillingSchedule;
-use Commerz\Subscriptions\Billing\Data\{BillingCycle, BillingCycleId, BillingRunReport};
+use Commerz\Subscriptions\Billing\Data\BillingCycle;
+use Commerz\Subscriptions\Billing\Data\BillingCycleId;
+use Commerz\Subscriptions\Billing\Data\BillingRunReport;
 use Commerz\Subscriptions\Billing\Enums\BillingCycleStatus;
 use Commerz\Subscriptions\Billing\Internal\DatabaseBillingSchedule;
 use Commerz\Subscriptions\Lifecycle\Contracts\SubscriptionContracts;
 use Commerz\Subscriptions\Lifecycle\Data\SubscriptionContractId;
 use Commerz\Subscriptions\Renewals\Contracts\RenewalOrderCreator;
-use Commerz\Subscriptions\Renewals\Data\{PlaceRenewalOrder, RenewalOrderResult};
+use Commerz\Subscriptions\Renewals\Data\PlaceRenewalOrder;
+use Commerz\Subscriptions\Renewals\Data\RenewalOrderResult;
 use Commerz\Subscriptions\Renewals\Internal\DatabaseRenewalOrders;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 
-final class EdufyRenewalOrderCreator implements RenewalOrderCreator, BillingSchedule
+final class EdufyRenewalOrderCreator implements BillingSchedule, RenewalOrderCreator
 {
     public function __construct(
         private readonly DatabaseBillingSchedule $schedule,
@@ -56,6 +59,7 @@ final class EdufyRenewalOrderCreator implements RenewalOrderCreator, BillingSche
     {
         $cycles = array_map(fn ($cycle) => $this->processCycle($cycle->id), $this->dueCycles(limit: $limit));
         $count = static fn ($status) => count(array_filter($cycles, static fn ($cycle) => $cycle->status === $status));
+
         return new BillingRunReport(count($cycles), $count(BillingCycleStatus::Billed), $count(BillingCycleStatus::Retrying),
             $count(BillingCycleStatus::Failed) + $count(BillingCycleStatus::Canceled), $cycles);
     }

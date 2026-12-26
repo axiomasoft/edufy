@@ -4,23 +4,35 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Feature;
 
+use AiCore\Application\Run\ReserveRunIntent;
+use AiCore\Contracts\AgentRunRequest;
 use AiCore\Contracts\VoiceSessionRequest;
+use AiCore\Infrastructure\ControLLM\Ed25519SnapshotSigner;
+use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
 use AiCore\Infrastructure\ControLLM\RateCardAdminService;
 use AiCore\Infrastructure\Llm\LlmDriverManager;
 use AiCore\Infrastructure\Registry\AgentDefinitions;
 use AiCore\Infrastructure\Voice\VoiceDriverManager;
 use AiCore\Presentation\Internal\ControLlmHandlers;
+use AiCore\Tests\Support\AiPolicy;
+use AiCore\Tests\Support\SchoolRef;
 use ControLLM\Contracts\Data\Modality;
 use ControLLM\Contracts\Data\ModelCapabilities;
 use ControLLM\Contracts\Data\UpperBoundRequest;
 use ControLLM\Contracts\Exceptions\UnprovableUpperBoundException;
 use ControLLM\Contracts\Math\BcMath;
 use ControLLM\Contracts\Math\OutputClampingCalculator;
+use ControLLM\Contracts\Normalizers\LoqumVoiceNormalizer;
+use ControLLM\Ledger\QuotaEffectResult;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\WireClient;
+use Edufy\Wire\Client\WireResult;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\CredentialStore;
 use Edufy\Wire\Server\HandlerRegistry;
@@ -30,17 +42,20 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 final class ControLlmPaidExecutionAndClampingTest extends ServiceTestCase
 {
-    use \Edufy\Testing\CommittedDatabase;
+    use CommittedDatabase;
 
     public function test_paid_intent_pins_clamped_amount_and_tiny_budget_stops_before_reserve(): void
     {
-        \AiCore\Tests\Support\AiPolicy::forPlatform();
-        $school = \AiCore\Tests\Support\SchoolRef::create()->id;
-        $actor = (string) \Illuminate\Support\Str::uuid7();
+        AiPolicy::forPlatform();
+        $school = SchoolRef::create()->id;
+        $actor = (string) Str::uuid7();
         $fixtures = json_decode(file_get_contents(dirname(base_path(), 2).'/plan/packs-int/examples/contracts/commerce_reservations_v2.json'), true, flags: JSON_THROW_ON_ERROR);
         $card = json_decode($fixtures['operations'][1]['examples']['request']['payload']['rate_card_snapshot_signed']['canonical_snapshot_json'], true, flags: JSON_THROW_ON_ERROR);
         $card['valid_from'] = now()->subDay()->toIso8601ZuluString();
@@ -57,36 +72,38 @@ final class ControLlmPaidExecutionAndClampingTest extends ServiceTestCase
                 'reasoning_tokens' => 0, 'prompt_overhead_tokens' => 1],
             'aicore.rate_cards' => ['issuer' => $issuer, 'key_id' => $card['issuer_key_id'], 'secret' => base64_encode(sodium_crypto_sign_secretkey($key))],
             'controllm.signature.issuers' => [$issuer => [$card['issuer_key_id'] => base64_encode(sodium_crypto_sign_publickey($key))]]]);
-        $signed = app(\AiCore\Infrastructure\ControLLM\Ed25519SnapshotSigner::class)->sign($card, $issuer, $card['issuer_key_id'], new \DateTimeImmutable);
+        $signed = app(Ed25519SnapshotSigner::class)->sign($card, $issuer, $card['issuer_key_id'], new \DateTimeImmutable);
         app(RateCardAdminService::class)->upsert($signed, $actor);
-        \Illuminate\Support\Facades\DB::table('cllm_policy_accounts')->insert(['account_key' => 'tenant:'.$school.':scale:4',
+        DB::table('cllm_policy_accounts')->insert(['account_key' => 'tenant:'.$school.':scale:4',
             'scope_kind' => 'tenant', 'dimension_key' => 'scale:4', 'unit_kind' => 'credit_minor']);
-        $wire = $this->mock(\AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter::class);
+        $wire = $this->mock(EdufyTarifflerQuotaDebitAdapter::class);
         $available = '2500';
-        $reservation = (string) \Illuminate\Support\Str::uuid7();
+        $reservation = (string) Str::uuid7();
         $wire->shouldReceive('budgetPreview')->twice()->andReturnUsing(static function ($id) use (&$available, $model, $card) {
-            self::assertSame(0, \Illuminate\Support\Facades\DB::transactionLevel());
-            return \Edufy\Wire\Client\WireResult::success($id, 200, 'done', null, ['result' => ['max_allowed_credits_minor' => $available,
+            self::assertSame(0, DB::transactionLevel());
+
+            return WireResult::success($id, 200, 'done', null, ['result' => ['max_allowed_credits_minor' => $available,
                 'allowed_models' => [$model], 'hard_stop' => true, 'rate_card_slug' => $card['slug']]], false);
         });
         $wire->shouldReceive('reserve')->once()->andReturnUsing(static function ($key, $request) use ($reservation) {
-            self::assertSame(0, \Illuminate\Support\Facades\DB::transactionLevel());
+            self::assertSame(0, DB::transactionLevel());
             self::assertLessThanOrEqual(0, bccomp($request['reserved_credits_minor'], '2500', 0));
-            return new \ControLLM\Ledger\QuotaEffectResult('reserved', $reservation, 1);
+
+            return new QuotaEffectResult('reserved', $reservation, 1);
         });
-        $wire->shouldReceive('statusV2')->once()->andReturn(\Edufy\Wire\Client\WireResult::success($reservation, 200, 'done', null,
+        $wire->shouldReceive('statusV2')->once()->andReturn(WireResult::success($reservation, 200, 'done', null,
             ['result' => ['lease_expires_at' => now()->addMinutes(10)->toIso8601ZuluString()]], false));
-        app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor(new \Edufy\Kernel\Tenancy\TenantKey('school', $school), function () use ($school, $actor, &$available, $reservation) {
-            $run = static fn () => new \AiCore\Contracts\AgentRunRequest('student_tutor_turn', $school, ['prompt' => 'x'], initiatedBy: $actor,
-                operationId: (string) \Illuminate\Support\Str::uuid7());
-            $reserve = app(\AiCore\Application\Run\ReserveRunIntent::class);
+        app(TenantContext::class)->runFor(new TenantKey('school', $school), function () use ($school, $actor, &$available, $reservation) {
+            $run = static fn () => new AgentRunRequest('student_tutor_turn', $school, ['prompt' => 'x'], initiatedBy: $actor,
+                operationId: (string) Str::uuid7());
+            $reserve = app(ReserveRunIntent::class);
             $admitted = $reserve->admitMetered($run(), 'x', null, null);
             self::assertSame($reservation, $admitted->reservation_id);
             $plan = json_decode($admitted->controllm_plan, true, flags: JSON_THROW_ON_ERROR);
             self::assertGreaterThan(0, $plan['max_output']);
             self::assertLessThan(4096, $plan['max_output']);
             $available = '1';
-            $this->expectException(\Illuminate\Validation\ValidationException::class);
+            $this->expectException(ValidationException::class);
             $reserve->admitMetered($run(), 'x', null, null);
         });
     }
@@ -143,7 +160,7 @@ final class ControLlmPaidExecutionAndClampingTest extends ServiceTestCase
 
     public function test_loqum_normalizes_partial_seconds_without_rounding_down(): void
     {
-        $usage = (new \ControLLM\Contracts\Normalizers\LoqumVoiceNormalizer)->normalize('loqum',
+        $usage = (new LoqumVoiceNormalizer)->normalize('loqum',
             ['input_duration_seconds' => '0.0001', 'output_duration_seconds' => '12.00001']);
         self::assertSame(1, $usage->audioInputMs);
         self::assertSame(12001, $usage->audioOutputMs);
@@ -151,12 +168,12 @@ final class ControLlmPaidExecutionAndClampingTest extends ServiceTestCase
 
     public function test_controllm_owner_operations_require_an_authenticated_administrator(): void
     {
-        $catalog = new \Edufy\Wire\Contracts\ContractCatalog(dirname(base_path(), 2).'/contracts');
+        $catalog = new ContractCatalog(dirname(base_path(), 2).'/contracts');
         $operations = ['rate_cards.list', 'rate_cards.upsert', 'reconciliations.list', 'reconciliations.resolve', 'spend.read'];
         $token = 'ai-test-platform-admin-service-credential';
         config(['aicore.wire.credentials' => [['caller' => 'admin', 'testing' => true, 'sha256' => hash('sha256', $token),
             'operations' => array_map(static fn ($id) => 'ai.controllm.'.$id, $operations)]]]);
-        $this->app->forgetInstance(\Edufy\Wire\Server\WireKernel::class);
+        $this->app->forgetInstance(WireKernel::class);
         $manifest = json_decode(file_get_contents(dirname(base_path(), 2).'/contracts/ai/http/v1/operations.json'), true, flags: JSON_THROW_ON_ERROR);
         foreach ($operations as $suffix) {
             $operation = 'ai.controllm.'.$suffix;
@@ -164,7 +181,7 @@ final class ControLlmPaidExecutionAndClampingTest extends ServiceTestCase
             $entry = collect($manifest['operations'])->firstWhere('id', $operation);
             $request = $entry['examples']['request'];
             $request['actor_credential'] = null;
-            $response = app(\Edufy\Wire\Server\WireKernel::class)->handle('POST', $op->path,
+            $response = app(WireKernel::class)->handle('POST', $op->path,
                 ['authorization' => 'Bearer '.$token], json_encode($request, JSON_THROW_ON_ERROR));
             self::assertContains($response->status, [401, 403, 422], $operation.' '.$response->json());
         }

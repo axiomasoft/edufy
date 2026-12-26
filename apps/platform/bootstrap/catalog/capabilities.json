@@ -5,107 +5,128 @@
     "government.lifecycle.staff_retention": {
       "available": false,
       "owner": "platform",
-      "reason": "retention_protocol_pending"
+      "reason": "retention_protocol_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.categories.producer_identity": {
       "available": false,
       "owner": "platform",
-      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.lifecycle.contexts": {
       "available": false,
       "owner": "platform",
-      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.lifecycle.erase": {
       "available": false,
       "owner": "platform",
-      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.lifecycle.purge": {
       "available": false,
       "owner": "platform",
-      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.lifecycle.retention": {
       "available": false,
       "owner": "platform",
-      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.settings.channel": {
       "available": false,
       "owner": "platform",
-      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.settings.crisis": {
       "available": false,
       "owner": "platform",
-      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.settings.recipient": {
       "available": false,
       "owner": "platform",
-      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "notifications.settings.resolve": {
       "available": false,
       "owner": "platform",
-      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending."
+      "reason": "Settings/catalog/lifecycle or event-registry execution protocol pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "platform.business": {
       "available": false,
       "owner": "platform",
-      "reason": "Owner business protocols and integration acceptance pending."
+      "reason": "Owner business protocols and integration acceptance pending.",
+      "evidence_tier": "bound_unavailable"
     },
     "platform.console.catalogsynccommand": {
       "available": true,
       "owner": "platform",
-      "reason": "Catalog sync is the release-job owner command; idempotent, absent definitions become inactive."
+      "reason": "Catalog sync is the release-job owner command; idempotent, absent definitions become inactive.",
+      "evidence_tier": "contract_tested"
     },
     "platform.console.makemodulecommand": {
       "available": false,
       "owner": "platform",
-      "reason": "Console operation unavailable until owner schema and business protocol integration."
+      "reason": "Console operation unavailable until owner schema and business protocol integration.",
+      "evidence_tier": "bound_unavailable"
     },
     "platform.console.relaysweepcommand": {
       "available": true,
       "owner": "platform",
-      "reason": "Relay sweep is open; a replica without the owner lease reports blocked and does not sweep."
+      "reason": "Relay sweep is open; a replica without the owner lease reports blocked and does not sweep.",
+      "evidence_tier": "contract_tested"
     },
     "platform.console.retentionpurgecommand": {
       "available": true,
       "owner": "platform",
-      "reason": "Retention purge detaches platform audit partitions only as platform_maintenance."
+      "reason": "Retention purge detaches platform audit partitions only as platform_maintenance.",
+      "evidence_tier": "contract_tested"
     },
     "platform.console.runerasurecommand": {
       "available": true,
       "owner": "platform",
-      "reason": "Erasure run dispatches durable owner commands and does not delete foreign rows."
+      "reason": "Erasure run dispatches durable owner commands and does not delete foreign rows.",
+      "evidence_tier": "contract_tested"
     },
     "platform.isolation.source_audit": {
       "available": false,
       "owner": "platform",
-      "reason": "Closed owner source audit requires explicit admitted artifact inventory."
+      "reason": "Closed owner source audit requires explicit admitted artifact inventory.",
+      "evidence_tier": "bound_unavailable"
     },
     "platform.migrations.execute": {
       "available": true,
       "owner": "platform",
-      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)"
+      "reason": "Owner schema installed by tools/bin/db migrate as <service>_migrator (search_path = own schema)",
+      "evidence_tier": "contract_tested"
     },
     "platform.package.statecraft": {
       "available": false,
       "owner": "platform",
-      "reason": "Package source absent; owning business slice remains unavailable."
+      "reason": "Package source absent; owning business slice remains unavailable.",
+      "evidence_tier": "bound_unavailable"
     },
     "platform.queue.delivery": {
       "available": false,
       "owner": "platform",
-      "reason": "json_dispatcher_pending"
+      "reason": "json_dispatcher_pending",
+      "evidence_tier": "bound_unavailable"
     },
     "platform.view.render": {
       "available": false,
       "owner": "platform",
-      "reason": "compiled_view_seal_pending"
+      "reason": "compiled_view_seal_pending",
+      "evidence_tier": "bound_unavailable"
     }
   }
 }

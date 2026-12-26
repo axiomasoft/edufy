@@ -7,11 +7,11 @@ namespace Marketplace\Domain\Market\Actions;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use LogicException;
 use Marketplace\Contracts\Purchase\PurchaseAdmissionPort;
 use Marketplace\Contracts\Purchase\PurchaseAdmissionRequest;
 use Marketplace\Domain\Market\Services\PurchaseGuard;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class PurchaseListing
 {
@@ -19,12 +19,12 @@ final readonly class PurchaseListing
 
     public function execute(string $listingId, string $buyerId, string $studentId, ?string $externalPaymentId = null): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.purchaselisting.execute');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.purchaselisting.execute', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => app(PurchaseGuard::class)->createAdmitted(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => app(PurchaseGuard::class)->createAdmitted(
             $this->admission ?? app(PurchaseAdmissionPort::class),
             new PurchaseAdmissionRequest('listing', $listingId, $buyerId, $studentId),
-            fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->create(
+            fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->create(
                 edge: 'course.purchase',
                 subjectType: 'mkt_purchase',
                 payload: [

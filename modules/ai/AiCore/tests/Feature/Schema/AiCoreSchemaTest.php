@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Assert;
 
 uses(ServiceTestCase::class, CommittedDatabase::class);
 
@@ -213,7 +214,7 @@ it('isolates school-scoped AiCore rows by denormalized school_id', function (): 
     $tenant->runFor(new TenantKey('school', $schoolA->id), function () use ($taskA, $taskB): void {
         $ids = AiTask::query()->pluck('id')->all();
         expect($ids)->toContain($taskA);
-        PHPUnit\Framework\Assert::assertNotContains($taskB, $ids);
+        Assert::assertNotContains($taskB, $ids);
         expect(AiLessonSummary::query()->count())->toBe(1);
         expect(AiRecommendation::query()->count())->toBe(1);
         expect(TchReport::query()->count())->toBe(1);

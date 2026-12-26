@@ -163,6 +163,7 @@ final readonly class ProjectVoiceTranscriptPlayout
             }
             if ($word['end'] <= $prefix) {
                 $confirmed[] = $word['word'];
+
                 continue;
             }
             while (isset($merged[$index]) && $merged[$index]['end'] <= $word['start']) {

@@ -16,6 +16,7 @@ use Edufy\Runtime\Auth\PrincipalDirectory;
 use Edufy\Testing\CommittedDatabase;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Testing\TestResourceGuard;
+use Edufy\Tools\Testing\AdmitsFixtureCapabilities;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Client\OwnerEndpoint;
 use Edufy\Wire\Client\PrincipalClient;
@@ -33,15 +34,17 @@ use Messenger\Application\Realtime\SweepRealtimePublishIntents;
 use Messenger\Contracts\ChannelKind;
 use Messenger\Domain\Models\ChannelMeta;
 use Messenger\Infrastructure\Chatom\HttpPrincipalDirectory;
+use Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider;
 use Psr\Http\Message\RequestInterface;
 use RuntimeException;
+use Social\SocialServiceProvider;
 use Symfony\Component\Process\Process;
 
 require_once dirname(__DIR__, 5).'/tools/testing/AdmitsFixtureCapabilities.php';
 
 final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
 {
-    use \Edufy\Tools\Testing\AdmitsFixtureCapabilities;
+    use AdmitsFixtureCapabilities;
     use CommittedDatabase;
 
     private const TENANT = 'platform:installation';
@@ -62,11 +65,11 @@ final class ReverbRealtimeAndChannelAuthTest extends ServiceTestCase
 
         // The application suite boots Messenger alone. Social owns the shared community Wire registry.
         if (! $this->app->bound(WireKernel::class)) {
-            $this->app->register(\Social\SocialServiceProvider::class);
+            $this->app->register(SocialServiceProvider::class);
         }
         $this->admitFixtureCapabilities('community.application.messengerevents.publish');
         config(['messenger.driver' => 'chatom', 'messenger.chatom.enabled' => true]);
-        $this->app->register(\Messenger\Infrastructure\Chatom\MessengerChatomServiceProvider::class);
+        $this->app->register(MessengerChatomServiceProvider::class);
         $this->actor = CallContext::uuid();
         $this->outsider = CallContext::uuid();
         $this->wireSecret = bin2hex(random_bytes(24));

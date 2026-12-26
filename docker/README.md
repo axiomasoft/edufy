@@ -11,7 +11,16 @@ Edufy builds an application image for each service. HTTP, worker and scheduler r
 | Prepare per-service keys and database passwords | `make secrets-init`, `make secrets-check` | [Environment and secrets](../docs/operations/releases/environment.md) |
 | Verify and roll out an admitted bundle | `make prod-config`, `make prod-deploy-code` | [Deployment](../docs/operations/releases/deployment.md) |
 
-`docker/compose.tools.yaml` supports the test and tooling workflows. `tools/bin/compose-prod` generates both production definitions from the service manifests. `EDUFY_SECRET_MODE=files` selects the file-backed definition.
+`docker/compose.tools.yaml` supports the test and tooling workflows. `tools/bin/compose-prod` generates `compose.prod.yaml` and `compose.prod.files.yaml` (`EDUFY_SECRET_MODE=files`).
+
+## 4-Net Zero-Trust Modular Topology & Local Dev Stack
+
+- **`compose.prod.zero-trust.yaml`** + **`docker/cells/<service>/compose.yaml`** — modular Compose `include:` topology across 4 networks (`net-edge`, `net-mesh`, `net-data`, `net-egress`), with in-repo hardened `edge-proxy` (`docker/nginx/edge-prod.conf`), `pgbouncer` (`docker/pgbouncer/pgbouncer.ini`), `proxyma` egress gate, fail-closed `docker/postgres/pg_hba.conf`, `init: true` on all schedulers, `ulimits.nofile: 65536` on `community-realtime`, and `read_only`/`cap_drop: [ALL]`/`pids_limit` on every container.
+- **`compose.dev.yaml`** + **`docker/dev/`** — full local multi-service stack (`postgres`, `redis`, `edge-proxy`, Wire mTLS cert generator `docker/dev/wire-tls.sh`, and isolated test override `docker/dev/test.compose.yaml`).
+- **`docker/qualification/fpm-qualification.compose.yaml`** + **`docker/php/fpm-pool.conf.tmpl`** — fail-closed FPM reuse gate (`strict-1` default `pm.max_requests=1`, `qualified-reuse` gated by receipt).
+- **`docker/artifacts.lock`** + **`docker/scripts/fetch-verified-artifact.sh`** — SHA-256 supply-chain pinning.
+
+Validate with `make prod-check`, `make prod-doctor`, and `make test-docker`.
 
 ## Local infrastructure
 

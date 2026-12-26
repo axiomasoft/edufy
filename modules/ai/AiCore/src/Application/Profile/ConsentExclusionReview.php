@@ -14,7 +14,6 @@ use AiCore\Domain\Models\AiLessonSummary;
 use AiCore\Domain\Models\AiRecommendation;
 use AiCore\Domain\Models\KnowledgeMapEntry;
 use AiCore\Domain\Models\PrivacyReviewResolution;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Edufy\Kernel\Audit\AuditPort;
@@ -22,6 +21,7 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
@@ -37,18 +37,18 @@ final readonly class ConsentExclusionReview
     /** @return list<array{student_id: string, episode_id: string, episode_kind: string, target_type: string, target_id: string, school_id: ?string, requested_at: string}> */
     public function queue(string $actorId, bool $overdueOnly = false): array
     {
-        OwnerAdmission::require('ai.application.profile.consentexclusionreview.queue');
-        OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
+        RuntimeOwnerAdmission::requireFor('ai.application.profile.consentexclusionreview.queue', 'ai');
+        RuntimeOwnerAdmission::resolveCollaborator($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
         $students = [];
         $collect = function () use (&$students): void {
             foreach (self::TARGETS as $type => $model) {
                 array_push($students, ...ModelSnapshot::stringList($model::query()
-                    ->where($type === 'knowledge' ? 'source_school_id' : 'school_id', OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId())
+                    ->where($type === 'knowledge' ? 'source_school_id' : 'school_id', RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId())
                     ->pluck('student_id')->all()));
             }
         };
-        if (OwnerAdmission::resolve($this->tenant, TenantContext::class)->isPlatform()) {
-            OwnerAdmission::resolve($this->lifecycle, DataLifecycleRegistry::class)->forEachContext($collect);
+        if (RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->isPlatform()) {
+            RuntimeOwnerAdmission::resolveCollaborator($this->lifecycle, DataLifecycleRegistry::class)->forEachContext($collect);
         } else {
             $collect();
         }
@@ -66,13 +66,13 @@ final readonly class ConsentExclusionReview
     /** @return list<array{episode_id: string, episode_kind: string, target_type: string, target_id: string, school_id: ?string, requested_at: string}> */
     public function pending(string $studentId, string $actorId): array
     {
-        OwnerAdmission::require('ai.application.profile.consentexclusionreview.pending');
-        OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
-        if (! OwnerAdmission::resolve($this->tenant, TenantContext::class)->isPlatform()) {
+        RuntimeOwnerAdmission::requireFor('ai.application.profile.consentexclusionreview.pending', 'ai');
+        RuntimeOwnerAdmission::resolveCollaborator($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->isPlatform()) {
             return $this->targets(studentId: $studentId);
         }
         $rows = [];
-        OwnerAdmission::resolve($this->lifecycle, DataLifecycleRegistry::class)->forEachContext(function () use ($studentId, &$rows): void {
+        RuntimeOwnerAdmission::resolveCollaborator($this->lifecycle, DataLifecycleRegistry::class)->forEachContext(function () use ($studentId, &$rows): void {
             array_push($rows, ...$this->targets(studentId: $studentId));
         });
 
@@ -82,10 +82,10 @@ final readonly class ConsentExclusionReview
     public function resolve(string $studentId, string $episodeId, string $targetType, string $targetId,
         string $actorId, string $decision, string $reason, ?string $schoolId): PrivacyReviewResolution
     {
-        OwnerAdmission::require('ai.application.profile.consentexclusionreview.resolve');
-        $role = OwnerAdmission::resolve($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
-        if (! OwnerAdmission::resolve($this->tenant, TenantContext::class)->isPlatform()) {
-            TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
+        RuntimeOwnerAdmission::requireFor('ai.application.profile.consentexclusionreview.resolve', 'ai');
+        $role = RuntimeOwnerAdmission::resolveCollaborator($this->authority, PrivacyReviewAuthority::class)->authorize(actorId: $actorId);
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->isPlatform()) {
+            TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
         }
         if (! in_array($decision, ['exclude', 'tombstone'], true) || trim($reason) === '' || ! isset(self::TARGETS[$targetType])) {
             throw ValidationException::withMessages(['decision' => 'Explicit privacy resolution and reason required.']);
@@ -114,7 +114,7 @@ final readonly class ConsentExclusionReview
                 $updates = ['excluded_from_aggregate' => true];
                 $hold = null;
                 if ($decision === 'tombstone') {
-                    $hold = OwnerAdmission::resolve($this->holds, RetentionHoldFacts::class)->skipReason(modelClass: $model, rowId: $targetId);
+                    $hold = RuntimeOwnerAdmission::resolveCollaborator($this->holds, RetentionHoldFacts::class)->skipReason(modelClass: $model, rowId: $targetId);
                     if ($hold === null) {
                         $updates += ['tombstoned_at' => now()];
                         $updates += match ($targetType) {
@@ -134,7 +134,7 @@ final readonly class ConsentExclusionReview
                     'episode_kind' => $target['episode_kind'], 'target_type' => $targetType, 'target_id' => $targetId,
                     'actor_id' => $actorId, 'actor_role' => $role, 'decision' => $decision, 'reason' => $reason, 'resolved_at' => now(),
                 ]);
-                OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(action: 'ai.privacy_review.resolved', actorId: $actorId,
+                RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(new AuditRecord(action: 'ai.privacy_review.resolved', actorId: $actorId,
                     actorRole: $role, schoolId: $schoolId, objectType: 'ai_privacy_review_resolution', objectId: $resolution->id,
                     payload: ['episode_id' => $episodeId, 'target_id' => $targetId, 'decision' => $decision, 'retention_basis' => $hold]));
 
@@ -142,21 +142,21 @@ final readonly class ConsentExclusionReview
             });
         };
 
-        return $schoolId === null ? OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: $resolve)
-            : OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $resolve);
+        return $schoolId === null ? RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: $resolve)
+            : RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), $resolve);
     }
 
     /** @return list<array{episode_id: string, episode_kind: string, target_type: string, target_id: string, school_id: ?string, requested_at: string}> */
     public function overdue(string $studentId, string $actorId): array
     {
-        OwnerAdmission::require('ai.application.profile.consentexclusionreview.overdue');
+        RuntimeOwnerAdmission::requireFor('ai.application.profile.consentexclusionreview.overdue', 'ai');
         $rows = $this->pending(studentId: $studentId, actorId: $actorId);
 
         return array_values(array_filter($rows, function (array $row): bool {
-            $read = fn (): mixed => OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'privacy.ai_profile_revocation_review_sla_hours',
+            $read = fn (): mixed => RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'privacy.ai_profile_revocation_review_sla_hours',
                 scopeIds: $row['school_id'] === null ? [] : ['school' => $row['school_id']]);
-            $hours = $row['school_id'] === null ? OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: $read)
-                : OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $row['school_id']), $read);
+            $hours = $row['school_id'] === null ? RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: $read)
+                : RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $row['school_id']), $read);
 
             return CarbonImmutable::parse($row['requested_at'])->lessThan(CarbonImmutable::now()->subHours(is_numeric($hours) ? (int) $hours : 72));
         }));
@@ -165,13 +165,13 @@ final readonly class ConsentExclusionReview
     /** @return list<array{episode_id: string, episode_kind: string, target_type: string, target_id: string, school_id: ?string, requested_at: string}> */
     private function targets(string $studentId): array
     {
-        OwnerAdmission::require('ai.application.profile.consentexclusionreview.targets');
-        $school = OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId();
-        $episodes = OwnerAdmission::resolve($this->history, ConsentHistory::class)->revocations(studentId: $studentId, type: 'ai_behavior_analysis', schoolId: $school);
-        $requests = OwnerAdmission::resolve($this->erasure, ErasureReviewSource::class)->requests(studentId: $studentId);
+        RuntimeOwnerAdmission::requireFor('ai.application.profile.consentexclusionreview.targets', 'ai');
+        $school = RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId();
+        $episodes = RuntimeOwnerAdmission::resolveCollaborator($this->history, ConsentHistory::class)->revocations(studentId: $studentId, type: 'ai_behavior_analysis', schoolId: $school);
+        $requests = RuntimeOwnerAdmission::resolveCollaborator($this->erasure, ErasureReviewSource::class)->requests(studentId: $studentId);
         if ($school !== null) {
-            array_push($episodes, ...OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: fn (): array => OwnerAdmission::resolve($this->history, ConsentHistory::class)->revocations(studentId: $studentId, type: 'ai_behavior_analysis', schoolId: null)));
-            array_push($requests, ...OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: fn (): array => OwnerAdmission::resolve($this->erasure, ErasureReviewSource::class)->requests(studentId: $studentId)));
+            array_push($episodes, ...RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: fn (): array => RuntimeOwnerAdmission::resolveCollaborator($this->history, ConsentHistory::class)->revocations(studentId: $studentId, type: 'ai_behavior_analysis', schoolId: null)));
+            array_push($requests, ...RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), operation: fn (): array => RuntimeOwnerAdmission::resolveCollaborator($this->erasure, ErasureReviewSource::class)->requests(studentId: $studentId)));
         }
         $sources = [];
         foreach ($episodes as $episode) {

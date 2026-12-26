@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Marketplace\Domain\Live\Services;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Domain\Market\Enums\MktPurchaseStatus;
 use Marketplace\Domain\Market\Models\MktPurchase;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class LiveParticipantResolver
 {
     /** @return list<string> Paid student identifiers for the listing at session start. */
     public function studentIdsForListing(string $listingId): array
     {
-        OwnerAdmission::require('commerce.domain.live.services.liveparticipantresolver.studentIdsForListing');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.live.services.liveparticipantresolver.studentIdsForListing', 'commerce');
 
         return $this->stringIds(MktPurchase::query()
             ->where('listing_id', $listingId)

@@ -195,6 +195,7 @@ final class BillingProfileHandlers
     private function result(BillingProfile $profile): HandlerResult
     {
         $entity = $profile->legalEntity;
+
         return new HandlerResult(['result' => [
             'legal_entity_id' => $entity->id,
             'billing_profile_id' => $profile->id,

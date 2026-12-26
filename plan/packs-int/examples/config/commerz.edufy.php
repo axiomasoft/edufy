@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Commerz\Configuration\StockMode;
+use Marketplace\Infrastructure\Commerz\EdufyCustomerDirectory;
+use Marketplace\Infrastructure\Commerz\EdufyMarketplaceCommerzPlugin;
 use Packman\Schema\Enums\SchemaScope;
 
 /**
@@ -28,10 +30,10 @@ return [
 
     'stock' => StockMode::Inventory->value,
 
-    'customers' => \Marketplace\Infrastructure\Commerz\EdufyCustomerDirectory::class,
+    'customers' => EdufyCustomerDirectory::class,
 
     'plugins' => [
-        \Marketplace\Infrastructure\Commerz\EdufyMarketplaceCommerzPlugin::class,
+        EdufyMarketplaceCommerzPlugin::class,
     ],
 
     'disabled_plugins' => [],

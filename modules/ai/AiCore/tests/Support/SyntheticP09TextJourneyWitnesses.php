@@ -19,11 +19,7 @@ use DomainException;
  * SYNTHETIC test witness for P09 (I32, I33, I46, I47):
  * End-to-end teacher/student text journey, multi-deployment routing, safety/recovery qualification, and limited pilot.
  */
-final class SyntheticP09TextJourneyWitnesses implements
-    MultiDeploymentRoutingPort,
-    TextJourneyRecoveryPort,
-    TextLearningJourneyPort,
-    TextPilotAdmissionPort
+final class SyntheticP09TextJourneyWitnesses implements MultiDeploymentRoutingPort, TextJourneyRecoveryPort, TextLearningJourneyPort, TextPilotAdmissionPort
 {
     public const string WITNESS_KIND = 'SYNTHETIC_TEXT_JOURNEY_ROUTING_P09_WITNESS';
 
@@ -605,6 +601,7 @@ final class SyntheticP09TextJourneyWitnesses implements
 
             if (! $residencyOk) {
                 $rejected[] = $depId.':residency_denied';
+
                 continue;
             }
 
@@ -616,6 +613,7 @@ final class SyntheticP09TextJourneyWitnesses implements
                 if (! $allowFallback) {
                     break;
                 }
+
                 continue;
             }
 

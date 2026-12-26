@@ -28,7 +28,7 @@ final readonly class DocumentStreamGrantController
         if ($caller === null) {
             return new Response('', 401, $headers);
         }
-        if (!$caller->may('files.documents.issue_read_grant')) {
+        if (! $caller->may('files.documents.issue_read_grant')) {
             return new Response('', 403, $headers);
         }
         $actor = $this->actors->accountId($request->header('X-Actor-Credential'));

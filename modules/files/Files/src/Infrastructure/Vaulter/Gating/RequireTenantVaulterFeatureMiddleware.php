@@ -5,9 +5,31 @@ declare(strict_types=1);
 namespace Files\Infrastructure\Vaulter\Gating;
 
 use Closure;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Files\Application\Permissions\CanonicalActor;
+use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
+use Illuminate\Contracts\Auth\Access\Authorizable;
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
+use Tenant\Exceptions\Context\ScopeRequired;
+use Vaulter\Ai\Core\Contracts\CallContextResolver;
+use Vaulter\Ai\Core\Data\CallContext;
 use Vaulter\Ai\Core\Exceptions\OfficeException;
+use Vaulter\Collaboration\CollaborationCall;
+use Vaulter\Collaboration\Contracts\HostUserResolver;
+use Vaulter\Collaboration\Http\Middleware\ResolveCollaborationCall;
+use Vaulter\Collaboration\Http\Middleware\VerifyHubSignature;
+use Vaulter\Collaboration\Http\Support\HubProtocol;
+use Vaulter\Collaboration\Persistence\CompactionLeases;
+use Vaulter\Collaboration\Revocation\SessionChecks;
+use Vaulter\Collaboration\RoomTokens;
+use Vaulter\Database\VaulterDatabase;
+use Vaulter\Sheets\Realtime\WorkbookRoomDriver;
+use Vaulter\ValueObjects\Access\ActorRef;
 
 final readonly class RequireTenantVaulterFeatureMiddleware
 {
@@ -19,16 +41,16 @@ final readonly class RequireTenantVaulterFeatureMiddleware
     {
         $actorRef = $request->user()?->getAuthIdentifier() ?? $request->attributes->get('edufy_actor_ref');
         if ($actorRef === null && $request->hasHeader('X-Actor-Credential')) {
-            $actorRef = app(\Files\Application\Permissions\CanonicalActor::class)->accountId($request->header('X-Actor-Credential'));
+            $actorRef = app(CanonicalActor::class)->accountId($request->header('X-Actor-Credential'));
         }
         try {
-            $resolver = app(\Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver::class);
+            $resolver = app(EdufyVaulterTenantResolver::class);
             $tenantId = $resolver->current();
             if ($resolver->toDomainTenantRef() !== 'school:'.$tenantId) {
                 return new Response('Active school required', Response::HTTP_FORBIDDEN);
             }
             $actorRef = TariffGatedCollaborationProtocolDriver::normalizeActorRef($actorRef);
-        } catch (\InvalidArgumentException|\Tenant\Exceptions\Context\ScopeRequired) {
+        } catch (\InvalidArgumentException|ScopeRequired) {
             return new Response('Active school and authenticated actor required', Response::HTTP_FORBIDDEN);
         }
 
@@ -39,7 +61,7 @@ final readonly class RequireTenantVaulterFeatureMiddleware
         $officeRoute = $featureKeys === ['vaulter.ai.documents', 'vaulter.ai.sheets'];
         if ($officeRoute && $request->has('profile')) {
             $profile = $request->input('profile');
-            if (!in_array($profile, ['documents', 'sheets'], true)) {
+            if (! in_array($profile, ['documents', 'sheets'], true)) {
                 return new Response('Unknown Office profile', Response::HTTP_UNPROCESSABLE_ENTITY);
             }
             $featureKeys = ['vaulter.ai.'.$profile];
@@ -65,6 +87,7 @@ final readonly class RequireTenantVaulterFeatureMiddleware
                 if ($officeRoute) {
                     $request->attributes->set('edufy_office_profile', $key === 'vaulter.ai.sheets' ? 'sheets' : 'documents');
                 }
+
                 return $resolver->withinSchoolSession(fn () => $next($request));
             }
         }
@@ -73,26 +96,29 @@ final readonly class RequireTenantVaulterFeatureMiddleware
     }
 }
 
-final readonly class OfficeHttpContext implements \Vaulter\Ai\Core\Contracts\CallContextResolver
+final readonly class OfficeHttpContext implements CallContextResolver
 {
-    public function resolve(Request $request): ?\Vaulter\Ai\Core\Data\CallContext
+    public function resolve(Request $request): ?CallContext
     {
         $tenant = $request->attributes->get('edufy_tenant_uuid');
         $actor = $request->attributes->get('edufy_actor_ref');
         $profile = $request->attributes->get('edufy_office_profile', 'documents');
-        if (!$tenant || !$actor || !in_array($profile, ['documents', 'sheets'], true)) {
+        if (! $tenant || ! $actor || ! in_array($profile, ['documents', 'sheets'], true)) {
             return null;
         }
         $scope = config('vaulter-ai-'.$profile.'.default_project_scope', 'default');
-        return new \Vaulter\Ai\Core\Data\CallContext($tenant, $scope, $actor, $profile, actor: self::account($actor),
+
+        return new CallContext($tenant, $scope, $actor, $profile, actor: self::account($actor),
             attributes: ['school_id' => $tenant, 'actor_credential' => $request->header('X-Actor-Credential')]);
     }
-    public static function account(string $principal): \Illuminate\Foundation\Auth\User
+
+    public static function account(string $principal): User
     {
         $id = substr(TariffGatedCollaborationProtocolDriver::normalizeActorRef($principal), 5);
-        $user = new \Illuminate\Foundation\Auth\User;
+        $user = new User;
         $user->setKeyType('string');
         $user->setIncrementing(false);
+
         return $user->forceFill(['id' => $id]);
     }
 }
@@ -104,10 +130,9 @@ final class RoomTenantMiddleware
 
     public static function remember(string $tenant, string $node): void
     {
-        $redis = \Illuminate\Support\Facades\Redis::connection(config('files.vaulter.room_redis_connection'));
+        $redis = Redis::connection(config('files.vaulter.room_redis_connection'));
         $redis->sadd(self::SCHOOLS, $tenant);
-        $document = app(\Vaulter\Database\VaulterDatabase::class)->transaction(fn ($db) =>
-            $db->table('v_documents')->where('tenant_id', $tenant)->where('node_id', $node)->value('id'));
+        $document = app(VaulterDatabase::class)->transaction(fn ($db) => $db->table('v_documents')->where('tenant_id', $tenant)->where('node_id', $node)->value('id'));
         if ($document === null) {
             throw new \LogicException('Collaboration document is outside its issuing school.');
         }
@@ -117,39 +142,42 @@ final class RoomTenantMiddleware
 
     public function handle(Request $request, Closure $next): Response
     {
-        $attribute = \Vaulter\Collaboration\Http\Middleware\ResolveCollaborationCall::ATTRIBUTE;
+        $attribute = ResolveCollaborationCall::ATTRIBUTE;
         $call = $request->attributes->get($attribute);
         if ($request->routeIs('vaulter.sheets.realtime.owner.*')) {
-            $call = app(\Vaulter\Collaboration\RoomTokens::class)->verify($request->bearerToken(), \Vaulter\Sheets\Realtime\WorkbookRoomDriver::VERSION);
+            $call = app(RoomTokens::class)->verify($request->bearerToken(), WorkbookRoomDriver::VERSION);
         }
-        if ($call instanceof \Vaulter\Collaboration\CollaborationCall && \Illuminate\Support\Str::isUuid($call->tenant)) {
+        if ($call instanceof CollaborationCall && Str::isUuid($call->tenant)) {
             $request->attributes->set($attribute, $call);
+
             return $this->within($call->tenant, fn () => $next($request));
         }
 
         // These routes authenticate the whole raw body using VerifyHubSignature before this middleware.
-        if (!in_array(\Vaulter\Collaboration\Http\Middleware\VerifyHubSignature::class, $request->route()->middleware(), true)) {
+        if (! in_array(VerifyHubSignature::class, $request->route()->middleware(), true)) {
             abort(401);
         }
-        \Vaulter\Collaboration\Http\Support\HubProtocol::require($request);
+        HubProtocol::require($request);
         $request->attributes->set('files_signed_hub', true);
         if ($request->routeIs('*.hub.recheck')) {
-            $entries = $request->validate(['connections' => 'required|list|min:1|max:'.\Vaulter\Collaboration\Revocation\SessionChecks::MAX_RECHECK,
+            $entries = $request->validate(['connections' => 'required|list|min:1|max:'.SessionChecks::MAX_RECHECK,
                 'connections.*.id' => 'required|string|max:191', 'connections.*.token' => 'required|string'])['connections'];
             $answers = [];
             foreach ($entries as $entry) {
-                $call = app(\Vaulter\Collaboration\RoomTokens::class)->verify($entry['token'], 'yjs/2');
-                if (!$call || !\Illuminate\Support\Str::isUuid($call->tenant)) {
+                $call = app(RoomTokens::class)->verify($entry['token'], 'yjs/2');
+                if (! $call || ! Str::isUuid($call->tenant)) {
                     $answers[] = ['id' => $entry['id'], 'access' => 'none', 'reason' => 'token', 'jti' => null];
+
                     continue;
                 }
                 $request->attributes->set($attribute, $call);
-                $answers[] = $this->within($call->tenant, fn () => app(\Vaulter\Collaboration\Revocation\SessionChecks::class)->recheck([$entry])[0]);
+                $answers[] = $this->within($call->tenant, fn () => app(SessionChecks::class)->recheck([$entry])[0]);
             }
-            return \Vaulter\Collaboration\Http\Support\HubProtocol::mark(response()->json(['results' => $answers]));
+
+            return HubProtocol::mark(response()->json(['results' => $answers]));
         }
 
-        $redis = \Illuminate\Support\Facades\Redis::connection(config('files.vaulter.room_redis_connection'));
+        $redis = Redis::connection(config('files.vaulter.room_redis_connection'));
         $node = $request->input('document_id', $request->input('document'));
         if ($node !== null || $request->routeIs('*.commands.settle') || $request->routeIs('*.hub.checkpoint')) {
             $key = match (true) {
@@ -158,11 +186,12 @@ final class RoomTenantMiddleware
                 default => 'command:'.(string) $request->input('id'),
             };
             $tenant = $redis->get('files:collaboration:'.$key);
-            abort_unless(is_string($tenant) && \Illuminate\Support\Str::isUuid($tenant), 404);
+            abort_unless(is_string($tenant) && Str::isUuid($tenant), 404);
             $response = $this->within($tenant, fn () => $next($request));
             if ($request->routeIs('*.commands.next') && $response->isSuccessful() && is_string($id = $response->getData()->command->id ?? null)) {
                 $redis->set('files:collaboration:command:'.$id, $tenant);
             }
+
             return $response;
         }
         abort_unless($request->routeIs('*.commands.next', '*.compaction.lease'), 422);
@@ -178,17 +207,18 @@ final class RoomTenantMiddleware
                     if ($request->input('report') !== true) {
                         break;
                     }
-                    $outstanding = $this->within($school, fn () => app(\Vaulter\Collaboration\Persistence\CompactionLeases::class)->pending());
+                    $outstanding = $this->within($school, fn () => app(CompactionLeases::class)->pending());
                     $pending += $outstanding['total'];
                     foreach ($outstanding['generations'] as $generation) {
                         $documents[] = $generation['document'].':'.$generation['generation'];
                     }
+
                     continue;
                 }
                 $request->merge(['max' => $remaining]);
             }
             $response = $this->within($school, fn () => $next($request));
-            if (!$response->isSuccessful()) {
+            if (! $response->isSuccessful()) {
                 return $response;
             }
             $items = $response->getData(true);
@@ -203,31 +233,33 @@ final class RoomTenantMiddleware
             $response->headers->set('X-Vaulter-Collab-Pending', (string) $pending);
             $response->headers->set('X-Vaulter-Collab-Pending-Documents', implode(',', $documents));
         }
-        return \Vaulter\Collaboration\Http\Support\HubProtocol::mark($response);
+
+        return HubProtocol::mark($response);
     }
 
     private function within(string $school, Closure $operation): mixed
     {
-        return app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor(new \Edufy\Kernel\Tenancy\TenantKey('school', $school),
-            fn () => app(\Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver::class)->withinSchoolSession($operation));
+        return app(TenantContext::class)->runFor(new TenantKey('school', $school),
+            fn () => app(EdufyVaulterTenantResolver::class)->withinSchoolSession($operation));
     }
 }
 
 /** Files projects its authenticated Wire account into the same local user identity as DocumentVaultHandlers. */
-final class RoomPrincipalResolver implements \Vaulter\Collaboration\Contracts\HostUserResolver
+final class RoomPrincipalResolver implements HostUserResolver
 {
-    public function find(\Vaulter\ValueObjects\Access\ActorRef $principal): ?\Illuminate\Contracts\Auth\Access\Authorizable
+    public function find(ActorRef $principal): ?Authorizable
     {
-        $call = request()->attributes->get(\Vaulter\Collaboration\Http\Middleware\ResolveCollaborationCall::ATTRIBUTE);
-        $user = new \Illuminate\Foundation\Auth\User;
+        $call = request()->attributes->get(ResolveCollaborationCall::ATTRIBUTE);
+        $user = new User;
         $actor = request()->attributes->get('edufy_actor_ref');
-        $verified = $call instanceof \Vaulter\Collaboration\CollaborationCall && $call->principal == $principal;
-        if ((!$verified && !request()->attributes->get('files_signed_hub', false) && $actor !== 'user:'.$principal->id)
-            || $user->getMorphClass() !== $principal->type || !\Illuminate\Support\Str::isUuid($principal->id)) {
+        $verified = $call instanceof CollaborationCall && $call->principal == $principal;
+        if ((! $verified && ! request()->attributes->get('files_signed_hub', false) && $actor !== 'user:'.$principal->id)
+            || $user->getMorphClass() !== $principal->type || ! Str::isUuid($principal->id)) {
             return null;
         }
         $user->setKeyType('string');
         $user->setIncrementing(false);
+
         return $user->forceFill(['id' => $principal->id]);
     }
 }

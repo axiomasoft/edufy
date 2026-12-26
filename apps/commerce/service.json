@@ -1,135 +1,147 @@
 {
-  "id": "commerce",
-  "display_name": "commerce",
-  "domain": "commerce",
-  "criticality": "tier-1",
-  "data": {
-    "classifications": [
-      "financial",
-      "pii"
-    ]
-  },
-  "kind": "owner",
-  "modules": [
-    "Billing",
-    "Marketplace"
-  ],
-  "skeleton_modules": [],
-  "suites_absent": [],
-  "db": {
-    "schema": "commerce",
-    "sql_capabilities": [],
-    "sql_capability_consumes": [
-      "K1"
-    ]
-  },
-  "processes": {
-    "http": {},
-    "worker": {
-      "queues": [
-        "commerce"
-      ]
+    "id": "commerce",
+    "display_name": "commerce",
+    "domain": "commerce",
+    "criticality": "tier-1",
+    "data": {
+        "classifications": [
+            "financial",
+            "pii"
+        ]
     },
-    "scheduler": {},
-    "console": {}
-  },
-  "provides": {
-    "http": [
-      "commerce.b2b.quotes.approve",
-      "commerce.b2b.quotes.convert",
-      "commerce.b2b.quotes.request",
-      "commerce.billing_profiles.read",
-      "commerce.billing_profiles.upsert",
-      "commerce.credit_accounts.resolve",
-      "commerce.credit_policies.manage",
-      "commerce.documents.list",
-      "commerce.entitlement_port.credit_grant",
-      "commerce.entitlements.check",
-      "commerce.entitlements.check_many",
-      "commerce.ledger.read",
-      "commerce.overage_consents.manage",
-      "commerce.payments.reconcile",
-      "commerce.quota.delegations.assign",
-      "commerce.quota.delegations.sublimit",
-      "commerce.quota.delegations.transfer",
-      "commerce.reservations.authorize_dispatch",
-      "commerce.reservations.budget_preview",
-      "commerce.reservations.capture",
-      "commerce.reservations.capture_v2",
-      "commerce.reservations.record_overdraft_v2",
-      "commerce.reservations.refund_v2",
-      "commerce.reservations.release",
-      "commerce.reservations.release_v2",
-      "commerce.reservations.renew",
-      "commerce.reservations.renew_v2",
-      "commerce.reservations.reserve",
-      "commerce.reservations.reserve_v2",
-      "commerce.reservations.status",
-      "commerce.reservations.status_v2",
-      "commerce.storefront.cart",
-      "commerce.storefront.catalog",
-      "commerce.storefront.checkout",
-      "commerce.storefront.orders",
-      "commerce.tariffs.manage"
+    "kind": "owner",
+    "modules": [
+        "Billing",
+        "Marketplace"
     ],
-    "events": [
-      "billing.balance.low",
-      "billing.burn.threshold",
-      "billing.chain.break",
-      "billing.invoice.issued",
-      "billing.overage.billed",
-      "billing.reservation.expired",
-      "commerce.order.paid",
-      "commerce.subscription.changed",
-      "marketplace.author.suspended",
-      "marketplace.author.verified",
-      "marketplace.listing.published",
-      "marketplace.moderation.requested"
-    ]
-  },
-  "consumes": {
-    "http": [
-      "files.commerce_assets.issue_read_grant",
-      "files.documents.apply_legal_hold",
-      "files.documents.issue_read_grant",
-      "files.documents.store_immutable",
-      "files.documents.uploads.init",
-      "files.documents.verify_integrity",
-      "government.jurisdictions.read",
-      "identity.consent.read",
-      "identity.erasure_tombstones.ensure_erasure_tombstone",
-      "identity.global_grants.evaluate",
-      "identity.global_grants.holders",
-      "identity.guardianship.read",
-      "identity.principal.resolve",
-      "identity.principals.validate",
-      "moderation.case_status.read",
-      "moderation.prescreen.request",
-      "moderation.sanctions.check",
-      "notifications.intents.submit",
-      "platform.settings.snapshot_v2",
-      "school.actor_context.resolve",
-      "school.billing_profile.read",
-      "school.enrollment.verify",
-      "school.structure.read"
+    "skeleton_modules": [],
+    "suites_absent": [],
+    "db": {
+        "schema": "commerce",
+        "sql_capabilities": [],
+        "sql_capability_consumes": [
+            "K1"
+        ]
+    },
+    "processes": {
+        "http": {},
+        "worker": {
+            "queues": [
+                "commerce"
+            ]
+        },
+        "scheduler": {},
+        "console": {}
+    },
+    "provides": {
+        "http": [
+            "commerce.b2b.quotes.approve",
+            "commerce.b2b.quotes.convert",
+            "commerce.b2b.quotes.request",
+            "commerce.billing_profiles.read",
+            "commerce.billing_profiles.upsert",
+            "commerce.credit_accounts.resolve",
+            "commerce.credit_policies.manage",
+            "commerce.documents.list",
+            "commerce.entitlement_port.credit_grant",
+            "commerce.entitlements.check",
+            "commerce.entitlements.check_many",
+            "commerce.ledger.read",
+            "commerce.overage_consents.manage",
+            "commerce.payments.reconcile",
+            "commerce.quota.delegations.assign",
+            "commerce.quota.delegations.sublimit",
+            "commerce.quota.delegations.transfer",
+            "commerce.reservations.authorize_dispatch",
+            "commerce.reservations.budget_preview",
+            "commerce.reservations.capture",
+            "commerce.reservations.capture_v2",
+            "commerce.reservations.record_overdraft_v2",
+            "commerce.reservations.refund_v2",
+            "commerce.reservations.release",
+            "commerce.reservations.release_v2",
+            "commerce.reservations.renew",
+            "commerce.reservations.renew_v2",
+            "commerce.reservations.reserve",
+            "commerce.reservations.reserve_v2",
+            "commerce.reservations.status",
+            "commerce.reservations.status_v2",
+            "commerce.storefront.cart",
+            "commerce.storefront.catalog",
+            "commerce.storefront.checkout",
+            "commerce.storefront.orders",
+            "commerce.tariffs.manage"
+        ],
+        "events": [
+            "billing.balance.low",
+            "billing.burn.threshold",
+            "billing.chain.break",
+            "billing.invoice.issued",
+            "billing.overage.billed",
+            "billing.reservation.expired",
+            "commerce.order.paid",
+            "commerce.subscription.changed",
+            "marketplace.author.suspended",
+            "marketplace.author.verified",
+            "marketplace.listing.published",
+            "marketplace.moderation.requested"
+        ]
+    },
+    "consumes": {
+        "http": [
+            "files.commerce_assets.issue_read_grant",
+            "files.documents.apply_legal_hold",
+            "files.documents.issue_read_grant",
+            "files.documents.store_immutable",
+            "files.documents.uploads.init",
+            "files.documents.verify_integrity",
+            "government.jurisdictions.read",
+            "identity.consent.read",
+            "identity.erasure_tombstones.ensure_erasure_tombstone",
+            "identity.global_grants.evaluate",
+            "identity.global_grants.holders",
+            "identity.guardianship.read",
+            "identity.principal.resolve",
+            "identity.principals.validate",
+            "moderation.case_status.read",
+            "moderation.prescreen.request",
+            "moderation.sanctions.check",
+            "notifications.intents.submit",
+            "platform.settings.snapshot_v2",
+            "school.actor_context.resolve",
+            "school.billing_profile.read",
+            "school.enrollment.verify",
+            "school.structure.read"
+        ],
+        "events": [
+            "ai.usage.window_closed",
+            "aicore.credit.bijection_repair",
+            "contingent.school_enrollment.closed",
+            "gov.school.jurisdiction_changed",
+            "platform.settings.snapshot_changed",
+            "school.billing_profile.changed",
+            "showcase.enrollment.activated"
+        ]
+    },
+    "runtime_packages": [
+        "axiomasoft/commerz-inventory",
+        "axiomasoft/commerz-promotions",
+        "axiomasoft/commerz-shipping",
+        "axiomasoft/commerz-stored-value",
+        "axiomasoft/packman",
+        "axiomasoft/packman-schema",
+        "billium/laravel"
     ],
-    "events": [
-      "ai.usage.window_closed",
-      "aicore.credit.bijection_repair",
-      "contingent.school_enrollment.closed",
-      "gov.school.jurisdiction_changed",
-      "platform.settings.snapshot_changed",
-      "school.billing_profile.changed",
-      "showcase.enrollment.activated"
-    ]
-  },
-  "runtime_packages": [
-    "axiomasoft/commerz-inventory",
-    "axiomasoft/commerz-promotions",
-    "axiomasoft/commerz-shipping",
-    "axiomasoft/commerz-stored-value",
-    "axiomasoft/packman",
-    "axiomasoft/packman-schema",
-    "billium/laravel"
-  ]
+    "runtime": {
+        "php": "^8.6",
+        "dont_discover": [
+            "*"
+        ],
+        "discover_events": false,
+        "packman_auto_load_migrations": false,
+        "octane_forbidden": true,
+        "forbidden_packages": [
+            "axiomasoft/corex"
+        ]
+    }
 }

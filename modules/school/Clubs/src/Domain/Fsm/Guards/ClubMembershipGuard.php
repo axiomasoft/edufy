@@ -11,8 +11,8 @@ use Clubs\Contracts\ClubMembershipObservation;
 use Clubs\Domain\Models\Club;
 use Clubs\Domain\Models\ClubMember;
 use Clubs\Domain\Predicates\IsMinorStudent;
-use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Throwable;
@@ -59,8 +59,8 @@ final readonly class ClubMembershipGuard
         if (! is_string($clubId)) {
             return false;
         }
-        SchoolAdmission::require('school.membership.settings');
-        SchoolAdmission::require('school.membership.parent_relationship');
+        RuntimeOwnerAdmission::requireFor('school.membership.settings', 'school');
+        RuntimeOwnerAdmission::requireFor('school.membership.parent_relationship', 'school');
         $query = Club::query()->whereKey($clubId);
         $club = ($observation->prepared() ? $query->lockForUpdate() : $query)->first();
         if ($club === null || ! $club->is_active) {
@@ -74,7 +74,7 @@ final readonly class ClubMembershipGuard
             return $observation->guard('club.activate', $subject, $payload);
         }
         try {
-            $requiresApproval = SchoolAdmission::resolve($this->settings, SettingsPort::class)->resolve('clubs.enrollment_parent_approval', $club->school_id === null ? [] : ['school' => $club->school_id]) === true;
+            $requiresApproval = RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve('clubs.enrollment_parent_approval', $club->school_id === null ? [] : ['school' => $club->school_id]) === true;
         } catch (CapabilityUnavailable $exception) {
             throw $exception;
         } catch (Throwable) {
@@ -84,10 +84,10 @@ final readonly class ClubMembershipGuard
         if (! is_string($studentId)) {
             return false;
         }
-        if (! $requiresApproval || ! (SchoolAdmission::resolve($this->minor, IsMinorStudent::class))($studentId)) {
+        if (! $requiresApproval || ! (RuntimeOwnerAdmission::resolveCollaborator($this->minor, IsMinorStudent::class))($studentId)) {
             return true;
         }
-        $parentIds = SchoolAdmission::resolve($this->parents, ParentRelationshipReader::class)->parentsForStudents([$studentId])[$studentId] ?? [];
+        $parentIds = RuntimeOwnerAdmission::resolveCollaborator($this->parents, ParentRelationshipReader::class)->parentsForStudents([$studentId])[$studentId] ?? [];
 
         return in_array($subject['created_by'] ?? null, $parentIds, true)
             || ($subject['parent_approved_at'] ?? null) !== null && in_array($subject['parent_approved_by'] ?? null, $parentIds, true);

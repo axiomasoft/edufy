@@ -1,77 +1,89 @@
 {
-  "id": "admin",
-  "display_name": "edge-staff",
-  "domain": "edge",
-  "criticality": "tier-2",
-  "data": {
-    "classifications": []
-  },
-  "kind": "bff",
-  "modules": [],
-  "skeleton_modules": [],
-  "suites_absent": [],
-  "db": {
-    "schema": null,
-    "sql_capabilities": [],
-    "sql_capability_consumes": []
-  },
-  "processes": {
-    "http": {},
-    "console": {}
-  },
-  "provides": {
-    "http": [],
-    "events": []
-  },
-  "consumes": {
-    "http": [
-      "ai.controllm.rate_cards.list",
-      "ai.controllm.rate_cards.upsert",
-      "ai.controllm.reconciliations.list",
-      "ai.controllm.reconciliations.resolve",
-      "ai.controllm.spend.read",
-      "commerce.b2b.quotes.approve",
-      "commerce.b2b.quotes.convert",
-      "commerce.b2b.quotes.request",
-      "commerce.billing_profiles.read",
-      "commerce.billing_profiles.upsert",
-      "commerce.credit_policies.manage",
-      "commerce.documents.list",
-      "commerce.entitlements.check_many",
-      "commerce.ledger.read",
-      "commerce.overage_consents.manage",
-      "commerce.payments.reconcile",
-      "commerce.quota.delegations.assign",
-      "commerce.quota.delegations.sublimit",
-      "commerce.quota.delegations.transfer",
-      "commerce.storefront.cart",
-      "commerce.storefront.catalog",
-      "commerce.storefront.checkout",
-      "commerce.storefront.orders",
-      "commerce.tariffs.manage",
-      "community.public_posts.read",
-      "community.realtime.authorize_channel",
-      "community.visibility.check",
-      "files.crm_vault.ensure_folder",
-      "files.documents.apply_legal_hold",
-      "files.documents.issue_read_grant",
-      "files.documents.store_immutable",
-      "files.documents.verify_integrity",
-      "files.drive.nodes.list",
-      "government.jurisdictions.read",
-      "identity.global_grants.evaluate",
-      "identity.principals.exchange",
-      "identity.principals.validate",
-      "moderation.case_status.read",
-      "moderation.prescreen.status",
-      "moderation.prescreen_gate.resolve_held",
-      "moderation.queue.list",
-      "moderation.queue.resolve",
-      "moderation.verdicts.revoke"
+    "id": "admin",
+    "display_name": "edge-staff",
+    "domain": "edge",
+    "criticality": "tier-2",
+    "data": {
+        "classifications": []
+    },
+    "kind": "bff",
+    "modules": [],
+    "skeleton_modules": [],
+    "suites_absent": [],
+    "db": {
+        "schema": null,
+        "sql_capabilities": [],
+        "sql_capability_consumes": []
+    },
+    "processes": {
+        "http": {},
+        "console": {}
+    },
+    "provides": {
+        "http": [],
+        "events": []
+    },
+    "consumes": {
+        "http": [
+            "ai.controllm.rate_cards.list",
+            "ai.controllm.rate_cards.upsert",
+            "ai.controllm.reconciliations.list",
+            "ai.controllm.reconciliations.resolve",
+            "ai.controllm.spend.read",
+            "commerce.b2b.quotes.approve",
+            "commerce.b2b.quotes.convert",
+            "commerce.b2b.quotes.request",
+            "commerce.billing_profiles.read",
+            "commerce.billing_profiles.upsert",
+            "commerce.credit_policies.manage",
+            "commerce.documents.list",
+            "commerce.entitlements.check_many",
+            "commerce.ledger.read",
+            "commerce.overage_consents.manage",
+            "commerce.payments.reconcile",
+            "commerce.quota.delegations.assign",
+            "commerce.quota.delegations.sublimit",
+            "commerce.quota.delegations.transfer",
+            "commerce.storefront.cart",
+            "commerce.storefront.catalog",
+            "commerce.storefront.checkout",
+            "commerce.storefront.orders",
+            "commerce.tariffs.manage",
+            "community.public_posts.read",
+            "community.realtime.authorize_channel",
+            "community.visibility.check",
+            "files.crm_vault.ensure_folder",
+            "files.documents.apply_legal_hold",
+            "files.documents.issue_read_grant",
+            "files.documents.store_immutable",
+            "files.documents.verify_integrity",
+            "files.drive.nodes.list",
+            "government.jurisdictions.read",
+            "identity.global_grants.evaluate",
+            "identity.principals.exchange",
+            "identity.principals.validate",
+            "moderation.case_status.read",
+            "moderation.prescreen.status",
+            "moderation.prescreen_gate.resolve_held",
+            "moderation.queue.list",
+            "moderation.queue.resolve",
+            "moderation.verdicts.revoke"
+        ],
+        "events": []
+    },
+    "app_providers": [
+        "App\\Providers\\AdminBffServiceProvider"
     ],
-    "events": []
-  },
-  "app_providers": [
-    "App\\Providers\\AdminBffServiceProvider"
-  ]
+    "runtime": {
+        "php": "^8.6",
+        "dont_discover": [
+            "*"
+        ],
+        "discover_events": false,
+        "packman_auto_load_migrations": false,
+        "octane_forbidden": true,
+        "forbidden_packages": [
+            "axiomasoft/corex"
+        ]
+    }
 }

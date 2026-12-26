@@ -18,7 +18,9 @@ use SensitiveParameter;
 final readonly class EdufyBilliumRustConfig
 {
     public const string ENGINE_PHP = 'php';
+
     public const string ENGINE_RUST_SHADOW = 'rust_shadow';
+
     public const string ENGINE_RUST = 'rust';
 
     /** @var list<string> */
@@ -29,9 +31,9 @@ final readonly class EdufyBilliumRustConfig
     ];
 
     /**
-     * @param array<string, int> $sellerEpochs
-     * @param list<string> $spiKinds
-     * @param ?Closure(string): int $epochResolver
+     * @param  array<string, int>  $sellerEpochs
+     * @param  list<string>  $spiKinds
+     * @param  ?Closure(string): int  $epochResolver
      */
     public function __construct(
         public string $engine = self::ENGINE_PHP,
@@ -65,7 +67,7 @@ final readonly class EdufyBilliumRustConfig
         public int $reconcileBatchLimit = 50,
         #[SensitiveParameter] public ?string $filesActorCredential = null,
     ) {
-        if (!in_array($this->engine, self::ALLOWED_ENGINES, true)) {
+        if (! in_array($this->engine, self::ALLOWED_ENGINES, true)) {
             throw new InvalidArgumentException("Unsupported BILLING_ENGINE '{$this->engine}'.");
         }
         if ($this->defaultAuthorityEpoch < 1) {
@@ -89,7 +91,7 @@ final readonly class EdufyBilliumRustConfig
     {
         return $this->engine === self::ENGINE_RUST
             && $this->outgoingEnabled
-            && !$this->shadowOnly;
+            && ! $this->shadowOnly;
     }
 
     /** Return a shadow-locked copy that can never authorize real outgoing dispatch. */
@@ -194,7 +196,7 @@ final readonly class EdufyBilliumRustConfig
         $engine = (string) ($raw['engine'] ?? self::ENGINE_PHP);
         $shadowOnly = (bool) ($raw['shadow_only'] ?? ($engine === self::ENGINE_RUST_SHADOW));
         $outgoingEnabled = $engine === self::ENGINE_RUST
-            && !$shadowOnly
+            && ! $shadowOnly
             && (bool) ($raw['outgoing_enabled'] ?? false);
 
         return new self(

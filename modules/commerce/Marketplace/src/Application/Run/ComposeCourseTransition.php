@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Marketplace\Application\Run;
 
 use Edufy\Kernel\StateMachine\StateMachinePort;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 /** Вложенный fire разрешён платформой только из Application\Run. */
 final readonly class ComposeCourseTransition
@@ -14,9 +14,9 @@ final readonly class ComposeCourseTransition
 
     public function publish(string $listingId, string $submissionId): string
     {
-        OwnerAdmission::require('commerce.application.run.composecoursetransition.publish');
+        RuntimeOwnerAdmission::requireFor('commerce.application.run.composecoursetransition.publish', 'commerce');
 
-        return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'course.publish',
             subjectType: 'mkt_listing',
             subjectId: $listingId,
@@ -27,9 +27,9 @@ final readonly class ComposeCourseTransition
 
     public function returnToDraft(string $listingId, string $submissionId): string
     {
-        OwnerAdmission::require('commerce.application.run.composecoursetransition.returnToDraft');
+        RuntimeOwnerAdmission::requireFor('commerce.application.run.composecoursetransition.returnToDraft', 'commerce');
 
-        return OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'course.return_to_draft',
             subjectType: 'mkt_listing',
             subjectId: $listingId,

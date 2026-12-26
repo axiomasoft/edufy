@@ -7,11 +7,11 @@ namespace Moderation\Application\Prescreen;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Moderation\Contracts\ModerationQueue;
 use Moderation\Domain\Events\ModerationProviderUnconfigured;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class HeldWithoutCase
 {
@@ -28,7 +28,7 @@ final readonly class HeldWithoutCase
      */
     public function enqueue(array $request): array
     {
-        OwnerAdmission::require('moderation.application.prescreen.heldwithoutcase.enqueue');
+        RuntimeOwnerAdmission::requireFor('moderation.application.prescreen.heldwithoutcase.enqueue', 'moderation');
 
         // the held row and its outbox alert commit together (the outbox writer requires the domain transaction).
         return DB::transaction(fn (): array => $this->enqueueInTransaction($request));
@@ -40,7 +40,7 @@ final readonly class HeldWithoutCase
      */
     private function enqueueInTransaction(array $request): array
     {
-        $heldId = OwnerAdmission::resolve($this->queue, ModerationQueue::class)->enqueueHeldWithoutCase(payload: [
+        $heldId = RuntimeOwnerAdmission::resolveCollaborator($this->queue, ModerationQueue::class)->enqueueHeldWithoutCase(payload: [
             'school_id' => $request['school_id'] ?? null,
             'surface' => $request['surface'] ?? 'unknown',
             'content_ref' => $request['content_ref'] ?? $request['request_id'] ?? 'unknown',
@@ -59,9 +59,9 @@ final readonly class HeldWithoutCase
                 $eventPayload['school_id'] = $request['school_id'];
             }
 
-            OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationProviderUnconfigured(
-                tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new ModerationProviderUnconfigured(
+                tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+                registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
                 payload: $eventPayload,
             ));
         }

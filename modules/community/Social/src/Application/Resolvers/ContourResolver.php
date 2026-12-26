@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Social\Application\Resolvers;
 
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Social\Application\Ports\Identity\ParentRelationshipReader;
 use Social\Application\Ports\School\SchoolAudience;
-use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ContourResolver
 {
@@ -18,7 +18,7 @@ final readonly class ContourResolver
      */
     public function classAudience(string $classId, bool $includeHistorical = true): array
     {
-        OwnerAdmission::require('community.application.resolvers.contourresolver.classAudience');
+        RuntimeOwnerAdmission::requireFor('community.application.resolvers.contourresolver.classAudience', 'community');
         $school = app(SchoolAudience::class);
         $studentIds = ModelSnapshot::stringList($school->classStudentIds(classId: $classId, includeHistorical: $includeHistorical));
         $teacherIds = ModelSnapshot::stringList($school->classTeacherUserIds(classId: $classId));
@@ -33,7 +33,7 @@ final readonly class ContourResolver
      */
     public function schoolAudience(string $schoolId): array
     {
-        OwnerAdmission::require('community.application.resolvers.contourresolver.schoolAudience');
+        RuntimeOwnerAdmission::requireFor('community.application.resolvers.contourresolver.schoolAudience', 'community');
         $school = app(SchoolAudience::class);
         $studentIds = ModelSnapshot::stringList($school->schoolStudentIds(schoolId: $schoolId));
         $staffIds = ModelSnapshot::stringList($school->schoolStaffUserIds(schoolId: $schoolId));
@@ -49,13 +49,13 @@ final readonly class ContourResolver
      */
     private function parentIdsForStudents(array $studentIds): array
     {
-        OwnerAdmission::require('community.application.resolvers.contourresolver.parentIdsForStudents');
+        RuntimeOwnerAdmission::requireFor('community.application.resolvers.contourresolver.parentIdsForStudents', 'community');
         if ($studentIds === []) {
             return [];
         }
 
         $parentIds = [];
-        foreach (OwnerAdmission::resolve($this->parentLinks, ParentRelationshipReader::class)->parentsForStudents(studentIds: $studentIds) as $ids) {
+        foreach (RuntimeOwnerAdmission::resolveCollaborator($this->parentLinks, ParentRelationshipReader::class)->parentsForStudents(studentIds: $studentIds) as $ids) {
             $parentIds = [...$parentIds, ...$ids];
         }
 

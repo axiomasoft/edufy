@@ -12,14 +12,22 @@ use Billing\Contracts\Payments\CheckoutRefundStatus;
 use Commerz\Money\Currency;
 use Commerz\Money\Money;
 use Commerz\Sales\Gateways\Contracts\PaymentGateway;
-use Commerz\Sales\Gateways\Data\{GatewayPaymentRequest, GatewayPaymentResult, GatewayRefundRequest, GatewayRefundResult};
-use Commerz\Sales\Gateways\Enums\{GatewayPaymentStatus, GatewayRefundStatus};
+use Commerz\Sales\Gateways\Data\GatewayPaymentRequest;
+use Commerz\Sales\Gateways\Data\GatewayPaymentResult;
+use Commerz\Sales\Gateways\Data\GatewayRefundRequest;
+use Commerz\Sales\Gateways\Data\GatewayRefundResult;
+use Commerz\Sales\Gateways\Enums\GatewayPaymentStatus;
+use Commerz\Sales\Gateways\Enums\GatewayRefundStatus;
 use Commerz\Sales\Gateways\Exceptions\PaymentDeclined;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Marketplace\Infrastructure\Commerz\Outbox\BilliumPaymentOutcomeToCommerzBridge;
-use Marketplace\Infrastructure\Commerz\Refunds\{AmbiguousRefundTargetException, PaymentOrderTargetResolver, RefundBlockedByConsumedUsageException, RefundPreAuthorizationCoordinator, RefundTargetNotFoundException};
+use Marketplace\Infrastructure\Commerz\Refunds\AmbiguousRefundTargetException;
+use Marketplace\Infrastructure\Commerz\Refunds\PaymentOrderTargetResolver;
+use Marketplace\Infrastructure\Commerz\Refunds\RefundBlockedByConsumedUsageException;
+use Marketplace\Infrastructure\Commerz\Refunds\RefundPreAuthorizationCoordinator;
+use Marketplace\Infrastructure\Commerz\Refunds\RefundTargetNotFoundException;
 
 readonly class BilliumPaymentGateway implements PaymentGateway
 {
@@ -44,6 +52,7 @@ readonly class BilliumPaymentGateway implements PaymentGateway
     {
         $allocation = $this->bridge->prepare($request, $this->key() === 'billium_b2b_invoice');
         $key = $allocation->payment_group_ref;
+
         return $this->refunds->exclusively($key, function () use ($key, $request, $allocation) {
             $grouped = $allocation->order_group_id !== null;
             $owner = $grouped ? DB::table('cmz_order_groups')->where('id', $allocation->order_group_id)->sole()
@@ -54,6 +63,7 @@ readonly class BilliumPaymentGateway implements PaymentGateway
                 $grouped ? (int) $owner->total_minor : $request->amount->amountMinor,
                 $owner->currency, $owner->customer_ref, new DateTimeImmutable($owner->placed_at),
                 $grouped ? null : $request->customerEmail, (int) $owner->tax_total_minor, $this->bridge->invoiceLines($allocation)));
+
             return $this->result($outcome, $key, $allocation);
         });
     }
@@ -62,8 +72,10 @@ readonly class BilliumPaymentGateway implements PaymentGateway
     {
         $allocation = $this->bridge->allocation($reference);
         $key = $allocation->payment_group_ref ?? $reference;
+
         return $this->refunds->exclusively($key, function () use ($key, $allocation) {
             $outcome = $this->findOutcome($key, $allocation);
+
             return $outcome === null ? null : $this->result($outcome, $key, $allocation);
         });
     }
@@ -80,6 +92,7 @@ readonly class BilliumPaymentGateway implements PaymentGateway
         $child = $allocation?->order_group_id !== null;
         $money = static fn (?int $value) => $value === null ? null
             : Money::ofMinor($child && $value > 0 ? (int) $allocation->allocated_minor : $value, $currency);
+
         return new GatewayPaymentResult(status: GatewayPaymentStatus::from($outcome->status),
             externalId: $child ? $outcome->billiumOperationRef.'/'.$allocation->order_id : $outcome->billiumOperationRef,
             authorized: $money($outcome->authorizedMinor), captured: $money($outcome->capturedMinor),
@@ -96,6 +109,7 @@ readonly class BilliumPaymentGateway implements PaymentGateway
                 }
                 try {
                     $target = $this->targets->resolveForRefund($request->reference, $request->paymentReference);
+
                     return $this->refunds->authorizeAndFreezeForGatewayRequest($request, $target);
                 } catch (RefundBlockedByConsumedUsageException|RefundTargetNotFoundException|AmbiguousRefundTargetException $error) {
                     throw new PaymentDeclined($this->key(), $error->getMessage());
@@ -113,6 +127,7 @@ readonly class BilliumPaymentGateway implements PaymentGateway
             $outcome = $this->payments->initiateRefund(new CheckoutRefundRequest(
                 $request->reference, $payment->payment_group_ref, $request->amount->amountMinor, $request->amount->currency->code,
                 $binding->freeze_token, new DateTimeImmutable($binding->created_at), $request->reason));
+
             return $this->refundResult($request->reference, $outcome);
         });
     }
@@ -127,8 +142,10 @@ readonly class BilliumPaymentGateway implements PaymentGateway
         $found = $this->payments->findRefundByReference($reference);
         if ($found === null) {
             $this->refunds->observed($reference, null);
+
             return null;
         }
+
         return $this->refundResult($reference, $found);
     }
 
@@ -136,6 +153,7 @@ readonly class BilliumPaymentGateway implements PaymentGateway
     {
         $status = GatewayRefundStatus::from($outcome->status);
         $this->refunds->observed($reference, $status->value);
+
         return new GatewayRefundResult(status: $status, externalId: $outcome->billiumRefundRef);
     }
 }

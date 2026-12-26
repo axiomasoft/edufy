@@ -7,6 +7,7 @@ namespace Moderation\Application\Crisis;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LogicException;
@@ -18,7 +19,6 @@ use Moderation\Application\Ports\Ai\CrisisDetectionParser;
 use Moderation\Application\Ports\Ai\CrisisReportData;
 use Moderation\Application\Ports\Ai\CrisisReporter;
 use Moderation\Domain\Events\ModerationCrisisForkFailed;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 use Throwable;
 
 final readonly class CrisisFork
@@ -40,7 +40,7 @@ final readonly class CrisisFork
      */
     public function maybeForkFromPrescreen(array $request, array $prescreenOutput, string $prescreenTaskId): void
     {
-        OwnerAdmission::require('moderation.application.crisis.crisisfork.maybeForkFromPrescreen');
+        RuntimeOwnerAdmission::requireFor('moderation.application.crisis.crisisfork.maybeForkFromPrescreen', 'moderation');
         if (! $this->hasCrisisRisk(output: $prescreenOutput)) {
             return;
         }
@@ -55,9 +55,9 @@ final readonly class CrisisFork
             ]);
             $surface = $request['surface'] ?? 'unknown';
 
-            DB::transaction(fn () => OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ModerationCrisisForkFailed(
-                tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+            DB::transaction(fn () => RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new ModerationCrisisForkFailed(
+                tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+                registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
                 payload: [
                     'school_id' => $request['school_id'] ?? null,
                     'prescreen_task_id' => $prescreenTaskId,
@@ -73,7 +73,7 @@ final readonly class CrisisFork
      */
     private function forkFromPrescreen(array $request, array $prescreenOutput, string $prescreenTaskId): void
     {
-        OwnerAdmission::require('moderation.application.crisis.crisisfork.forkFromPrescreen');
+        RuntimeOwnerAdmission::requireFor('moderation.application.crisis.crisisfork.forkFromPrescreen', 'moderation');
         $schoolId = $request['school_id'] ?? null;
         $studentId = $request['student_id'] ?? $request['actor_id'] ?? null;
         if (! is_string($schoolId) || ! is_string($studentId) || $studentId === '') {
@@ -91,7 +91,7 @@ final readonly class CrisisFork
             : 'mod_prescreen_fork';
         $initiatedBy = $request['initiated_by'] ?? null;
 
-        $handle = OwnerAdmission::resolve($this->runner, AgentRunner::class)->run(request: new AgentRunRequest(
+        $handle = RuntimeOwnerAdmission::resolveCollaborator($this->runner, AgentRunner::class)->run(request: new AgentRunRequest(
             agentCode: AgentCode::Crisis->value,
             schoolId: $schoolId,
             input: [
@@ -106,13 +106,13 @@ final readonly class CrisisFork
             initiatedBy: is_string($initiatedBy) ? $initiatedBy : null,
         ));
 
-        $detection = OwnerAdmission::resolve($this->crisisParser, CrisisDetectionParser::class)->parse(output: OwnerAdmission::resolve($this->tasks, AgentTaskReader::class)->output(taskId: $handle->taskId) ?? []);
+        $detection = RuntimeOwnerAdmission::resolveCollaborator($this->crisisParser, CrisisDetectionParser::class)->parse(output: RuntimeOwnerAdmission::resolveCollaborator($this->tasks, AgentTaskReader::class)->output(taskId: $handle->taskId) ?? []);
         if (! $detection->detected) {
             return;
         }
 
-        $sourceType = OwnerAdmission::resolve($this->sources, CrisisSourceResolver::class)->resolve(request: $request);
-        OwnerAdmission::resolve($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
+        $sourceType = RuntimeOwnerAdmission::resolveCollaborator($this->sources, CrisisSourceResolver::class)->resolve(request: $request);
+        RuntimeOwnerAdmission::resolveCollaborator($this->reporter, CrisisReporter::class)->report(data: new CrisisReportData(
             studentId: $studentId,
             schoolId: $schoolId,
             triggerSource: 'prescreen_fork',
@@ -121,7 +121,7 @@ final readonly class CrisisFork
             transcriptFragment: $detection->excerpt ?? $body,
             confidence: $detection->confidence,
             sourceType: $sourceType->value,
-            sourceRef: OwnerAdmission::resolve($this->sources, CrisisSourceResolver::class)->resolveRef(request: $request),
+            sourceRef: RuntimeOwnerAdmission::resolveCollaborator($this->sources, CrisisSourceResolver::class)->resolveRef(request: $request),
             aiTaskId: $handle->taskId,
         ));
     }

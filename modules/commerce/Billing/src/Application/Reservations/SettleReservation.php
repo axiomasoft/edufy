@@ -138,6 +138,7 @@ final readonly class SettleReservation
         }
 
         $this->assertLegacyRoute($row);
+
         return $row;
     }
 }

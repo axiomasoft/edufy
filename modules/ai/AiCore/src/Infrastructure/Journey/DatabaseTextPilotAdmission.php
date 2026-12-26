@@ -11,8 +11,7 @@ use AiCore\Contracts\Profiles\PedagogicalEvaluationGatePort;
 use AiCore\Contracts\Profiles\PedagogicalReleaseAuthorityPort;
 use DomainException;
 
-final readonly class DatabaseTextPilotAdmission implements TextPilotAdmissionPort, ObservationDecisionAuthorityPort,
-    PedagogicalReleaseAuthorityPort, PedagogicalEvaluationGatePort
+final readonly class DatabaseTextPilotAdmission implements ObservationDecisionAuthorityPort, PedagogicalEvaluationGatePort, PedagogicalReleaseAuthorityPort, TextPilotAdmissionPort
 {
     public function __construct(private DatabaseTextJourneyRecovery $journal) {}
 

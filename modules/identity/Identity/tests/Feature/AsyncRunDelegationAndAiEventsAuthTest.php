@@ -40,7 +40,7 @@ final class AsyncRunDelegationAndAiEventsAuthTest extends TestCase
             return app(WireKernel::class)->handle('POST', '/internal/v1/principals/'.$path, ['authorization' => 'Bearer '.$token], json_encode([
                 'operation_id' => (string) Str::uuid7(), 'correlation_id' => (string) Str::uuid7(), 'reason' => null,
                 'actor_credential' => $credential, 'causation_id' => null,
-                'scope' => ['type' => $scope, 'owner' => 'identity', 'id' => $scope === 'school' ? $school : null, 'purpose' => 'principals.'.$path],
+                'scope' => ['type' => $scope, 'owner' => 'identity', 'id' => $scope === 'school' ? $school : null, 'purpose' => 'principals.'.str_replace('-', '_', $path)],
                 'payload' => $payload,
             ], JSON_THROW_ON_ERROR));
         };

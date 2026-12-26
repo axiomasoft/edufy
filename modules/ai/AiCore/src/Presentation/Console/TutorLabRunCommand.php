@@ -26,6 +26,7 @@ use Ramsey\Uuid\Uuid;
 final class TutorLabRunCommand extends Command
 {
     public const NAME = 'aicore:tutor-lab:run';
+
     public const FORBIDDEN = 'TUTOR_LAB_FORBIDDEN_IN_PRODUCTION';
 
     public const DIALOGUE = [
@@ -37,34 +38,49 @@ final class TutorLabRunCommand extends Command
 
     // --env belongs to Artisan and must not be redefined on the command.
     protected $signature = self::NAME.' {--scenario=S01} {--seed=42}';
+
     protected $description = 'Run one fictional free text lesson at --env=L0, L1 or L2.';
 
     private int $seed;
+
     private int $deliveries = 0;
+
     private int $epoch = 1;
+
     private bool $revoked = false;
+
     private string $session = 'S1';
+
     /** @var array<string, string> */
     private array $evidence = [];
+
     /** @var array<string, array{bot:string, predecessor:?string, closed:bool}> */
     private array $sessions = ['S1' => ['bot' => 'fractions@3', 'predecessor' => null, 'closed' => false]];
+
     /** @var array<string, string> */
     private const MATERIALS = [
         'A' => 'Равные части. Сравни доли одинаковых полосок.',
         'B' => 'Равные части. only-B',
     ];
+
     private UnmeteredPaymentGuard $payment;
+
     private ?DatabaseTextJourneyRecovery $journal = null;
+
     private ?MaterialPassageReader $reader = null;
 
     /** @var array<string, array{input:string, session:string, bot:string, parent:?string, status:string}> */
     private array $turns = [];
+
     /** @var array<string, string> */
     private array $messages = [];
+
     /** @var list<array{provider:string, operation:string, bot:string, mode:string, material:string}> */
     private array $calls = [];
+
     /** @var list<string> */
     private array $revocations = [];
+
     /** @var list<string> */
     private array $checks = [];
 
@@ -316,7 +332,7 @@ final class TutorLabRunCommand extends Command
     }
 
     /**
-     * @param list<string>|null $parts
+     * @param  list<string>|null  $parts
      * @return list<string>
      */
     private function invokeFixed(string $op, ?array $parts = null, ?string $material = null): array

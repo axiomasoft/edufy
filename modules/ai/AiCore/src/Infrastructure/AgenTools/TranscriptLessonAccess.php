@@ -15,7 +15,7 @@ use AiCore\Application\ChatTranscript\TranscriptAuthority;
 use DomainException;
 
 /** Reauthorize the transcript subject before ContentPassageAccess rechecks the pinned passage. */
-final readonly class TranscriptLessonAccess implements HostAuthorization, ContextAccess
+final readonly class TranscriptLessonAccess implements ContextAccess, HostAuthorization
 {
     public function __construct(
         private TranscriptAuthority $authority,

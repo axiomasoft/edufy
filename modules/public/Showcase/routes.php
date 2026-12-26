@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use Showcase\Http\Controllers\PublicSiteController;
-use Showcase\Http\Middleware\RequirePrivateSiteLookup;
+use Showcase\Presentation\Http\Controllers\PublicSiteController;
+use Showcase\Presentation\Http\Middleware\RequirePrivateSiteLookup;
 
 Route::get('/showcase/{slug}', [PublicSiteController::class, 'show'])
     ->middleware(RequirePrivateSiteLookup::class)

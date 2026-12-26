@@ -5,49 +5,83 @@ declare(strict_types=1);
 namespace Marketplace\Tests\Feature;
 
 use Billing\Contracts\CommerceFulfillmentPort;
+use Billing\Contracts\Payments\BillingPaymentPort;
+use Billing\Contracts\Payments\CheckoutPaymentRequest;
+use Billing\Contracts\Payments\CheckoutPaymentStatus;
+use Billing\Contracts\Payments\CheckoutRefundRequest;
+use Billing\Contracts\Payments\CheckoutRefundStatus;
+use Billing\Contracts\Segments\CanonicalRef;
+use Billing\Database\Seeders\BilliumDocumentProfilesSeeder;
 use Billing\Infrastructure\Billium\Fiscal\EdufyFiscalPolicySelector;
 use Billing\Infrastructure\Contracts\BilliumPaymentAdapter;
+use Billing\Tests\Feature\BilliumCommerceScenario;
+use Billing\Tests\Feature\TarifflerP61Fixture;
+use Billium\Contracts\Data\Currency as BilliumCurrency;
+use Billium\Contracts\Data\Money as BilliumMoney;
 use Billium\Core\Configuration\BilliumOptions;
-use Billium\Core\Contracts\Runner\{OperationRunner, TransactionContext};
+use Billium\Core\Contracts\Runner\OperationRunner;
+use Billium\Core\Contracts\Runner\TransactionContext;
+use Billium\Core\Contracts\Runtime\CallerContext;
 use Billium\Core\Data\Runner\OperationSpec;
+use Billium\Core\Data\Runtime\Caller;
 use Billium\Core\Data\Runtime\FinancialScope;
 use Billium\Core\Enums\Modules\ModuleOperationClass;
 use Billium\Core\Enums\Runtime\FinancialMode;
+use Billium\Documents\Contracts\DocumentProfileRegistry;
+use Billium\Documents\Contracts\DocumentSeriesRegistry;
+use Billium\Documents\Contracts\DocumentStorage;
 use Billium\Documents\Contracts\LegalDocumentQueries;
 use Billium\Documents\Data\DocumentScope;
-use Billium\Documents\Enums\{DocumentType, LegalDocumentStatus};
-use Billium\Execution\Contracts\{ExecutionStore, RootPaymentCommands};
-use Billium\Execution\Data\{CapabilityDetails, CapabilitySnapshot, DispatchRequest, ExecutionScope, FrozenBinding, MerchantRevision, MerchantRevisionPolicy, OriginDecision, SecretRef};
-use Billium\Execution\Enums\{CaptureMode, EffectKind, NamespaceState, ProviderEvidenceMode, QualificationMode};
-use Billium\Execution\Enums\Fiscal\{FiscalIntentState, FiscalOperationKind};
+use Billium\Documents\Data\StoredBlob;
+use Billium\Documents\Data\TemporaryBlobGrant;
+use Billium\Documents\Enums\DocumentType;
+use Billium\Documents\Enums\LegalDocumentStatus;
+use Billium\Execution\Contracts\ExecutionStore;
+use Billium\Execution\Contracts\Fiscal\FiscalOrchestrator;
+use Billium\Execution\Contracts\RootPaymentCommands;
+use Billium\Execution\Data\CapabilityDetails;
+use Billium\Execution\Data\CapabilitySnapshot;
+use Billium\Execution\Data\DispatchRequest;
+use Billium\Execution\Data\ExecutionScope;
+use Billium\Execution\Data\FrozenBinding;
+use Billium\Execution\Data\MerchantRevision;
+use Billium\Execution\Data\MerchantRevisionPolicy;
+use Billium\Execution\Data\OriginDecision;
+use Billium\Execution\Data\SecretRef;
+use Billium\Execution\Enums\CaptureMode;
+use Billium\Execution\Enums\EffectKind;
+use Billium\Execution\Enums\Fiscal\FiscalIntentState;
+use Billium\Execution\Enums\Fiscal\FiscalOperationKind;
+use Billium\Execution\Enums\NamespaceState;
+use Billium\Execution\Enums\ProviderEvidenceMode;
+use Billium\Execution\Enums\QualificationMode;
 use Billium\Execution\Internal\Authority\AuthorityClaims;
 use Billium\Execution\Internal\Identity\PaymentIdentity;
 use Billium\Execution\Internal\Merchants\DatabaseMerchantRegistry;
-use Billium\Platform\Data\Installation\PlatformReceipt;
-use Commerz\Sales\Checkout\Data\PlacedOrderGroup;
-use Edufy\Wire\Contracts\SchemaValidator;
-use Illuminate\Support\Facades\{Http, Storage};
-use Billing\Contracts\Payments\{BillingPaymentPort, CheckoutPaymentRequest, CheckoutPaymentStatus, CheckoutRefundRequest, CheckoutRefundStatus};
-use Billing\Contracts\Segments\CanonicalRef;
-use Billing\Tests\Feature\{BilliumCommerceScenario, TarifflerP61Fixture};
-use Billium\Core\Contracts\Runtime\CallerContext;
-use Billium\Ledger\Data\Invoices\{CreateInvoice, InvoiceLineInput, IssueInvoice};
-use Billium\Ledger\Data\Runtime\BillingAccountScope;
+use Billium\Ledger\Contracts\Ledger;
+use Billium\Ledger\Contracts\LedgerQueries;
+use Billium\Ledger\Data\Invoices\CreateInvoice;
+use Billium\Ledger\Data\Invoices\InvoiceLineInput;
+use Billium\Ledger\Data\Invoices\IssueInvoice;
 use Billium\Ledger\Data\Obligations\RecordObligation;
-use Billium\Contracts\Data\Money as BilliumMoney;
-use Billium\Contracts\Data\Currency as BilliumCurrency;
-use Billium\Core\Data\Runtime\Caller;
-use Billium\Execution\Contracts\Fiscal\FiscalOrchestrator;
-use Billium\Ledger\Contracts\{Ledger, LedgerQueries};
-
+use Billium\Ledger\Data\Runtime\BillingAccountScope;
+use Billium\Platform\Data\Installation\PlatformReceipt;
 use Commerz\B2b\Approvals\Contracts\ApprovalFlows;
-use Commerz\B2b\Approvals\Data\{ApproveFlow, InitiateApprovalFlow};
+use Commerz\B2b\Approvals\Data\ApproveFlow;
+use Commerz\B2b\Approvals\Data\InitiateApprovalFlow;
 use Commerz\B2b\Approvals\Enums\ApprovalStatus;
 use Commerz\B2b\Quotes\Contracts\B2bQuotes;
-use Commerz\B2b\Quotes\Data\{ConvertQuoteToOrder, PublishNegotiatedQuote, QuoteRequestLineInput, StageQuote, SubmitQuoteRequest};
+use Commerz\B2b\Quotes\Data\ConvertQuoteToOrder;
+use Commerz\B2b\Quotes\Data\PublishNegotiatedQuote;
+use Commerz\B2b\Quotes\Data\QuoteRequestLineInput;
+use Commerz\B2b\Quotes\Data\StageQuote;
+use Commerz\B2b\Quotes\Data\SubmitQuoteRequest;
 use Commerz\Context\CommerceContext;
 use Commerz\Context\Contracts\ContextResolver;
-use Commerz\Identity\{ActorRef, CustomerRef, SellableRef, SellerRef};
+use Commerz\Identity\ActorRef;
+use Commerz\Identity\CustomerRef;
+use Commerz\Identity\SellableRef;
+use Commerz\Identity\SellerRef;
 use Commerz\Money\Money;
 use Commerz\Outbox\Data\IntegrationEvent;
 use Commerz\Ports\Customers\Contracts\CustomerDirectory;
@@ -56,10 +90,16 @@ use Commerz\Ports\Delivery\Data\Address;
 use Commerz\Ports\Sellables\Contracts\Sellables;
 use Commerz\Ports\Sellables\Data\SellableSnapshot;
 use Commerz\Ports\Sellables\Enums\SellableKind;
+use Commerz\Ports\Stock\Contracts\StockAvailability;
+use Commerz\Ports\Stock\Contracts\StockReservations;
+use Commerz\Ports\Stock\Internal\UnlimitedStock;
 use Commerz\Sales\Carts\Contracts\Carts;
-use Commerz\Sales\Carts\Data\{AddCartLine, CreateCart, SetCartAddress};
+use Commerz\Sales\Carts\Data\AddCartLine;
+use Commerz\Sales\Carts\Data\CreateCart;
+use Commerz\Sales\Carts\Data\SetCartAddress;
 use Commerz\Sales\Carts\Enums\AddressRole;
 use Commerz\Sales\Checkout\Contracts\Checkout;
+use Commerz\Sales\Checkout\Data\PlacedOrderGroup;
 use Commerz\Sales\Checkout\Data\PlaceOrder;
 use Commerz\Sales\Gateways\Exceptions\PaymentDeclined;
 use Commerz\Sales\Orders\Data\OrderView;
@@ -67,7 +107,9 @@ use Commerz\Sales\Payments\Contracts\Payments;
 use Commerz\Sales\Payments\Data\InitiatePayment;
 use Commerz\Sales\Payments\Exceptions\PaymentOutcomeUnknown;
 use Commerz\Sales\Refunds\Contracts\Refunds;
-use Commerz\Sales\Refunds\Data\{IssueRefund, ReconcileRefund, RefundId};
+use Commerz\Sales\Refunds\Data\IssueRefund;
+use Commerz\Sales\Refunds\Data\ReconcileRefund;
+use Commerz\Sales\Refunds\Data\RefundId;
 use Commerz\Sales\Refunds\Enums\RefundStatus;
 use Commerz\Sales\Refunds\Exceptions\RefundOutcomeUnknown;
 use Commerz\Sales\Returns\Data\ReturnId;
@@ -75,20 +117,30 @@ use Commerz\Sellable\SellingPlan;
 use Commerz\Subscriptions\Billing\Contracts\BillingSchedule;
 use Commerz\Subscriptions\Billing\Enums\BillingCycleStatus;
 use Commerz\Subscriptions\Lifecycle\Contracts\SubscriptionContracts;
-use Commerz\Subscriptions\Lifecycle\Data\{CreateSubscriptionContract, SubscriptionLineInput};
+use Commerz\Subscriptions\Lifecycle\Data\CreateSubscriptionContract;
+use Commerz\Subscriptions\Lifecycle\Data\SubscriptionLineInput;
 use DateTimeImmutable;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
+use Edufy\Wire\Contracts\SchemaValidator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Marketplace\Contracts\Purchase\{PurchaseAdmissionDecision, PurchaseAdmissionPort};
+use Marketplace\Contracts\Purchase\PurchaseAdmissionDecision;
+use Marketplace\Contracts\Purchase\PurchaseAdmissionPort;
 use Marketplace\Database\Seeders\CommerzBaseStoresSeeder;
-use Marketplace\Domain\Market\Models\{MktAuthorProfile, MktListing};
-use Commerz\Ports\Stock\Contracts\{StockAvailability, StockReservations};
-use Commerz\Ports\Stock\Internal\UnlimitedStock;
+use Marketplace\Domain\Market\Models\MktAuthorProfile;
+use Marketplace\Domain\Market\Models\MktListing;
 use Marketplace\Infrastructure\Commerz\B2b\B2bHierarchySyncService;
 use Marketplace\Infrastructure\Commerz\Fulfillment\UnsupportedSellableFulfillmentTypeException;
-use Marketplace\Infrastructure\Commerz\Outbox\{BilliumPaymentOutcomeToCommerzBridge, EdufyCommerceOutboxConsumer};
+use Marketplace\Infrastructure\Commerz\Gateways\BilliumPaymentGateway;
+use Marketplace\Infrastructure\Commerz\Outbox\BilliumPaymentOutcomeToCommerzBridge;
+use Marketplace\Infrastructure\Commerz\Outbox\EdufyCommerceOutboxConsumer;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\MockObject\MockObject;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Quotas\Funding\GrantLedger;
 use Tariffler\Quotas\Storage\QuotaStore;
@@ -102,13 +154,21 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
     use BilliumCommerceScenario;
 
     private string $adminConnection;
+
     private bool $financialSession = false;
+
     private TarifflerP61Fixture $world;
+
     private CommerceContext $context;
-    private BillingPaymentPort&\PHPUnit\Framework\MockObject\MockObject $processor;
+
+    private BillingPaymentPort&MockObject $processor;
+
     private array $snapshots = [];
+
     private array $captured = [];
+
     private int $charges = 0;
+
     private bool $loseChargeResponse = false;
 
     protected function setUp(): void
@@ -142,7 +202,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
             self::assertSame(0, DB::transactionLevel());
             self::assertSame($r->amountMinor, (int) DB::table('mkt_payment_group_allocations')
                 ->where('payment_group_ref', $r->paymentReference)->sum('allocated_minor'));
-            ++$this->charges;
+            $this->charges++;
             if ($this->financialSession) {
                 $scope = new BillingAccountScope($this->caller->sellerRef, 'test', 'acct:'.$this->world->actor);
                 $key = $r->paymentReference;
@@ -164,6 +224,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
                 $this->loseChargeResponse = false;
                 throw new \RuntimeException('Response lost after capture');
             }
+
             return $result;
         });
         $this->app->instance(BillingPaymentPort::class, $this->processor);
@@ -171,18 +232,25 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
 
     private function useCaller(Caller $caller): void
     {
-        $this->app->instance(CallerContext::class, new readonly class($caller) implements CallerContext {
+        $this->app->instance(CallerContext::class, new readonly class($caller) implements CallerContext
+        {
             public function __construct(private Caller $caller) {}
-            public function current(): Caller { return $this->caller; }
-            public function relayCaller(): Caller { return $this->caller; }
+
+            public function current(): Caller
+            {
+                return $this->caller;
+            }
+
+            public function relayCaller(): Caller
+            {
+                return $this->caller;
+            }
         });
     }
 
     private function canonicalUser(string $id): void
     {
-        DB::connection($this->adminConnection)->table('identity.users')->insert([
-            'id' => $id, 'name' => 'Checkout test actor', 'email' => $id.'@example.test', 'password' => 'unused',
-        ]);
+        OwnerRuntimeFixture::seedIdentityUser(DB::connection($this->adminConnection), $id, 'Checkout test actor', $id.'@example.test');
     }
 
     private function listing(): MktListing
@@ -190,6 +258,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $id = (string) Str::uuid7();
         $this->canonicalUser($id);
         $author = MktAuthorProfile::factory()->create(['user_id' => $id]);
+
         return MktListing::factory()->create(['author_profile_id' => $author->id, 'price' => '5.00', 'commission_rate' => '0.2000']);
     }
 
@@ -205,6 +274,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
             $type === 'variant' ? SellableKind::Physical : SellableKind::Digital, $type === 'variant',
             options: $facts === [] ? [] : ['edufy.pack' => json_encode($facts, JSON_THROW_ON_ERROR)],
             basePrice: Money::of('5.00', 'RUB'), sellerRef: SellerRef::of('seller', $seller));
+
         return $ref;
     }
 
@@ -219,6 +289,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         if (array_filter($items, static fn ($ref) => $ref->type === 'variant')) {
             $carts->setAddress(new SetCartAddress($cart->id, AddressRole::Shipping, new Address('RU', city: 'Москва', lines: ['Test address'])));
         }
+
         return new PlaceOrder($cart->id, $carts->quote($cart->id)->total);
     }
 
@@ -235,9 +306,9 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         foreach ($rows as $row) {
             $event = new IntegrationEvent($row->event_id, $row->type, $row->version, $row->aggregate_ref,
                 json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR), new DateTimeImmutable($row->occurred_at));
-            for ($i = 0; $i < $copies; ++$i) {
-                app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor(
-                    \Edufy\Kernel\Tenancy\TenantKey::platform(), fn () => $consumer->consume($event),
+            for ($i = 0; $i < $copies; $i++) {
+                app(TenantContext::class)->runFor(
+                    TenantKey::platform(), fn () => $consumer->consume($event),
                 );
             }
         }
@@ -248,6 +319,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $order = app(Checkout::class)->place($this->cart($items));
         $this->pay($order);
         $this->deliver('sales.payment_state_changed', 'order:'.$order->id->value, 2);
+
         return $order;
     }
 
@@ -273,21 +345,22 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
             $this->beforeApplicationDestroyed(static fn () => putenv($prior === false ? $key : $key.'='.$prior));
         }
         foreach (['new', 'lookup', 'refund', 'inventory'] as $purpose) {
-            $this->signedClaims('credential', [$m->scope,$m->revisionRef,$m->merchantAccountRef,$m->credentialVersionRef,$m->credentialRef->locator,$purpose],
+            $this->signedClaims('credential', [$m->scope, $m->revisionRef, $m->merchantAccountRef, $m->credentialVersionRef, $m->credentialRef->locator, $purpose],
                 ['continuityProofRef' => 'proof-'.$purpose]);
-            $this->signedClaims('material', [$m->credentialRef->locator,'account','version',$purpose,'proof-'.$purpose],
+            $this->signedClaims('material', [$m->credentialRef->locator, 'account', 'version', $purpose, 'proof-'.$purpose],
                 ['credentialName' => $name, 'credentialDigest' => hash('sha256', $secret)]);
         }
         foreach ($cap->supportedEffects as $kind) {
             $this->signedClaims('qualification', [$m, $cap, $kind]);
         }
+
         return [$m, $cap];
     }
 
     private function registerDocumentProfiles(DocumentScope $scope, string $year): void
     {
-        app(\Billing\Database\Seeders\BilliumDocumentProfilesSeeder::class)->register(
-            app(\Billium\Documents\Contracts\DocumentProfileRegistry::class), app(\Billium\Documents\Contracts\DocumentSeriesRegistry::class),
+        app(BilliumDocumentProfilesSeeder::class)->register(
+            app(DocumentProfileRegistry::class), app(DocumentSeriesRegistry::class),
             $scope, ['legalName' => 'Checkout merchant', 'taxId' => '7701234567', 'legalAddress' => 'Moscow',
                 'bankName' => 'Settlement bank', 'bik' => '044525225', 'accountNumber' => '40702810000000000001',
                 'corrAccount' => '30101810000000000001', 'taxRegime' => 'usn_6', 'exemptionGround' => 'nk_rf_art_145_usn_threshold'], 1, $year);
@@ -316,26 +389,28 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
             'billium_account_ref' => 'acct:'.$this->world->actor, 'contact_email' => 'buyer@example.test']);
         Storage::fake('local');
         [$merchant, $cap] = $this->checkoutMerchant($scope);
-        $selection = new FinancialScope($scope->installationRef,$scope->sellerRef,'test',$scope->intentOwnerNamespace,$profile);
+        $selection = new FinancialScope($scope->installationRef, $scope->sellerRef, 'test', $scope->intentOwnerNamespace, $profile);
         $store = app(ExecutionStore::class);
         $runner = app(OperationRunner::class);
         $runner->run(new OperationSpec('execution.merchant_fixture', $scope->sellerRef, 'test', FinancialMode::Administrative,
-            ModuleOperationClass::HistoricalRead, ['execution','platform'], financialScope: $selection),
+            ModuleOperationClass::HistoricalRead, ['execution', 'platform'], financialScope: $selection),
             function (TransactionContext $ctx) use ($merchant, $cap, $store, $scope) {
-                $store->appendMerchantRevision($ctx,$merchant,$cap);
+                $store->appendMerchantRevision($ctx, $merchant, $cap);
                 $registry = app(DatabaseMerchantRegistry::class);
-                foreach (['new','lookup','refund'] as $purpose) {
-                    $registry->appendLifecycle($ctx,$scope,'revision','enable-'.$purpose,$purpose === 'new' ? 'enable_new' : 'enable_recovery',
-                        $purpose,new DateTimeImmutable('-1 day'),$purpose === 'new' ? null : new DateTimeImmutable('+1 day'),'approved','approval-'.$purpose);
-                    $registry->appendCredential($ctx,$merchant,'credential-'.$purpose,'version',$merchant->credentialRef,$purpose,
-                        new DateTimeImmutable('-1 day'),new DateTimeImmutable('+1 day'),'proof-'.$purpose,null);
+                foreach (['new', 'lookup', 'refund'] as $purpose) {
+                    $registry->appendLifecycle($ctx, $scope, 'revision', 'enable-'.$purpose, $purpose === 'new' ? 'enable_new' : 'enable_recovery',
+                        $purpose, new DateTimeImmutable('-1 day'), $purpose === 'new' ? null : new DateTimeImmutable('+1 day'), 'approved', 'approval-'.$purpose);
+                    $registry->appendCredential($ctx, $merchant, 'credential-'.$purpose, 'version', $merchant->credentialRef, $purpose,
+                        new DateTimeImmutable('-1 day'), new DateTimeImmutable('+1 day'), 'proof-'.$purpose, null);
                 }
-                return new PlatformReceipt('execution.fixture', ['ready'=>true]);
+
+                return new PlatformReceipt('execution.fixture', ['ready' => true]);
             })->orThrow();
-        $runner->run(new OperationSpec('execution.namespace_fixture',$scope->sellerRef,'test',FinancialMode::Active,
-            ModuleOperationClass::NewIntent,['execution','platform'],financialScope:$selection), function (TransactionContext $ctx) use ($scope,$store) {
-                $store->transitionNamespace($ctx,$scope,NamespaceState::Open,0,'complete-history');
-                return new PlatformReceipt('execution.fixture',['ready'=>true]);
+        $runner->run(new OperationSpec('execution.namespace_fixture', $scope->sellerRef, 'test', FinancialMode::Active,
+            ModuleOperationClass::NewIntent, ['execution', 'platform'], financialScope: $selection), function (TransactionContext $ctx) use ($scope, $store) {
+                $store->transitionNamespace($ctx, $scope, NamespaceState::Open, 0, 'complete-history');
+
+                return new PlatformReceipt('execution.fixture', ['ready' => true]);
             })->orThrow();
         $order = $group->orders[0];
         $key = 'order_group:'.$group->groupId;
@@ -366,6 +441,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
                 $command->money, AuthorityClaims::bindingDigest($binding), $cap->digest, 'owner-1', 1, 1, 1, 1,
                 $attempt->leaseFence + 1, 'billium.psp_dispatch.v1');
             $this->signedClaims('writer', [$ticket], ['issuerRef' => 'authority', 'egressFenceRef' => 'fence']);
+
             return $admission;
         });
         $this->app->instance(RootPaymentCommands::class, $root);
@@ -377,7 +453,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $redirect = 'https://checkout.example.test/confirm';
         Http::fake(function ($request) use (&$remote, &$charges, $redirect, $key) {
             if ($request->method() === 'POST') {
-                ++$charges;
+                $charges++;
                 self::assertSame([$key], $request->header('Idempotence-Key'));
                 self::assertSame('buyer@example.test', $request['receipt']['customer']['email']);
                 self::assertSame(['5.00', '5.00'], array_column(array_column($request['receipt']['items'], 'amount'), 'value'));
@@ -389,6 +465,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
                 return Http::response(['items' => [['id' => 'receipt-07', 'type' => 'payment', 'payment_id' => 'yk-07',
                     'status' => 'succeeded', 'fiscal_document_number' => '7']]]);
             }
+
             return Http::response($remote);
         });
         $payments = app(Payments::class);
@@ -513,18 +590,19 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         DB::table('bil_billing_profiles')->insert(['id' => (string) Str::uuid7(), 'legal_entity_id' => $entity,
             'billium_account_ref' => 'acct:school:'.$school, 'contact_email' => 'school@example.test',
             'account_kind' => 'bank_settlement', 'account_number' => '40702810000000000001', 'bik' => '044525225']);
-        $scope = new \Billium\Documents\Data\DocumentScope($caller->sellerRef, 'test');
+        $scope = new DocumentScope($caller->sellerRef, 'test');
         $year = (new DateTimeImmutable(DB::table('cmz_orders')
             ->where('id', substr($placed->orderRef, 6))->soleValue('placed_at')))->format('Y');
         $this->registerDocumentProfiles($scope, $year);
-        $vault = $this->createMock(\Billium\Documents\Contracts\DocumentStorage::class);
+        $vault = $this->createMock(DocumentStorage::class);
         $vault->expects(self::once())->method('store')->willReturnCallback(static function ($upload) {
             self::assertStringStartsWith('%PDF-', $upload->bytes);
-            return new \Billium\Documents\Data\StoredBlob('blob:invoice', $upload->outputDigest, $upload->contentType, strlen($upload->bytes));
+
+            return new StoredBlob('blob:invoice', $upload->outputDigest, $upload->contentType, strlen($upload->bytes));
         });
         $pdf = 'https://billing.example.test/invoice.pdf';
-        $vault->method('issueReadGrant')->willReturn(new \Billium\Documents\Data\TemporaryBlobGrant('blob:invoice', $pdf, new DateTimeImmutable('+5 minutes')));
-        $this->app->instance(\Billium\Documents\Contracts\DocumentStorage::class, $vault);
+        $vault->method('issueReadGrant')->willReturn(new TemporaryBlobGrant('blob:invoice', $pdf, new DateTimeImmutable('+5 minutes')));
+        $this->app->instance(DocumentStorage::class, $vault);
         $this->app->instance(BillingPaymentPort::class, app(BilliumPaymentAdapter::class));
         $this->deliver('b2b.quote_converted', 'negotiated_quote:'.$quote->id->value, 2);
         $payment = DB::table('cmz_payments')->where('order_id', substr($placed->orderRef, 6))->sole();
@@ -542,7 +620,11 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
     {
         $consent = $this->createMock(CommerceFulfillmentPort::class);
         $consent->expects(self::once())->method('checkRenewalConsent')->with((string) $this->context->customer, 'saved:card')
-            ->willReturnCallback(static function () { self::assertSame(0, DB::transactionLevel()); return true; });
+            ->willReturnCallback(static function () {
+                self::assertSame(0, DB::transactionLevel());
+
+                return true;
+            });
         $this->app->instance(CommerceFulfillmentPort::class, $consent);
         $registry = app(SubscriptionContracts::class);
         $ref = $this->item();
@@ -601,6 +683,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
     private function grant(string $lineId): object
     {
         $id = DB::table('mkt_order_line_fulfillments')->where('order_line_id', $lineId)->soleValue('downstream_ref');
+
         return DB::table('trf_grants')->where('id', $id)->sole();
     }
 
@@ -613,6 +696,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $grant = $this->grant($binding->order_line_id);
         self::assertSame((string) $binding->frozen_credits_minor, $grant->frozen);
         self::assertSame('0', QuotaStore::free($grant));
+
         return $grant;
     }
 
@@ -638,6 +722,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         $order = $this->paid([$this->item(), $this->item()]);
         $this->processor->expects(self::exactly(2))->method('initiateRefund')->willReturnCallback(function ($request) {
             $this->assertFrozen($request);
+
             return new CheckoutRefundStatus('succeeded', $request->refundReference);
         });
         $refunds = app(Refunds::class);
@@ -683,6 +768,7 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         self::assertSame('failed', DB::table('cmz_refunds')->where('order_id', $order->id->value)->soleValue('status'));
         $this->processor->expects(self::once())->method('initiateRefund')->willReturnCallback(function ($request) {
             self::assertSame('400', $this->assertFrozen($request)->frozen);
+
             return new CheckoutRefundStatus('succeeded', $request->refundReference);
         });
         $result = $refunds->issue(new IssueRefund($order->id, Money::ofMinor($refundMinor, $this->context->currency)));
@@ -756,9 +842,10 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
                 config(['tariffler.connection' => $previous]);
                 DB::purge('competing_spend');
             }
-            if (!$submitted) {
+            if (! $submitted) {
                 throw new \RuntimeException('Interrupted before acknowledgement');
             }
+
             return new CheckoutRefundStatus('pending', $r->refundReference);
         });
         $refunds = app(Refunds::class);
@@ -776,9 +863,10 @@ final class CommerzBilliumTarifflerEndToEndTest extends ServiceTestCase
         if ($submitted) {
             // The provider initially acknowledged submission. Even if Commerz has recorded pending,
             // a conclusive missing provider refund must release the freeze before returning to the caller.
-            self::assertNull(app(\Marketplace\Infrastructure\Commerz\Gateways\BilliumPaymentGateway::class)->findRefund($ref));
+            self::assertNull(app(BilliumPaymentGateway::class)->findRefund($ref));
             self::assertSame('failed_released', $this->binding($ref)->state);
             self::assertSame('0', $this->grant($order->lines[0]->id->value)->frozen);
+
             return;
         }
         $result = $refunds->reconcile(new ReconcileRefund($id));

@@ -27,11 +27,11 @@ return new class extends Migration
 
         DB::statement('ALTER TABLE msg_bridge_events ALTER COLUMN event_id TYPE VARCHAR(64) USING btrim(event_id)');
         DB::statement('ALTER TABLE msg_bridge_events DROP CONSTRAINT IF EXISTS msg_bridge_events_event_id_nonempty_chk');
-        DB::statement("
+        DB::statement('
             ALTER TABLE msg_bridge_events
                 ADD CONSTRAINT msg_bridge_events_event_id_nonempty_chk
                     CHECK (length(btrim(event_id)) BETWEEN 26 AND 64)
-        ");
+        ');
     }
 
     public function down(): void

@@ -33,7 +33,7 @@ final readonly class RustOverageUsageRelay
     /** @return array{string,string} Billium metric and exact decimal quantity. */
     public static function quantity(string $meter, string $unit, string $minor): array
     {
-        if (!preg_match('/\A(?:0|[1-9][0-9]*)\z/', $minor)) {
+        if (! preg_match('/\A(?:0|[1-9][0-9]*)\z/', $minor)) {
             throw new DomainException('invalid_billable_quantity');
         }
 
@@ -54,7 +54,7 @@ final readonly class RustOverageUsageRelay
         $seller = $window->seller?->externalId;
         if ($seller === null || $seller !== $mapping['sellerRef'] || $window->environment !== $this->config->environment
             || $mapping['environment'] !== $window->environment || $line->spaceId !== $window->spaceId
-            || $line->windowId !== $window->id || !hash_equals($line->digest, hash('sha256', $line->payload))
+            || $line->windowId !== $window->id || ! hash_equals($line->digest, hash('sha256', $line->payload))
             || $data['schema'] !== 'tariffler.billable-line.v1' || $data['window_id'] !== $window->id
             || $data['space'] !== $line->spaceId || $data['line_key'] !== $line->lineKey || $data['out_seq'] !== $line->outSeq
             || $data['quantity'] !== $line->quantity || $data['export_revision'] !== $line->exportRevision
@@ -74,7 +74,7 @@ final readonly class RustOverageUsageRelay
             throw new DomainException('billable_route_unavailable');
         }
         foreach (['billingAccountRef', 'customerRef', 'mappingRef'] as $key) {
-            if (!isset($mapping[$key]) || $mapping[$key] !== $claims['commercialMapping'][$key]) {
+            if (! isset($mapping[$key]) || $mapping[$key] !== $claims['commercialMapping'][$key]) {
                 throw new DomainException('billable_mapping_conflict');
             }
         }
@@ -127,12 +127,12 @@ final readonly class RustOverageUsageRelay
         $key = ['space_id' => $manifest->spaceId, 'manifest_id' => $manifest->windowId, 'destination' => 'billium.period.'.$manifest->generation];
         $body = json_decode($manifest->payload, true, flags: JSON_THROW_ON_ERROR);
         $seller = $body['seller_ref']['external_id'];
-        if (!hash_equals($manifest->digest, hash('sha256', $manifest->payload))
+        if (! hash_equals($manifest->digest, hash('sha256', $manifest->payload))
             || $body['environment'] !== $this->config->environment || $body['space_id'] !== $manifest->spaceId
             || $body['window_id'] !== $manifest->windowId || $body['generation'] !== $manifest->generation
             || empty($body['inputs']) || empty($body['watermark']) || empty($body['window_end'])
             || new DateTimeImmutable($body['watermark']) < new DateTimeImmutable($body['window_end'])
-            || !$db->table('trf_window_manifests')->where($scope + ['generation' => $manifest->generation, 'digest' => $manifest->digest])->exists()) {
+            || ! $db->table('trf_window_manifests')->where($scope + ['generation' => $manifest->generation, 'digest' => $manifest->digest])->exists()) {
             throw new DomainException('unconfirmed_window_manifest');
         }
         $prior = $db->table('trf_manifest_deliveries')->where($key)->value('receipt_ref');
@@ -149,7 +149,7 @@ final readonly class RustOverageUsageRelay
                 ->on('d.manifest_id', '=', 'o.id')->where('d.destination', 'billium.usage'))
             ->where(['o.space_id' => $manifest->spaceId, 'o.window_id' => $manifest->windowId])
             ->where('o.out_seq', '<=', $body['out_through'])
-            ->whereNotExists(static fn ($newer) => $newer->selectRaw('1')->from('trf_outbox as n')
+            ->whereNotExists(static fn ($newer) => $newer->select('n.export_revision')->from('trf_outbox as n')
                 ->whereColumn('n.space_id', 'o.space_id')->whereColumn('n.window_id', 'o.window_id')
                 ->whereColumn('n.line_key', 'o.line_key')->whereColumn('n.export_revision', '>', 'o.export_revision')
                 ->where('n.out_seq', '<=', $body['out_through']))
@@ -158,7 +158,7 @@ final readonly class RustOverageUsageRelay
         $pairs = [];
         $windows = [];
         foreach ($heads as $row) {
-            if (!str_starts_with($row->receipt_ref ?? '', $row->digest.'/sha256:')) {
+            if (! str_starts_with($row->receipt_ref ?? '', $row->digest.'/sha256:')) {
                 throw new DomainException('usage_fact_not_acknowledged');
             }
             $data = json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
@@ -181,7 +181,7 @@ final readonly class RustOverageUsageRelay
             $this->freeze($seller, $ref, $window);
         }
         $deliveries = $db->table('trf_manifest_deliveries');
-        if (!$deliveries->insertOrIgnore($key + ['receipt_ref' => $manifest->digest])
+        if (! $deliveries->insertOrIgnore($key + ['receipt_ref' => $manifest->digest])
             && $deliveries->where($key)->soleValue('receipt_ref') !== $manifest->digest) {
             throw new DomainException('delivery_receipt_conflict');
         }
@@ -199,13 +199,13 @@ final readonly class RustOverageUsageRelay
         $summary = $this->usage->readWindowSummary($seller, $epoch, $ref);
         if (($summary['seller_ref'] ?? null) !== $seller || ($summary['windowRef'] ?? null) !== $ref
             || ($summary['metricRef'] ?? null) !== $metric || ($summary['factDigests'] ?? null) !== $window['digests']
-            || !in_array($summary['status'] ?? null, ['closed', 'frozen'], true)
+            || ! in_array($summary['status'] ?? null, ['closed', 'frozen'], true)
             || ($metric === 'ai_credits_overage' && ($summary['credits_minor'] ?? null) !== $window['quantity'])) {
             throw new DomainException('billium_aggregate_manifest_mismatch');
         }
         $frozen = $this->usage->freezeWindowAggregate($seller, $epoch, 'freeze-'.$id, $ref, $id);
         $aggregate = $frozen['receipt']['aggregate'] ?? [];
-        if (!isset($aggregate['digest']) || $aggregate['digest'] !== ($close['receipt']['digest'] ?? null)
+        if (! isset($aggregate['digest']) || $aggregate['digest'] !== ($close['receipt']['digest'] ?? null)
             || ($metric === 'ai_credits_overage' && (($aggregate['money']['currency'] ?? null) !== 'RUB'
                 || ($aggregate['money']['minor'] ?? null) !== self::frozenMinor($window['quantity'], $summary['tariff'])))) {
             throw new DomainException('billium_aggregate_manifest_mismatch');
@@ -216,9 +216,9 @@ final readonly class RustOverageUsageRelay
     public static function frozenMinor(string $creditsMinor, array $tariff): string
     {
         if (($tariff['rounding_mode'] ?? null) !== 'half_up' || (string) $tariff['credit_scale'] !== '10000'
-            || !preg_match('/\A[0-9]+\z/', $creditsMinor)
-            || !preg_match('/\A[0-9]+\z/', (string) $tariff['price_per_block_minor_rub'])
-            || !preg_match('/\A[1-9][0-9]*\z/', (string) $tariff['price_block_size_credits'])) {
+            || ! preg_match('/\A[0-9]+\z/', $creditsMinor)
+            || ! preg_match('/\A[0-9]+\z/', (string) $tariff['price_per_block_minor_rub'])
+            || ! preg_match('/\A[1-9][0-9]*\z/', (string) $tariff['price_block_size_credits'])) {
             throw new DomainException('invalid_overage_tariff');
         }
         $numerator = bcmul($creditsMinor, (string) $tariff['price_per_block_minor_rub'], 0);

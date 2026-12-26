@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/access-catalog.schema.json",
+  "title": "EdufyAccessCatalogManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema_version", "catalog_sha256", "epoch_tag", "legacy_aliases", "permissions", "presets"],
+  "properties": {
+    "$schema": { "const": "../schemas/access-catalog.schema.json" },
+    "schema_version": { "type": "integer", "const": 1 },
+    "catalog_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "epoch_tag": { "type": "string", "minLength": 1 },
+    "legacy_aliases": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["key", "domain", "owner_module", "title", "description", "risk_class", "sensitive", "supported_scopes"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "domain": { "type": "string", "minLength": 1 },
+          "owner_module": { "type": "string", "minLength": 1 },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "risk_class": { "type": "string" },
+          "sensitive": { "type": "boolean" },
+          "supported_scopes": { "type": "array", "items": { "type": "string" } },
+          "fls_fields": { "type": "array", "items": { "type": "string" } },
+          "legacy_aliases": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": { "type": "object" }
+    }
+  }
+}

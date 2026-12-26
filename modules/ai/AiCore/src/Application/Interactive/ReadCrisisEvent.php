@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace AiCore\Application\Interactive;
 
+use AiCore\Application\Policies\CrisisEventPolicy;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Infrastructure\Crisis\CrisisAuditReader;
-use AiCore\Policies\CrisisEventPolicy;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\ServiceCatalog;
 use Illuminate\Support\Collection;

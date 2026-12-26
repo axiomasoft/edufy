@@ -9,9 +9,9 @@ use AiCore\Contracts\KnowledgeProfile;
 use AiCore\Contracts\KnowledgeRunDelta;
 use AiCore\Contracts\PreparedKnowledgeRun;
 use AiCore\Contracts\TopicResolutionPort;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Persistence\KnowledgeMapStoreRepository;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -33,7 +33,7 @@ final readonly class UpdateKnowledgeMap implements KnowledgeProfile
         $schoolId = app(TenantContext::class)->key()->storedId();
         $kbTopicId = null;
         if ($delta->catalogTopicKey !== null) {
-            $kbTopicId = OwnerAdmission::resolve($this->topics, TopicResolutionPort::class)->resolveByKey(topicKey: $delta->catalogTopicKey)?->id;
+            $kbTopicId = RuntimeOwnerAdmission::resolveCollaborator($this->topics, TopicResolutionPort::class)->resolveByKey(topicKey: $delta->catalogTopicKey)?->id;
         }
 
         return new PreparedKnowledgeRun($studentId, $disciplineId, $delta, $kbTopicId, $schoolId);
@@ -43,7 +43,7 @@ final readonly class UpdateKnowledgeMap implements KnowledgeProfile
     {
         app(TenantContext::class)->key()->storedId() === $prepared->schoolId || throw new LogicException('Prepared knowledge scope changed.');
 
-        return OwnerAdmission::resolve($this->store, KnowledgeMapStoreRepository::class)->upsert(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->store, KnowledgeMapStoreRepository::class)->upsert(
             studentId: $prepared->studentId,
             disciplineId: $prepared->disciplineId,
             delta: $prepared->delta,

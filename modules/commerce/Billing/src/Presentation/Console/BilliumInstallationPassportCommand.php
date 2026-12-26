@@ -15,7 +15,9 @@ use RuntimeException;
 final class BilliumInstallationPassportCommand extends Command
 {
     private const UNRESOLVED = 'DIRECT_IMPORT_UNREPRODUCIBLE_TOKEN';
+
     private const LEGACY = '2027-01-legacy-39cf0ef4';
+
     private const PROFILES = [
         self::LEGACY => ['mode' => 'verify_only', 'schema_hash' => 'sha256:1795bcd7665d30de73b9591f42dd016f163f29e57a017072ad3829e4516fb8de'],
         '2027-01' => ['mode' => 'active', 'schema_hash' => 'sha256:df22020ea1cd1761b84d9260ba733483ecce9bc6c6fa293f36b7fdf6b32e4147'],
@@ -113,8 +115,8 @@ final class BilliumInstallationPassportCommand extends Command
     }
 
     /**
-     * @param array<string, string> $scope
-     * @param array<string, mixed> $evidence
+     * @param  array<string, string>  $scope
+     * @param  array<string, mixed>  $evidence
      * @return array<string, mixed>
      */
     private function snapshot(Connection $db, array $scope, array $evidence): array
@@ -174,7 +176,7 @@ final class BilliumInstallationPassportCommand extends Command
                 }
                 foreach (self::tokens($data, $scope, $name) as $token) {
                     if ($token['command_key'] === null || $token['scope']['seller_ref'] === null) {
-                        ++$unresolved;
+                        $unresolved++;
                     }
                     $tokens[] = $token;
                 }
@@ -217,8 +219,8 @@ final class BilliumInstallationPassportCommand extends Command
     }
 
     /**
-     * @param array<string, int> $counts
-     * @param array<string, mixed> $evidence
+     * @param  array<string, int>  $counts
+     * @param  array<string, mixed>  $evidence
      * @return array<string, array{facts:array<string, mixed>, rows:int, empty:bool}>
      */
     public static function checks(array $counts, array $evidence, int $tokenCount): array
@@ -253,8 +255,8 @@ final class BilliumInstallationPassportCommand extends Command
     }
 
     /**
-     * @param array<mixed> $data
-     * @param array<string, string|null> $scope
+     * @param  array<mixed>  $data
+     * @param  array<string, string|null>  $scope
      * @return iterable<array{scope:array<string, string|null>, token:string, command_key:?string, opaque_digest:string, source_table:string, hash_profile:string}>
      */
     public static function tokens(array $data, array $scope, string $table, ?string $key = null, string $profile = self::LEGACY): iterable
@@ -275,6 +277,7 @@ final class BilliumInstallationPassportCommand extends Command
         foreach ($data as $field => $value) {
             if (is_array($value)) {
                 yield from self::tokens($value, $scope, $table, $key, $profile);
+
                 continue;
             }
             $field = strtolower(str_replace('_', '', (string) $field));

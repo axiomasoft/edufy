@@ -64,7 +64,12 @@ final class AssistedProcessHandlers
     public function bind(HandlerRegistry $registry): void
     {
         foreach (self::OPERATIONS as $path => $method) {
-            $registry->bind('school.assisted_processes.'.str_replace('-', '_', $path), $this->$method(...),
+            $handler = match ($method) {
+                'read' => $this->read(...),
+                'act' => $this->act(...),
+                'actionStatus' => $this->actionStatus(...),
+            };
+            $registry->bind('school.assisted_processes.'.str_replace('-', '_', $path), $handler,
                 authorize: $method === 'act' ? $this->binding(...) : null,
                 scope: function (OperationRequest $request, \Closure $dispatch) {
                     $school = $request->scope['id'];
@@ -177,8 +182,7 @@ final class AssistedProcessHandlers
         }
         if ($audience === 'parent') {
             $links = $this->identity->call('identity.guardianship.read', ['parent_id' => $actor, 'student_ids' => [$student]], 'assisted_process');
-            if (! array_any($links['links'] ?? [], static fn (array $link): bool =>
-                $link['parent_id'] === $actor && $link['student_id'] === $student)) {
+            if (! array_any($links['links'] ?? [], static fn (array $link): bool => $link['parent_id'] === $actor && $link['student_id'] === $student)) {
                 throw new WireException(ErrorCode::Forbidden);
             }
         }

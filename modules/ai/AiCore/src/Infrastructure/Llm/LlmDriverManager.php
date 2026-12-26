@@ -6,6 +6,7 @@ namespace AiCore\Infrastructure\Llm;
 
 use AiCore\Contracts\LlmPort;
 use AiCore\Contracts\LlmResult;
+use AiCore\Infrastructure\Composition\FakeProviderGuard;
 use AiCore\Infrastructure\Composition\OwnerAdmission;
 use LogicException;
 
@@ -22,8 +23,9 @@ final readonly class LlmDriverManager implements LlmPort
         $driverName = is_string($driver) ? $driver : '';
 
         if ($driverName === 'fake') {
-            \AiCore\Infrastructure\Composition\FakeProviderGuard::assertAllowed('fake_llm');
+            FakeProviderGuard::assertAllowed('fake_llm');
         }
+
         return match ($driverName) {
             'openai' => app(Drivers\OpenAiLlmDriver::class)->complete($prompt, $options),
             'gemini' => app(Drivers\GeminiLlmDriver::class)->complete($prompt, $options),

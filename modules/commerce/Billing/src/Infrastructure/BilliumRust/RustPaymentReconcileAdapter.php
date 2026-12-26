@@ -36,7 +36,7 @@ final readonly class RustPaymentReconcileAdapter
         }
         $candidate = $this->candidate($seller, $profile, $payload, false);
         if ($candidate === null || $candidate[0]->has_open_discrepancy || $candidate[1]->state === 'succeeded'
-            || !$this->negativeCandidate($candidate[0])) {
+            || ! $this->negativeCandidate($candidate[0])) {
             return;
         }
         [$payment, $saga] = $candidate;
@@ -50,8 +50,8 @@ final readonly class RustPaymentReconcileAdapter
         $asOf = $result['as_of_seq'] ?? $live['as_of_seq'] ?? null;
         $seq = is_string($asOf) || is_int($asOf) ? filter_var($asOf, FILTER_VALIDATE_INT) : false;
         $status = $result['status'] ?? null;
-        if (!$seq || $seq < max($saga->min_required_seq, $payment->source_seq)
-            || !in_array($status, ['failed', 'canceled'], true)
+        if (! $seq || $seq < max($saga->min_required_seq, $payment->source_seq)
+            || ! in_array($status, ['failed', 'canceled'], true)
             || ($result['seller_ref'] ?? $seller) !== $seller
             || ($result['payment_ref'] ?? $payment->operation_ref) !== $payment->operation_ref
             || ($result['has_open_discrepancy'] ?? false) !== false) {
@@ -83,7 +83,7 @@ final readonly class RustPaymentReconcileAdapter
             && $saga->state !== 'failed') {
             return ['succeeded', $operation];
         }
-        if (!$this->negativeCandidate($payment) || !isset($this->observations[$request]) || $saga->state === 'succeeded') {
+        if (! $this->negativeCandidate($payment) || ! isset($this->observations[$request]) || $saga->state === 'succeeded') {
             return ['pending_projection', $operation];
         }
         [$id, $version, $seq, $status] = $this->observations[$request];

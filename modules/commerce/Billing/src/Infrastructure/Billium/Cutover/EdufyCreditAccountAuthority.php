@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Billium\Cutover;
 
-use Billing\Contracts\{CreditAccountAuthorityDecision as Decision, CreditAccountAuthorityPort};
+use Billing\Contracts\CreditAccountAuthorityDecision as Decision;
+use Billing\Contracts\CreditAccountAuthorityPort;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
 use Billium\Contracts\Exceptions\ProblemException;
@@ -19,7 +20,7 @@ final readonly class EdufyCreditAccountAuthority implements CreditAccountAuthori
         string $callerService, ?string $actorCredential, string $schoolId, ?string $accountRef, string $action,
         ?int $amountMinor = null, ?string $unit = null, ?string $purpose = null,
     ): Decision {
-        if (trim($actorCredential ?? '') === '' || !in_array($action, ['resolve', 'ledger.read', 'reserve'], true)
+        if (trim($actorCredential ?? '') === '' || ! in_array($action, ['resolve', 'ledger.read', 'reserve'], true)
             || ($unit !== null && $unit !== 'XCR') || ($action === 'reserve' && ($amountMinor < 1 || $unit !== 'XCR'))) {
             return Decision::deny('billium.invalid_holder_request');
         }
@@ -30,26 +31,28 @@ final readonly class EdufyCreditAccountAuthority implements CreditAccountAuthori
             return Decision::deny('billium.unauthenticated_credential');
         }
         $id = $grant['accountId'] ?? null;
-        if (($grant['active'] ?? false) !== true || !is_string($id)
+        if (($grant['active'] ?? false) !== true || ! is_string($id)
             || ($accountRef !== null && $accountRef !== 'school:'.$schoolId && $accountRef !== $id)
-            || ($amountMinor !== null && (!is_int($grant['maxAmountMinor'] ?? null) || $amountMinor > $grant['maxAmountMinor'] || $amountMinor < 0))) {
+            || ($amountMinor !== null && (! is_int($grant['maxAmountMinor'] ?? null) || $amountMinor > $grant['maxAmountMinor'] || $amountMinor < 0))) {
             return Decision::deny('billium.holder_grant_mismatch');
         }
+
         return $this->resolveCanonicalAccount($schoolId, [$id]);
     }
 
     public function authorizeBoundedRecovery(string $callerService, string $operationId, string $reservationId,
         string $accountRef, string $action, ?int $amountMinor = null): Decision
     {
-        if (!in_array($action, ['status', 'renew', 'capture', 'release'], true)) {
+        if (! in_array($action, ['status', 'renew', 'capture', 'release'], true)) {
             return Decision::deny('billium.recovery_action_forbidden');
         }
         $row = DB::connection(config('billium.connection'))->table('commerce.bil_reservations')
             ->where(['id' => $reservationId, 'caller' => $callerService, 'operation_id' => $operationId, 'account_ref' => $accountRef])->first();
         if ($row === null || ($amountMinor !== null && ($amountMinor < 0 || $amountMinor > (int) $row->amount_minor))
-            || ($action !== 'status' && !in_array($row->state, ['reserved', 'expired'], true))) {
+            || ($action !== 'status' && ! in_array($row->state, ['reserved', 'expired'], true))) {
             return Decision::deny('billium.retained_obligation_mismatch');
         }
+
         return Decision::allow('billium.bounded_recovery', $accountRef);
     }
 
@@ -70,6 +73,7 @@ final readonly class EdufyCreditAccountAuthority implements CreditAccountAuthori
                 return Decision::deny('commerce.account_ambiguous', 'unreconciled');
             }
         }
+
         return is_string($id) && $matches->containsStrict($id) && in_array($id, $candidateAccountIds, true)
             ? Decision::allow('billium.canonical_account', $id, holderId: $schoolId)
             : Decision::deny('commerce.account_holder_mismatch');
@@ -86,6 +90,7 @@ final readonly class EdufyCreditAccountAuthority implements CreditAccountAuthori
         } catch (ProblemException) {
             return Decision::deny('billium.external_billing_unreconciled');
         }
+
         return $this->resolveCanonicalAccount($schoolId, [$period['accountId'] ?? null]);
     }
 }

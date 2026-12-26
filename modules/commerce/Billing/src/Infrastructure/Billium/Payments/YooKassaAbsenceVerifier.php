@@ -27,9 +27,9 @@ final readonly class YooKassaAbsenceVerifier implements ProviderAbsenceVerifier
             || $certificate->issuerRef !== config('edufy-billing-host.execution.absence_issuer')
             || $certificate->expiresAt <= $now || $certificate->coverageThrough > $now
             || $certificate->coverageFrom > $certificate->coverageThrough || trim($certificate->providerCompletenessWatermark) === ''
-            || !preg_match('/\Asha256:[a-f0-9]{64}\z/', $certificate->closedDispatchManifestDigest)
-            || !preg_match('/\Asha256:[a-f0-9]{64}\z/', $certificate->retirementProofDigest)
-            || !hash_equals('hmac-sha256:'.hash_hmac('sha256', self::canonicalSigningPayload($certificate, $binding),
+            || ! preg_match('/\Asha256:[a-f0-9]{64}\z/', $certificate->closedDispatchManifestDigest)
+            || ! preg_match('/\Asha256:[a-f0-9]{64}\z/', $certificate->retirementProofDigest)
+            || ! hash_equals('hmac-sha256:'.hash_hmac('sha256', self::canonicalSigningPayload($certificate, $binding),
                 $this->authority->key('absence')), $certificate->signatureDigest)) {
             throw new ProblemException(ProblemCode::AuthDenied, 'Invalid YooKassa absence certificate');
         }

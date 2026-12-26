@@ -11,8 +11,8 @@ use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\LazyCollection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -24,8 +24,8 @@ final readonly class ReconcileCreditBijection
 
     public function execute(string $accountId): array
     {
-        OwnerAdmission::require('ai.application.reconciliation.reconcilecreditbijection.execute');
-        $school = OwnerAdmission::resolve($this->tenant, TenantContext::class)->key();
+        RuntimeOwnerAdmission::requireFor('ai.application.reconciliation.reconcilecreditbijection.execute', 'ai');
+        $school = RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key();
         if ($school->type !== 'school' || ! Str::isUuid($accountId)) {
             throw new InvalidArgumentException('Credit audit requires an explicit school and account UUID.');
         }
@@ -35,7 +35,7 @@ final readonly class ReconcileCreditBijection
         $consumed = [];
         $findings = [];
         $counts = ['missing_consume' => 0, 'unmatched_consume' => 0, 'durable_consumes' => 0];
-        $activity = OwnerAdmission::resolve($this->query, CreditLedgerQuery::class)->entriesFor(accountId: $accountId);
+        $activity = RuntimeOwnerAdmission::resolveCollaborator($this->query, CreditLedgerQuery::class)->entriesFor(accountId: $accountId);
         // The configured Commerce reader bounds pages and freezes its sequence frontier. Consume every page
         // before returning: an unavailable later page must not produce a deceptively complete audit.
         foreach (LazyCollection::make(static fn (): iterable => $activity)->values()->chunk(500) as $batch) {

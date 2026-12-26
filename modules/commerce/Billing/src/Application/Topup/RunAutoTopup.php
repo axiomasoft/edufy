@@ -10,9 +10,9 @@ use Billing\Application\Payments\ConfirmPayment;
 use Billing\Application\Payments\RegisterPayment;
 use Billing\Domain\LegacyMorphTypes;
 use Billing\Domain\Models\CreditAccount;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class RunAutoTopup
@@ -28,17 +28,17 @@ final readonly class RunAutoTopup
 
     public function execute(string $accountId): ?string
     {
-        OwnerAdmission::require('commerce.application.topup.runautotopup.execute');
+        RuntimeOwnerAdmission::requireFor('commerce.application.topup.runautotopup.execute', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($accountId): ?string {
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function () use ($accountId): ?string {
             // FOR UPDATE lives only until the surrounding transaction ends. Without one, two triggers both pass the balance check.
             return DB::transaction(function () use ($accountId): ?string {
                 $account = CreditAccount::query()->lockForUpdate()->find($accountId);
-                if ($account === null || ! OwnerAdmission::resolve($this->guard, AutoTopupGuard::class)->shouldTrigger(account: $account)) {
+                if ($account === null || ! RuntimeOwnerAdmission::resolveCollaborator($this->guard, AutoTopupGuard::class)->shouldTrigger(account: $account)) {
                     return null;
                 }
 
-                $package = OwnerAdmission::resolve($this->guard, AutoTopupGuard::class)->package(account: $account);
+                $package = RuntimeOwnerAdmission::resolveCollaborator($this->guard, AutoTopupGuard::class)->package(account: $account);
                 if ($package === null) {
                     return null;
                 }
@@ -51,7 +51,7 @@ final readonly class RunAutoTopup
                     return null;
                 }
 
-                $invoiceId = OwnerAdmission::resolve($this->issueInvoice, IssueInvoice::class)->execute(
+                $invoiceId = RuntimeOwnerAdmission::resolveCollaborator($this->issueInvoice, IssueInvoice::class)->execute(
                     schoolId: $schoolId,
                     amount: $package['amount'],
                     items: [[
@@ -62,14 +62,14 @@ final readonly class RunAutoTopup
                     ]],
                 );
 
-                $paymentId = OwnerAdmission::resolve($this->registerPayment, RegisterPayment::class)->execute(
+                $paymentId = RuntimeOwnerAdmission::resolveCollaborator($this->registerPayment, RegisterPayment::class)->execute(
                     invoiceId: $invoiceId,
                     provider: $package['provider'],
                     autoTopup: true,
                 );
 
-                OwnerAdmission::resolve($this->confirmPayment, ConfirmPayment::class)->execute(paymentId: $paymentId, succeeded: true);
-                OwnerAdmission::resolve($this->markInvoicePaid, MarkInvoicePaid::class)->execute(invoiceId: $invoiceId);
+                RuntimeOwnerAdmission::resolveCollaborator($this->confirmPayment, ConfirmPayment::class)->execute(paymentId: $paymentId, succeeded: true);
+                RuntimeOwnerAdmission::resolveCollaborator($this->markInvoicePaid, MarkInvoicePaid::class)->execute(invoiceId: $invoiceId);
 
                 return $paymentId;
             });

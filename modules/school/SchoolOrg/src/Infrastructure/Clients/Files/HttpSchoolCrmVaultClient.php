@@ -18,9 +18,9 @@ use SchoolOrg\Application\Ports\Files\SchoolCrmVaultPort;
 final readonly class HttpSchoolCrmVaultClient implements SchoolCrmVaultPort
 {
     /**
-     * @param Closure(): WireClient $client
-     * @param Closure(string, string): ?string $credential
-     * @param Closure(string, string): bool $entitlement
+     * @param  Closure(): WireClient  $client
+     * @param  Closure(string, string): ?string  $credential
+     * @param  Closure(string, string): bool  $entitlement
      */
     public function __construct(
         private Closure $client,
@@ -67,7 +67,7 @@ final readonly class HttpSchoolCrmVaultClient implements SchoolCrmVaultPort
     }
 
     /**
-     * @param array<string, mixed> $payload
+     * @param  array<string, mixed>  $payload
      * @return array<string, mixed>|null
      */
     private function call(string $operation, string $purpose, string $schoolId, string $actorId, string $operationId, array $payload): ?array

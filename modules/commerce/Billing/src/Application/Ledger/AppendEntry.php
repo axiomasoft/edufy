@@ -14,7 +14,6 @@ use Billing\Domain\Events\CreditEntryAppended;
 use Billing\Domain\Models\CreditAccount;
 use Billing\Domain\Models\CreditEntry;
 use Billing\Domain\Models\Reservation;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Ledger\AccountRowLock;
 use Billing\Infrastructure\Ledger\LedgerTailLocator;
 use Edufy\Kernel\Audit\AuditPort;
@@ -22,6 +21,7 @@ use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Events\EventBus;
 use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -43,7 +43,7 @@ final readonly class AppendEntry
 
     public function execute(CreditEntryDraft $draft): CreditEntry
     {
-        OwnerAdmission::require('commerce.application.ledger.appendentry.execute');
+        RuntimeOwnerAdmission::requireFor('commerce.application.ledger.appendentry.execute', 'commerce');
         if (bccomp($draft->delta, '0', 4) === 0) {
             throw new LogicException('Ledger delta must be non-zero.');
         }
@@ -57,9 +57,9 @@ final readonly class AppendEntry
             throw new LogicException('CreditLedger append requires an active database transaction.');
         }
 
-        $account = OwnerAdmission::resolve($this->lock, AccountRowLock::class)->lock(accountId: $draft->accountId);
+        $account = RuntimeOwnerAdmission::resolveCollaborator($this->lock, AccountRowLock::class)->lock(accountId: $draft->accountId);
         $maxRetries = ResolvedSetting::int(
-            value: OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.ledger_write_max_retries'),
+            value: RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'billing.ledger_write_max_retries'),
             key: 'billing.ledger_write_max_retries',
         );
         $attempt = 0;
@@ -93,11 +93,11 @@ final readonly class AppendEntry
 
     private function insert(CreditAccount $account, CreditEntryDraft $draft): CreditEntry
     {
-        OwnerAdmission::require('commerce.application.ledger.appendentry.insert');
+        RuntimeOwnerAdmission::requireFor('commerce.application.ledger.appendentry.insert', 'commerce');
         $account->refresh();
-        $tail = OwnerAdmission::resolve($this->tails, LedgerTailLocator::class)->tail(accountId: $draft->accountId);
+        $tail = RuntimeOwnerAdmission::resolveCollaborator($this->tails, LedgerTailLocator::class)->tail(accountId: $draft->accountId);
         $seq = $tail === null ? 1 : $tail->seq + 1;
-        $balanceAfter = OwnerAdmission::resolve($this->balanceAfter, ComputeBalanceAfter::class)->execute(account: $account, tail: $tail, delta: $draft->delta);
+        $balanceAfter = RuntimeOwnerAdmission::resolveCollaborator($this->balanceAfter, ComputeBalanceAfter::class)->execute(account: $account, tail: $tail, delta: $draft->delta);
 
         if (bccomp($draft->delta, '0', 4) < 0) {
             // Every debit shares the account row lock with reserve/capture. Lease expiry never frees custody.
@@ -109,10 +109,10 @@ final readonly class AppendEntry
         }
 
         if ($draft->entryType === CreditEntryType::Adjustment) {
-            OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
+            RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(new AuditRecord(
                 action: 'billing.ledger.adjustment',
                 actorId: $draft->actorId,
-                schoolId: OwnerAdmission::resolve($this->tenant, TenantContext::class)->key()->storedId(),
+                schoolId: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->key()->storedId(),
                 objectType: 'credit_account',
                 objectId: $draft->accountId,
                 payload: [
@@ -140,9 +140,9 @@ final readonly class AppendEntry
 
         $account->forceFill(['balance' => $balanceAfter])->save();
 
-        OwnerAdmission::resolve($this->events, EventBus::class)->publish(new CreditEntryAppended(
-            tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-            registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+        RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new CreditEntryAppended(
+            tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+            registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
             payload: [
                 'entry_id' => $entry->id,
                 'account_id' => $draft->accountId,
@@ -155,10 +155,10 @@ final readonly class AppendEntry
                 : ['type' => 'user', 'id' => $draft->actorId],
         ));
 
-        OwnerAdmission::resolve($this->lowBalanceAlerts, LowBalanceAlerts::class)->evaluate(accountId: $draft->accountId, balanceAfter: $balanceAfter);
+        RuntimeOwnerAdmission::resolveCollaborator($this->lowBalanceAlerts, LowBalanceAlerts::class)->evaluate(accountId: $draft->accountId, balanceAfter: $balanceAfter);
 
         if ($draft->entryType === CreditEntryType::Consume) {
-            OwnerAdmission::resolve($this->burnRateAlerts, BurnRateAlerts::class)->afterConsume(accountId: $draft->accountId);
+            RuntimeOwnerAdmission::resolveCollaborator($this->burnRateAlerts, BurnRateAlerts::class)->afterConsume(accountId: $draft->accountId);
         }
 
         return $entry;

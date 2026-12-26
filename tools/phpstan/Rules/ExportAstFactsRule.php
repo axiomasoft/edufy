@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace EdufyTools\PhpStan\Rules;
 
+use EdufyTools\PhpStan\Collectors\AzGuardPermissionCollector;
 use EdufyTools\PhpStan\Collectors\CallEdgeCollector;
 use EdufyTools\PhpStan\Collectors\CapabilityUseCollector;
 use EdufyTools\PhpStan\Collectors\ContainerPortBindingCollector;
 use EdufyTools\PhpStan\Collectors\EloquentTableAccessCollector;
+use EdufyTools\PhpStan\Collectors\McpToolBindingCollector;
+use EdufyTools\PhpStan\Collectors\RlsMigrationCollector;
+use EdufyTools\PhpStan\Collectors\TariffGateCollector;
 use EdufyTools\PhpStan\Collectors\WireHandlerBindingCollector;
 use PhpParser\Node;
 use PHPStan\Analyser\Scope;
@@ -62,8 +66,17 @@ final class ExportAstFactsRule implements Rule
         if ($this->outputPath === '') {
             return [];
         }
-        $collectors = ['wire_handlers' => WireHandlerBindingCollector::class, 'container_bindings' => ContainerPortBindingCollector::class,
-            'table_accesses' => EloquentTableAccessCollector::class, 'call_edges' => CallEdgeCollector::class, 'capability_uses' => CapabilityUseCollector::class];
+        $collectors = [
+            'wire_handlers' => WireHandlerBindingCollector::class,
+            'container_bindings' => ContainerPortBindingCollector::class,
+            'table_accesses' => EloquentTableAccessCollector::class,
+            'call_edges' => CallEdgeCollector::class,
+            'capability_uses' => CapabilityUseCollector::class,
+            'rls_migrations' => RlsMigrationCollector::class,
+            'azguard_permissions' => AzGuardPermissionCollector::class,
+            'tariff_gates' => TariffGateCollector::class,
+            'mcp_tool_bindings' => McpToolBindingCollector::class,
+        ];
         $staging = ['service' => $this->service];
         $gaps = [];
         foreach ($collectors as $section => $collector) {

@@ -49,10 +49,10 @@ final readonly class BilliumProjectionConsumer
         $cursor = $this->db->table('commerce.bil_projection_cursors');
         $cursor->insertOrIgnore($key);
         $after = (int) $cursor->where($key)->soleValue('applied_seq');
-        for ($attempt = 0; $attempt < 2; ++$attempt) {
+        for ($attempt = 0; $attempt < 2; $attempt++) {
             $page = ($this->pull)($seller, $after, 100);
             $events = $page['events'] ?? throw new DomainException('invalid_event_page');
-            if (!is_array($events) || !array_is_list($events) || count($events) > 100) {
+            if (! is_array($events) || ! array_is_list($events) || count($events) > 100) {
                 throw new DomainException('invalid_event_page');
             }
             [$after, $gap] = $this->db->transaction(function () use ($key, $seller, $events, $tenant): array {
@@ -63,7 +63,7 @@ final readonly class BilliumProjectionConsumer
                 foreach ($events as $event) {
                     $position = $event['journal_seq'] ?? null;
                     $seq = is_string($position) || is_int($position) ? filter_var($position, FILTER_VALIDATE_INT) : false;
-                    if (!$seq || $seq < 1 || ($event['seller_ref'] ?? null) !== $seller
+                    if (! $seq || $seq < 1 || ($event['seller_ref'] ?? null) !== $seller
                         || ($event['environment'] ?? null) !== $this->config->environment
                         || ($event['tenant_id'] ?? null) !== $this->config->tenant
                         || ($event['installation_ref'] ?? null) !== $this->config->installationRef) {
@@ -84,7 +84,7 @@ final readonly class BilliumProjectionConsumer
 
                 return [$applied, $gap];
             });
-            if (!$gap) {
+            if (! $gap) {
                 break;
             }
         }
@@ -129,7 +129,7 @@ final readonly class BilliumProjectionConsumer
             ]);
         } else {
             $operation = $data['operation_ref'] ?? $data['payment_ref'] ?? throw new DomainException('missing_payment_ref');
-            if (!isset($data['invoice_ref'], $data['billing_account_ref'], $data['currency'])) {
+            if (! isset($data['invoice_ref'], $data['billing_account_ref'], $data['currency'])) {
                 $data += $this->replay($seller, 'payment_ref', $operation);
             }
             $id = ['seller_ref' => $seller, 'operation_ref' => $operation, 'invoice_ref' => $data['invoice_ref']];
@@ -149,7 +149,7 @@ final readonly class BilliumProjectionConsumer
         $scope = CarrierScope::columns($tenant);
         $outbox = $this->db->table('carrier_outbox');
         $json = json_encode($event, JSON_THROW_ON_ERROR);
-        if (!$outbox->insertOrIgnore($scope + [
+        if (! $outbox->insertOrIgnore($scope + [
             'id' => $eventId, 'name' => $name, 'schema_version' => 1, 'owner_module' => 'billing',
             'actor_type' => 'system', 'payload' => $json, 'occurred_at' => $occurredAt ?? $now,
             'created_at' => $now, 'updated_at' => $now, 'next_attempt_at' => $now,
@@ -182,16 +182,16 @@ final readonly class BilliumProjectionConsumer
     private function document(string $seller, string $type, array $data): array
     {
         if ($type === 'invoice.issued') {
-            if (!is_string($data['invoice_ref'] ?? null) || trim($data['invoice_ref']) === '') {
+            if (! is_string($data['invoice_ref'] ?? null) || trim($data['invoice_ref']) === '') {
                 throw new DomainException('missing_invoice_ref');
             }
             // A compact issuance receipt only supplies invoiceRef, invoiceNo and status.
-            if (!isset($data['legal_document_ref'], $data['billing_account_ref'], $data['currency'], $data['total_minor'])) {
+            if (! isset($data['legal_document_ref'], $data['billing_account_ref'], $data['currency'], $data['total_minor'])) {
                 $data = array_filter($data, static fn ($value) => $value !== null) + $this->replay($seller, 'invoice_ref', $data['invoice_ref']);
             }
         } else {
             $data['legal_document_ref'] ??= $data['credit_note_ref'] ?? null;
-            if (isset($data['lines']) && !isset($data['total_minor'], $data['currency'])) {
+            if (isset($data['lines']) && ! isset($data['total_minor'], $data['currency'])) {
                 $data['currency'] ??= $data['lines'][0]['money']['currency'] ?? null;
                 $total = self::creditNoteTotal($data['lines'], $data['currency']);
                 $data['total_minor'] ??= $total;
@@ -202,7 +202,7 @@ final readonly class BilliumProjectionConsumer
         $data['total_minor'] = self::minor($data['total_minor'] ?? $data['amount_minor'] ?? null);
         $data['status'] ??= 'issued';
         foreach (['legal_document_ref', 'billing_account_ref', 'economic_ref', 'document_type', 'status', 'currency'] as $field) {
-            if (!is_string($data[$field] ?? null) || trim($data[$field]) === '') {
+            if (! is_string($data[$field] ?? null) || trim($data[$field]) === '') {
                 throw new DomainException('invalid_document_'.$field);
             }
         }
@@ -212,13 +212,13 @@ final readonly class BilliumProjectionConsumer
 
     private static function creditNoteTotal(mixed $lines, mixed $currency): string
     {
-        if (!is_array($lines) || !array_is_list($lines) || $lines === []) {
+        if (! is_array($lines) || ! array_is_list($lines) || $lines === []) {
             throw new DomainException('invalid_credit_note_lines');
         }
         $total = '0';
         foreach ($lines as $line) {
             $money = $line['money'] ?? null;
-            if (!isset($money['currency']) || $money['currency'] !== $currency) {
+            if (! isset($money['currency']) || $money['currency'] !== $currency) {
                 throw new DomainException('invalid_credit_note_currency');
             }
             $total = bcadd($total, (string) self::minor($money['minor'] ?? null), 0);

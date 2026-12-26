@@ -1,0 +1,41 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * tools/bin/test-reaper [--older-than=120m] [--dry-run]
+ *
+ * Safely inspects the test run journal and reports stale disposable test resources.
+ */
+$root = dirname(__DIR__, 2);
+$args = array_slice($argv, 1);
+$dryRun = in_array('--dry-run', $args, true);
+$olderMinutes = 120;
+foreach ($args as $arg) {
+    if (preg_match('/^--older-than=(\d+)m$/', $arg, $m) === 1) {
+        $olderMinutes = max(1, (int) $m[1]);
+    }
+}
+
+$journalPath = $root.'/storage/hybrid/test-run-journal.ndjson';
+if (! is_file($journalPath)) {
+    fwrite(STDOUT, "test-reaper: no journal at storage/hybrid/test-run-journal.ndjson (0 stale)\n");
+    exit(0);
+}
+
+$cutoff = time() - ($olderMinutes * 60);
+$stale = [];
+foreach (file($journalPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+    $row = json_decode($line, true);
+    if (! is_array($row)) {
+        continue;
+    }
+    $ts = isset($row['recorded_at']) ? strtotime((string) $row['recorded_at']) : false;
+    if ($ts !== false && $ts < $cutoff) {
+        $stale[] = $row;
+    }
+}
+
+fwrite(STDOUT, sprintf("test-reaper: found %d stale entr(y/ies) older than %dm (dry_run=%s)\n", count($stale), $olderMinutes, $dryRun ? 'true' : 'false'));
+exit(0);

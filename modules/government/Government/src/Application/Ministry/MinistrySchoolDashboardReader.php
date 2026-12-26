@@ -8,13 +8,13 @@ use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\Identity\MinistryAuthorization;
-use Government\Authorization\GovPermission;
 use Government\Contracts\MinistryJurisdiction;
 use Government\Contracts\MinistrySeeLevel;
 use Government\Contracts\MinistryVisibilityTarget;
+use Government\Domain\Authorization\GovPermission;
 use Government\Domain\Models\GovMinistrySchoolStatsDaily;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 
 final readonly class MinistrySchoolDashboardReader
 {
@@ -25,7 +25,7 @@ final readonly class MinistrySchoolDashboardReader
         private TenantContext|\Closure|null $tenant = null,
         private AuditPort|\Closure|null $audit = null,
     ) {
-        GovernmentAdmission::require('government.dashboard.read');
+        RuntimeOwnerAdmission::requireFor('government.dashboard.read', null);
     }
 
     /**
@@ -33,7 +33,7 @@ final readonly class MinistrySchoolDashboardReader
      */
     public function read(string $officialUserId, string $ministryId, string $schoolId): ?array
     {
-        GovernmentAdmission::require('government.dashboard.read');
+        RuntimeOwnerAdmission::requireFor('government.dashboard.read', null);
         /** @var array<string, mixed>|null $dashboard */
         $dashboard = $this->tenant()->runFor(new TenantKey('school', $schoolId), function () use ($officialUserId, $ministryId, $schoolId): ?array {
             $inJurisdiction = $this->jurisdiction()->isSchoolUnderMinistry(
@@ -100,26 +100,26 @@ final readonly class MinistrySchoolDashboardReader
 
     private function jurisdiction(): MinistryJurisdiction
     {
-        return GovernmentAdmission::resolve($this->jurisdiction, MinistryJurisdiction::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->jurisdiction, MinistryJurisdiction::class);
     }
 
     private function context(): MinistryContextRunner
     {
-        return GovernmentAdmission::resolve($this->context, MinistryContextRunner::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->context, MinistryContextRunner::class);
     }
 
     private function permissions(): MinistryAuthorization
     {
-        return GovernmentAdmission::resolve($this->permissions, MinistryAuthorization::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->permissions, MinistryAuthorization::class);
     }
 
     private function tenant(): TenantContext
     {
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
     }
 
     private function audit(): AuditPort
     {
-        return GovernmentAdmission::resolve($this->audit, AuditPort::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class);
     }
 }

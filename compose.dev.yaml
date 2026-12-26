@@ -1,0 +1,62 @@
+# Full-stack multi-service local development compose (aligned with FlexCRM compose.dev.yaml).
+# Starts PostgreSQL 19, Redis 7, PgBouncer 1.26.1, and edge-proxy on an isolated dev subnet.
+name: edufy-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-edufy}
+      POSTGRES_USER: ${DB_USERNAME:-edufy}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      - '127.0.0.1:${DEV_PG_PORT:-5440}:5432'
+    volumes:
+      - dev_pgsql_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    networks: [edufy-dev-net]
+
+  redis:
+    image: redis:7-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory', '256mb', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '127.0.0.1:${DEV_REDIS_PORT:-6385}:6379'
+    volumes:
+      - dev_redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    networks: [edufy-dev-net]
+
+  edge-proxy:
+    image: nginx:1.27.5-bookworm@sha256:6784fb0834aa7dbbe12e3d7471e69c290df3e6ba810dc38b34ae33d3c1c05f7d
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${DEV_EDGE_PORT:-8088}:8080'
+    volumes:
+      - ./docker/dev/edge-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ['CMD', 'nginx', '-t']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks: [edufy-dev-net]
+
+networks:
+  edufy-dev-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.238.10.0/24
+
+volumes:
+  dev_pgsql_data:
+  dev_redis_data:

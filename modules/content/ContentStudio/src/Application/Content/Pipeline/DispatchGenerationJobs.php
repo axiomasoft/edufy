@@ -13,8 +13,8 @@ use ContentStudio\Domain\Content\Events\ProductionBlockedByCredits;
 use ContentStudio\Domain\Content\Models\CntModule;
 use ContentStudio\Domain\Content\Models\VidScene;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use ContentStudio\Infrastructure\Pipeline\AgentRunnerGateway;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -33,7 +33,7 @@ final readonly class DispatchGenerationJobs
      */
     public function execute(string $moduleId, string $schoolId, array $scopeIds, ?string $actorId = null): ?string
     {
-        OwnerAdmission::require('content.application.content.pipeline.dispatchgenerationjobs.execute');
+        RuntimeOwnerAdmission::requireFor('content.application.content.pipeline.dispatchgenerationjobs.execute', 'content');
         if (config('contentstudio.billing.enabled', false) !== false) {
             return app(DispatchGenerationIntent::class)->execute($moduleId, $schoolId, $scopeIds, $actorId);
         }
@@ -57,7 +57,7 @@ final readonly class DispatchGenerationJobs
         }
 
         foreach ($planned as $item) {
-            $gate = OwnerAdmission::resolve($this->agentRunner, AgentRunnerGateway::class)->authorizeVidJob(
+            $gate = RuntimeOwnerAdmission::resolveCollaborator($this->agentRunner, AgentRunnerGateway::class)->authorizeVidJob(
                 jobType: $item['jobType'],
                 moduleId: $moduleId,
                 scopeIds: $scopeIds,
@@ -67,9 +67,9 @@ final readonly class DispatchGenerationJobs
             }
         }
 
-        $cost = OwnerAdmission::resolve($this->estimate, EstimateProductionCost::class)->forModule(moduleId: $moduleId);
+        $cost = RuntimeOwnerAdmission::resolveCollaborator($this->estimate, EstimateProductionCost::class)->forModule(moduleId: $moduleId);
         if (! $this->canAfford(schoolId: $schoolId, estimate: $cost['total'])) {
-            OwnerAdmission::resolve($this->events, ContentEvents::class)->publish(
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, ContentEvents::class)->publish(
                 class: ProductionBlockedByCredits::class,
                 payload: ['module_id' => $moduleId, 'estimate' => (float) $cost['total']],
                 actorId: $actorId,
@@ -79,7 +79,7 @@ final readonly class DispatchGenerationJobs
         }
 
         foreach ($planned as $item) {
-            $outcome = OwnerAdmission::resolve($this->agentRunner, AgentRunnerGateway::class)->dispatchVidJob(
+            $outcome = RuntimeOwnerAdmission::resolveCollaborator($this->agentRunner, AgentRunnerGateway::class)->dispatchVidJob(
                 jobType: $item['jobType'],
                 moduleId: $moduleId,
                 sceneId: $item['sceneId'],
@@ -93,12 +93,12 @@ final readonly class DispatchGenerationJobs
             }
         }
 
-        return OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.generate', moduleId: $moduleId, actorId: $actorId);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.generate', moduleId: $moduleId, actorId: $actorId);
     }
 
     private function canAfford(string $schoolId, string $estimate): bool
     {
-        OwnerAdmission::require('content.application.content.pipeline.dispatchgenerationjobs.canAfford');
+        RuntimeOwnerAdmission::requireFor('content.application.content.pipeline.dispatchgenerationjobs.canAfford', 'content');
         if (! is_numeric($estimate)) {
             throw new LogicException('Production estimate must be numeric.');
         }
@@ -110,7 +110,7 @@ final readonly class DispatchGenerationJobs
         $subject = new CreditGateSubject(schoolId: $schoolId);
         try {
             DB::transaction(function () use ($subject, $estimate): void {
-                $decision = OwnerAdmission::resolve($this->reserveCredits, CreditReservations::class)->reserve(
+                $decision = RuntimeOwnerAdmission::resolveCollaborator($this->reserveCredits, CreditReservations::class)->reserve(
                     subject: $subject,
                     agentCode: AgentCode::ContentVideoGen->value,
                     estimate: $estimate,

@@ -8,22 +8,42 @@ use Billing\Infrastructure\Billium\Fiscal\EdufyFiscalPolicySelector;
 use Billium\Contracts\Data\Money;
 use Billium\Contracts\Enums\ProblemCode;
 use Billium\Contracts\Exceptions\ProblemException;
-use Billium\Execution\Contracts\Fiscal\FiscalDriver;
-use Billium\Execution\Data\Fiscal\{FiscalCallbackEnvelope, FiscalCallbackVerification, FiscalDriverCapabilities, FiscalDriverResult, FiscalIntentRecord, FiscalLookupRequest, FiscalRegisterRequest};
-use Billium\Execution\Enums\Fiscal\{FiscalCallbackTrustStrategy, FiscalDriverOutcomeState, FiscalOperationKind, FiscalReceiptKind};
 use Billium\Execution\Contracts\ExecutionStore;
+use Billium\Execution\Contracts\Fiscal\FiscalDriver;
 use Billium\Execution\Contracts\MerchantRegistry;
 use Billium\Execution\Contracts\PaymentDriver;
-use Billium\Execution\Data\{CapabilitySnapshot, DriverRequest, FrozenBinding, InventoryPage, LookupRequest, MaterialSnapshot, MerchantRevision, ProviderEvidence, ProviderLookupResult, ResolvedCredentials};
-use Billium\Execution\Enums\{EffectKind, ProviderLookupState};
+use Billium\Execution\Data\CapabilitySnapshot;
+use Billium\Execution\Data\DriverRequest;
+use Billium\Execution\Data\Fiscal\FiscalCallbackEnvelope;
+use Billium\Execution\Data\Fiscal\FiscalCallbackVerification;
+use Billium\Execution\Data\Fiscal\FiscalDriverCapabilities;
+use Billium\Execution\Data\Fiscal\FiscalDriverResult;
+use Billium\Execution\Data\Fiscal\FiscalIntentRecord;
+use Billium\Execution\Data\Fiscal\FiscalLookupRequest;
+use Billium\Execution\Data\Fiscal\FiscalRegisterRequest;
+use Billium\Execution\Data\FrozenBinding;
+use Billium\Execution\Data\InventoryPage;
+use Billium\Execution\Data\LookupRequest;
+use Billium\Execution\Data\MaterialSnapshot;
+use Billium\Execution\Data\MerchantRevision;
+use Billium\Execution\Data\ProviderEvidence;
+use Billium\Execution\Data\ProviderLookupResult;
+use Billium\Execution\Data\ResolvedCredentials;
+use Billium\Execution\Enums\EffectKind;
+use Billium\Execution\Enums\Fiscal\FiscalCallbackTrustStrategy;
+use Billium\Execution\Enums\Fiscal\FiscalDriverOutcomeState;
+use Billium\Execution\Enums\Fiscal\FiscalOperationKind;
+use Billium\Execution\Enums\Fiscal\FiscalReceiptKind;
 use Billium\Execution\Enums\Fiscal\FiscalRoute;
+use Billium\Execution\Enums\ProviderLookupState;
 use Billium\Execution\Internal\Authority\AuthorityClaims;
+use Billium\Ledger\Contracts\LedgerQueries;
 use DateTimeImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use LogicException;
 
-final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDriver
+final readonly class YooKassaPaymentDriver implements FiscalDriver, PaymentDriver
 {
     private const string API = 'https://api.yookassa.ru/v3/';
 
@@ -73,6 +93,7 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
         } catch (ConnectionException|RequestException) {
             return new FiscalDriverResult(FiscalDriverOutcomeState::Unknown);
         }
+
         return new FiscalDriverResult(FiscalDriverOutcomeState::Unknown);
     }
 
@@ -140,7 +161,7 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
         } else {
             $attempt = $this->store->attemptForOperation($binding->scope, $binding->rootOperationRef);
             $parent = $attempt ? $this->store->providerOperationId($binding->scope, $attempt->attemptRef) : null;
-            if (!$parent) {
+            if (! $parent) {
                 throw new LogicException('Original YooKassa payment ID is required');
             }
             if ($kind === EffectKind::Refund) {
@@ -167,11 +188,11 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
 
         try {
             $key = $plan['operation_key'];
-            if (!is_string($key) || !preg_match('/\A[!-~]{1,64}\z/', $key)) {
+            if (! is_string($key) || ! preg_match('/\A[!-~]{1,64}\z/', $key)) {
                 throw new LogicException('Invalid PSP operation key');
             }
             if ($kind === EffectKind::Refund) {
-                $authorization = app(\Billium\Ledger\Contracts\LedgerQueries::class)->refundAuthorization($binding->rootOperationRef, $r->amount);
+                $authorization = app(LedgerQueries::class)->refundAuthorization($binding->rootOperationRef, $r->amount);
                 if (($authorization['allowed'] ?? null) !== true) {
                     throw new ProblemException(ProblemCode::OperationFinancialHold, 'Ledger blocked refund before PSP dispatch');
                 }
@@ -182,6 +203,7 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
             }
             $this->egress->requireDispatch($r, $kind);
             $object = $this->http('POST', $path, $auth, ['json' => (object) $body], $key);
+
             return $this->observe($object, $binding, $op, $r->providerReference, $kind, $r->capabilities, $auth);
         } catch (ConnectionException|RequestException $error) {
             return self::unknown('psp_transport_unavailable');
@@ -191,9 +213,9 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
     private function requireRefundFreeze(DriverRequest $r): void
     {
         $lock = $this->secrets->claims('refund-freeze', [$r->binding, $r->permit->operationRef, $r->providerReference, $r->amount->toWire()]);
-        if (($lock['state'] ?? null) !== 'frozen_pending_submit' || !is_string($lock['freezeToken'] ?? null) || $lock['freezeToken'] === ''
+        if (($lock['state'] ?? null) !== 'frozen_pending_submit' || ! is_string($lock['freezeToken'] ?? null) || $lock['freezeToken'] === ''
             || ($lock['blocked'] ?? null) !== false || ($lock['dispute'] ?? null) !== false
-            || !is_int($lock['maxRefundableMinor'] ?? null) || $lock['maxRefundableMinor'] < $r->amount->minor) {
+            || ! is_int($lock['maxRefundableMinor'] ?? null) || $lock['maxRefundableMinor'] < $r->amount->minor) {
             throw new ProblemException(ProblemCode::AuthDenied, 'Refund blocked before PSP dispatch');
         }
     }
@@ -231,6 +253,7 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
             if (($object['id'] ?? null) !== $remoteId) {
                 return self::unknown('provider_identity_mismatch');
             }
+
             return $this->observe($object, $binding, $r->operationRef, $r->providerReference, $kind, $cap, $auth);
         } catch (ConnectionException|RequestException) {
             return self::unknown('lookup_unavailable');
@@ -248,9 +271,10 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
         $headers = $key === null ? [] : ['Idempotence-Key' => $key, 'Idempotency-Key' => $key];
         $response = $this->egress->request($method, self::API.$path, $options + ['auth' => [$auth['shopId'], $auth['secretKey']]], $headers);
         $response->throw();
-        if (!$response->successful() || !is_array($response->json())) {
+        if (! $response->successful() || ! is_array($response->json())) {
             throw new LogicException('Invalid provider response');
         }
+
         return $response->json();
     }
 
@@ -261,7 +285,7 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
         $meta = $object['metadata'] ?? [];
         if (($meta['binding'] ?? null) !== AuthorityClaims::bindingDigest($binding)
             || ($meta['operation'] ?? null) !== ($child ? $binding->rootOperationRef : $op)
-            || (!$child && ($meta['reference'] ?? null) !== $reference)) {
+            || (! $child && ($meta['reference'] ?? null) !== $reference)) {
             return self::unknown('provider_binding_mismatch');
         }
         $payment = $kind === EffectKind::Refund
@@ -286,6 +310,7 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
         $evidence = $this->secrets->evidence($binding->scope, 'yookassa', $binding->merchantAccountRef,
             'psp:'.hash('sha256', EdufyMerchantCredentials::json($material)), $material);
         $snapshot = $this->normalize($evidence, $cap);
+
         return new ProviderLookupResult($snapshot->normalizedStatus === 'pending' ? ProviderLookupState::Pending : ProviderLookupState::Found,
             $evidence, $snapshot, null, null, null);
     }
@@ -308,11 +333,14 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
         };
         $voided = $kind === EffectKind::VoidAuthorization && $status === 'succeeded' && $p['status'] === 'canceled';
         $authorized = in_array($p['paymentStatus'], ['waiting_for_capture', 'succeeded'], true) || $voided;
+
         return new MaterialSnapshot($p['operation'], $kind, $providerEvidence->merchantAccountRef, $amount->currency->code,
             $authorized ? $original : $zero, $p['paymentStatus'] === 'succeeded' ? $payment : $zero,
             $refunded, $voided ? $payment : $zero, $status, null, $p['id'], $providerEvidence->payloadDigest,
             [$providerEvidence->evidenceRef], $providerEvidence->receivedAt, $p['id'], $p['binding'], $p['reference'],
-            match ($status) { 'succeeded' => $kind === EffectKind::Authorize ? $original : $amount, 'declined' => $zero, default => null },
+            match ($status) {
+                'succeeded' => $kind === EffectKind::Authorize ? $original : $amount, 'declined' => $zero, default => null
+            },
             $kind === EffectKind::Authorize && isset($p['authorizationExpiresAt']) ? new DateTimeImmutable($p['authorizationExpiresAt']) : null);
     }
 
@@ -325,19 +353,19 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
         $cap = $this->merchants->capabilities($m->capabilitySnapshotRef);
         $position = $cursor === null ? ['payments', null] : json_decode($cursor, true, flags: JSON_THROW_ON_ERROR);
         [$resource, $token] = $position;
-        if (!in_array($resource, ['payments', 'refunds'], true)) {
+        if (! in_array($resource, ['payments', 'refunds'], true)) {
             throw new LogicException('Invalid inventory cursor');
         }
         $page = $this->http('GET', $resource, $auth, ['query' => array_filter(['created_at.gte' => $from->format('Y-m-d\TH:i:s.uP'),
             'created_at.lte' => $window['coverageThrough'], 'cursor' => $token], static fn ($v) => $v !== null)]);
-        if (!isset($page['items']) || !is_array($page['items']) || !array_is_list($page['items']) || ($page['type'] ?? null) !== 'list') {
+        if (! isset($page['items']) || ! is_array($page['items']) || ! array_is_list($page['items']) || ($page['type'] ?? null) !== 'list') {
             throw new LogicException('Incomplete inventory response');
         }
         $evidence = [];
         foreach ($page['items'] as $object) {
             $meta = $object['metadata'] ?? [];
             $operation = $this->store->operation($m->scope, $meta['operation'] ?? '');
-            if (!$operation || $operation->binding->merchantRevisionRef !== $m->revisionRef
+            if (! $operation || $operation->binding->merchantRevisionRef !== $m->revisionRef
                 || ($resource === 'refunds') !== ($operation->kind === EffectKind::Refund)) {
                 throw new LogicException('Unclassified operation in merchant inventory');
             }
@@ -346,9 +374,10 @@ final readonly class YooKassaPaymentDriver implements PaymentDriver, FiscalDrive
         }
         $next = isset($page['next_cursor']) ? [$resource, $page['next_cursor']] : ($resource === 'payments' ? ['refunds', null] : null);
         $pageDigest = hash('sha256', EdufyMerchantCredentials::json([$position, array_column($evidence, 'payloadDigest'), $next]));
-        if (!in_array($pageDigest, $window['pageDigests'] ?? [], true)) {
+        if (! in_array($pageDigest, $window['pageDigests'] ?? [], true)) {
             throw new LogicException('Inventory page differs from the authenticated provider export');
         }
+
         return new InventoryPage($evidence, $next === null ? null : json_encode($next, JSON_THROW_ON_ERROR),
             $next === null ? $window['watermark'] : null, $next === null, $m->merchantAccountRef, $cap->qualificationEvidenceRef);
     }

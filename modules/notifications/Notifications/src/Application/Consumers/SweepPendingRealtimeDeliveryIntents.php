@@ -32,10 +32,13 @@ final readonly class SweepPendingRealtimeDeliveryIntents
         return DB::transaction(static function (): ?DispatchRealtimeDeliveryIntentJob {
             $now = now();
             $intent = DB::table(DispatchRealtimeDeliveryIntentJob::TABLE)
-                ->where(fn ($query) => $query->where('status', 'pending')->where('next_attempt_at', '<=', $now))
-                ->orWhere(fn ($query) => $query->where('status', 'leased')->where('lease_until', '<=', $now))
+                ->where('status', 'pending')->where('next_attempt_at', '<=', $now)
                 ->orderBy('next_attempt_at')->orderBy('id')
-                ->lock('FOR UPDATE SKIP LOCKED')->first();
+                ->lock('FOR UPDATE SKIP LOCKED')->first()
+                ?? DB::table(DispatchRealtimeDeliveryIntentJob::TABLE)
+                    ->where('status', 'leased')->where('lease_until', '<=', $now)
+                    ->orderBy('next_attempt_at')->orderBy('id')
+                    ->lock('FOR UPDATE SKIP LOCKED')->first();
             if ($intent === null) {
                 return null;
             }

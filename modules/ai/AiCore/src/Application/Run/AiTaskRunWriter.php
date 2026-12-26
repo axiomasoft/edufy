@@ -11,8 +11,8 @@ use AiCore\Domain\Events\AiTaskCompleted;
 use AiCore\Domain\Events\AiTaskFailed;
 use AiCore\Domain\Events\RunCompleted;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use AiCore\Infrastructure\Persistence\AiTaskWriteGuard;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -27,9 +27,9 @@ final readonly class AiTaskRunWriter
     /** @param array<string, mixed> $payload */
     public function create(array $payload, ?string $actorId): string
     {
-        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: true, operation: 'create');
+        RuntimeOwnerAdmission::resolveCollaborator($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: true, operation: 'create');
 
-        OwnerAdmission::require('ai.application.run.aitaskrunwriter.create');
+        RuntimeOwnerAdmission::requireFor('ai.application.run.aitaskrunwriter.create', 'ai');
         if (($payload['credit_account_id'] ?? null) !== null
             || (bccomp((string) $payload['credits_cost'], '0', 4) > 0 && ! is_string($payload['reservation_id'] ?? null))) {
             throw new LogicException('New paid tasks require a durable Commerce reservation; legacy credit accounts are operator work.');
@@ -74,10 +74,10 @@ final readonly class AiTaskRunWriter
      */
     public function writePayload(string $taskId, array $input, ?array $output): void
     {
-        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: true, operation: 'payload');
+        RuntimeOwnerAdmission::resolveCollaborator($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: true, operation: 'payload');
         $now = now();
 
-        OwnerAdmission::require('ai.application.run.aitaskrunwriter.writePayload');
+        RuntimeOwnerAdmission::requireFor('ai.application.run.aitaskrunwriter.writePayload', 'ai');
         DB::table('ai_task_payloads')->insert([
             'id' => (string) Str::uuid7(),
             'ai_task_id' => $taskId,
@@ -90,8 +90,8 @@ final readonly class AiTaskRunWriter
     /** @param array<string, mixed> $output */
     public function writeOutput(string $taskId, array $output): void
     {
-        OwnerAdmission::require('ai.application.run.aitaskrunwriter.writeOutput');
-        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'payload');
+        RuntimeOwnerAdmission::requireFor('ai.application.run.aitaskrunwriter.writeOutput', 'ai');
+        RuntimeOwnerAdmission::resolveCollaborator($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'payload');
         $task = AiTask::query()->findOrFail($taskId);
         app(RunPaymentGuard::class)->assertCaptured($task);
         $write = function () use ($taskId, $output): void {
@@ -115,8 +115,8 @@ final readonly class AiTaskRunWriter
 
     public function recordMetering(string $taskId, string $model, int $tokensIn, int $tokensOut, int $latencyMs): void
     {
-        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'meter');
-        OwnerAdmission::require('ai.application.run.aitaskrunwriter.recordMetering');
+        RuntimeOwnerAdmission::resolveCollaborator($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'meter');
+        RuntimeOwnerAdmission::requireFor('ai.application.run.aitaskrunwriter.recordMetering', 'ai');
         AiTask::query()->whereKey($taskId)->update([
             'model' => $model,
             'tokens_in' => $tokensIn,
@@ -131,8 +131,8 @@ final readonly class AiTaskRunWriter
      */
     public function transitionAction(string $edge, array $snapshot, array $payload): void
     {
-        OwnerAdmission::require('ai.application.run.aitaskrunwriter.transitionAction');
-        OwnerAdmission::resolve($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'transition');
+        RuntimeOwnerAdmission::requireFor('ai.application.run.aitaskrunwriter.transitionAction', 'ai');
+        RuntimeOwnerAdmission::resolveCollaborator($this->writes, AiTaskWriteGuard::class)->assertAllowed(insert: false, operation: 'transition');
         $taskId = $this->stringField($snapshot, 'id');
         $agentCode = $this->stringField($snapshot, 'agent_code');
         $blockReason = app(RunTerminationGuard::class)->blockReason(snapshot: $snapshot, edge: $edge);
@@ -172,7 +172,7 @@ final readonly class AiTaskRunWriter
             if (is_string($snapshot['subject_id'] ?? null)) {
                 $eventPayload['subject_id'] = $snapshot['subject_id'];
             }
-            OwnerAdmission::resolve($this->events, AiTaskEvents::class)->publish(
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, AiTaskEvents::class)->publish(
                 class: AiTaskAwaitingConfirmation::class,
                 payload: $eventPayload,
                 actor: is_string($payload['confirmed_by'] ?? null)
@@ -182,7 +182,7 @@ final readonly class AiTaskRunWriter
         }
 
         if ($edge === 'task.complete') {
-            OwnerAdmission::resolve($this->events, AiTaskEvents::class)->publish(
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, AiTaskEvents::class)->publish(
                 class: AiTaskCompleted::class,
                 payload: [
                     'task_id' => $taskId,
@@ -194,7 +194,7 @@ final readonly class AiTaskRunWriter
 
         if (in_array($edge, ['task.fail', 'task.timeout'], true)) {
             $error = is_string($payload['error'] ?? null) ? $payload['error'] : 'failed';
-            OwnerAdmission::resolve($this->events, AiTaskEvents::class)->publish(
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, AiTaskEvents::class)->publish(
                 class: AiTaskFailed::class,
                 payload: [
                     'task_id' => $taskId,
@@ -212,7 +212,7 @@ final readonly class AiTaskRunWriter
             default => null,
         };
         if ($terminal !== null) {
-            OwnerAdmission::resolve($this->events, AiTaskEvents::class)->publish(
+            RuntimeOwnerAdmission::resolveCollaborator($this->events, AiTaskEvents::class)->publish(
                 class: RunCompleted::class,
                 payload: [
                     'task_id' => $taskId,

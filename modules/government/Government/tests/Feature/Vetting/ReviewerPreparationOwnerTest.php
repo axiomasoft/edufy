@@ -1236,6 +1236,8 @@ final class ReviewerPreparationOwnerTest extends ServiceTestCase
     {
         $runtime = json_decode(getenv('EDUFY_TEST_RUNTIME_APPS'), true)[$service];
         $env = array_replace(getenv(), $extra, ['EDUFY_TEST_APP' => dirname(base_path()).'/'.$service, 'EDUFY_TEST_PROVIDERS' => '',
+            'QUEUE_CONNECTION' => 'database',
+            'TEST_QUEUE_MODE' => 'database',
             'DB_USERNAME' => $runtime['username'], 'DB_PASSWORD' => $runtime['password'], 'DB_SCHEMA' => $service,
             'EDUFY_TEST_DB_OWNER' => $runtime['database_owner'], 'EDUFY_TEST_DATABASE' => 'guarded']);
 

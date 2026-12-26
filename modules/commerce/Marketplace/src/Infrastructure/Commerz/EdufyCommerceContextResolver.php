@@ -53,11 +53,14 @@ final readonly class EdufyCommerceContextResolver implements ContextResolver
             return $query->where('cmz_stores.code', 'edufy_main')->where('cmz_channels.code', 'b2c_web')->value('cmz_channels.id');
         }
 
-        return $query->where('cmz_channels.id', $channel->value)
-            ->where(function ($query): void {
-                $query->where(['cmz_stores.code' => 'edufy_main', 'cmz_channels.code' => 'b2c_web'])
-                    ->orWhere(['cmz_stores.code' => 'edufy_b2b', 'cmz_channels.code' => 'b2b_procurement']);
-            })->value('cmz_channels.id');
+        $baseQuery = fn () => DB::table('cmz_channels')
+            ->join('cmz_stores', 'cmz_stores.id', '=', 'cmz_channels.store_id')
+            ->where('cmz_stores.status', 'active')
+            ->where('cmz_channels.status', 'active')
+            ->where('cmz_channels.id', $channel->value);
+
+        return $baseQuery()->where(['cmz_stores.code' => 'edufy_main', 'cmz_channels.code' => 'b2c_web'])->value('cmz_channels.id')
+            ?? $baseQuery()->where(['cmz_stores.code' => 'edufy_b2b', 'cmz_channels.code' => 'b2b_procurement'])->value('cmz_channels.id');
     }
 
     private function activeChannel(ChannelId $id): ChannelView

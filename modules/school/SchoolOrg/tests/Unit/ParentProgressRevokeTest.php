@@ -19,8 +19,7 @@ it('rejects ParentLink.consent_given and staff role claims as guardian consent a
             string $childId,
             string $schoolId,
             string $purpose = 'school.parent_progress.read',
-        ): array
-        {
+        ): array {
             return ['allowed' => true, 'visibility_revision' => 1, 'class_ids' => [], 'consent_verified' => true, 'reason' => null];
         }
     };

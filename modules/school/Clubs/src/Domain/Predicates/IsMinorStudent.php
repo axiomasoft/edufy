@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Clubs\Domain\Predicates;
 
 use Clubs\Application\Ports\Identity\StudentAgeReader;
-use Clubs\Infrastructure\Composition\SchoolAdmission;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Throwable;
 
 final readonly class IsMinorStudent
@@ -15,9 +15,9 @@ final readonly class IsMinorStudent
 
     public function __invoke(string $studentId): bool
     {
-        SchoolAdmission::require('school.membership.parent_relationship');
+        RuntimeOwnerAdmission::requireFor('school.membership.parent_relationship', 'school');
         try {
-            return SchoolAdmission::resolve($this->ages, StudentAgeReader::class)->isMinor($studentId) !== false;
+            return RuntimeOwnerAdmission::resolveCollaborator($this->ages, StudentAgeReader::class)->isMinor($studentId) !== false;
         } catch (CapabilityUnavailable $exception) {
             throw $exception;
         } catch (Throwable) {

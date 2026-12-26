@@ -8,10 +8,10 @@ use ContentStudio\Application\Content\Pipeline\ContentModulePipelineActions;
 use ContentStudio\Domain\Content\Enums\ContentModuleStatus;
 use ContentStudio\Domain\Content\Models\CntModulePrescreenObservation;
 use ContentStudio\Domain\Content\Models\CntModulePublication;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ModulePublicationActions
 {
@@ -30,7 +30,7 @@ final readonly class ModulePublicationActions
         if (! is_string($moduleId) || $moduleId === '') {
             throw new \LogicException('Content module snapshot requires an identifier.');
         }
-        $context = OwnerAdmission::resolve($this->context, ModulePublicationContext::class);
+        $context = RuntimeOwnerAdmission::resolveCollaborator($this->context, ModulePublicationContext::class);
         $prepared = $context->prepared ?? throw new \LogicException('Module publication requires prepared prescreen custody.');
         $request = app(ModulePublicationBinding::class)->accept($moduleId, $prepared);
         $basis = $request->materialBasis;
@@ -49,7 +49,7 @@ final readonly class ModulePublicationActions
             ],
         ));
 
-        OwnerAdmission::resolve($this->pipelineActions, ContentModulePipelineActions::class)->afterTransition(
+        RuntimeOwnerAdmission::resolveCollaborator($this->pipelineActions, ContentModulePipelineActions::class)->afterTransition(
             snapshot: $snapshot,
             payload: $payload,
             edge: 'module.publish',

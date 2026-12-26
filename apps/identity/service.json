@@ -1,72 +1,84 @@
 {
-  "id": "identity",
-  "display_name": "identity",
-  "domain": "identity",
-  "criticality": "tier-0",
-  "data": {
-    "classifications": [
-      "pii",
-      "contact"
-    ]
-  },
-  "kind": "owner",
-  "modules": [
-    "Identity"
-  ],
-  "skeleton_modules": [],
-  "suites_absent": [
-    "Identity:unit"
-  ],
-  "db": {
-    "schema": "identity",
-    "sql_capabilities": [
-      "K1"
-    ],
-    "sql_capability_consumes": [
-      "K1"
-    ]
-  },
-  "processes": {
-    "http": {},
-    "worker": {
-      "queues": [
-        "identity"
-      ]
+    "id": "identity",
+    "display_name": "identity",
+    "domain": "identity",
+    "criticality": "tier-0",
+    "data": {
+        "classifications": [
+            "pii",
+            "contact"
+        ]
     },
-    "scheduler": {},
-    "console": {}
-  },
-  "provides": {
-    "http": [
-      "identity.anonymized_actors.first_or_create_by_email",
-      "identity.consent.grant",
-      "identity.consent.read",
-      "identity.consent.revoke",
-      "identity.contacts.resolve",
-      "identity.erasure_tombstones.ensure_erasure_tombstone",
-      "identity.global_grants.evaluate",
-      "identity.global_grants.holders",
-      "identity.guardianship.read",
-      "identity.principal.resolve",
-      "identity.principals.delegate_async_run",
-      "identity.principals.exchange",
-      "identity.principals.revoke_delegation",
-      "identity.principals.validate",
-      "identity.principals.validate_run_delegation"
+    "kind": "owner",
+    "modules": [
+        "Identity"
     ],
-    "events": [
-      "identity.biometric_consent.revoked"
-    ]
-  },
-  "consumes": {
-    "http": [
-      "government.vetting.approval_status",
-      "government.vetting.approve",
-      "platform.settings.snapshot_v2",
-      "school.actor_context.resolve"
+    "skeleton_modules": [],
+    "suites_absent": [
+        "Identity:unit"
     ],
-    "events": [
-      "platform.settings.snapshot_changed"
-    ]
-  }
+    "db": {
+        "schema": "identity",
+        "sql_capabilities": [
+            "K1"
+        ],
+        "sql_capability_consumes": [
+            "K1"
+        ]
+    },
+    "processes": {
+        "http": {},
+        "worker": {
+            "queues": [
+                "identity"
+            ]
+        },
+        "scheduler": {},
+        "console": {}
+    },
+    "provides": {
+        "http": [
+            "identity.anonymized_actors.first_or_create_by_email",
+            "identity.consent.grant",
+            "identity.consent.read",
+            "identity.consent.revoke",
+            "identity.contacts.resolve",
+            "identity.erasure_tombstones.ensure_erasure_tombstone",
+            "identity.global_grants.evaluate",
+            "identity.global_grants.holders",
+            "identity.guardianship.read",
+            "identity.principal.resolve",
+            "identity.principals.delegate_async_run",
+            "identity.principals.exchange",
+            "identity.principals.revoke_delegation",
+            "identity.principals.validate",
+            "identity.principals.validate_run_delegation"
+        ],
+        "events": [
+            "identity.biometric_consent.revoked"
+        ]
+    },
+    "consumes": {
+        "http": [
+            "government.vetting.approval_status",
+            "government.vetting.approve",
+            "platform.settings.snapshot_v2",
+            "school.actor_context.resolve"
+        ],
+        "events": [
+            "platform.settings.snapshot_changed"
+        ]
+    },
+    "runtime": {
+        "php": "^8.6",
+        "dont_discover": [
+            "*"
+        ],
+        "discover_events": false,
+        "packman_auto_load_migrations": false,
+        "octane_forbidden": true,
+        "forbidden_packages": [
+            "axiomasoft/corex"
+        ]
+    }
 }

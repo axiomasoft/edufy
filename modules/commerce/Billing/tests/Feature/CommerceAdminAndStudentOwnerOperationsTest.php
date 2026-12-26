@@ -11,13 +11,17 @@ use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\Relay;
+use Edufy\Testing\OwnerRuntimeFixture;
 use Edufy\Testing\ServiceTestCase;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
 use Edufy\Wire\Server\WireResponse;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Marketplace\MarketplaceServiceProvider;
 use Tariffler\Core\Catalog\AssignPlan;
 use Tariffler\Core\Data\Ref;
 use Tariffler\Core\Enums\CommandResultCode;
@@ -36,10 +40,10 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         'commerce.payments.reconcile', 'commerce.credit_policies.manage', 'commerce.tariffs.manage',
     ];
 
-    public function createApplication(): \Illuminate\Foundation\Application
+    public function createApplication(): Application
     {
         // The storefront assertions require Marketplace before the plugin registry freezes.
-        \Illuminate\Foundation\Bootstrap\RegisterProviders::merge([\Marketplace\MarketplaceServiceProvider::class]);
+        RegisterProviders::merge([MarketplaceServiceProvider::class]);
 
         return parent::createApplication();
     }
@@ -226,8 +230,7 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
     public function test_ledger_binds_the_validated_school_even_when_the_account_belongs_to_the_requested_school(): void
     {
         $fixture = $this->configureOwner('admin');
-        $accountId = app(TenantContext::class)->runFor(TenantKey::platform(), fn () =>
-            CreditAccount::factory()->create(['holder_type' => 'org_schools', 'holder_id' => $fixture->school])->id);
+        $accountId = app(TenantContext::class)->runFor(TenantKey::platform(), fn () => CreditAccount::factory()->create(['holder_type' => 'org_schools', 'holder_id' => $fixture->school])->id);
         $operation = 'commerce.ledger.read';
         $request = $this->request($operation, 'school', $fixture->school, [
             'account_id' => $accountId, 'from' => null, 'to' => null, 'after_seq' => 0, 'through_seq' => null,
@@ -276,8 +279,7 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
 
     private static function version(string $space, string $family): string
     {
-        return DB::table('trf_plan_versions as v')->join('trf_plans as p', static fn ($join) =>
-            $join->on('p.space_id', '=', 'v.space_id')->on('p.id', '=', 'v.plan_id'))
+        return DB::table('trf_plan_versions as v')->join('trf_plans as p', static fn ($join) => $join->on('p.space_id', '=', 'v.space_id')->on('p.id', '=', 'v.plan_id'))
             ->where(['v.space_id' => $space, 'p.family_key' => $family, 'v.version' => 1])->value('v.id');
     }
 
@@ -288,8 +290,7 @@ final class CommerceAdminAndStudentOwnerOperationsTest extends ServiceTestCase
         $account = 'billing_account:'.Str::uuid7();
         $invoice = (string) Str::uuid7();
         $db = DB::connection('pgsql');
-        $db->table('identity.users')->insert(['id' => $fixture->actor, 'name' => 'Verifier',
-            'email' => $fixture->actor.'@example.test', 'password' => 'unused']);
+        OwnerRuntimeFixture::seedIdentityUser($db, $fixture->actor, 'Verifier', $fixture->actor.'@example.test');
         $db = DB::connection('commerce');
         $db->transaction(function () use ($db, $fixture, $entity, $profile, $account): void {
             $db->table('commerce.bil_legal_entities')->insert([

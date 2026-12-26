@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Application\Content\Publication;
 
 use ContentStudio\Application\Content\Pipeline\FireContentModuleEdge;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ArchiveModule
 {
@@ -13,6 +13,6 @@ final readonly class ArchiveModule
 
     public function execute(string $moduleId, ?string $actorId = null): string
     {
-        return OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.archive', moduleId: $moduleId, actorId: $actorId);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->edges, FireContentModuleEdge::class)->execute(edge: 'module.archive', moduleId: $moduleId, actorId: $actorId);
     }
 }

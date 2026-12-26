@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace ContentStudio\Application\Content\Publication;
 
 use ContentStudio\Application\Content\Pipeline\FireContentModuleEdge;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class PublishModule
 {
@@ -17,12 +17,12 @@ final readonly class PublishModule
     /** @param array<string, mixed> $payload */
     public function execute(string $moduleId, ?string $actorId = null, array $payload = []): PublicationReport
     {
-        OwnerAdmission::resolve($this->context, ModulePublicationContext::class)->reset();
-        $context = OwnerAdmission::resolve($this->context, ModulePublicationContext::class);
+        RuntimeOwnerAdmission::resolveCollaborator($this->context, ModulePublicationContext::class)->reset();
+        $context = RuntimeOwnerAdmission::resolveCollaborator($this->context, ModulePublicationContext::class);
         try {
             $context->prepared = app(ModulePublicationBinding::class)->prepare($moduleId);
             $context->scope = $context->prepared['scope'];
-            OwnerAdmission::resolve($this->edges, FireContentModuleEdge::class)->execute(
+            RuntimeOwnerAdmission::resolveCollaborator($this->edges, FireContentModuleEdge::class)->execute(
                 edge: 'module.publish', moduleId: $moduleId, actorId: $actorId, payload: $payload,
             );
 

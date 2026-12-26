@@ -21,7 +21,7 @@ final readonly class CreditUnitCapabilityCheck
     public function verifyCreditUnitScale4(Capabilities $capabilities, int $expectedCreditScale = 4): void
     {
         if ($expectedCreditScale !== 4 || $capabilities->specRevision !== '2027-01'
-            || !in_array('credit', Codec::forRevision('2027-01')->supportedUnits(), true)) {
+            || ! in_array('credit', Codec::forRevision('2027-01')->supportedUnits(), true)) {
             throw new RuntimeException('billium_credit_scale_4_unavailable');
         }
     }
@@ -72,6 +72,7 @@ final readonly class CreditUnitCapabilityCheck
         ];
         $codec = Codec::forRevision($revision);
         $body['digest'] = $codec->digest($body);
+
         return $codec->decode($codec->canonicalize($body));
     }
 }

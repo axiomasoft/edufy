@@ -1,11 +1,12 @@
 {
+  "$schema": "../schemas/modules.schema.json",
   "schema_version": 1,
   "catalog_version": 1,
   "authority": "canonical_module_metadata",
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "f8ff205ccb1b7c0b981023aba27ce38d99f445518fb2f9ff284144011b3a0127",
+    "sha256": "dd4055eef5c807ac8681146f3f88e783e3dd791daac6bb33260017765ba0dad9",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -65,5 +66,13 @@
   ],
   "table_access_mode": "explicit",
   "table_ownership_manifest": "data-ownership.json",
-  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/modules.json for service platform)"
+  "generated_by": "tools/bin/workspace manifest --write (slice of architecture/manifests/modules.json for service platform)",
+  "governance": {
+    "service_provider_max_loc": 160,
+    "service_provider_max_cc": 3,
+    "service_provider_max_statements": 60,
+    "deptrac_baseline_violations_allowed": 0,
+    "cross_service_import_policy": "physically_forbidden_via_composer",
+    "intra_service_import_policy": "contracts_namespace_only_acyclic_dag"
+  }
 }

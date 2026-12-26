@@ -1,6 +1,10 @@
 <?php
 
 declare(strict_types=1);
+use Contingent\Domain\Models\EducationDocument;
+use Edufy\Kernel\Tenancy\TenantContext;
+use Edufy\Kernel\Tenancy\TenantKey;
+use Illuminate\Support\Facades\DB;
 
 // Synthetic run-owned input; credentials stay in the child environment, never in evidence.
 $input = json_decode((string) getenv('EDUFY_DOCUMENT_CAPTURE_WORKER'), true, flags: JSON_THROW_ON_ERROR);
@@ -12,8 +16,8 @@ try {
     } else {
         require dirname(__DIR__, 4).'/SchoolOrg/tests/Support/worker-bootstrap.php';
         config()->set('database.connections.pgsql', $c);
-        \Illuminate\Support\Facades\DB::purge('pgsql');
-        $pdo = \Illuminate\Support\Facades\DB::connection()->getPdo();
+        DB::purge('pgsql');
+        $pdo = DB::connection()->getPdo();
     }
     $pdo->exec("SET search_path=school; SET statement_timeout='25s'; SET lock_timeout='20s'; SET application_name='document-capture-worker'");
     if ($input['mode'] === 'pdo') {
@@ -21,9 +25,9 @@ try {
         $pdo->prepare($input['sql'])->execute($input['bindings']);
         $pdo->commit();
     } else {
-        app(\Edufy\Kernel\Tenancy\TenantContext::class)->runFor(new \Edufy\Kernel\Tenancy\TenantKey('school', $input['school']),
-            fn () => \Illuminate\Support\Facades\DB::transaction(function () use ($input): void {
-                \Contingent\Domain\Models\EducationDocument::query()->whereKey($input['row'])->lock('FOR '.$input['lock'])->firstOrFail();
+        app(TenantContext::class)->runFor(new TenantKey('school', $input['school']),
+            fn () => DB::transaction(function () use ($input): void {
+                EducationDocument::query()->whereKey($input['row'])->lock('FOR '.$input['lock'])->firstOrFail();
             }));
     }
     echo json_encode($pdo->query('SELECT session_user AS login,epoch::text,cursor::text FROM school.org_school_capture_epoch')->fetch(PDO::FETCH_ASSOC), JSON_THROW_ON_ERROR);

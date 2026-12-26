@@ -156,7 +156,7 @@ check "B5 pint --test fails on a badly formatted changed file" 1 $rc 'FAIL|"tool
 # ---- B6 workspace static architecture rules (ported root tests/Arch + TableOwnership) -----------------------------
 mkdir -p "$TMP/sa"
 # Static rules read source, catalogs and AST facts. Copy the tracked worktree without vendors.
-git ls-files -z | tar -c --null --no-recursion -T - | tar -x -C "$TMP/sa" || exit 2
+git ls-files -z --cached --others --exclude-standard | while IFS= read -r -d '' f; do [ -e "$f" ] && printf '%s\0' "$f"; done | tar -c --null --no-recursion -T - | tar -x -C "$TMP/sa" || exit 2
 out=$(STATIC_ARCH_ROOT="$TMP/sa" php tools/tests/static-arch/run.php 2>&1); rc=$?
 check "B6 static-arch copy passes" 0 $rc 'static-arch: [0-9]+ rules, 0 failed, 0 errors' "$out"
 printf '<?php\n\nnamespace Journal\\Application;\n\nuse OpenAI\\Client;\n\nfinal class A52LlmProbe {}\n' > "$TMP/sa/modules/school/Journal/src/Application/A52LlmProbe.php"

@@ -7,7 +7,7 @@ namespace AiCore\Application\Run;
 use AiCore\Contracts\AgentDefinition;
 use AiCore\Contracts\AgentRunRequest;
 use AiCore\Domain\Sessions\Models\AiSession;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -76,7 +76,7 @@ final readonly class ResolveSubjectScope
     /** @return array{0: string, 1: ?string} */
     private function lookupOwnedSubject(string $subjectType, string $subjectId): array
     {
-        OwnerAdmission::require('ai.application.run.resolvesubjectscope.lookupOwnedSubject');
+        RuntimeOwnerAdmission::requireFor('ai.application.run.resolvesubjectscope.lookupOwnedSubject', 'ai');
         $row = match ($subjectType) {
             'ai_session' => AiSession::query()->whereKey($subjectId)->first(['school_id', 'student_id']),
             'ai_recommendations' => DB::table('ai_recommendations')->where('id', $subjectId)->first(['school_id', 'student_id']),

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Messenger\Application\Moderation;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Messenger\Application\Gate\MessengerGate;
 use Messenger\Contracts\MessengerChannelRef;
 use Messenger\Contracts\MessengerMessageRef;
 use Messenger\Domain\Models\ModerationRecord;
-use Messenger\Infrastructure\Composition\OwnerAdmission;
 use Messenger\Infrastructure\Persistence\ChannelMetaStoreRepository;
 use Messenger\Infrastructure\Persistence\ModerationRecordStoreRepository;
 
@@ -26,18 +26,18 @@ final readonly class HideMessage
         MessengerMessageRef $messageRef,
         string $moderatorUserId,
     ): ModerationRecord {
-        OwnerAdmission::require('community.application.moderation.hidemessage.execute');
+        RuntimeOwnerAdmission::requireFor('community.application.moderation.hidemessage.execute', 'community');
 
         return DB::transaction(callback: function () use ($channelRef, $messageRef, $moderatorUserId): ModerationRecord {
-            $meta = OwnerAdmission::resolve($this->channelMeta, ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $channelRef->ref);
+            $meta = RuntimeOwnerAdmission::resolveCollaborator($this->channelMeta, ChannelMetaStoreRepository::class)->findByChatomRef(chatomChannelRef: $channelRef->ref);
 
-            $record = OwnerAdmission::resolve($this->records, ModerationRecordStoreRepository::class)->hideByModerator(
+            $record = RuntimeOwnerAdmission::resolveCollaborator($this->records, ModerationRecordStoreRepository::class)->hideByModerator(
                 chatomMessageRef: $messageRef->ref,
                 moderatorUserId: $moderatorUserId,
                 schoolId: $meta?->school_id,
             );
 
-            OwnerAdmission::resolve($this->gate, MessengerGate::class)->hide(
+            RuntimeOwnerAdmission::resolveCollaborator($this->gate, MessengerGate::class)->hide(
                 channelRef: $channelRef,
                 messageRef: $messageRef,
                 moderatorUserId: $moderatorUserId,

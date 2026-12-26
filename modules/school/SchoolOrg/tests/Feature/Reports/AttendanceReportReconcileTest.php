@@ -19,19 +19,27 @@ final class AttendanceReportReconcileTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string SCHOOL_A = '01960000-0000-7000-8000-000000000601';
+
     private const string CLASS_A = '01960000-0000-7000-8000-000000000602';
+
     private const string YEAR_A = '01960000-0000-7000-8000-000000000603';
+
     private const string TERM_A = '01960000-0000-7000-8000-000000000604';
+
     private const string AUTHOR_A = '01960000-0000-7000-8000-000000000605';
+
     private const string REVIEWER_B = '01960000-0000-7000-8000-000000000606';
+
     private const string DIRECTOR_C = '01960000-0000-7000-8000-000000000607';
+
     private const string UNAUTHORIZED_D = '01960000-0000-7000-8000-000000000608';
+
     private const string STUDENT_1 = '01960000-0000-7000-8000-000000000609';
 
     #[Test]
     public function status_cancel_and_reconcile_handle_pre_commit_cancel_and_post_commit_recovery(): void
     {
-        $witness = new SyntheticReportGovernanceWitness();
+        $witness = new SyntheticReportGovernanceWitness;
         $witness->grantActor(self::AUTHOR_A, self::SCHOOL_A, ['create', 'author_confirm', 'read']);
         $witness->grantActor(self::REVIEWER_B, self::SCHOOL_A, ['review', 'read']);
         $witness->grantActor(self::DIRECTOR_C, self::SCHOOL_A, ['school_approve', 'status', 'cancel', 'reconcile', 'read']);

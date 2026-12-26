@@ -7,10 +7,10 @@ namespace Marketplace\Domain\Market\Actions;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Application\Run\ComposeCourseTransition;
 use Marketplace\Domain\Market\Models\MktSubmission;
 use Marketplace\Domain\Market\Services\MarketNotice;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class RejectSubmission
 {
@@ -23,9 +23,9 @@ final readonly class RejectSubmission
 
     public function handle(string $submissionId, string $actorId, string $notes): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.handle');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.rejectsubmission.handle', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'course.reject',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -36,9 +36,9 @@ final readonly class RejectSubmission
 
     public function requestChanges(string $submissionId, string $actorId, string $notes): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.requestChanges');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.rejectsubmission.requestChanges', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'course.request_changes',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -56,11 +56,11 @@ final readonly class RejectSubmission
         $this->notes(subject: $subject, payload: $payload);
         $submissionId = $subject['id'] ?? null;
         $listingId = $subject['listing_id'] ?? null;
-        OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.rejected');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.rejectsubmission.rejected', 'commerce');
         if (is_string($submissionId) && is_string($listingId)) {
             MktSubmission::query()->whereKey($submissionId)->update(['resolved_at' => now()]);
-            OwnerAdmission::resolve($this->compose, ComposeCourseTransition::class)->returnToDraft(listingId: $listingId, submissionId: $submissionId);
-            OwnerAdmission::resolve($this->notice, MarketNotice::class)->authorStatus(listingId: $listingId, status: 'rejected');
+            RuntimeOwnerAdmission::resolveCollaborator($this->compose, ComposeCourseTransition::class)->returnToDraft(listingId: $listingId, submissionId: $submissionId);
+            RuntimeOwnerAdmission::resolveCollaborator($this->notice, MarketNotice::class)->authorStatus(listingId: $listingId, status: 'rejected');
         }
 
         return null;
@@ -74,7 +74,7 @@ final readonly class RejectSubmission
     {
         $submissionId = $subject['id'] ?? null;
         $notes = $payload['review_notes'] ?? null;
-        OwnerAdmission::require('commerce.domain.market.actions.rejectsubmission.notes');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.rejectsubmission.notes', 'commerce');
         if (is_string($submissionId)) {
             MktSubmission::query()->whereKey($submissionId)->update([
                 'review_notes' => is_string($notes) ? $notes : null,

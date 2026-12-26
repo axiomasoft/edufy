@@ -50,6 +50,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Mockery\MockInterface;
 
 uses(ServiceTestCase::class, CommittedRunDatabase::class)->group('AiRunIntent');
 
@@ -798,7 +799,7 @@ it('recovers a crash after confirmed capture without repeating Commerce IO or th
     $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
     runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
         $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
-        /** @var StateMachinePort&Mockery\MockInterface $badMachines */
+        /** @var StateMachinePort&MockInterface $badMachines */
         $badMachines = Mockery::mock(StateMachinePort::class);
         $badMachines->shouldReceive('fire')->once()->andThrow(new RuntimeException('crash in local finalization'));
         $badSettlement = new SettleRunExecution($commerce, $badMachines, app(AiTaskRunWriter::class));
@@ -826,7 +827,7 @@ it('recovers confirmed release after a local crash without contacting Commerce o
     $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
     runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
         $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
-        /** @var StateMachinePort&Mockery\MockInterface $badMachines */
+        /** @var StateMachinePort&MockInterface $badMachines */
         $badMachines = Mockery::mock(StateMachinePort::class);
         $badMachines->shouldReceive('fire')->once()->andThrow(new RuntimeException('crash before local cancellation'));
         $settle = new SettleRunExecution($commerce, $badMachines, app(AiTaskRunWriter::class));
@@ -1023,7 +1024,7 @@ it('bounds local finalization failures after confirmed capture without sending a
     $handle = aiRunAgent(aiRunRequest(schoolId: $school->id, agentCode: AgentCode::LessonSummary->value, subjectType: 'lsn_lessons'));
     runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
         $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
-        /** @var StateMachinePort&Mockery\MockInterface $machines */
+        /** @var StateMachinePort&MockInterface $machines */
         $machines = Mockery::mock(StateMachinePort::class);
         $machines->shouldReceive('fire')->times(5)->andThrow(new RuntimeException('local projection unavailable'));
         $settle = new SettleRunExecution($commerce, $machines, app(AiTaskRunWriter::class));
@@ -1203,7 +1204,7 @@ it('resumes a committed private provider reply without a second LLM request', fu
     $handle = aiRunAgent(aiRunRequest($school->id, AgentCode::LessonSummary->value, 'lsn_lessons'));
     runIntentIn($school->id, function () use ($school, $handle, $commerce): void {
         $execution = AiRunExecution::query()->where('ai_run_executions.school_id', $school->id)->sole();
-        /** @var LlmPort&Mockery\MockInterface $llm */
+        /** @var LlmPort&MockInterface $llm */
         $llm = Mockery::mock(LlmPort::class);
         $llm->shouldReceive('complete')->once()->andReturn(new LlmResult('{"preview":"once"}', 'single-provider', 2, 3, 4));
         app()->instance(LlmPort::class, $llm);

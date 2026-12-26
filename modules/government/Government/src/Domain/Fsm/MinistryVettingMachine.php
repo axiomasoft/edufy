@@ -7,10 +7,10 @@ namespace Government\Domain\Fsm;
 use Edufy\Kernel\StateMachine\NamedCreationTransition;
 use Edufy\Kernel\StateMachine\NamedStateCarrier;
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Vetting\MinistryVettingProcessHandler;
 use Government\Domain\Fsm\Guards\MinistryVettingGuard;
 use Government\Domain\Fsm\Policies\MinistryVettingPolicy;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 
 final readonly class MinistryVettingMachine
 {
@@ -96,21 +96,21 @@ final readonly class MinistryVettingMachine
 
     private function creationGuard(): MinistryVettingGuard
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
 
         return app(MinistryVettingGuard::class);
     }
 
     private function pendingPolicy(): MinistryVettingPolicy
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
 
         return app(MinistryVettingPolicy::class);
     }
 
     private function process(): MinistryVettingProcessHandler
     {
-        GovernmentAdmission::require('government.vetting.execute');
+        RuntimeOwnerAdmission::requireFor('government.vetting.execute', null);
 
         return app(MinistryVettingProcessHandler::class);
     }

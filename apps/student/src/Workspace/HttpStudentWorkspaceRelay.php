@@ -123,6 +123,7 @@ final readonly class HttpStudentWorkspaceRelay implements StudentWorkspaceRelayP
 final readonly class StudentWireRelay
 {
     public const array CONTEXTS = ['school_lesson', 'home_homework'];
+
     public const array FEATURES = ['ai.credits', 'student_tutor_turn'];
 
     /** @param Closure(string): WireClient $client */

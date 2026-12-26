@@ -29,9 +29,9 @@ final class PublishRealtimeAlert
                 'next_attempt_at' => now(),
             ]);
 
-            $rows = DB::table('msg_realtime_publish_intents')->where('delivery_intent_id', $deliveryId)
-                ->orWhere(fn ($query) => $query->where('source_event_id', $sourceId)->where('recipient_id', $recipientId))
-                ->get();
+            $byDelivery = DB::table('msg_realtime_publish_intents')->where('delivery_intent_id', $deliveryId)->get();
+            $bySource = DB::table('msg_realtime_publish_intents')->where('source_event_id', $sourceId)->where('recipient_id', $recipientId)->get();
+            $rows = $byDelivery->concat($bySource)->unique('delivery_intent_id')->values();
             $row = $rows->first();
             $stored = $row === null ? [] : json_decode($row->payload, true, flags: JSON_THROW_ON_ERROR);
             if ($rows->count() !== 1 || $row->source_event_id !== $sourceId || $row->recipient_id !== $recipientId

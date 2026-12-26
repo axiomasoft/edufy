@@ -11,10 +11,10 @@ use AiCore\Domain\Sessions\Enums\AiSessionStatus;
 use AiCore\Domain\Sessions\Enums\RealtimeMediaMode;
 use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Domain\Sessions\StateMachines\MediaModeMachine;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Validation\ValidationException;
 use LogicException;
 
@@ -32,9 +32,9 @@ final readonly class InteractiveConsentGate
 
     public function assertBaseConsent(string $studentId, string $schoolId): void
     {
-        OwnerAdmission::require('ai.application.interactive.consent.interactiveconsentgate.assertBaseConsent');
-        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
-        $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.consent.interactiveconsentgate.assertBaseConsent', 'ai');
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
+        $consent = RuntimeOwnerAdmission::resolveCollaborator($this->consents, ConsentService::class)->current(
             studentId: $studentId,
             type: self::BASE_TYPE,
             scope: ConsentScope::School,
@@ -50,7 +50,7 @@ final readonly class InteractiveConsentGate
 
     public function assertVoiceProcessing(string $studentId): void
     {
-        if (! OwnerAdmission::resolve($this->ceiling, ResolveConsentCeiling::class)->voiceGranted(studentId: $studentId)) {
+        if (! RuntimeOwnerAdmission::resolveCollaborator($this->ceiling, ResolveConsentCeiling::class)->voiceGranted(studentId: $studentId)) {
             throw ValidationException::withMessages([
                 'consent' => ['Для голосового режима требуется согласие voice_processing.'],
             ]);
@@ -59,18 +59,18 @@ final readonly class InteractiveConsentGate
 
     public function maximumMode(string $studentId, string $schoolId): RealtimeMediaMode
     {
-        TenantKey::assertColumn(OwnerAdmission::resolve($this->tenant, TenantContext::class), $schoolId);
+        TenantKey::assertColumn(RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class), $schoolId);
 
-        return OwnerAdmission::resolve($this->ceiling, ResolveConsentCeiling::class)->maximum(studentId: $studentId);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->ceiling, ResolveConsentCeiling::class)->maximum(studentId: $studentId);
     }
 
     public function enforceActive(string $studentId): void
     {
-        OwnerAdmission::require('ai.application.interactive.consent.interactiveconsentgate.enforceActive');
-        $ceiling = OwnerAdmission::resolve($this->ceiling, ResolveConsentCeiling::class)->maximum(studentId: $studentId);
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.consent.interactiveconsentgate.enforceActive', 'ai');
+        $ceiling = RuntimeOwnerAdmission::resolveCollaborator($this->ceiling, ResolveConsentCeiling::class)->maximum(studentId: $studentId);
 
-        foreach (OwnerAdmission::resolve($this->memberships, SchoolMembershipReader::class)->schoolIds(userId: $studentId) as $schoolId) {
-            OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($studentId, $ceiling): void {
+        foreach (RuntimeOwnerAdmission::resolveCollaborator($this->memberships, SchoolMembershipReader::class)->schoolIds(userId: $studentId) as $schoolId) {
+            RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($studentId, $ceiling): void {
                 $sessions = AiSession::query()
                     ->where(column: 'student_id', operator: '=', value: $studentId)
                     ->where(column: 'status', operator: '=', value: AiSessionStatus::Active->value)
@@ -85,7 +85,7 @@ final readonly class InteractiveConsentGate
 
     private function degradeToCeiling(AiSession $session, RealtimeMediaMode $ceiling): void
     {
-        OwnerAdmission::require('ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling');
+        RuntimeOwnerAdmission::requireFor('ai.application.interactive.consent.interactiveconsentgate.degradeToCeiling', 'ai');
         $mode = $session->realtime_media_mode;
         $guard = 0;
 
@@ -99,7 +99,7 @@ final readonly class InteractiveConsentGate
                 throw new LogicException('У текущего медиа-режима нет соседней нижней ступени.');
             }
 
-            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+            RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
                 edge: $edge,
                 subjectType: 'ai_session_media',
                 subjectId: $session->id,

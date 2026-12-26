@@ -6,21 +6,19 @@ use Contingent\Application\FilesExport\QualifyContingentExportFileAuthority;
 use Contingent\Contracts\FilesExport\ContingentExportFilesPort;
 use Contingent\Tests\Support\SyntheticP11ContingentFilesWitnesses;
 use DomainException;
-use Edufy\Kernel\Tenancy\TenantContext;
-use Edufy\Kernel\Tenancy\TenantKey;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 it('verifies exact file_<hex>.sha256_<hash> bind and download visibility and blocks pending attachment download', function (): void {

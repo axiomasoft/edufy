@@ -528,7 +528,7 @@ final class AuthoritativeSchoolFactsService implements AuthoritativeSchoolFacts
         $gaps = array_values(array_unique($gaps));
         sort($gaps, SORT_STRING);
 
-        $rawFacts = $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $kind, $from, $to): array {
+        $rawFacts = $this->tenant->runFor(new TenantKey('school', $schoolId), function () use ($schoolId, $kind, $to): array {
             if ($kind === 'annual') {
                 $academicYear = $this->facts->academicYearOn($schoolId, $to);
                 if ($academicYear === null) {

@@ -39,7 +39,7 @@ final readonly class DatabaseTextJourneyRecovery implements TextJourneyRecoveryP
     }
 
     /**
-     * @param list<string|int> $key
+     * @param  list<string|int>  $key
      * @return array<string,mixed>|null
      */
     public function latest(string $school, array $key): ?array
@@ -68,8 +68,9 @@ final readonly class DatabaseTextJourneyRecovery implements TextJourneyRecoveryP
 
     /**
      * The claim must commit before external dispatch. Two writers at the same sequence cannot both win.
-     * @param list<string|int> $key
-     * @param array<string,mixed> $data
+     *
+     * @param  list<string|int>  $key
+     * @param  array<string,mixed>  $data
      */
     public function append(string $school, array $key, array $data, int $sequence = 1): void
     {

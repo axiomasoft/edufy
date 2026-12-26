@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Moderation\Application\Queue;
 
 use Edufy\Kernel\Support\ModelSnapshot;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Moderation\Application\Ports\Platform\SettingsPort;
 use Moderation\Contracts\ModerationQueue;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class QueueSlaMetric
 {
@@ -16,12 +16,12 @@ final readonly class QueueSlaMetric
     /** @return array{sla_hours: int, overdue_count: int, overdue_ids: list<string>} */
     public function snapshot(?string $schoolId = null): array
     {
-        OwnerAdmission::require('moderation.application.queue.queueslametric.snapshot');
-        $slaHours = ModelSnapshot::intFromScalar(OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(
+        RuntimeOwnerAdmission::requireFor('moderation.application.queue.queueslametric.snapshot', 'moderation');
+        $slaHours = ModelSnapshot::intFromScalar(RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(
             key: 'mod.held_queue_sla_hours',
             scopeIds: $schoolId === null ? [] : ['school' => $schoolId],
         ));
-        $overdue = OwnerAdmission::resolve($this->queue, ModerationQueue::class)->overdueHeldIds(slaHours: $slaHours);
+        $overdue = RuntimeOwnerAdmission::resolveCollaborator($this->queue, ModerationQueue::class)->overdueHeldIds(slaHours: $slaHours);
 
         return ['sla_hours' => $slaHours, 'overdue_count' => count($overdue), 'overdue_ids' => $overdue];
     }

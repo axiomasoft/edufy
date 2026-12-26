@@ -11,7 +11,7 @@ use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Illuminate\Support\Str;
 use Journal\Contracts\ParentVisibility;
-use SchoolOrg\Presentation\Internal\SchoolWireScope;
+use SchoolOrg\Contracts\SchoolWireScope;
 
 /**
  * school.parent_visibility.check — the authoritative answer whether a parent may see a mark or behavior note at a

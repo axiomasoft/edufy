@@ -9,7 +9,7 @@ use Clubs\Application\Ports\Platform\SettingsPort;
 use Clubs\Contracts\ClubLeadership;
 use Clubs\Contracts\ClubMembershipObservation;
 use Clubs\Domain\Models\Club;
-use Clubs\Infrastructure\Composition\SchoolAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -28,9 +28,9 @@ final readonly class ClubMembershipPolicy
         if ($actorId === null || ! is_string($payload['student_id'] ?? null)) {
             return false;
         }
-        SchoolAdmission::require('school.membership.parent_relationship');
-        SchoolAdmission::require('school.membership.settings');
-        if (in_array($payload['student_id'], SchoolAdmission::resolve($this->parents, ParentRelationshipReader::class)->childrenAmong($actorId, [$payload['student_id']]), true)) {
+        RuntimeOwnerAdmission::requireFor('school.membership.parent_relationship', 'school');
+        RuntimeOwnerAdmission::requireFor('school.membership.settings', 'school');
+        if (in_array($payload['student_id'], RuntimeOwnerAdmission::resolveCollaborator($this->parents, ParentRelationshipReader::class)->childrenAmong($actorId, [$payload['student_id']]), true)) {
             return true;
         }
         $clubId = $payload['club_id'] ?? null;
@@ -42,7 +42,7 @@ final readonly class ClubMembershipPolicy
             return false;
         }
 
-        return $actorId === $payload['student_id'] && SchoolAdmission::resolve($this->settings, SettingsPort::class)->resolve('clubs.student_self_enroll', $club->school_id === null ? [] : ['school' => $club->school_id]) === true;
+        return $actorId === $payload['student_id'] && RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve('clubs.student_self_enroll', $club->school_id === null ? [] : ['school' => $club->school_id]) === true;
     }
 
     /** @param array<string,mixed> $subject */
@@ -54,7 +54,7 @@ final readonly class ClubMembershipPolicy
         }
         $this->assertOutsideTransaction();
 
-        return $actorId !== null && is_string($subject['club_id'] ?? null) && SchoolAdmission::resolve($this->leadership, ClubLeadership::class)->canLead($actorId, $subject['club_id']);
+        return $actorId !== null && is_string($subject['club_id'] ?? null) && RuntimeOwnerAdmission::resolveCollaborator($this->leadership, ClubLeadership::class)->canLead($actorId, $subject['club_id']);
     }
 
     /** @param array<string,mixed> $subject */
@@ -72,9 +72,9 @@ final readonly class ClubMembershipPolicy
         if ($actorId === $studentId) {
             return true;
         }
-        SchoolAdmission::require('school.membership.parent_relationship');
+        RuntimeOwnerAdmission::requireFor('school.membership.parent_relationship', 'school');
 
-        return in_array($studentId, SchoolAdmission::resolve($this->parents, ParentRelationshipReader::class)->childrenAmong($actorId, [$studentId]), true);
+        return in_array($studentId, RuntimeOwnerAdmission::resolveCollaborator($this->parents, ParentRelationshipReader::class)->childrenAmong($actorId, [$studentId]), true);
     }
 
     private function assertOutsideTransaction(): void

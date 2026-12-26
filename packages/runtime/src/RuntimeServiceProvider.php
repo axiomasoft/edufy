@@ -191,9 +191,12 @@ final class RuntimeServiceProvider extends ServiceProvider
         $this->app->alias(TenantContext::class, TenantContextResolver::class);
         $this->app->scoped(EdufyHierarchyContext::class, static fn () => $hierarchy);
         $this->app->singleton(ContextResolver::class, fn () => new EdufyScopedContextResolver($id, $this->app->storagePath()));
+        $bindings = (array) $this->app['config']->get('runtime_tenancy', []);
+        $extensionType = (string) ($bindings['extension_type'] ?? '');
+        $participantId = (string) ($bindings['participant_id'] ?? '');
         $this->app->instance('tenant.services', [[
-            'id' => 'edufy:hierarchy-decoder',
-            'slot' => 'tenant:extension/edufy:hierarchy/1',
+            'id' => (string) ($bindings['hierarchy_decoder_id'] ?? ''),
+            'slot' => "tenant:extension/{$extensionType}/1",
             'spiVersion' => 1,
             'service' => new EdufyHierarchyExtensionDecoder,
             'capabilities' => [],
@@ -202,7 +205,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             $app->make(TenantContextResolver::class), $app->make(EdufyHierarchyContext::class), $app->make(DatabaseManager::class),
             workerBoundary: $this->workerAttempt && $resolver->depth() === 1 && $resolver->isPlatform(),
         ));
-        $this->app->instance('tenant.compose', static function (CompositionBuilder $builder, Container $app): void {
+        $this->app->instance('tenant.compose', static function (CompositionBuilder $builder, Container $app) use ($participantId): void {
             $factory = new class($app) implements ParticipantFactory
             {
                 public function __construct(private Container $app) {}
@@ -212,8 +215,8 @@ final class RuntimeServiceProvider extends ServiceProvider
                     return $this->app->make(EdufyTenantContextFacility::class);
                 }
             };
-            $builder->register(new ParticipantDeclaration('edufy:tenant-context', 1, 'product',
-                [new CapabilityId('edufy:tenant-context')], [], ['edufy:tenant-context/default'], [], [], null, $factory));
+            $builder->register(new ParticipantDeclaration($participantId, 1, 'product',
+                [new CapabilityId($participantId)], [], ["{$participantId}/default"], [], [], null, $factory));
         });
         $this->app->singleton(QueueRegistry::class, fn () => $this->queueRegistry());
 
@@ -242,6 +245,7 @@ final class RuntimeServiceProvider extends ServiceProvider
     private function configureTenantStores(string $id): void
     {
         $this->mergeConfigFrom(dirname(__DIR__).'/config/tenant.php', 'tenant');
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/runtime-tenancy.php', 'runtime_tenancy');
         $config = $this->app['config'];
         $driver = env('CACHE_STORE', 'array');
         $cache = [
@@ -254,6 +258,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             'cache.default' => 'tenant',
             'cache.stores.tenant' => $cache + ['tenant_base_prefix' => "{$id}_t_", 'prefix' => "{$id}_t_"],
             'cache.stores.central' => $cache + ['prefix' => "{$id}_central_"],
+            'session.block_store' => 'central',
             'queue.failed.database' => $central,
             'queue.connections.database.driver' => 'database',
             'queue.connections.database.connection' => $central,
@@ -265,36 +270,40 @@ final class RuntimeServiceProvider extends ServiceProvider
                 $source = $config->get('session.connection') ?: 'default';
                 $config->set('database.redis.session', $config->get('database.redis.'.$source));
             }
+            $sessionStore = (string) $config->get('runtime_tenancy.session_store', 'runtime_session');
             $config->set('session.connection', 'session');
-            $config->set('cache.stores.edufy_session', [
+            $config->set('cache.stores.'.$sessionStore, [
                 'driver' => 'redis', 'connection' => 'session',
                 'prefix' => "{$id}_session_",
             ]);
-            $config->set('session.store', 'edufy_session');
+            $config->set('session.store', $sessionStore);
         }
     }
 
     private function queueRegistry(): QueueRegistry
     {
+        $bindings = (array) $this->app['config']->get('runtime_tenancy', []);
         $key = env('TENANT_QUEUE_SIGNING_KEY');
         if ($key === null && $this->app->environment('testing')) {
             $appKey = $this->app['config']->get('app.key');
             if (is_string($appKey) && $appKey !== '') {
-                $key = hash_hmac('sha256', 'edufy:tenant-queue', $appKey, true);
+                $key = hash_hmac('sha256', (string) ($bindings['queue_signing_context'] ?? ''), $appKey, true);
             }
         }
         if (! is_string($key) || strlen($key) < 32) {
             throw new LogicException('edufy_tenant_queue_signing_key_required');
         }
 
+        $handlersBinding = (string) ($bindings['queue_handlers_binding'] ?? '');
+
         return new QueueRegistry(
-            namespaces: EdufyScopedContextResolver::NAMESPACES,
+            namespaces: EdufyScopedContextResolver::namespaces(),
             profiles: [
                 'laravel-scoped' => ['version' => 1, 'modes' => ['tenant', 'single', 'central']],
                 'single' => ['version' => 1, 'modes' => ['single']],
             ],
-            extensions: [EdufyHierarchyExtensionDecoder::TYPE => ['version' => 1, 'refs' => EdufyHierarchyExtensionDecoder::allowedCamelKeys()]],
-            handlers: $this->app->bound('edufy.queue.handlers') ? $this->app->make('edufy.queue.handlers') : [],
+            extensions: [EdufyHierarchyExtensionDecoder::type() => ['version' => 1, 'refs' => EdufyHierarchyExtensionDecoder::allowedCamelKeys()]],
+            handlers: $this->app->bound($handlersBinding) ? $this->app->make($handlersBinding) : [],
             key: $key,
             centralProfile: new ProfileRef('laravel-scoped', 1),
             centralJobs: $this->app['config']->get('queue.central_jobs', []),
@@ -371,8 +380,9 @@ final class RuntimeServiceProvider extends ServiceProvider
         if (method_exists($kernel, 'prependMiddleware')) {
             $kernel->prependMiddleware(CorrelationId::class);
         }
-        $this->app['router']->aliasMiddleware('edufy.wire.deadline', WireDeadline::class);
-        $this->app['events']->listen(RouteMatched::class, function (RouteMatched $event): void {
+        $deadlineAlias = (string) $this->app['config']->get('runtime_tenancy.wire_deadline_middleware', 'runtime.wire.deadline');
+        $this->app['router']->aliasMiddleware($deadlineAlias, WireDeadline::class);
+        $this->app['events']->listen(RouteMatched::class, function (RouteMatched $event) use ($deadlineAlias): void {
             if (! $event->request->is('internal/v1/*') || ! $this->app->bound(ContractCatalog::class)) {
                 return;
             }
@@ -381,7 +391,7 @@ final class RuntimeServiceProvider extends ServiceProvider
             if (in_array($owner, $catalog->owners(), true)) {
                 $operation = $catalog->byPath($owner, $event->request->getPathInfo());
                 if ($operation !== null) {
-                    $middleware = 'edufy.wire.deadline:'.$operation->timeoutClass;
+                    $middleware = $deadlineAlias.':'.$operation->timeoutClass;
                     if (! in_array($middleware, $event->route->middleware(), true)) {
                         $event->route->middleware($middleware);
                     }

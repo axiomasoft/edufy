@@ -8,13 +8,14 @@ Edit the owning module’s Composer metadata or its service manifest, then run `
 
 ```json
 {
+  "$schema": "../schemas/modules.schema.json",
   "schema_version": 1,
   "catalog_version": 1,
   "authority": "canonical_module_metadata",
   "boundary_input": {
     "path": "apps/*/service.json + modules/*/*/composer.json",
     "revision": 2,
-    "sha256": "f8ff205ccb1b7c0b981023aba27ce38d99f445518fb2f9ff284144011b3a0127",
+    "sha256": "dd4055eef5c807ac8681146f3f88e783e3dd791daac6bb33260017765ba0dad9",
     "purpose": "permanent_service_and_module_manifest_source_set; sha256 covers sorted path/sha256 JSON"
   },
   "version": 1,
@@ -25,6 +26,14 @@ Edit the owning module’s Composer metadata or its service manifest, then run `
   "table_access_mode": "explicit",
   "table_ownership_manifest": "data-ownership.json",
   "generated_by": "tools/bin/workspace manifest --write (from modules/*/*/composer.json + apps/*/service.json; owns_* kept, see data-ownership.json)",
+  "governance": {
+    "service_provider_max_loc": 160,
+    "service_provider_max_cc": 3,
+    "service_provider_max_statements": 60,
+    "deptrac_baseline_violations_allowed": 0,
+    "cross_service_import_policy": "physically_forbidden_via_composer",
+    "intra_service_import_policy": "contracts_namespace_only_acyclic_dag"
+  },
   "modules": [
     {"name": "Platform", "module_short": "platform", "namespace": "Platform\\", "path": "modules/platform/Platform/src/", "depends_on": [], "owns_prefixes": ["set_"], "owns_tables": ["set_definitions", "set_values", "set_scope_levels", "audit_log", "domain_event_outbox", "domain_event_inbox", "retention_partition_steps", "erasure_requests", "retention_policy_intents", "lifecycle_commands", "lifecycle_acknowledgements", "lifecycle_operations", "lifecycle_subject_evidence", "lifecycle_directory_entries", "platform_wire_commands", "audit_projection", "audit_projection_cursor", "transcript_cleanup_grants"], "not_owned": [], "packages": ["statecraft"], "service": "platform", "schema": "platform", "process_roles": ["http", "worker", "scheduler", "console"], "skeleton": false, "provider": {"class": "Platform\\PlatformServiceProvider", "path": "modules/platform/Platform/src/PlatformServiceProvider.php"}, "passport": "modules/platform/Platform/CONTEXT.md"},
     {"name": "Identity", "module_short": "identity", "namespace": "Identity\\", "path": "modules/identity/Identity/src/", "depends_on": ["Platform"], "owns_prefixes": [], "owns_tables": ["users", "password_reset_tokens", "sessions", "idt_student_profiles", "idt_parent_links", "idt_consents", "idt_login_sessions", "idt_actor_credentials", "idt_wire_commands"], "not_owned": [], "packages": ["AzGuard"], "service": "identity", "schema": "identity", "process_roles": ["http", "worker", "scheduler", "console"], "skeleton": false, "provider": {"class": "Identity\\IdentityServiceProvider", "path": "modules/identity/Identity/src/IdentityServiceProvider.php"}, "passport": "modules/identity/Identity/CONTEXT.md"},

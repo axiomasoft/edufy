@@ -6,18 +6,19 @@ use Files\Application\ExactVersion\BindExactVersionFile;
 use Files\Application\ExactVersion\ReconcileExactVersionReceipt;
 use Files\Contracts\ExactVersion\ExactVersionBindingPort;
 use Files\Tests\Support\SyntheticP11FilesWitnesses;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::commit();
+    while (DB::transactionLevel() > 0) {
+        DB::commit();
     }
 });
 
 afterEach(function (): void {
-    while (\Illuminate\Support\Facades\DB::transactionLevel() > 0) {
-        \Illuminate\Support\Facades\DB::rollBack();
+    while (DB::transactionLevel() > 0) {
+        DB::rollBack();
     }
-    \Illuminate\Support\Facades\DB::beginTransaction();
+    DB::beginTransaction();
 });
 
 it('enforces exact file version number, owner object revision, and revocation on Files visibility checks', function (): void {

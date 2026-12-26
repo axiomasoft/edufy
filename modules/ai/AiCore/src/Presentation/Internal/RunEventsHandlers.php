@@ -27,6 +27,7 @@ final readonly class RunEventsHandlers
             throw new WireException(ErrorCode::Forbidden);
         }
         $actor = $this->principals->accountIdForRun($request->actorCredential, $scope->id, $p['run_id'], 'ai.runs.events.read');
+
         return $this->tenant->runFor($scope, function () use ($scope, $p, $actor) {
             $task = AiTask::query()->where('ai_tasks.school_id', $scope->id)->where('initiated_by', $actor)->whereKey($p['task_id'])->first();
             if ($task === null || ! AiTaskPayload::query()->where('ai_task_id', $task->id)->where('input->run_id', $p['run_id'])->exists()) {
@@ -57,7 +58,7 @@ final readonly class RunEventsHandlers
                         'verified' => true, 'provider_receipt_sha256' => $evidence['digest']];
                 }
                 $events[] = ['type' => 'completed', 'finish_reason' => 'stop'];
-            } elseif (in_array($status, ['failed','rejected','cancelled'], true)) {
+            } elseif (in_array($status, ['failed', 'rejected', 'cancelled'], true)) {
                 $events[] = ['type' => 'failed', 'error_code' => $status, 'retryable' => false];
             }
             $page = [];
@@ -66,6 +67,7 @@ final readonly class RunEventsHandlers
                 $page[] = $event + ['seq' => $after + $i + 1, 'created_at' => $task->updated_at->toIso8601ZuluString()];
             }
             $end = $after + count($page);
+
             return new HandlerResult(['result' => ['task_id' => $task->id, 'status' => $status, 'events' => $page,
                 'next_cursor' => $end < count($events) ? 'cursor:v1:seq:'.$end : null]]);
         });

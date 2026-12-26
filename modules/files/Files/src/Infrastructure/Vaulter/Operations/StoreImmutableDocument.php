@@ -72,7 +72,7 @@ final readonly class StoreImmutableDocument
             if ((string) $session->drive_id !== (string) $drive->id || $session->id !== $prepared['session']->id) {
                 throw new WireException(ErrorCode::Forbidden);
             }
-            if ($session->result_node_id !== null || !in_array($session->status, [UploadStatus::Assembled, UploadStatus::Committed], true)) {
+            if ($session->result_node_id !== null || ! in_array($session->status, [UploadStatus::Assembled, UploadStatus::Committed], true)) {
                 throw new WireException(ErrorCode::Conflict, [['reason' => 'files.staged_upload_consumed']]);
             }
         }
@@ -115,7 +115,7 @@ final readonly class StoreImmutableDocument
             throw new WireException(ErrorCode::Invalid, [['pointer' => '/payload/legal_hold/requested_until', 'reason' => 'hold_until_in_past']]);
         }
         $until = $requested !== null ? max(new DateTimeImmutable($requested), $floor)
-            : (!array_key_exists('requested_until', $payload['legal_hold']) && $floor > $now ? $floor : null);
+            : (! array_key_exists('requested_until', $payload['legal_hold']) && $floor > $now ? $floor : null);
         $hold = $this->holds->applyOrExtend($drive->tenant_id, $drive->id, 'revision', $revision->id,
             $payload['legal_hold']['reason'], $category, $year, $until, $actor->ref()->id, $operationId);
 
@@ -153,7 +153,7 @@ final readonly class StoreImmutableDocument
             }
             $now = new DateTimeImmutable($this->database->connection()->scalar('SELECT clock_timestamp()'));
             $attempt = $this->claimScan->execute($work->id, $work->generation, $now);
-            if ($attempt === null || !$this->settleScan->execute($attempt, $prepared['scan'])) {
+            if ($attempt === null || ! $this->settleScan->execute($attempt, $prepared['scan'])) {
                 throw new WireException(ErrorCode::Unavailable, [['reason' => 'file_scan_evidence_unavailable']]);
             }
         }

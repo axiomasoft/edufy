@@ -53,15 +53,23 @@ use UnexpectedValueException;
 final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
 {
     public const string STEP_INVOICE = 'invoice';
+
     public const string STEP_INTENT = 'intent';
+
     public const string STEP_ADMIT = 'admit';
+
     public const string STEP_REFUND_ADMIT = 'refund_admit';
+
     public const string STEP_COMPENSATE_REVERSE_ALLOCATION = 'compensate:reverse_allocation';
+
     public const string STEP_COMPENSATE_CREDIT_NOTE = 'compensate:credit_note';
+
     public const string STEP_COMPENSATE_ADJUST_OBLIGATION = 'compensate:adjust_obligation';
 
     public const string KIND_ACQUIRING = 'acquiring';
+
     public const string KIND_B2B_INVOICE = 'b2b_invoice';
+
     public const string KIND_REFUND = 'refund';
 
     /** @var list<string> */
@@ -95,11 +103,11 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     ];
 
     /**
-     * @param ?Closure(CheckoutPaymentRequest|CheckoutRefundRequest|string|null): array{seller_ref: string, authority_epoch: int, billing_account_ref?: string, buyer_snapshot?: array<string, mixed>, seller_snapshot?: array<string, mixed>} $sellerResolver
-     * @param ?Closure(array<string, mixed>, array<string, mixed>): array<string, mixed> $commitStep0
-     * @param ?Closure(string, string, int, array<string, mixed>, list<string>): ?array<string, mixed> $updateSaga
-     * @param ?Closure(string, string): ?array<string, mixed> $findSaga
-     * @param ?Closure(CheckoutRefundRequest, string): void $refundFreezeVerifier
+     * @param  ?Closure(CheckoutPaymentRequest|CheckoutRefundRequest|string|null): array{seller_ref: string, authority_epoch: int, billing_account_ref?: string, buyer_snapshot?: array<string, mixed>, seller_snapshot?: array<string, mixed>}  $sellerResolver
+     * @param  ?Closure(array<string, mixed>, array<string, mixed>): array<string, mixed>  $commitStep0
+     * @param  ?Closure(string, string, int, array<string, mixed>, list<string>): ?array<string, mixed>  $updateSaga
+     * @param  ?Closure(string, string): ?array<string, mixed>  $findSaga
+     * @param  ?Closure(CheckoutRefundRequest, string): void  $refundFreezeVerifier
      */
     public function __construct(
         private ReceivablesClient $receivables,
@@ -173,7 +181,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
             return false;
         }
 
-        return !in_array($e->problemCode, self::AMBIGUOUS_PROBLEM_CODES, true);
+        return ! in_array($e->problemCode, self::AMBIGUOUS_PROBLEM_CODES, true);
     }
 
     /**
@@ -181,7 +189,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      */
     public static function parseTarifflerRef(mixed $raw): ?TarifflerRef
     {
-        if (!is_string($raw) || trim($raw) === '') {
+        if (! is_string($raw) || trim($raw) === '') {
             return null;
         }
         try {
@@ -195,7 +203,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * Exact `Composite` payload matching `crates/billium-api/src/adapters/host/receivables.rs:66–115`
      * and `crates/billium-ledger/src/application/mod.rs` (`serde(rename_all = "camelCase", deny_unknown_fields)`).
      *
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     public static function buildIssueInvoiceForObligationInput(array $replay): array
@@ -294,7 +302,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     /**
      * Exact `DeclareSettlementIntent` payload matching `crates/billium-ledger/src/application/settlements.rs:7–18`.
      *
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     public static function buildDeclareSettlementIntentInput(array $replay): array
@@ -312,7 +320,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * Exact `dispatchPayment` payload matching `crates/billium-api/src/adapters/host/host_tasks.rs:32–46`.
      * NEVER includes raw merchant secrets, Tariffler space IDs, or refund freeze tokens (B4).
      *
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     public static function buildAdmitPaymentExecutionInput(array $replay, ?string $invoiceRefOverride = null): array
@@ -355,7 +363,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     /**
      * Exact `AdjustObligation` payload matching `crates/billium-ledger/src/application/corrections.rs:9–20`.
      *
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     public static function buildAdjustObligationInput(array $replay, string $obligationRef): array
@@ -378,7 +386,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     /**
      * Exact `IssueCreditNote` payload matching `crates/billium-ledger/src/application/corrections.rs:59–74`.
      *
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     public static function buildIssueCreditNoteInput(array $replay, string $invoiceRef): array
@@ -410,7 +418,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * - For migrated legacy 39cf0ef4 receipts: `{legacy_digest, originalEntryRef}` (`receipt_lookup.rs:227–239`).
      * - For native Rust allocations: `ReverseAllocation` (`settlements.rs:98–109`).
      *
-     * @param array<string, mixed> $replay
+     * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
     public static function buildReverseAllocationInput(array $replay, string $allocationRef, ?string $legacyDigest = null): array
@@ -530,7 +538,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
                     'invoice_ref' => $invoiceRef,
                     'min_required_seq' => $minSeq,
                 ]);
-                if (!$this->canAdvanceAfterIntermediateCas($cas, 'invoiced', $expectedNextVersion)) {
+                if (! $this->canAdvanceAfterIntermediateCas($cas, 'invoiced', $expectedNextVersion)) {
                     // M1: CAS lost OR superseded between UPDATE and reload — stop immediately, never issue Step 2!
                     return $this->statusForExistingSaga($cas['row'], $request->paymentReference, $request->currency);
                 }
@@ -570,7 +578,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
                     'invoice_ref' => $invoiceRef,
                     'min_required_seq' => $minSeq,
                 ]);
-                if (!$this->canAdvanceAfterIntermediateCas($cas, 'intent_declared', $expectedNextVersion)) {
+                if (! $this->canAdvanceAfterIntermediateCas($cas, 'intent_declared', $expectedNextVersion)) {
                     // M1: CAS lost OR superseded between UPDATE and reload — stop immediately, never issue Step 3!
                     return $this->statusForExistingSaga($cas['row'], $request->paymentReference, $request->currency);
                 }
@@ -608,7 +616,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
                     'execution_id' => $resolvedExecutionId,
                     'min_required_seq' => $minSeq,
                 ]);
-                if (!$cas['applied']) {
+                if (! $cas['applied']) {
                     return $this->statusForExistingSaga($cas['row'], $request->paymentReference, $request->currency);
                 }
             } catch (ProblemException $e) {
@@ -642,7 +650,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         $saga = $this->loadSaga($sellerRef, $reference);
 
         // M7: Reject shadow-originated rows in live mode so comparison data never leaks into production outcomes.
-        if ($saga !== null && (bool) ($saga['shadow_only'] ?? false) && !$this->isShadowOnly()) {
+        if ($saga !== null && (bool) ($saga['shadow_only'] ?? false) && ! $this->isShadowOnly()) {
             return null;
         }
 
@@ -760,7 +768,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
             $verifiedCaptured = isset($liveOutcome['captured_minor']) && $liveOutcome['captured_minor'] > 0
                 ? $liveOutcome['captured_minor']
                 : null;
-            if (!$barrier['positive_allowed'] || $verifiedCaptured === null) {
+            if (! $barrier['positive_allowed'] || $verifiedCaptured === null) {
                 $mapped = 'pending';
             }
         }
@@ -798,7 +806,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         if ((string) $originalSaga['seller_ref'] !== $sellerRef) {
             throw new DomainException('Original payment belongs to a different seller.');
         }
-        if ((bool) ($originalSaga['shadow_only'] ?? false) && !$shadowOnly) {
+        if ((bool) ($originalSaga['shadow_only'] ?? false) && ! $shadowOnly) {
             throw new DomainException('Original shadow payment cannot authorize a live refund.');
         }
         $originalReplay = self::decodeReplayPayload($originalSaga['replay_payload'] ?? []);
@@ -943,7 +951,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         if ($saga !== null && (string) ($saga['acquisition_kind'] ?? '') !== self::KIND_REFUND) {
             return null;
         }
-        if ($saga !== null && (bool) ($saga['shadow_only'] ?? false) && !$this->isShadowOnly()) {
+        if ($saga !== null && (bool) ($saga['shadow_only'] ?? false) && ! $this->isShadowOnly()) {
             return null;
         }
 
@@ -1126,7 +1134,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * can NEVER be recovered forward into payment admission. Retain recoverable `compensation_evidence` when
      * compensation itself fails deterministically or ambiguously.
      *
-     * @param array<string, mixed> $storedReplay
+     * @param  array<string, mixed>  $storedReplay
      */
     private function compensateAfterInvoiceRejection(
         string $acquisitionId,
@@ -1161,10 +1169,10 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
             'replay_payload' => $replayWithIntent,
         ]);
         $intentRowReplay = self::decodeReplayPayload($intentCas['row']['replay_payload'] ?? []);
-        if (!$intentCas['applied']
+        if (! $intentCas['applied']
             || (string) ($intentCas['row']['state'] ?? '') !== 'unknown'
             || (int) ($intentCas['row']['version'] ?? 0) !== $expectedIntentVersion
-            || !is_array($intentRowReplay['compensation_intent'] ?? null)
+            || ! is_array($intentRowReplay['compensation_intent'] ?? null)
         ) {
             // Another writer transitioned the saga first — do not issue conflicting remote compensation.
             return;
@@ -1243,11 +1251,11 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * M1: Strictly validate that an intermediate CAS transition committed cleanly AND was not
      * superseded between UPDATE and reload by a competing terminal or compensation writer.
      *
-     * @param array{applied: bool, row: array<string, mixed>} $cas
+     * @param  array{applied: bool, row: array<string, mixed>}  $cas
      */
     private function canAdvanceAfterIntermediateCas(array $cas, string $expectedState, int $expectedNextVersion): bool
     {
-        if (!$cas['applied']) {
+        if (! $cas['applied']) {
             return false;
         }
         $row = $cas['row'];
@@ -1263,7 +1271,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     }
 
     /**
-     * @param array<string, mixed> $saga
+     * @param  array<string, mixed>  $saga
      */
     private function statusForExistingSaga(array $saga, string $paymentRef, string $currency): CheckoutPaymentStatus
     {
@@ -1296,7 +1304,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * from Billing's `RussianTaxCalculator` + `TaxPolicyVersion`, authenticated custody scope, and
      * authenticated merchant/capability binding BEFORE committing Step 0.
      *
-     * @param array<string, mixed> $scope
+     * @param  array<string, mixed>  $scope
      * @return array{
      *   billing_account_ref: string,
      *   buyer_snapshot: array<string, mixed>,
@@ -1324,7 +1332,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
 
         if ($billingAccountRef === null) {
             $customer = $request->customerRef;
-            if (!is_string($customer) || trim($customer) === '') {
+            if (! is_string($customer) || trim($customer) === '') {
                 throw new DomainException('A billing customer is required to resolve canonical billing profile.');
             }
             $profile = $this->loadCanonicalBillingProfile($customer);
@@ -1401,7 +1409,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * M3: Resolve authoritative tax classification from Billing's `RussianTaxCalculator` and `TaxPolicyVersion`.
      * Rejects unavailable seller tax classification or any mismatch against the checkout line amounts.
      *
-     * @param array<string, mixed> $sellerSnapshot
+     * @param  array<string, mixed>  $sellerSnapshot
      * @return array<string, mixed>
      */
     private function buildAuthoritativeTaxSnapshot(
@@ -1414,7 +1422,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         $policyVersion = TaxPolicyVersion::at($taxPoint);
 
         $taxProfile = $sellerSnapshot;
-        if (!isset($taxProfile['verifiedVatEvidence']) && function_exists('app') && app()->bound('config')) {
+        if (! isset($taxProfile['verifiedVatEvidence']) && function_exists('app') && app()->bound('config')) {
             $configuredEvidence = app('config')->get('edufy-billing-host.tax.verified_seller_evidence.'.$sellerRef, []);
             if (is_array($configuredEvidence) && $configuredEvidence !== []) {
                 $taxProfile['verifiedVatEvidence'] = $configuredEvidence;
@@ -1423,7 +1431,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
 
         $hasRegime = is_string($taxProfile['taxRegime'] ?? $taxProfile['tax_regime'] ?? null)
             && trim((string) ($taxProfile['taxRegime'] ?? $taxProfile['tax_regime'])) !== '';
-        if (!$hasRegime) {
+        if (! $hasRegime) {
             throw new DomainException("Authoritative seller tax classification is unavailable for seller '{$sellerRef}'.");
         }
 
@@ -1507,7 +1515,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     /**
      * M4: Resolve authenticated merchant revision, account, and capability digest for persistence in Step 0.
      *
-     * @param array<string, mixed> $scope
+     * @param  array<string, mixed>  $scope
      * @return array<string, string>
      */
     private function resolveAuthenticatedMerchantBinding(string $sellerRef, array $scope): array
@@ -1597,7 +1605,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * M2 & M3: Resolve verified seller legal & tax snapshot for school, ministry, AND central `platform_seller`.
      * Rejects ambiguous ownership (multiple eligible legal entities or default profiles) BEFORE Step 0!
      *
-     * @param array<string, mixed> $scope
+     * @param  array<string, mixed>  $scope
      * @return array<string, mixed>
      */
     private function loadSellerLegalSnapshot(string $sellerRef, array $scope = []): array
@@ -1843,7 +1851,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         $identity = $state->context?->identity ?? null;
         $ns = is_string($identity?->namespace ?? null) ? $identity->namespace : '';
         $id = is_string($identity?->id ?? null) ? $identity->id : '';
-        if (!in_array($ns, ['school', 'ministry'], true) || trim($id) === '') {
+        if (! in_array($ns, ['school', 'ministry'], true) || trim($id) === '') {
             throw new LogicException("Unsupported Billium-Rust seller namespace '{$ns}'.");
         }
 
@@ -1963,9 +1971,9 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * receipt recovery, and duplicate submission. Whenever a projection row exists, its `source_seq`
      * MUST be covered by `cursor.applied_seq` before permitting ANY positive confirmation fallback!
      *
-     * @param array<string, mixed>|null $saga
-     * @param array<string, mixed>|null $projection
-     * @param array{applied_seq: int, halted_gap: bool, exists: bool} $cursor
+     * @param  array<string, mixed>|null  $saga
+     * @param  array<string, mixed>|null  $projection
+     * @param  array{applied_seq: int, halted_gap: bool, exists: bool}  $cursor
      * @return array{projection_usable: bool, positive_allowed: bool, epoch_matches: bool}
      */
     private function evaluatePositiveConfirmationBarrier(
@@ -1984,9 +1992,9 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         $cursorBehind = ($cursor['exists'] || $projection !== null) && $cursor['applied_seq'] < $requiredSeq;
 
         $positiveAllowed = $epochMatches
-            && !$halted
-            && !$hasDiscrepancy
-            && !$cursorBehind;
+            && ! $halted
+            && ! $hasDiscrepancy
+            && ! $cursorBehind;
 
         $projectionUsable = $projection !== null && $positiveAllowed;
 
@@ -2002,13 +2010,13 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * durably persisted verified provider evidence — NEVER from unverified requested `amount_minor`
      * and NEVER from a rejected projection.
      *
-     * @param array<string, mixed> $replay
-     * @param array{projection_usable: bool, positive_allowed: bool, epoch_matches: bool} $barrier
-     * @param array<string, mixed>|null $projection
+     * @param  array<string, mixed>  $replay
+     * @param  array{projection_usable: bool, positive_allowed: bool, epoch_matches: bool}  $barrier
+     * @param  array<string, mixed>|null  $projection
      */
     private function extractVerifiedCapturedMinor(array $replay, array $barrier, ?array $projection): ?int
     {
-        if (!$barrier['positive_allowed']) {
+        if (! $barrier['positive_allowed']) {
             return null;
         }
         if ($barrier['projection_usable'] && $projection !== null && isset($projection['captured_minor']) && is_numeric($projection['captured_minor'])) {
@@ -2027,8 +2035,8 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     }
 
     /**
-     * @param array<string, mixed> $sagaRow
-     * @param array<string, mixed> $outboxEvent
+     * @param  array<string, mixed>  $sagaRow
+     * @param  array<string, mixed>  $outboxEvent
      * @return array<string, mixed>
      */
     private function persistStep0(array $sagaRow, array $outboxEvent): array
@@ -2107,8 +2115,8 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     /**
      * M1: Validate immutable scope AND financial inputs on duplicate references.
      *
-     * @param array<string, mixed> $existing
-     * @param array<string, mixed> $expected
+     * @param  array<string, mixed>  $existing
+     * @param  array<string, mixed>  $expected
      */
     private function assertExistingSagaMatches(array $existing, array $expected): void
     {
@@ -2162,7 +2170,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      * Explicitly reports whether the conditional update won (`applied: true|false`)
      * so callers NEVER issue subsequent financial commands after losing a CAS race.
      *
-     * @param array<string, mixed> $fields
+     * @param  array<string, mixed>  $fields
      * @return array{applied: bool, row: array<string, mixed>}
      */
     private function persistCasUpdate(
@@ -2292,7 +2300,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
 
         $db = $this->connection();
         $table = $this->reconcileProjectionTable($db);
-        if (!$this->tableExists($db, $table)) {
+        if (! $this->tableExists($db, $table)) {
             return null;
         }
 
@@ -2319,7 +2327,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
 
         $db = $this->connection();
         $table = $this->cursorTable($db);
-        if (!$this->tableExists($db, $table)) {
+        if (! $this->tableExists($db, $table)) {
             return ['applied_seq' => 0, 'halted_gap' => false, 'exists' => false];
         }
 
@@ -2336,7 +2344,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     }
 
     /**
-     * @param list<array<string, mixed>> $receipts
+     * @param  list<array<string, mixed>>  $receipts
      * @return array{status?: string, currency?: string, captured_minor?: ?int, confirmation_url?: ?string}
      */
     private function extractPaymentOutcomeFromReceipts(array $receipts): array
@@ -2356,7 +2364,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
                     'pending', 'admitted', 'dispatched', 'issued', 'unknown', 'accepted-unknown' => 'pending',
                     default => throw new DomainException("Unrecognized Billium-Rust payment status '{$rawStatus}'."),
                 };
-                if (!isset($result['status']) || $result['status'] === 'pending') {
+                if (! isset($result['status']) || $result['status'] === 'pending') {
                     $result['status'] = $mapped;
                 }
             }
@@ -2466,7 +2474,6 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     }
 
     /**
-     * @param mixed $raw
      * @return array<string, mixed>
      */
     public static function decodeReplayPayload(mixed $raw): array
@@ -2519,7 +2526,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     private static function requireNonEmptyString(array $source, string $key): string
     {
         $value = $source[$key] ?? null;
-        if (!is_string($value) || trim($value) === '' || str_contains($value, "\0")) {
+        if (! is_string($value) || trim($value) === '' || str_contains($value, "\0")) {
             throw new DomainException("Missing or invalid required string field '{$key}'.");
         }
 
@@ -2530,7 +2537,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     private static function requirePositiveInt(array $source, string $key): int
     {
         $value = $source[$key] ?? null;
-        if (!is_int($value) && !(is_string($value) && ctype_digit($value))) {
+        if (! is_int($value) && ! (is_string($value) && ctype_digit($value))) {
             throw new DomainException("Missing or invalid required integer field '{$key}'.");
         }
         $int = (int) $value;
@@ -2545,7 +2552,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     private static function requireNonNegativeInt(array $source, string $key): int
     {
         $value = $source[$key] ?? null;
-        if (!is_int($value) && !(is_string($value) && ctype_digit($value))) {
+        if (! is_int($value) && ! (is_string($value) && ctype_digit($value))) {
             throw new DomainException("Missing or invalid required integer field '{$key}'.");
         }
         $int = (int) $value;

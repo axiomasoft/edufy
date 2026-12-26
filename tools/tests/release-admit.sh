@@ -21,6 +21,13 @@ for manifest in apps/*/service.json; do
   export "${prefix}_APP_KEY=key-$id" "${prefix}_DB_PASSWORD=password-$id"
   unset "${prefix}_IMAGE"
 done
+for image in FILES_EXCHANGE VAULTER_COLLAB_HUB VAULTER_SHEETS_RUNTIME VAULTER_SHEETS_REALTIME; do
+  export "EDUFY_${image}_IMAGE=example.invalid/edufy/${image,,}@sha256:$(printf '%064d' 1)"
+done
+mkdir -p "$tmp/default-secrets"
+export EDUFY_SECRETS_DIR="$tmp/default-secrets"
+export REVERB_ALLOWED_ORIGINS=student.example.invalid,admin.example.invalid
+export VAULTER_COLLAB_JWT_KEYS=jwt-key-probe VAULTER_COLLAB_WEBHOOK_SECRET=collab-webhook-probe
 
 "$php_bin" /dev/stdin <<'PHP'
 <?php

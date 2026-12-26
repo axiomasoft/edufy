@@ -9,6 +9,7 @@
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/school-org": "dev-main",
+        "edufy/sdk": "dev-main",
         "ext-ctype": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",

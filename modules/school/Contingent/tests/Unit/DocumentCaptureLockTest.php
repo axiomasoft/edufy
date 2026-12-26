@@ -29,7 +29,7 @@ final class DocumentCaptureLockTest extends TestCase
             ["SELECT 1 -- idt_education_documents FOR UPDATE\n", false],
             ['SELECT id FROM idt_school_staff FOR UPDATE', false],
             ['SELECT singleton FROM school.org_school_capture_epoch FOR UPDATE', false],
-            ["CREATE FUNCTION example() RETURNS void AS $$ SELECT id FROM idt_education_documents FOR UPDATE $$ LANGUAGE sql", false],
+            ['CREATE FUNCTION example() RETURNS void AS $$ SELECT id FROM idt_education_documents FOR UPDATE $$ LANGUAGE sql', false],
         ];
     }
 }

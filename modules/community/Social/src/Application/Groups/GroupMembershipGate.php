@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Social\Application\Groups;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Social\Application\Ports\Identity\ConsentScope;
 use Social\Application\Ports\Identity\ConsentService;
 use Social\Application\Resolvers\ActorResolver;
 use Social\Application\SocialGateException;
-use Social\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class GroupMembershipGate
 {
@@ -19,14 +19,14 @@ final readonly class GroupMembershipGate
 
     public function authorizeJoin(string $userId, ?string $schoolId): void
     {
-        OwnerAdmission::require('community.application.groups.groupmembershipgate.authorizeJoin');
-        $actor = OwnerAdmission::resolve($this->actors, ActorResolver::class)->resolve(userId: $userId, schoolId: $schoolId);
+        RuntimeOwnerAdmission::requireFor('community.application.groups.groupmembershipgate.authorizeJoin', 'community');
+        $actor = RuntimeOwnerAdmission::resolveCollaborator($this->actors, ActorResolver::class)->resolve(userId: $userId, schoolId: $schoolId);
 
         if (! $actor->isMinor()) {
             return;
         }
 
-        $consent = OwnerAdmission::resolve($this->consents, ConsentService::class)->current(
+        $consent = RuntimeOwnerAdmission::resolveCollaborator($this->consents, ConsentService::class)->current(
             studentId: $userId,
             type: 'social_participation',
             scope: ConsentScope::School,

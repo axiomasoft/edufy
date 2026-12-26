@@ -36,15 +36,14 @@ final readonly class DocumentRenderBindingStore
 
     public function taxPoint(TaxSnapshotRequest $request): string
     {
-        $row = $this->billiumRead($request->sellerRef, $request->environment, static fn (Connection $db) =>
-            $db->table('billium_document_finalization')->where([
-                'seller_ref' => $request->sellerRef,
-                'environment' => $request->environment,
-                'finalization_ref' => $request->finalizationRef,
-                'finalization_revision' => $request->finalizationRevision,
-                'basis_digest' => $request->basisDigest,
-                'input_digest' => $request->inputDigest,
-            ])->first(['terms_snapshot', 'created_at']));
+        $row = $this->billiumRead($request->sellerRef, $request->environment, static fn (Connection $db) => $db->table('billium_document_finalization')->where([
+            'seller_ref' => $request->sellerRef,
+            'environment' => $request->environment,
+            'finalization_ref' => $request->finalizationRef,
+            'finalization_revision' => $request->finalizationRevision,
+            'basis_digest' => $request->basisDigest,
+            'input_digest' => $request->inputDigest,
+        ])->first(['terms_snapshot', 'created_at']));
         if ($row === null) {
             throw new DomainException('Frozen document finalization was not found');
         }
@@ -55,14 +54,13 @@ final readonly class DocumentRenderBindingStore
 
     public function issue(RenderDocumentInput $input): stdClass
     {
-        $issue = $this->billiumRead($input->sellerRef, $input->environment, static fn (Connection $db) =>
-            $db->table('billium_document_legal')->where([
-                'seller_ref' => $input->sellerRef,
-                'environment' => $input->environment,
-                'legal_document_ref' => $input->legalDocumentRef,
-                'approved_snapshot_digest' => $input->approvedSnapshotDigest,
-                'document_revision' => $input->documentRevision,
-            ])->first(['issued_at', 'legal_number', 'document_type', 'linked_invoice_ref', 'original_legal_document_ref']));
+        $issue = $this->billiumRead($input->sellerRef, $input->environment, static fn (Connection $db) => $db->table('billium_document_legal')->where([
+            'seller_ref' => $input->sellerRef,
+            'environment' => $input->environment,
+            'legal_document_ref' => $input->legalDocumentRef,
+            'approved_snapshot_digest' => $input->approvedSnapshotDigest,
+            'document_revision' => $input->documentRevision,
+        ])->first(['issued_at', 'legal_number', 'document_type', 'linked_invoice_ref', 'original_legal_document_ref']));
         if ($issue === null || $issue->legal_number !== $input->legalNumber || $issue->document_type !== $input->documentType->value) {
             throw new DomainException('Frozen legal document was not found');
         }
@@ -72,40 +70,38 @@ final readonly class DocumentRenderBindingStore
 
     public function assertDeliveryDocument(RecordDocumentDeliveryAttempt $attempt, string $documentRef): void
     {
-        $matches = $this->billiumRead($attempt->scope->sellerRef, $attempt->scope->environment, static fn (Connection $db) =>
-            $db->table('billium_document_legal')->where([
-                'seller_ref' => $attempt->scope->sellerRef,
-                'environment' => $attempt->scope->environment,
-                'id' => $attempt->legalDocumentId,
-                'legal_document_ref' => $documentRef,
-            ])->exists());
-        if (!$matches) {
+        $matches = $this->billiumRead($attempt->scope->sellerRef, $attempt->scope->environment, static fn (Connection $db) => $db->table('billium_document_legal')->where([
+            'seller_ref' => $attempt->scope->sellerRef,
+            'environment' => $attempt->scope->environment,
+            'id' => $attempt->legalDocumentId,
+            'legal_document_ref' => $documentRef,
+        ])->exists());
+        if (! $matches) {
             throw new DomainException('Delivery attempt refers to another document');
         }
     }
 
     public function freeze(RenderDocumentInput $input, DateTimeImmutable $issuedAt, string $outputDigest): void
     {
-        $requests = $this->billiumRead($input->sellerRef, $input->environment, static fn (Connection $db) =>
-            $db->table('billium_document_render_request')->where([
-                'seller_ref' => $input->sellerRef,
-                'environment' => $input->environment,
-                'legal_document_ref' => $input->legalDocumentRef,
-                'approved_snapshot_digest' => $input->approvedSnapshotDigest,
-                'document_revision' => $input->documentRevision,
-                'template_id' => $input->templateId,
-                'template_version' => $input->templateVersion,
-                'template_digest' => $input->templateDigest,
-                'locale' => $input->locale,
-                'renderer_name' => EdufyDocumentRenderer::NAME,
-                'renderer_version' => EdufyDocumentRenderer::VERSION,
-                'state' => 'rendering',
-            ])->get(['render_request_ref', 'render_key_digest', 'redacted_diagnostics']));
+        $requests = $this->billiumRead($input->sellerRef, $input->environment, static fn (Connection $db) => $db->table('billium_document_render_request')->where([
+            'seller_ref' => $input->sellerRef,
+            'environment' => $input->environment,
+            'legal_document_ref' => $input->legalDocumentRef,
+            'approved_snapshot_digest' => $input->approvedSnapshotDigest,
+            'document_revision' => $input->documentRevision,
+            'template_id' => $input->templateId,
+            'template_version' => $input->templateVersion,
+            'template_digest' => $input->templateDigest,
+            'locale' => $input->locale,
+            'renderer_name' => EdufyDocumentRenderer::NAME,
+            'renderer_version' => EdufyDocumentRenderer::VERSION,
+            'state' => 'rendering',
+        ])->get(['render_request_ref', 'render_key_digest', 'redacted_diagnostics']));
 
         $terms = $input->termsSnapshot;
         $account = self::billingAccount($terms['billingAccountRef'] ?? $terms['billing_account_ref'] ?? '');
         $periodEnd = $terms['reportingPeriodEnd'] ?? $terms['reporting_period_end'] ?? $issuedAt->format('Y-m-d');
-        if (!is_string($periodEnd) || !preg_match('/\A\d{4}-\d{2}-\d{2}(?:[T ].*)?\z/', $periodEnd)) {
+        if (! is_string($periodEnd) || ! preg_match('/\A\d{4}-\d{2}-\d{2}(?:[T ].*)?\z/', $periodEnd)) {
             throw new DomainException('Invalid frozen reporting period end');
         }
         $reportingDate = new DateTimeImmutable($periodEnd);
@@ -139,7 +135,7 @@ final readonly class DocumentRenderBindingStore
             ] + $binding);
             $bindingWritten = true;
         }
-        if (!$bindingWritten) {
+        if (! $bindingWritten) {
             throw new DomainException('No matching Billium render request for the frozen document');
         }
     }
@@ -167,7 +163,10 @@ final readonly class DocumentRenderBindingStore
     public function extendRetention(string $seller, string $environment, string $uploadKey, string $until): void
     {
         $this->binding($seller, $environment, $uploadKey)
-            ->where(static fn (Builder $q) => $q->whereNull('effective_hold_until')->orWhere('effective_hold_until', '<', $until))
+            ->whereNull('effective_hold_until')
+            ->update(['effective_hold_until' => $until]);
+        $this->binding($seller, $environment, $uploadKey)
+            ->where('effective_hold_until', '<', $until)
             ->update(['effective_hold_until' => $until]);
     }
 
@@ -224,7 +223,7 @@ final readonly class DocumentRenderBindingStore
             str_starts_with($account, 'acct:school:') => substr($account, strlen('acct:school:')),
             default => $account,
         };
-        if (!Str::isUuid($id)) {
+        if (! Str::isUuid($id)) {
             throw new DomainException('Frozen billing account UUID is required for document custody');
         }
 
@@ -240,7 +239,7 @@ final readonly class DocumentRenderBindingStore
             $type = $parts[1];
             $id = $parts[2];
         }
-        if (!in_array($type, ['school', 'ministry'], true) || !is_string($id) || !Str::isUuid($id)) {
+        if (! in_array($type, ['school', 'ministry'], true) || ! is_string($id) || ! Str::isUuid($id)) {
             throw new DomainException('Frozen school or ministry scope is required for document custody');
         }
 

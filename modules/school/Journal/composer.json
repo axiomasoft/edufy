@@ -9,6 +9,7 @@
         "edufy/outbox": "dev-main",
         "edufy/runtime": "dev-main",
         "edufy/school-org": "dev-main",
+        "edufy/sdk": "dev-main",
         "edufy/timetable": "dev-main",
         "edufy/wire": "dev-main",
         "ext-mbstring": "*",

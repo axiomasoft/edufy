@@ -10,7 +10,12 @@ use Billium\Documents\Contracts\LegalDocumentQueries;
 use Billium\Documents\Data\DocumentScope;
 use Billium\Documents\Data\LegalDocumentView;
 use Billium\Documents\Enums\LegalDocumentStatus;
+use Billium\Execution\Contracts\Fiscal\FiscalOrchestrator;
 use Billium\Execution\Data\ExecutionScope;
+use Billium\Execution\Data\Fiscal\FiscalPolicyConfig;
+use Billium\Execution\Data\Fiscal\FiscalPolicyRecord;
+use Billium\Execution\Enums\Fiscal\FiscalCallbackTrustStrategy;
+use Billium\Execution\Enums\Fiscal\FiscalOperationKind;
 use Billium\Execution\Enums\Fiscal\FiscalRoute;
 use DomainException;
 
@@ -23,7 +28,7 @@ final readonly class EdufyFiscalPolicySelector
         if (in_array($segment, ['b2g', 'b2b'], true) && $method === 'bank_transfer') {
             return FiscalRoute::None;
         }
-        if ($segment !== 'b2c' || !in_array($method, ['bank_card', 'card', 'sbp'], true)) {
+        if ($segment !== 'b2c' || ! in_array($method, ['bank_card', 'card', 'sbp'], true)) {
             throw new DomainException('Unknown fiscal policy for payment');
         }
 
@@ -34,22 +39,25 @@ final readonly class EdufyFiscalPolicySelector
         };
     }
 
-    public function configure(\Billium\Execution\Contracts\Fiscal\FiscalOrchestrator $orchestrator, ExecutionScope $scope,
-        string $profile, \Billium\Execution\Enums\Fiscal\FiscalOperationKind $operation, string $segment, string $method,
-        string $cashRegister = 'yookassa'): \Billium\Execution\Data\Fiscal\FiscalPolicyRecord
+    public function configure(FiscalOrchestrator $orchestrator, ExecutionScope $scope,
+        string $profile, FiscalOperationKind $operation, string $segment, string $method,
+        string $cashRegister = 'yookassa'): FiscalPolicyRecord
     {
         $route = $this->select($segment, $method, $cashRegister);
         $driver = $route === FiscalRoute::None ? null : $cashRegister;
-        return $orchestrator->configurePolicy(new \Billium\Execution\Data\Fiscal\FiscalPolicyConfig(
+
+        return $orchestrator->configurePolicy(new FiscalPolicyConfig(
             $scope, $profile, $operation, $driver !== null, $route, $driver,
-            match ($driver) { 'atol' => 'atol.v5', 'yookassa' => 'yookassa.v1', default => null },
-            $driver === 'atol' ? \Billium\Execution\Enums\Fiscal\FiscalCallbackTrustStrategy::HmacSignature : null,
+            match ($driver) {
+                'atol' => 'atol.v5', 'yookassa' => 'yookassa.v1', default => null
+            },
+            $driver === 'atol' ? FiscalCallbackTrustStrategy::HmacSignature : null,
         ));
     }
 
-    public function requireActive(ExecutionScope $scope, string $profile, \Billium\Execution\Enums\Fiscal\FiscalOperationKind $operation, FiscalRoute $route): void
+    public function requireActive(ExecutionScope $scope, string $profile, FiscalOperationKind $operation, FiscalRoute $route): void
     {
-        $policy = app(\Billium\Execution\Contracts\Fiscal\FiscalOrchestrator::class)->activePolicy($scope, $profile, $operation);
+        $policy = app(FiscalOrchestrator::class)->activePolicy($scope, $profile, $operation);
         if ($policy === null || $policy->fiscalRoute !== $route || $policy->receiptRequired !== ($route !== FiscalRoute::None)) {
             throw new DomainException('Payment differs from the active fiscal policy');
         }
@@ -62,6 +70,7 @@ final readonly class EdufyFiscalPolicySelector
             || $amount->currency->code !== $document->currency || $amount->minor !== $document->totalMinor) {
             throw new DomainException('Issued document does not cover the payment amount');
         }
+
         return $document;
     }
 
@@ -75,7 +84,7 @@ final readonly class EdufyFiscalPolicySelector
             $snapshot = $tax[$line['lineRef']] ?? throw new DomainException('Missing frozen tax line');
             $gross = (string) $snapshot['grossMinor'];
             $quantity = (string) $line['quantity'];
-            if (!ctype_digit($gross) || !preg_match('/\A\d+(?:\.\d+)?\z/', $quantity) || bccomp($quantity, '0', 12) <= 0) {
+            if (! ctype_digit($gross) || ! preg_match('/\A\d+(?:\.\d+)?\z/', $quantity) || bccomp($quantity, '0', 12) <= 0) {
                 throw new DomainException('Invalid receipt line amount or quantity');
             }
             $value = bcround(bcdiv(bcdiv($gross, '100', 2), $quantity, 12), 2);
@@ -94,7 +103,7 @@ final readonly class EdufyFiscalPolicySelector
                 'payment_subject' => $line['paymentSubject'] ?? (in_array(TaxComputationInput::categoryForComponent($line['componentRef']), ['physical_goods', 'reduced_vat_goods', 'zero_rated_export'], true) ? 'commodity' : 'service')];
         }
         $email = $document->buyerSnapshot['email'] ?? null;
-        if (!$items || (string) $document->totalMinor !== $total || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (! $items || (string) $document->totalMinor !== $total || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new DomainException('Incomplete fiscal receipt');
         }
 

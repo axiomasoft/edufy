@@ -6,7 +6,17 @@ namespace Billing\Infrastructure\Billium\Runtime;
 
 use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billium\Core\Contracts\Runtime\FinancialAuthorityEvidence;
-use Billium\Core\Data\Runtime\{AccountCoverage, ActivationCertificate, FinancialScope, NamespaceDisposition, OwnerSessionIdentity, RecoveryCoverage, RetirementProof, UnresolvedDisposition, VerifiedProcessAdmission, VerifiedSessionAuthorization};
+use Billium\Core\Data\Runtime\AccountCoverage;
+use Billium\Core\Data\Runtime\ActivationCertificate;
+use Billium\Core\Data\Runtime\FinancialAdmissionToken;
+use Billium\Core\Data\Runtime\FinancialScope;
+use Billium\Core\Data\Runtime\NamespaceDisposition;
+use Billium\Core\Data\Runtime\OwnerSessionIdentity;
+use Billium\Core\Data\Runtime\RecoveryCoverage;
+use Billium\Core\Data\Runtime\RetirementProof;
+use Billium\Core\Data\Runtime\UnresolvedDisposition;
+use Billium\Core\Data\Runtime\VerifiedProcessAdmission;
+use Billium\Core\Data\Runtime\VerifiedSessionAuthorization;
 use Closure;
 use DateTimeImmutable;
 use Edufy\Wire\Client\CallContext;
@@ -15,6 +25,7 @@ use LogicException;
 final class EdufyFinancialAuthorityEvidence implements FinancialAuthorityEvidence
 {
     private ?VerifiedProcessAdmission $admission = null;
+
     private array $transitions = [];
 
     public function __construct(private readonly FinancialSessionAuthorityClient $authority, private readonly Closure $ownerClient) {}
@@ -43,9 +54,9 @@ final class EdufyFinancialAuthorityEvidence implements FinancialAuthorityEvidenc
         if ($school !== null) {
             $authorized = ($result['actor_id'] ?? null) === $actor
                 && in_array($school, array_column($result['memberships'] ?? [], 'school_id'), true)
-                && array_any($result['roles'] ?? [], static fn ($role) => $role['permission'] === $permission && !empty($role['role']));
+                && array_any($result['roles'] ?? [], static fn ($role) => $role['permission'] === $permission && ! empty($role['role']));
         }
-        if (!$reply->ok() || $reply->pending() || !$authorized) {
+        if (! $reply->ok() || $reply->pending() || ! $authorized) {
             throw new LogicException('Financial authority denied by '.$owner);
         }
 
@@ -62,6 +73,7 @@ final class EdufyFinancialAuthorityEvidence implements FinancialAuthorityEvidenc
         }
         $this->transitions = $transitions;
         $this->admission = $admission;
+
         return $claims;
     }
 
@@ -76,11 +88,13 @@ final class EdufyFinancialAuthorityEvidence implements FinancialAuthorityEvidenc
             $coverage['perAccountWatermarks'] = array_map(static function (array $item): AccountCoverage {
                 $item['from'] = new DateTimeImmutable($item['from']);
                 $item['through'] = new DateTimeImmutable($item['through']);
+
                 return new AccountCoverage(...$item);
             }, $coverage['perAccountWatermarks']);
             $coverage['unresolved'] = array_map(static fn ($item) => new UnresolvedDisposition(...$item), $coverage['unresolved']);
             $coverage['namespaceStates'] = array_map(static function (array $item): NamespaceDisposition {
                 $item['scope'] = new FinancialScope(...$item['scope']);
+
                 return new NamespaceDisposition(...$item);
             }, $coverage['namespaceStates']);
             $certificate['coverage'] = new RecoveryCoverage(...$coverage);
@@ -94,26 +108,30 @@ final class EdufyFinancialAuthorityEvidence implements FinancialAuthorityEvidenc
             $proof['oldOwner'] = new OwnerSessionIdentity(...$proof['oldOwner']);
             $row['retirementProof'] = new RetirementProof(...$proof);
         }
+
         return new VerifiedSessionAuthorization(...$row);
     }
 
-    public function token(string $installation): ?\Billium\Core\Data\Runtime\FinancialAdmissionToken
+    public function token(string $installation): ?FinancialAdmissionToken
     {
         $token = $this->admission?->token;
-        return $token?->installationRef === $installation && !$token->expired(new DateTimeImmutable) ? $token : null;
+
+        return $token?->installationRef === $installation && ! $token->expired(new DateTimeImmutable) ? $token : null;
     }
 
     public function process(string $installationRef, string $processRef, string $nonce): ?VerifiedProcessAdmission
     {
         $verified = $this->admission;
         $token = $verified?->token;
+
         return $token?->installationRef === $installationRef && $token->processRef === $processRef
-            && $token->nonce === $nonce && !$token->expired(new DateTimeImmutable) ? $verified : null;
+            && $token->nonce === $nonce && ! $token->expired(new DateTimeImmutable) ? $verified : null;
     }
 
     public function transition(string $installationRef, string $transitionRef): ?VerifiedSessionAuthorization
     {
         $proof = $this->transitions[$transitionRef] ?? null;
+
         return $this->token($installationRef) !== null && $proof?->owner->installationRef === $installationRef
             && $proof->expiresAt > new DateTimeImmutable ? $proof : null;
     }

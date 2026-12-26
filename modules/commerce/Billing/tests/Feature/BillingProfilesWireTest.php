@@ -15,6 +15,7 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
 use GuzzleHttp\Client;
+use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,7 +64,7 @@ beforeEach(function (): void {
             ],
         };
 
-        return \GuzzleHttp\Promise\Create::promiseFor(new Response(200, ['Content-Type' => 'application/json'], json_encode([
+        return Create::promiseFor(new Response(200, ['Content-Type' => 'application/json'], json_encode([
             'operation_id' => $envelope['operation_id'], 'status' => 'done', 'revision' => null, 'data' => ['result' => $result],
         ], JSON_THROW_ON_ERROR)));
     }]);

@@ -6,6 +6,7 @@ namespace Journal\Application\Marks;
 
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Journal\Application\Policies\JournalPolicy;
 use Journal\Application\Ports\Ai\AgentTaskReader;
 use Journal\Contracts\JournalException;
 use Journal\Contracts\MarkData;
@@ -17,7 +18,6 @@ use Journal\Domain\Events\MarkRecorded;
 use Journal\Domain\Models\ClassSession;
 use Journal\Domain\Models\Mark;
 use Journal\Domain\Queries\EffectiveMarkQuery;
-use Journal\Policies\JournalPolicy;
 use SchoolOrg\Contracts\JournalSubjectData;
 
 final readonly class CurrentMarkWriter implements MarkWriter

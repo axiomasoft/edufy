@@ -30,6 +30,18 @@ services:
         class: EdufyTools\PhpStan\Collectors\CapabilityUseCollector
         tags: [phpstan.collector]
     -
+        class: EdufyTools\PhpStan\Collectors\RlsMigrationCollector
+        tags: [phpstan.collector]
+    -
+        class: EdufyTools\PhpStan\Collectors\AzGuardPermissionCollector
+        tags: [phpstan.collector]
+    -
+        class: EdufyTools\PhpStan\Collectors\TariffGateCollector
+        tags: [phpstan.collector]
+    -
+        class: EdufyTools\PhpStan\Collectors\McpToolBindingCollector
+        tags: [phpstan.collector]
+    -
         class: EdufyTools\PhpStan\Rules\ExportAstFactsRule
         arguments:
             service: %edufyAstFacts.service%

@@ -38,6 +38,7 @@ final readonly class BillingRefundAuthorizationAdapter implements RefundAuthoriz
         $source = new Ref('edufy', 'checkout', $key);
         $space = config('tariffler.space_id');
         $op = Uuid::uuid5(Uuid::NAMESPACE_URL, $key.'/'.$action)->toString();
+
         return new AdminProof($actor, $source, $space, $action, $resource, $op,
             AdminProof::digest($actor, $source, $space, $action, $resource, $op, $revision, $input),
             new DateTimeImmutable('+5 minutes'));
@@ -82,6 +83,7 @@ final readonly class BillingRefundAuthorizationAdapter implements RefundAuthoriz
             }
             $tax = bcdiv(bcmul((string) $request->taxMinor, (string) $request->requestedAmountMinor, 0),
                 (string) $request->lineTotalMinor, 0);
+
             return new RefundPreAuthReceipt(TarifflerPoolRefRepository::result($receipt), (int) $unused, $max, (int) $tax);
         });
     }

@@ -7,10 +7,10 @@ namespace Government\Domain\Showcase\Services;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\School\GovernmentSchoolFacts;
 use Government\Domain\Showcase\GovColumnAllowlist;
 use Government\Domain\Showcase\GovSourceRegistry;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 
 final readonly class MinistryDashboardBuilder
 {
@@ -21,7 +21,7 @@ final readonly class MinistryDashboardBuilder
         private TenantContext|\Closure|null $tenant = null,
         private GovernmentSchoolFacts|\Closure|null $schoolFacts = null,
     ) {
-        GovernmentAdmission::require('government.school.daily_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.daily_projection', null);
     }
 
     /**
@@ -29,7 +29,7 @@ final readonly class MinistryDashboardBuilder
      */
     public function buildRow(string $ministryId, string $schoolId, DateTimeImmutable $date): ?array
     {
-        GovernmentAdmission::require('government.school.daily_projection');
+        RuntimeOwnerAdmission::requireFor('government.school.daily_projection', null);
         $day = $date->format('Y-m-d');
         if (! $this->jurisdiction()->schoolInMinistryOn(ministryId: $ministryId, schoolId: $schoolId, date: $day)) {
             return null;
@@ -40,7 +40,7 @@ final readonly class MinistryDashboardBuilder
                 $this->registry()->assertRegisterable(modelClass: $source);
             }
 
-            $facts = GovernmentAdmission::resolve($this->schoolFacts, GovernmentSchoolFacts::class)->dailyFacts(schoolId: $schoolId, day: $day);
+            $facts = RuntimeOwnerAdmission::resolveCollaborator($this->schoolFacts, GovernmentSchoolFacts::class)->dailyFacts(schoolId: $schoolId, day: $day);
             $byClass = $facts['students_active_by_class'];
             // The school sends its (already suppressed) total; summing suppressed segments would undercount.
             $studentsActive = array_key_exists('students_active_count', $facts) ? $facts['students_active_count'] : array_sum($byClass);
@@ -82,21 +82,21 @@ final readonly class MinistryDashboardBuilder
 
     private function registry(): GovSourceRegistry
     {
-        return GovernmentAdmission::resolve($this->registry, GovSourceRegistry::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->registry, GovSourceRegistry::class);
     }
 
     private function jurisdiction(): JurisdictionFilter
     {
-        return GovernmentAdmission::resolve($this->jurisdiction, JurisdictionFilter::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->jurisdiction, JurisdictionFilter::class);
     }
 
     private function suppressor(): AggregateSuppressor
     {
-        return GovernmentAdmission::resolve($this->suppressor, AggregateSuppressor::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->suppressor, AggregateSuppressor::class);
     }
 
     private function tenant(): TenantContext
     {
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
     }
 }

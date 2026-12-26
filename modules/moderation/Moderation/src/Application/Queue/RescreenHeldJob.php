@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Moderation\Application\Queue;
 
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Str;
 use Moderation\Contracts\PrescreenGate;
 use Moderation\Domain\Enums\HeldContentStatus;
 use Moderation\Domain\Models\HeldContent;
-use Moderation\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class RescreenHeldJob
 {
@@ -16,7 +16,7 @@ final readonly class RescreenHeldJob
 
     public function handle(?string $heldId = null): int
     {
-        OwnerAdmission::require('moderation.application.queue.rescreenheldjob.handle');
+        RuntimeOwnerAdmission::requireFor('moderation.application.queue.rescreenheldjob.handle', 'moderation');
         $query = HeldContent::query()->where('status', HeldContentStatus::Held)->whereNull('case_id');
         if ($heldId !== null) {
             $query->whereKey($heldId);
@@ -34,7 +34,7 @@ final readonly class RescreenHeldJob
                 'request_id' => (string) Str::uuid7(),
                 'minor_surface' => $held->minor_surface,
             ];
-            $result = OwnerAdmission::resolve($this->prescreen, PrescreenGate::class)->screen(request: $request);
+            $result = RuntimeOwnerAdmission::resolveCollaborator($this->prescreen, PrescreenGate::class)->screen(request: $request);
             if (($result['unconfigured'] ?? false) === true) {
                 continue;
             }
@@ -43,7 +43,7 @@ final readonly class RescreenHeldJob
 
                 continue;
             }
-            OwnerAdmission::resolve($this->resolve, ResolveHeldContent::class)->execute(
+            RuntimeOwnerAdmission::resolveCollaborator($this->resolve, ResolveHeldContent::class)->execute(
                 heldId: $held->id,
                 resolution: ['verdict' => $result['state'] === 'published' ? 'allow' : 'reject', 'content_out' => $result['published_body'] ?? null, 'original_body' => $held->original_body, 'reasons' => $result['reasons'] ?? ['Rescreen rejected.']],
                 actorId: null,

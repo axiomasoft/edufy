@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use AiCore\Application\Ports\Commerce\CommerceReservations;
-use AiCore\Application\Ports\Commerce\ReservationAnswer;
 use AiCore\Application\Run\ExecuteRunExecution;
 use AiCore\Application\Runtime\BindManagedRuntime;
 use AiCore\Contracts\LlmPort;
@@ -38,8 +36,6 @@ it('recovers an uncertain execution into a single terminal captured state withou
     $reservationId = (string) Str::uuid7();
     $witness = new SyntheticP08RuntimeWitnesses;
     app()->instance(ManagedRuntimePort::class, $witness);
-
-
 
     // Simulate provider transport drop after dispatch so ExecuteRunExecution transitions task -> Running and execution -> UNCERTAIN.
     app()->instance(LlmPort::class, new class implements LlmPort

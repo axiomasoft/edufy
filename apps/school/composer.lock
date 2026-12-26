@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "04bf01b01c8626f0d5eece1055ff31e7",
+    "content-hash": "3f9d13858a32d1b40e4a25f7b3d5c361",
     "packages": [
         {
             "name": "axiomasoft/azguard",
@@ -731,7 +731,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Analytics",
-                "reference": "63a8a8f1d9cee3507b79ad90701b238b6ab659f9"
+                "reference": "7f3da770740258899804ad5d9178f78ebd55b7ee"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -740,6 +740,7 @@
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "edufy/sdk": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-bcmath": "*",
                 "ext-filter": "*",
@@ -802,7 +803,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Clubs",
-                "reference": "a6b80390a3105718cab5c0298643f0b38544a96d"
+                "reference": "b35709e20573f22a315aa556aef6de2556de1606"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -811,6 +812,7 @@
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "edufy/sdk": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-filter": "*",
                 "ext-pdo": "*",
@@ -871,13 +873,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Contingent",
-                "reference": "1be0f257bbf385a57ba3f00528dcbf3972092300"
+                "reference": "c4435c0049fd9987dd56f5ba228609741c1af121"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "edufy/sdk": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-mbstring": "*",
                 "ext-pdo": "*",
@@ -936,7 +939,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Journal",
-                "reference": "b2791ab9a0c5d5fa2174fef026e089ed73ef5d07"
+                "reference": "8951e6f5f6ebf0139af127a5586475544db70446"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -944,6 +947,7 @@
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "edufy/sdk": "dev-main",
                 "edufy/timetable": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-mbstring": "*",
@@ -1005,7 +1009,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/kernel",
-                "reference": "5342e9b2b2279c1becacde0293c3ede47196a4e7"
+                "reference": "2c9a4f1308be28736d4d64bb1a8f62f96447c1fc"
             },
             "require": {
                 "laravel/framework": "^13.8",
@@ -1047,7 +1051,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/outbox",
-                "reference": "9b5d15d60a50ddfd642e3528ba87f48d0865b821"
+                "reference": "a3d88d0af9df93a12261c8f9e5ea7d7ce562018d"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -1080,7 +1084,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "2e4a1bb5ed26ec1db77d9c0aa74c70014db3d41f"
+                "reference": "dccd273b8c1a2b26d32145ad9982cfaf28b61af1"
             },
             "require": {
                 "axiomasoft/packman": "^0.1.2",
@@ -1123,13 +1127,14 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/SchoolOrg",
-                "reference": "5b0c4788671a16080719fc42bd7aaf8adabd0499"
+                "reference": "4bc4a19fb87e233d8f487b4addb1fe437deb7369"
             },
             "require": {
                 "axiomasoft/azguard": "dev-main",
                 "edufy/kernel": "dev-main",
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
+                "edufy/sdk": "dev-main",
                 "edufy/wire": "dev-main",
                 "ext-intl": "*",
                 "ext-mbstring": "*",
@@ -1181,12 +1186,47 @@
             }
         },
         {
+            "name": "edufy/sdk",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../packages/sdk",
+                "reference": "a76164ea82a031317d8677147e9b83bd24268a48"
+            },
+            "require": {
+                "edufy/kernel": "dev-main",
+                "ext-json": "*",
+                "php": "^8.4 || ^8.5 || ^8.6"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Edufy\\Sdk\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Edufy\\Sdk\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Edufy Ring 1 zero-I/O product SDK: module manifests, PHP 8.6 operation attributes, operation and event contracts, pure value objects.",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "edufy/timetable",
             "version": "dev-main",
             "dist": {
                 "type": "path",
                 "url": "../../modules/school/Timetable",
-                "reference": "dede8c1a581c9a198b850df6f3ada538871c0aab"
+                "reference": "736ab38a52b8aab1e1414be52785169c6338f7e8"
             },
             "require": {
                 "edufy/contingent": "dev-main",
@@ -1194,6 +1234,7 @@
                 "edufy/outbox": "dev-main",
                 "edufy/runtime": "dev-main",
                 "edufy/school-org": "dev-main",
+                "edufy/sdk": "dev-main",
                 "ext-ctype": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
@@ -1251,7 +1292,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/wire",
-                "reference": "320d8d9c8dbdf84124c4bd3d956890da8c4e4a07"
+                "reference": "bc8730a9f85d9d50659b04bd7e91742dc8c78548"
             },
             "require": {
                 "ext-ctype": "*",
@@ -4777,16 +4818,16 @@
         },
         {
             "name": "symfony/http-foundation",
-            "version": "v8.2.0",
+            "version": "v8.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/http-foundation.git",
-                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48"
+                "reference": "1508356a5d5a6c23f99137da09ade1b4221eacc4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1685f3e33f16f0114c3232f470da627090d9ce48",
-                "reference": "1685f3e33f16f0114c3232f470da627090d9ce48",
+                "url": "https://api.github.com/repos/symfony/http-foundation/zipball/1508356a5d5a6c23f99137da09ade1b4221eacc4",
+                "reference": "1508356a5d5a6c23f99137da09ade1b4221eacc4",
                 "shasum": ""
             },
             "require": {
@@ -4835,7 +4876,7 @@
             "description": "Defines an object-oriented layer for the HTTP specification",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/http-foundation/tree/v8.2.0"
+                "source": "https://github.com/symfony/http-foundation/tree/v8.2.2"
             },
             "funding": [
                 {
@@ -4855,8 +4896,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-27T14:09:33+00:00",
-            "published-time": "2026-11-28T12:13:01+00:00"
+            "time": "2026-12-16T07:35:04+00:00",
+            "published-time": "2026-12-16T08:39:52+00:00"
         },
         {
             "name": "symfony/http-kernel",
@@ -7395,7 +7436,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/testing",
-                "reference": "543541a329c66605094e391f17d4819df25b7f70"
+                "reference": "580a186385d5baef863e4977ca8085fdaf8947a5"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -10835,6 +10876,7 @@
         "edufy/outbox": 20,
         "edufy/runtime": 20,
         "edufy/school-org": 20,
+        "edufy/sdk": 20,
         "edufy/testing": 20,
         "edufy/timetable": 20,
         "edufy/wire": 20

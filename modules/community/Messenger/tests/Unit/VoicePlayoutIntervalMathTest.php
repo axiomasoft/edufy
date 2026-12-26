@@ -33,7 +33,9 @@ final class VoicePlayoutIntervalMathTest extends TestCase
 {
     // Frozen voice-playout-intervals.vectors.json is outside the service test image.
     private const array PORTIONS = [['start' => 0, 'end' => 200], ['start' => 500, 'end' => 730]];
+
     private const string DISPLAY = 'Сравни ½ и ⅓ 🔎';
+
     private const array WORDS = [
         ['word' => 'Сравни', 'start' => 0, 'end' => 190],
         ['word' => 'одну', 'start' => 210, 'end' => 490],
@@ -105,7 +107,7 @@ final class VoicePlayoutIntervalMathTest extends TestCase
     {
         $original = Container::getInstance();
         try {
-            $app = new Application();
+            $app = new Application;
             $app->instance('config', new Config(['messenger' => [
                 'voice_playout_enabled' => $enabled, 'chatom' => ['enabled' => false],
             ]]));

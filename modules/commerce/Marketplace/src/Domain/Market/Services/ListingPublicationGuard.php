@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Services;
 
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Application\Ports\Moderation\ListingReportStatus;
 use Marketplace\Domain\Market\Enums\MktAuthorStatus;
 use Marketplace\Domain\Market\Enums\MktSubmissionStatus;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 /** Инв. 100: публикация только из approved-заявки, созданной последней подачей на модерацию. */
 final readonly class ListingPublicationGuard
@@ -33,7 +33,7 @@ final readonly class ListingPublicationGuard
             return false;
         }
 
-        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.readyForModeration');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.listingpublicationguard.readyForModeration', 'commerce');
 
         return ! MktSubmission::query()->where('listing_id', $listingId)->whereIn('status', self::OPEN)->exists();
     }
@@ -66,14 +66,14 @@ final readonly class ListingPublicationGuard
 
     public function hasOpenReport(string $listingId): bool
     {
-        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasOpenReport');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.listingpublicationguard.hasOpenReport', 'commerce');
 
         return app(ListingReportStatus::class)->hasOpenReport(listingId: $listingId);
     }
 
     public function hasConfirmedViolation(string $listingId): bool
     {
-        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.listingpublicationguard.hasConfirmedViolation', 'commerce');
 
         return app(ListingReportStatus::class)->hasConfirmedViolation(listingId: $listingId);
     }
@@ -94,7 +94,7 @@ final readonly class ListingPublicationGuard
             return true;
         }
         try {
-            OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.listingIsComplete');
+            RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.listingpublicationguard.listingIsComplete', 'commerce');
 
             return app(CourseCompleteness::class)->hasPublishableCourse($courseId);
         } catch (CapabilityUnavailable) {
@@ -113,7 +113,7 @@ final readonly class ListingPublicationGuard
             return false;
         }
 
-        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.authorVerified');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.listingpublicationguard.authorVerified', 'commerce');
         $status = MktAuthorProfile::query()->whereKey($profileId)->value('status');
         $raw = $status instanceof MktAuthorStatus ? $status->value : $status;
 
@@ -122,7 +122,7 @@ final readonly class ListingPublicationGuard
 
     private function latest(string $listingId): ?MktSubmission
     {
-        OwnerAdmission::require('commerce.domain.market.services.listingpublicationguard.latest');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.services.listingpublicationguard.latest', 'commerce');
 
         return MktSubmission::query()
             ->where('listing_id', $listingId)

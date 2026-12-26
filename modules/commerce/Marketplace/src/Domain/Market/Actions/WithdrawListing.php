@@ -7,7 +7,7 @@ namespace Marketplace\Domain\Market\Actions;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class WithdrawListing
 {
@@ -15,9 +15,9 @@ final readonly class WithdrawListing
 
     public function handle(string $listingId, string $actorId): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.withdrawlisting.handle');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.withdrawlisting.handle', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'course.withdraw',
             subjectType: 'mkt_listing',
             subjectId: $listingId,

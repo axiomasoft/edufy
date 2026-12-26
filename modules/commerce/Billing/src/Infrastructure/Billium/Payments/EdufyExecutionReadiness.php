@@ -20,9 +20,11 @@ use Billium\Execution\Data\MerchantRevision;
 use Billium\Execution\Data\OriginDecision;
 use Billium\Execution\Enums\EffectKind;
 use DateTimeImmutable;
-use Tenant\Data\Context\{IsolationIdentity, ProfileRef, Selection};
+use Tenant\Data\Context\IsolationIdentity;
+use Tenant\Data\Context\ProfileRef;
+use Tenant\Data\Context\Selection;
 
-final readonly class EdufyExecutionReadiness implements WriterAdmission, ExecutionOriginResolver, AdapterQualification, ExecutionReadiness
+final readonly class EdufyExecutionReadiness implements AdapterQualification, ExecutionOriginResolver, ExecutionReadiness, WriterAdmission
 {
     public function __construct(private EdufyMerchantCredentials $authority) {}
 
@@ -82,9 +84,10 @@ final readonly class EdufyExecutionReadiness implements WriterAdmission, Executi
                 throw new ProblemException(ProblemCode::AuthDenied, 'Foreign adapter qualification');
             }
             $this->authority->claims('qualification', [$ticket, $request, $kind]);
+
             return;
         }
-        if (!$ticket instanceof DispatchTicket || !$request instanceof DispatchRequest || $ticket->claims != $request
+        if (! $ticket instanceof DispatchTicket || ! $request instanceof DispatchRequest || $ticket->claims != $request
             || $ticket->issuedAt > new DateTimeImmutable || $ticket->expiresAt <= new DateTimeImmutable) {
             throw new ProblemException(ProblemCode::AuthDenied, 'Stale or foreign dispatch ticket');
         }
@@ -92,7 +95,7 @@ final readonly class EdufyExecutionReadiness implements WriterAdmission, Executi
         $fields = get_object_vars($ticket);
         unset($fields['signatureDigest']);
         if ($lease['egressFenceRef'] !== $ticket->egressFenceRef || $lease['issuerRef'] !== $ticket->issuerRef
-            || !hash_equals($this->signature($fields), $ticket->signatureDigest)) {
+            || ! hash_equals($this->signature($fields), $ticket->signatureDigest)) {
             throw new ProblemException(ProblemCode::AuthDenied, 'Revoked or invalid dispatch ticket');
         }
     }

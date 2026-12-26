@@ -16,6 +16,9 @@ use Edufy\Wire\Server\IdempotencyRegistry;
 use Edufy\Wire\Server\OperationRequest;
 use Edufy\Wire\WireException;
 use Files\Application\Permissions\CanonicalActor;
+use Files\Infrastructure\Clients\WireCaller;
+use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
+use Files\Infrastructure\Vaulter\EncryptedDocumentStreamGrantService;
 use Files\Infrastructure\Vaulter\Operations\ApplyDocumentLegalHold;
 use Files\Infrastructure\Vaulter\Operations\EnsureCrmVaultFolder;
 use Files\Infrastructure\Vaulter\Operations\InitDocumentUpload;
@@ -24,9 +27,6 @@ use Files\Infrastructure\Vaulter\Operations\ListDriveNodes;
 use Files\Infrastructure\Vaulter\Operations\PrepareImmutableDocumentUpload;
 use Files\Infrastructure\Vaulter\Operations\StoreImmutableDocument;
 use Files\Infrastructure\Vaulter\Operations\VerifyDocumentIntegrity;
-use Files\Infrastructure\Clients\WireCaller;
-use Files\Infrastructure\Vaulter\EdufyVaulterTenantResolver;
-use Files\Infrastructure\Vaulter\EncryptedDocumentStreamGrantService;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -102,7 +102,7 @@ final class DocumentVaultHandlers
 
     private function authorize(OperationRequest $request): string
     {
-        if (!in_array($request->caller->service, self::CALLERS[$request->operation->id], true)) {
+        if (! in_array($request->caller->service, self::CALLERS[$request->operation->id], true)) {
             throw new WireException(ErrorCode::Forbidden);
         }
         if (in_array($request->operation->id, ['files.documents.uploads.init', 'files.documents.store_immutable'], true)
@@ -140,7 +140,7 @@ final class DocumentVaultHandlers
 
     private function prepareLegalHold(OperationRequest $request): void
     {
-        if ($request->caller->service !== 'admin' || !isset($request->payload['requested_until'])) {
+        if ($request->caller->service !== 'admin' || ! isset($request->payload['requested_until'])) {
             return;
         }
         $identity = app(WireCaller::class)->client('identity');
@@ -205,7 +205,7 @@ final class DocumentVaultHandlers
             return $this->translate(function () use ($request, $id, $chunk): JsonResponse {
                 $caller = $this->credentials->authenticate($request->header('Authorization'))
                     ?? throw new WireException(ErrorCode::Unauthenticated);
-                if (!$caller->may('files.documents.uploads.init') || !in_array($caller->service, self::CALLERS['files.documents.uploads.init'], true)) {
+                if (! $caller->may('files.documents.uploads.init') || ! in_array($caller->service, self::CALLERS['files.documents.uploads.init'], true)) {
                     throw new WireException(ErrorCode::Forbidden);
                 }
                 $actor = $this->actor($request->header('X-Actor-Credential'));
@@ -213,11 +213,11 @@ final class DocumentVaultHandlers
                 $tenant = $this->tenant($type, $tenantId);
                 $this->assertTenant($tenant);
                 $env = $request->query('environment');
-                if (!in_array($env, ['test', 'live'], true)) {
+                if (! in_array($env, ['test', 'live'], true)) {
                     throw new WireException(ErrorCode::Invalid);
                 }
                 $offset = $request->header('Upload-Offset');
-                if ($chunk && (!is_string($offset) || preg_match('/\A[0-9]{1,9}\z/', $offset) !== 1)) {
+                if ($chunk && (! is_string($offset) || preg_match('/\A[0-9]{1,9}\z/', $offset) !== 1)) {
                     throw new WireException(ErrorCode::Invalid, [['reason' => 'files.invalid_upload_offset']]);
                 }
                 $bytes = $chunk ? $request->getContent(asResource: true) : null;
@@ -256,7 +256,7 @@ final class DocumentVaultHandlers
         if ($caller === null) {
             return new Response('', 401, $headers);
         }
-        if (!$caller->may($operation) || !in_array($caller->service, self::CALLERS[$operation], true)) {
+        if (! $caller->may($operation) || ! in_array($caller->service, self::CALLERS[$operation], true)) {
             return new Response('', 403, $headers);
         }
 
@@ -290,7 +290,7 @@ final class DocumentVaultHandlers
     {
         $purpose = substr($request->operation->id, strlen('files.'));
         $scope = $request->scope;
-        if ($scope['owner'] !== 'files' || !in_array($scope['purpose'], [$purpose, $purpose.'.live', $purpose.'.test'], true)) {
+        if ($scope['owner'] !== 'files' || ! in_array($scope['purpose'], [$purpose, $purpose.'.live', $purpose.'.test'], true)) {
             throw new WireException(ErrorCode::Forbidden);
         }
         $env = str_ends_with($scope['purpose'], '.test') ? 'test' : 'live';
@@ -309,7 +309,7 @@ final class DocumentVaultHandlers
 
     private function tenant(string $type, ?string $id): TenantKey
     {
-        if (!in_array($type, ['school', 'ministry'], true) || $id === null || !Str::isUuid($id)) {
+        if (! in_array($type, ['school', 'ministry'], true) || $id === null || ! Str::isUuid($id)) {
             throw new WireException(ErrorCode::Forbidden);
         }
 
@@ -329,7 +329,7 @@ final class DocumentVaultHandlers
     private function actor(?string $credential): Actor
     {
         $id = $this->actors->accountId($credential);
-        if ($id === null || !Str::isUuid($id)) {
+        if ($id === null || ! Str::isUuid($id)) {
             throw new WireException(ErrorCode::Forbidden);
         }
         $user = new User;
@@ -382,7 +382,7 @@ final class StoreImmutableHandler
             });
         } catch (WireException $error) {
             // Another process may have committed and cleaned the staging source since the first lookup.
-            if (!$this->stored($request, $hash, $binding)) {
+            if (! $this->stored($request, $hash, $binding)) {
                 throw $error;
             }
         }
@@ -403,10 +403,10 @@ final class StoreImmutableHandler
         if ($stored === null) {
             return false;
         }
-        if ($stored->authorizationBinding === null || !hash_equals($stored->authorizationBinding, $binding)) {
+        if ($stored->authorizationBinding === null || ! hash_equals($stored->authorizationBinding, $binding)) {
             throw new WireException(ErrorCode::Forbidden);
         }
-        if (!hash_equals($stored->inputHash, $hash)) {
+        if (! hash_equals($stored->inputHash, $hash)) {
             throw new WireException(ErrorCode::IdempotencyConflict);
         }
 

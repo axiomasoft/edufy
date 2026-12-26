@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 final class LeafCostLedgerVectorsTest extends TestCase
 {
     private LeafCostLedgerService $ledger;
+
     private SQLiteConnection $db;
 
     protected function setUp(): void

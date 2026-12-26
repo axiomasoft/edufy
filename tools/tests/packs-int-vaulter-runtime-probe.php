@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
-use Files\Application\Permissions\CanonicalActor;
 use Edufy\Wire\Client\CallContext;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\Server\WireKernel;
+use Files\Application\Permissions\CanonicalActor;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Http\Request;
@@ -131,7 +132,7 @@ try {
     $app = require $root.'/apps/files/bootstrap/app.php';
     $app->useStoragePath($scratch);
     $app->useEnvironmentPath($scratch);
-    $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+    $app->make(Kernel::class)->bootstrap();
     config([
         'queue.default' => 'database',
         'filesystems.disks.files' => ['driver' => 'local', 'root' => $scratch.'/objects', 'throw' => true],
@@ -177,10 +178,8 @@ try {
     $sha = hash('sha256', $bytes);
     $year = (int) gmdate('Y');
     $floor = new DateTimeImmutable(($year + 6).'-01-01T00:00:00Z');
-    $withinTenant = static fn (Closure $work): mixed =>
-        app(TenantContext::class)->runFor(new TenantKey('school', $tenant), $work);
-    $transaction = static fn (Closure $work): mixed =>
-        $withinTenant(fn () => app(VaulterDatabase::class)->transaction($work));
+    $withinTenant = static fn (Closure $work): mixed => app(TenantContext::class)->runFor(new TenantKey('school', $tenant), $work);
+    $transaction = static fn (Closure $work): mixed => $withinTenant(fn () => app(VaulterDatabase::class)->transaction($work));
     try {
         $transaction(static function () use ($tenant): void {
             // Exercise the runtime login's SQL privileges directly, without the Laravel carrier.

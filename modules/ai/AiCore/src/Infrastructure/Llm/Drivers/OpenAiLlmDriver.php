@@ -38,6 +38,7 @@ class OpenAiLlmDriver implements LlmPort
         if (isset($options['on_receipt'])) {
             ($options['on_receipt'])($raw, $usage);
         }
+
         return new LlmResult($text, $model, $usage->uncachedInputTokens + $usage->cachedInputTokens + $usage->cacheWriteTokens,
             $usage->outputTokens + $usage->reasoningTokens, intdiv(hrtime(true) - $started, 1_000_000));
     }

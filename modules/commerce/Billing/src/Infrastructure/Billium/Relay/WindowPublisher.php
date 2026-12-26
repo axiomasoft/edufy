@@ -51,7 +51,7 @@ final readonly class WindowPublisher
             $pairs[] = [(string) $input->source_seq, $input->input_digest];
             $facts[] = [(string) $input->source_seq, $input->fact_digest ?? $input->input_digest];
         }
-        if (!self::complete($close, $facts)) {
+        if (! self::complete($close, $facts)) {
             return null;
         }
         if ($existing !== null) {
@@ -67,7 +67,7 @@ final readonly class WindowPublisher
             fn ($join) => $join->on('s.space_id', '=', 'v.space_id')->on('s.id', '=', 'v.snapshot_id'))
             ->where(['v.space_id' => $window->spaceId, 'v.source_ref' => $source->key()])
             ->whereJsonContains('s.body->windows', [['id' => $window->id]])
-            ->whereNotExists(fn ($query) => $query->selectRaw('1')->from('trf_source_inputs as i')
+            ->whereNotExists(fn ($query) => $query->select('i.fact_revision_id')->from('trf_source_inputs as i')
                 ->whereColumn('i.space_id', 'v.space_id')->whereColumn('i.fact_revision_id', 'v.id')
                 ->where(['i.window_id' => $window->id, 'i.input_partition' => $partition]))->exists();
         if ($unpositioned) {
@@ -82,6 +82,7 @@ final readonly class WindowPublisher
         if ($result->manifest === null && $result->reason !== 'busy') {
             throw new DomainException($result->reason ?? 'source_completeness_pending');
         }
+
         return $result->manifest;
     }
 
@@ -111,6 +112,7 @@ final readonly class WindowPublisher
         if (($level === [] ? null : bin2hex($level[0])) !== $close['facts_merkle_digest']) {
             throw new DomainException('source_merkle_digest_conflict');
         }
+
         return true;
     }
 }

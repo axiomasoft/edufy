@@ -19,6 +19,7 @@ use Vaulter\Ai\Core\Enums\OfficeOperation;
 use Vaulter\Ai\Core\Exceptions\OfficeException;
 use Vaulter\Ai\Core\Operations\RunStateReducer;
 use Vaulter\Ai\Core\Operations\StepCommitCoordinator;
+use Vaulter\Ai\Core\Persistence\OfficeDatabase;
 use Vaulter\Ai\Core\Persistence\Runs;
 
 interface RunLeaseRenewer
@@ -75,7 +76,7 @@ final readonly class EdufyResumableOfficeExecutor implements ResumableOfficeExec
     {
         $credential = $context->attributes['actor_credential'] ?? '';
         $source = $payload['source_event_id'] ?? null;
-        if (!is_string($credential) || $credential === '' || !is_string($source) || $source === '') {
+        if (! is_string($credential) || $credential === '' || ! is_string($source) || $source === '') {
             throw OfficeException::authenticationRequired();
         }
         // Persist only model inputs. The live credential belongs to the HTTP frame.
@@ -89,9 +90,10 @@ final readonly class EdufyResumableOfficeExecutor implements ResumableOfficeExec
         if ($run === null || $run->sourceEventId !== $source) {
             throw OfficeException::resourceUnavailable();
         }
-        if (!in_array($run->state, ['completed', 'rejected', 'cancelled'], true)) {
+        if (! in_array($run->state, ['completed', 'rejected', 'cancelled'], true)) {
             $this->dispatcher->dispatch($context, $run, $credential);
         }
+
         return $run;
     }
 
@@ -158,7 +160,7 @@ final readonly class EdufyResumableOfficeExecutor implements ResumableOfficeExec
                 }
             }
             foreach ($priorSteps as $step) {
-                if ($verifiedUsageSeen && !$profile->exceedsUsageBudget($inputTokens, $outputTokens)
+                if ($verifiedUsageSeen && ! $profile->exceedsUsageBudget($inputTokens, $outputTokens)
                     && $step->operation === OfficeOperation::Commit && in_array($step->state, ['waiting', 'dispatched'], true)) {
                     $leaseDeadlineEpoch = $this->ensureLeaseAlive($context, $runId, $lease, $leaseDeadlineEpoch);
                     $this->commits->resumeStep($context, $runId, $step->stepId);
@@ -184,6 +186,7 @@ final readonly class EdufyResumableOfficeExecutor implements ResumableOfficeExec
             if (! $budgetExceeded) {
                 $cancelled = function () use ($context, $runId, $lease, &$leaseDeadlineEpoch): bool {
                     $leaseDeadlineEpoch = $this->ensureLeaseAlive($context, $runId, $lease, $leaseDeadlineEpoch);
+
                     return false;
                 };
                 foreach ($port->stream($messages, $tools, $profile, $cancelled) as $event) {
@@ -385,12 +388,14 @@ final readonly class EdufyResumableOfficeExecutor implements ResumableOfficeExec
         }
 
         // Keep each local Office mutation and its replay receipt in the same Files transaction.
-        $database = app(\Vaulter\Ai\Core\Persistence\OfficeDatabase::class);
+        $database = app(OfficeDatabase::class);
+
         return $database->transaction(function () use ($database, $context, $runId, $lease, $operation, $inputArr, $actionKey) {
+            $nowDb = $database->query('ai_runs')->getConnection()->selectOne('SELECT clock_timestamp() AS ts')->ts;
             $locked = $database->query('ai_runs')->where([
                 'run_id' => $runId, 'tenant_id' => $context->tenantId, 'project_scope' => $context->projectScope,
                 'effective_subject' => $context->effectiveSubject, 'lease_token' => $lease, 'state' => 'running',
-            ])->whereRaw('lease_until > clock_timestamp()')->lockForUpdate()->first(['run_id']);
+            ])->where('lease_until', '>', $nowDb)->lockForUpdate()->first(['run_id']);
             if ($locked === null) {
                 throw OfficeException::temporarilyUnavailable('vaulter_ai.lease_expired');
             }
@@ -426,7 +431,7 @@ final readonly class EdufyResumableOfficeExecutor implements ResumableOfficeExec
 
 final readonly class DatabaseRunLeaseRenewer implements RunLeaseRenewer
 {
-    public function __construct(private \Vaulter\Ai\Core\Persistence\OfficeDatabase $database) {}
+    public function __construct(private OfficeDatabase $database) {}
 
     public function renew(AiCallContext $context, string $runId, string $leaseToken, int $leaseSeconds): bool
     {

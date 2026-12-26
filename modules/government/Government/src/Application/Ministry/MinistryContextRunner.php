@@ -6,8 +6,8 @@ namespace Government\Application\Ministry;
 
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Government\Application\Ports\Identity\MinistryAuthorization;
-use Government\Infrastructure\Composition\GovernmentAdmission;
 use LogicException;
 
 final readonly class MinistryContextRunner
@@ -16,14 +16,14 @@ final readonly class MinistryContextRunner
         private MinistryAuthorization|\Closure|null $authorization = null,
         private TenantContext|\Closure|null $tenant = null,
     ) {
-        GovernmentAdmission::require('government.identity.ministry_context');
+        RuntimeOwnerAdmission::requireFor('government.identity.ministry_context', null);
     }
 
     public function runForMinistry(string $userId, string $ministryId, callable $operation): mixed
     {
-        GovernmentAdmission::require('government.identity.ministry_context');
+        RuntimeOwnerAdmission::requireFor('government.identity.ministry_context', null);
         $execute = function () use ($userId, $ministryId, $operation): mixed {
-            return GovernmentAdmission::resolve($this->authorization, MinistryAuthorization::class)
+            return RuntimeOwnerAdmission::resolveCollaborator($this->authorization, MinistryAuthorization::class)
                 ->withinContext(userId: $userId, panelId: 'gov', type: 'ministry', id: $ministryId, operation: $operation);
         };
 
@@ -45,6 +45,6 @@ final readonly class MinistryContextRunner
 
     private function tenant(): TenantContext
     {
-        return GovernmentAdmission::resolve($this->tenant, TenantContext::class);
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class);
     }
 }

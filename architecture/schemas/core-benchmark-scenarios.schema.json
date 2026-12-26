@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/core-benchmark-scenarios.schema.json",
+  "title": "EdufyCoreBenchmarkScenariosManifest",
+  "type": "object",
+  "required": ["schema_version", "scenarios"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "string" },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "requires", "seed", "cold_iterations", "warm_iterations", "thresholds"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "requires": { "type": "array", "items": { "type": "string" } },
+          "seed": { "type": "integer" },
+          "cold_iterations": { "type": "integer", "minimum": 1 },
+          "warm_iterations": { "type": "integer", "minimum": 1 },
+          "thresholds": { "type": "array" }
+        }
+      }
+    }
+  }
+}

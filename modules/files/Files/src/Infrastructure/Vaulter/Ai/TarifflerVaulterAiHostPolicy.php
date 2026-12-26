@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Files\Infrastructure\Vaulter\Ai;
 
+use ControLLM\Contracts\Data\ModelSpec;
+use ControLLM\Contracts\Data\SignedRateCardSnapshot;
+use ControLLM\Contracts\Signing\Ed25519SnapshotVerifier;
+use Files\Infrastructure\Vaulter\Gating\TenantFeatureEntitlementPort;
 use Vaulter\Ai\Core\Contracts\HostPolicy;
 use Vaulter\Ai\Core\Data\CallContext as AiCallContext;
 use Vaulter\Ai\Core\Data\HostProfile;
 use Vaulter\Ai\Core\Data\ResourceEntry;
 use Vaulter\Ai\Core\Enums\ApprovalMode;
-use Vaulter\Ai\Core\Exceptions\OfficeException;
 use Vaulter\Ai\Core\Enums\ResourceType;
-use Files\Infrastructure\Vaulter\Gating\TenantFeatureEntitlementPort;
+use Vaulter\Ai\Core\Exceptions\OfficeException;
 
 interface SignedRateCardPricingReader
 {
@@ -150,27 +153,28 @@ final readonly class FileRateCardPricingReader implements SignedRateCardPricingR
     {
         try {
             $path = config('vaulter-ai.rate_card.snapshot_file');
-            if (!is_string($path) || !is_readable($path)) {
+            if (! is_string($path) || ! is_readable($path)) {
                 throw new \RuntimeException('Missing rate card.');
             }
             $envelope = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
-            $signed = new \ControLLM\Contracts\Data\SignedRateCardSnapshot(
+            $signed = new SignedRateCardSnapshot(
                 $envelope['issuer_id'], $envelope['issuer_key_id'], new \DateTimeImmutable($envelope['issued_at']),
                 new \DateTimeImmutable($envelope['valid_until']), $envelope['snapshot_sha256'],
                 $envelope['canonical_snapshot_json'], $envelope['signature_base64'],
             );
-            $verifier = new \ControLLM\Contracts\Signing\Ed25519SnapshotVerifier([
+            $verifier = new Ed25519SnapshotVerifier([
                 config('vaulter-ai.rate_card.issuer_id') => [
                     config('vaulter-ai.rate_card.key_id') => config('vaulter-ai.rate_card.issuer_public_key'),
                 ],
             ]);
             [$provider, $name] = explode('/', $model, 2) + [1 => ''];
-            $snapshot = $verifier->verify($signed, new \ControLLM\Contracts\Data\ModelSpec($provider, $name),
+            $snapshot = $verifier->verify($signed, new ModelSpec($provider, $name),
                 config('vaulter-ai.rate_card.currency'), config('vaulter-ai.rate_card.credit_scale'), new \DateTimeImmutable);
             if ($snapshot->cardId !== $rateCardSlug || $snapshot->entry === null) {
                 throw new \RuntimeException('Rate card or model not found.');
             }
             $entry = $snapshot->entry;
+
             return [
                 'input_cost_micros_per_million' => $entry->textInputMicrosPerMillion,
                 'output_cost_micros_per_million' => $entry->textOutputMicrosPerMillion,

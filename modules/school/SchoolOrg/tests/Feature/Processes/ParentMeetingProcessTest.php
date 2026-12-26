@@ -31,10 +31,15 @@ final class ParentMeetingProcessTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const string CLASS_A = '01960000-0000-7000-8000-000000000902';
+
     private const string HOMEROOM_A = '01960000-0000-7000-8000-000000000903';
+
     private const string REVIEWER_B = '01960000-0000-7000-8000-000000000904';
+
     private const string DIRECTOR_C = '01960000-0000-7000-8000-000000000905';
+
     private const string STUDENT_ACTIVE = '01960000-0000-7000-8000-000000000906';
+
     private const string STUDENT_TRANSFERRED = '01960000-0000-7000-8000-000000000907';
 
     #[Test]
@@ -60,7 +65,7 @@ final class ParentMeetingProcessTest extends ServiceTestCase
             ]);
         });
 
-        $witness = new SyntheticSchoolProcessWitness();
+        $witness = new SyntheticSchoolProcessWitness;
         $witness->grantProcessActor(self::HOMEROOM_A, $schoolId, 'parent_meeting', ['bind_event', 'invite']);
         $witness->grantProcessActor(self::DIRECTOR_C, $schoolId, 'parent_meeting', ['approve_protocol']);
         $witness->setRecipientVisibility((string) $guardianActive->id, self::STUDENT_ACTIVE, $schoolId, true, true);

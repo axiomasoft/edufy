@@ -7,9 +7,9 @@ namespace Marketplace\Domain\Market\Actions;
 use Edufy\Kernel\StateMachine\StateMachinePort;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Application\Run\ComposeCourseTransition;
 use Marketplace\Domain\Market\Models\MktSubmission;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class ApproveSubmission
 {
@@ -21,9 +21,9 @@ final readonly class ApproveSubmission
 
     public function handle(string $submissionId, string $actorId): string
     {
-        OwnerAdmission::require('commerce.domain.market.actions.approvesubmission.handle');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.approvesubmission.handle', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), fn (): string => RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
             edge: 'course.approve',
             subjectType: 'mkt_submission',
             subjectId: $submissionId,
@@ -44,12 +44,12 @@ final readonly class ApproveSubmission
         if (! is_string($submissionId) || ! is_string($listingId)) {
             return null;
         }
-        OwnerAdmission::require('commerce.domain.market.actions.approvesubmission.recorded');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.actions.approvesubmission.recorded', 'commerce');
         MktSubmission::query()->whereKey($submissionId)->update([
             'reviewed_by' => is_string($actorId) ? $actorId : null,
             'resolved_at' => now(),
         ]);
-        OwnerAdmission::resolve($this->compose, ComposeCourseTransition::class)->publish(listingId: $listingId, submissionId: $submissionId);
+        RuntimeOwnerAdmission::resolveCollaborator($this->compose, ComposeCourseTransition::class)->publish(listingId: $listingId, submissionId: $submissionId);
 
         return null;
     }

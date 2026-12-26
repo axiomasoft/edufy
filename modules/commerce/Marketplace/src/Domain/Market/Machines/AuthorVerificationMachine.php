@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Marketplace\Domain\Market\Machines;
 
 use Edufy\Kernel\StateMachine\NamedTransition;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Marketplace\Domain\Market\Actions\SubmitAuthorForVerification;
 use Marketplace\Domain\Market\Actions\SuspendAuthor;
 use Marketplace\Domain\Market\Actions\VerifyAuthor;
 use Marketplace\Domain\Market\Models\MktAuthorProfile;
 use Marketplace\Domain\Market\Policies\MarketPolicy;
-use Marketplace\Infrastructure\Composition\OwnerAdmission;
 
 final readonly class AuthorVerificationMachine
 {
@@ -73,7 +73,7 @@ final readonly class AuthorVerificationMachine
      */
     private function profileIsComplete(array $subject): bool
     {
-        OwnerAdmission::require('commerce.domain.market.machines.authorverificationmachine.profileIsComplete');
+        RuntimeOwnerAdmission::requireFor('commerce.domain.market.machines.authorverificationmachine.profileIsComplete', 'commerce');
         $profile = MktAuthorProfile::query()->whereKey($subject['id'] ?? null)->first();
         if ($profile === null || trim($profile->display_name) === '') {
             return false;

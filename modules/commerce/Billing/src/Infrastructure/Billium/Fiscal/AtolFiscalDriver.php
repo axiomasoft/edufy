@@ -8,8 +8,17 @@ use Billing\Infrastructure\Billium\Payments\EdufyDispatchEgress;
 use Billing\Infrastructure\Billium\Payments\EdufyMerchantCredentials;
 use Billium\Execution\Contracts\ExecutionStore;
 use Billium\Execution\Contracts\Fiscal\FiscalDriver;
-use Billium\Execution\Data\Fiscal\{FiscalCallbackEnvelope, FiscalCallbackVerification, FiscalDriverCapabilities, FiscalDriverResult, FiscalIntentRecord, FiscalLookupRequest, FiscalRegisterRequest};
-use Billium\Execution\Enums\Fiscal\{FiscalCallbackTrustStrategy, FiscalDriverOutcomeState, FiscalReceiptKind, FiscalRoute};
+use Billium\Execution\Data\Fiscal\FiscalCallbackEnvelope;
+use Billium\Execution\Data\Fiscal\FiscalCallbackVerification;
+use Billium\Execution\Data\Fiscal\FiscalDriverCapabilities;
+use Billium\Execution\Data\Fiscal\FiscalDriverResult;
+use Billium\Execution\Data\Fiscal\FiscalIntentRecord;
+use Billium\Execution\Data\Fiscal\FiscalLookupRequest;
+use Billium\Execution\Data\Fiscal\FiscalRegisterRequest;
+use Billium\Execution\Enums\Fiscal\FiscalCallbackTrustStrategy;
+use Billium\Execution\Enums\Fiscal\FiscalDriverOutcomeState;
+use Billium\Execution\Enums\Fiscal\FiscalReceiptKind;
+use Billium\Execution\Enums\Fiscal\FiscalRoute;
 use DateTimeZone;
 use DomainException;
 use Illuminate\Http\Client\ConnectionException;
@@ -54,7 +63,9 @@ final readonly class AtolFiscalDriver implements FiscalDriver
             $items[] = ['name' => $line['description'], 'price' => $price, 'sum' => bcround(bcmul($price, $line['quantity'], 12), 2),
                 'quantity' => $line['quantity'], 'measure' => 0, 'payment_method' => $line['payment_mode'],
                 'payment_object' => $line['payment_subject'] === 'commodity' ? 1 : 4,
-                'vat' => ['type' => match ($line['vat_code']) { 1 => 'none', 2 => 'vat0', 3 => 'vat10', 4 => 'vat20', 7 => 'vat5', 8 => 'vat7', 11 => 'vat22' }]];
+                'vat' => ['type' => match ($line['vat_code']) {
+                    1 => 'none', 2 => 'vat0', 3 => 'vat10', 4 => 'vat20', 7 => 'vat5', 8 => 'vat7', 11 => 'vat22'
+                }]];
         }
         $receipt = ['client' => $ffd['customer'], 'company' => ['email' => $auth['companyEmail'], 'inn' => $document->sellerSnapshot['taxId'],
             'payment_address' => $auth['paymentAddress'], 'sno' => $auth['sno']], 'items' => $items,
@@ -74,6 +85,7 @@ final readonly class AtolFiscalDriver implements FiscalDriver
         try {
             [$base, $headers] = $this->session($intent, $auth);
             $reply = $this->egress->request('POST', $base.'/'.$operation, ['body' => self::encode($body)], $headers)->throw();
+
             return $this->result(self::decode($reply->body()));
         } catch (ConnectionException|RequestException) {
             return new FiscalDriverResult(FiscalDriverOutcomeState::Unknown);
@@ -95,6 +107,7 @@ final readonly class AtolFiscalDriver implements FiscalDriver
             if (($data['external_id'] ?? null) !== $request->externalId || ($data['uuid'] ?? null) !== $request->providerReceiptId) {
                 return new FiscalDriverResult(FiscalDriverOutcomeState::Unknown);
             }
+
             return $this->result($data);
         } catch (ConnectionException|RequestException) {
             return new FiscalDriverResult(FiscalDriverOutcomeState::Unknown);
@@ -105,9 +118,10 @@ final readonly class AtolFiscalDriver implements FiscalDriver
     {
         $base = $intent->scope->environment === 'test' ? 'https://testonline.atol.ru/possystem/v5' : 'https://online.atol.ru/possystem/v5';
         $token = $this->egress->request('POST', $base.'/getToken', ['json' => ['login' => $auth['atolLogin'], 'pass' => $auth['atolPassword']]])->throw()->json('token');
-        if (!is_string($token) || $token === '') {
+        if (! is_string($token) || $token === '') {
             throw new DomainException('ATOL authorization unavailable');
         }
+
         return [$base.'/'.rawurlencode($auth['atolGroup']), ['Token' => $token, 'Content-Type' => 'application/json']];
     }
 
@@ -119,6 +133,7 @@ final readonly class AtolFiscalDriver implements FiscalDriver
 REGEX;
         $decimalJson = preg_replace($numbers, '"$0"', $raw);
         $data = $decimalJson === null ? null : json_decode($decimalJson, true, flags: JSON_BIGINT_AS_STRING);
+
         return is_array($data) ? $data : [];
     }
 
@@ -126,12 +141,13 @@ REGEX;
     private static function encode(mixed $value, ?string $field = null): string
     {
         if (in_array($field, ['price', 'sum', 'total', 'quantity'], true)) {
-            if (!is_string($value) || !preg_match('/\A(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\z/', $value)) {
+            if (! is_string($value) || ! preg_match('/\A(?:0|[1-9][0-9]*)(?:\.[0-9]+)?\z/', $value)) {
                 throw new DomainException('Invalid ATOL decimal');
             }
+
             return $value;
         }
-        if (!is_array($value)) {
+        if (! is_array($value)) {
             return json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         }
         $list = array_is_list($value);
@@ -139,13 +155,14 @@ REGEX;
         foreach ($value as $key => $item) {
             $parts[] = ($list ? '' : json_encode($key, JSON_THROW_ON_ERROR).':').self::encode($item, (string) $key);
         }
+
         return $list ? '['.implode(',', $parts).']' : '{'.implode(',', $parts).'}';
     }
 
     public function verifyCallback(FiscalCallbackEnvelope $envelope, FiscalIntentRecord $intent): FiscalCallbackVerification
     {
         $raw = $envelope->payload['raw'] ?? null;
-        if (!is_string($raw) || !$this->authenticated($raw, $envelope->signature) || $envelope->scope != $intent->scope
+        if (! is_string($raw) || ! $this->authenticated($raw, $envelope->signature) || $envelope->scope != $intent->scope
             || $envelope->driverId !== 'atol' || $envelope->driverContractVersion !== $this->contractVersion()
             || $envelope->trustStrategy !== FiscalCallbackTrustStrategy::HmacSignature || $envelope->externalId !== $intent->externalId) {
             return new FiscalCallbackVerification(false, rejectionReason: 'callback_authentication_failed');
@@ -155,6 +172,7 @@ REGEX;
             || $envelope->externalEventId !== hash('sha256', $raw)) {
             return new FiscalCallbackVerification(false, rejectionReason: 'receipt_identity_mismatch');
         }
+
         return new FiscalCallbackVerification(true, $this->result($data));
     }
 
@@ -168,12 +186,13 @@ REGEX;
         $id = $data['uuid'] ?? null;
         $number = $data['payload']['fiscal_document_number'] ?? null;
         $state = match (true) {
-            !is_string($id) || $id === '' => FiscalDriverOutcomeState::Unknown,
+            ! is_string($id) || $id === '' => FiscalDriverOutcomeState::Unknown,
             ($data['status'] ?? null) === 'done' && (is_string($number) || is_int($number)) => FiscalDriverOutcomeState::Registered,
             ($data['status'] ?? null) === 'wait' => FiscalDriverOutcomeState::Submitted,
             ($data['status'] ?? null) === 'fail' => FiscalDriverOutcomeState::Intervention,
             default => FiscalDriverOutcomeState::Unknown,
         };
+
         return new FiscalDriverResult($state, $id, $number === null ? null : (string) $number);
     }
 }

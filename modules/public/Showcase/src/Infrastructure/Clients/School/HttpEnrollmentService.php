@@ -20,8 +20,8 @@ use Showcase\Application\Ports\School\EnrollmentService;
 final readonly class HttpEnrollmentService implements EnrollmentService
 {
     /**
-     * @param WireClient|Closure(): WireClient $client
-     * @param null|Closure(string, ?string): CallContext $context
+     * @param  WireClient|Closure(): WireClient  $client
+     * @param  null|Closure(string, ?string): CallContext  $context
      */
     public function __construct(private WireClient|Closure $client, private TenantContext $tenant, private ?Closure $context = null) {}
 

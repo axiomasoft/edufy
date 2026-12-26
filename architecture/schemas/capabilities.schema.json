@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://architecture.edufy.internal/schemas/capabilities.schema.json",
+  "title": "EdufyCapabilitiesManifest",
+  "type": "object",
+  "required": ["schema_version", "capabilities"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "evidence_tiers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["declared_in_catalog", "bound_unavailable", "contract_tested", "integration_verified", "live_verified"]
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["available", "owner"],
+        "properties": {
+          "available": { "type": "boolean" },
+          "owner": { "type": "string", "minLength": 1 },
+          "reason": { "type": "string" },
+          "evidence_tier": {
+            "type": "string",
+            "enum": ["declared_in_catalog", "bound_unavailable", "contract_tested", "integration_verified", "live_verified"]
+          }
+        }
+      }
+    }
+  }
+}

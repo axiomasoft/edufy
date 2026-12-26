@@ -1,0 +1,64 @@
+{
+  "$schema": "../schemas/advisory-lock-seeds.schema.json",
+  "schema_version": 1,
+  "banned_seeds": [0],
+  "session_advisory_locks_forbidden": true,
+  "legacy_debt": [
+    {
+      "path": "modules/files/Files/src/Infrastructure/Lifecycle/FileRetentionLock.php",
+      "reason": "Legacy session advisory lock and seed 0; migrate to xact lock with dedicated seed."
+    },
+    {
+      "path": "modules/files/Files/src/Application/ReplaceAttachments.php",
+      "reason": "Legacy seed 0; migrate to dedicated seed."
+    },
+    {
+      "path": "modules/moderation/Moderation/src/Application/Boundary/PrescreenDecisions.php",
+      "reason": "Legacy seed 0; migrate to dedicated seed."
+    },
+    {
+      "path": "modules/moderation/Moderation/src/Application/HeldReview/HeldReviewDecisionService.php",
+      "reason": "Legacy seed 0; migrate to dedicated seed."
+    },
+    {
+      "path": "modules/school/Contingent/src/Application/Enrollment/EnrollmentWriter.php",
+      "reason": "Legacy seed 0; migrate to dedicated seed."
+    },
+    {
+      "path": "modules/school/Contingent/src/Application/Transfer/TransferProcessHandler.php",
+      "reason": "Legacy seed 0; migrate to dedicated seed."
+    },
+    {
+      "path": "modules/school/Contingent/src/Domain/Fsm/Guards/CanActivateEnrollment.php",
+      "reason": "Legacy seed 0; migrate to dedicated seed."
+    },
+    {
+      "path": "modules/school/Timetable/src/Application/Materialization/MaterializeSchedule.php",
+      "reason": "Legacy seed 0; migrate to dedicated seed."
+    },
+    {
+      "path": "modules/school/Timetable/src/Application/TimetableWriter.php",
+      "reason": "Legacy seed 0; migrate to dedicated seed."
+    }
+  ],
+  "seeds": [
+    {
+      "seed": 6051,
+      "name": "wire_command_idempotency",
+      "lock_fn": "pg_try_advisory_xact_lock",
+      "owner": "packages/wire",
+      "scope": "both_planes",
+      "contention_http_status": 409,
+      "rationale": "Serializes concurrent duplicate Wire RPC commands per caller+operation_id via hashtextextended(key, 6051)."
+    },
+    {
+      "seed": 6052,
+      "name": "moderation_named_reports",
+      "lock_fn": "pg_advisory_xact_lock",
+      "owner": "modules/moderation/Moderation",
+      "scope": "service_schema",
+      "contention_http_status": 409,
+      "rationale": "Serializes named moderation report writes via hashtextextended(key, 6052)."
+    }
+  ]
+}

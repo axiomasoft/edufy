@@ -9,7 +9,7 @@ use Social\Contracts\Qualification\SocialConformanceDecision;
 use Social\Contracts\Qualification\SocialPrivacyCascadePort;
 use Social\Contracts\Qualification\SocKitFoundationQualificationPort;
 
-final class SyntheticP12SocialWitnesses implements SocKitFoundationQualificationPort, SocialPrivacyCascadePort
+final class SyntheticP12SocialWitnesses implements SocialPrivacyCascadePort, SocKitFoundationQualificationPort
 {
     public const string WITNESS_KIND = 'SYNTHETIC_SOCKIT_MODKIT_SOCIAL_P12_WITNESS';
 

@@ -88,7 +88,7 @@ final class BilliumDocumentProfilesSeeder extends Seeder
                 ['seriesRef' => $seriesRefs[$group]['invoice'], 'seriesByDocumentType' => $seriesRefs[$group], 'periodPolicy' => 'yearly'],
                 'ru_tax_snapshot.v1', ['taxTreatment' => 'original_rate'], $required, 'ru_accounting_primary_402fz', $seller,
             ));
-            if (!$profile->isComplete) {
+            if (! $profile->isComplete) {
                 throw new DomainException('Incomplete document profile '.$name);
             }
         }

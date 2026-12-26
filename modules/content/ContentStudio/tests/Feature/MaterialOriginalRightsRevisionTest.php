@@ -19,7 +19,6 @@ use ContentStudio\Domain\Knowledge\Enums\KbSourceType;
 use ContentStudio\Domain\Knowledge\Models\KbMaterialOriginal;
 use ContentStudio\Domain\Knowledge\Models\KbMaterialRightsRevision;
 use ContentStudio\Domain\Knowledge\Models\KbSource;
-use ContentStudio\Tests\Support\KbAuditReadFixture;
 use ContentStudio\Tests\Support\KbComponentCapabilities;
 use ContentStudio\Tests\Support\KbOwnerFixture;
 use ContentStudio\Tests\Support\KbPrescreenFixture;

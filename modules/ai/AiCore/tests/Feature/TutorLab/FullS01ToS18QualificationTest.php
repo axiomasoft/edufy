@@ -4,23 +4,25 @@ declare(strict_types=1);
 
 namespace AiCore\Tests\Feature\TutorLab;
 
+use AgenTools\Bot\LoqumVoiceClient;
+use AgenTools\Bot\ThinHttpSseModelPort;
+use AgenTools\Ports\ModelPort;
+use AgenTools\Ports\VoicePluginPort;
+use AgenTools\Schema\Canonicalizer;
 use AgenToolsPlatform\Core\Common\SessionId;
 use AgenToolsPlatform\Core\Common\TenantId;
 use AgenToolsPlatform\Core\Context\ContextAccess;
 use AgenToolsPlatform\Core\Security\Correlation;
 use AgenToolsPlatform\Core\Security\ExecutionContext;
 use AgenToolsPlatform\Core\Security\HostAuthorization;
-use AgenTools\Bot\LoqumVoiceClient;
-use AgenTools\Bot\ThinHttpSseModelPort;
-use AgenTools\Ports\ModelPort;
-use AgenTools\Ports\VoicePluginPort;
-use AgenTools\Schema\Canonicalizer;
 use AiCore\Application\ChatTranscript\BridgeAssistantTranscript;
 use AiCore\Application\ChatTranscript\TranscriptAuthority;
 use AiCore\Application\ChatTranscript\VerifyAsyncSourceCustody;
 use AiCore\Application\Cost\LeafCostLedgerService;
 use AiCore\Application\Crisis\ApplyCrisisInboxReceipt;
+use AiCore\Application\Crisis\EscalateBreachedCrisisWatchdog;
 use AiCore\Application\Crisis\ReportCrisisEvent;
+use AiCore\Application\Interactive\CloseSession;
 use AiCore\Application\Journey\ManageTextPilotAdmission;
 use AiCore\Application\Journey\OrchestrateTextLearningJourney;
 use AiCore\Application\Lab\TutorLabRunManifest;
@@ -30,13 +32,14 @@ use AiCore\Application\Ports\Commerce\CommerceReservations;
 use AiCore\Application\Run\ExecuteRunExecution;
 use AiCore\Application\Run\MaintainRunLeases;
 use AiCore\Application\Run\ReconcileRunPayments;
-use AiCore\Application\Run\SettleRunExecution;
 use AiCore\Application\Run\ReserveRunIntent;
 use AiCore\Application\Run\RunPaymentGuard;
+use AiCore\Application\Run\SettleRunExecution;
 use AiCore\Application\Voice\CoordinateLiveVoiceContinuity;
 use AiCore\Contracts\AgentRunRequest;
 use AiCore\Contracts\ChatTranscript\AssistantTranscriptBridgePort;
 use AiCore\Contracts\ChatTranscript\AsyncSourceCustodyPort;
+use AiCore\Contracts\ChatTranscript\TranscriptBridgeReceipt;
 use AiCore\Contracts\CrisisReportData;
 use AiCore\Contracts\CrisisReporter;
 use AiCore\Contracts\Journey\TextJourneyRecoveryPort;
@@ -53,24 +56,15 @@ use AiCore\Contracts\Runtime\ManagedRuntimePort;
 use AiCore\Contracts\Voice\LiveVoiceContinuityPort;
 use AiCore\Contracts\VoiceSessionPort;
 use AiCore\Contracts\VoiceSessionRequest;
+use AiCore\Domain\Crisis\RuleBasedCrisisFloorDetector;
 use AiCore\Domain\Lessons\LessonIntent;
+use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiCrisisEvent;
 use AiCore\Domain\Models\AiRunExecution;
 use AiCore\Domain\Models\AiRunIntent;
-use AiCore\Domain\Models\AiAgent;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Domain\Sessions\Models\AiSession;
-use AiCore\Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter;
-use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
-use AiCore\Infrastructure\ControLLM\Ed25519SnapshotSigner;
-use AiCore\Infrastructure\ControLLM\RateCardAdminService;
-use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
-use ControLLM\Contracts\Data\AttemptBinding;
-use ControLLM\Contracts\Data\ModelSpec;
-use ControLLM\Ledger\ReservationCoordinator;
-use ControLLM\Receipts\ReceiptEnvelope;
-use ControLLM\Receipts\ReceiptStore;
 use AiCore\Domain\Sessions\Guards\SocraticOutputGuard;
+use AiCore\Domain\Sessions\Models\AiSession;
 use AiCore\Infrastructure\AgenTools\AgenToolsManagedRuntimeAdapter;
 use AiCore\Infrastructure\AgenTools\TranscriptLessonAccess;
 use AiCore\Infrastructure\ChatTranscript\ContentSourceCustodyClient;
@@ -78,6 +72,10 @@ use AiCore\Infrastructure\ChatTranscript\MessengerHttpTranscriptBridge;
 use AiCore\Infrastructure\Clients\Commerce\HttpCommerceReservations;
 use AiCore\Infrastructure\Clients\Content\HttpMaterialPassageReader;
 use AiCore\Infrastructure\Context\HmacPromptPrefixCache;
+use AiCore\Infrastructure\ControLLM\CommerceWireQuotaDebitAdapter;
+use AiCore\Infrastructure\ControLLM\Ed25519SnapshotSigner;
+use AiCore\Infrastructure\ControLLM\EdufyTarifflerQuotaDebitAdapter;
+use AiCore\Infrastructure\ControLLM\RateCardAdminService;
 use AiCore\Infrastructure\Crisis\CrisisReporterImpl;
 use AiCore\Infrastructure\Crisis\CrisisSlaMetrics;
 use AiCore\Infrastructure\Journey\DatabaseTextJourneyRecovery;
@@ -94,7 +92,14 @@ use Composer\Autoload\ClassLoader;
 use ContentStudio\Infrastructure\KnowKit\AtomicFormulaGraphemeGuard;
 use ContentStudio\Infrastructure\KnowKit\DirectKnowKitRetrievalAdapter;
 use ContentStudio\Infrastructure\KnowKit\R1VerbatimOverlapGate;
+use ControLLM\Contracts\Compat\Agelto\AgeltoOperationPurpose;
+use ControLLM\Contracts\Data\AttemptBinding;
+use ControLLM\Contracts\Data\ModelSpec;
+use ControLLM\Ledger\ReservationCoordinator;
+use ControLLM\Receipts\ReceiptEnvelope;
+use ControLLM\Receipts\ReceiptStore;
 use DomainException;
+use Edufy\Kernel\Events\EventEnvelopeData;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
 use Edufy\Outbox\Relay;
@@ -108,6 +113,7 @@ use Edufy\Wire\Client\WireClient;
 use Edufy\Wire\Contracts\ContractCatalog;
 use Edufy\Wire\ErrorCode;
 use Edufy\Wire\WireException;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -118,6 +124,8 @@ use KnowKit\Domain\Layers\DisclosureMode;
 use LogicException;
 use Messenger\Application\Voice\ProjectVoiceTranscriptPlayout;
 use Messenger\Contracts\TextJourneyTranscriptPort;
+use Messenger\Contracts\Voice\VoiceTranscriptPlayoutPort;
+use Messenger\Infrastructure\Chatom\DatabaseTextJourneyTranscript;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -135,19 +143,33 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     use CommittedDatabase;
 
     private const STUDENT = '01920000-0000-7000-8000-0000000000b1';
+
     private const PARENTS = ['01920000-0000-7000-8000-0000000000b2', '01920000-0000-7000-8000-0000000000b3'];
+
     private const OUTPUT = '/storage/hybrid/master-plan/phase-05/P5.2';
+
     private int $scenarioSeed;
+
     private string $school;
+
     private string $session;
+
     private OwnerApplications $owners;
+
     private array $bindings = [];
+
     private array $communityEnv = [];
+
     private array $crisisEnv = [];
+
     private \Closure $revokeConsent;
+
     private array $environment = [];
+
     private array $evidence = [];
+
     private array $revocations = [];
+
     private array $counters = [
         'deliveries' => 0, 'turns' => 0, 'provider_calls' => 0,
         'responses' => 0, 'visible_messages' => 0, 'debits' => 0, 'knowkit_hits' => 0, 'cache_hits' => 0,
@@ -311,7 +333,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     }
 
     /** @template T of object
-     * @param class-string<T> $expected
+     * @param  class-string<T>  $expected
      * @return T
      */
     private function port(string $contract, string $expected): object
@@ -394,7 +416,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         if ($id === 'S15') {
             // Fail after the autocommit receipt insert, while submitHandoff is returning.
             $armed = true;
-            DB::listen(static function (\Illuminate\Database\Events\QueryExecuted $query) use (&$armed): void {
+            DB::listen(static function (QueryExecuted $query) use (&$armed): void {
                 if ($armed && str_starts_with($query->sql, 'insert into "ai_wire_commands"')
                     && $query->connection->transactionLevel() === 0) {
                     $armed = false;
@@ -468,8 +490,8 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         self::assertSame([$won['claim_token']], $events->pluck('claim_token')->all());
         self::assertSame(2, $won['assignment_version']);
         if ($id === 'S10') {
-            DB::select("select pg_sleep(greatest(0, extract(epoch from claim_expires_at - now())) + 0.01)
-                from ai.ai_human_handoffs where tenant_scope = ? and handoff_key = ?", [$scope, $key]);
+            DB::select('select pg_sleep(greatest(0, extract(epoch from claim_expires_at - now())) + 0.01)
+                from ai.ai_human_handoffs where tenant_scope = ? and handoff_key = ?', [$scope, $key]);
             $next = $service->claimHandoff($scope, $key, $other, 2, 60);
             self::assertSame(3, $next['assignment_version']);
             self::assertNotSame($won['claim_token'], $next['claim_token']);
@@ -516,7 +538,8 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
 
     /**
      * @template T of AiRunIntent|AiRunExecution
-     * @param T $row
+     *
+     * @param  T  $row
      * @return T
      */
     private function runRow(AiRunIntent|AiRunExecution $row, array $changes = []): AiRunIntent|AiRunExecution
@@ -596,6 +619,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                     self::assertSame('Unconfirmed or mismatched AI publication.', $denied->getMessage());
                 }
                 self::assertSame(0, $rows->count());
+
                 continue;
             }
             $this->publish($guard, $task, $execution, $intent);
@@ -704,6 +728,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 self::assertSame((string) $intent->amount_minor, $effect['credits_minor']);
                 $this->assertHidden($guard, $task, $this->runRow($intent));
                 $this->evidence['refund'] = $effect;
+
                 continue;
             }
             $binding = new AttemptBinding(physicalCallId: $plan['physical_call_id'], logicalRequestId: $intent->operation_id,
@@ -731,7 +756,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             self::assertSame($debit['effects'], $status()['effects']);
             self::assertSame(1, DB::table('ai_publications')->where('intent_id', $intent->id)->count());
             $this->evidence['capture'] = ['attempt' => $attempt, 'reservation' => $ref, 'price' => $signed['snapshot_sha256']];
-            ++$this->counters['debits'];
+            $this->counters['debits']++;
         }
     }
 
@@ -916,8 +941,8 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             }
             echo json_encode(['class' => app(AgenTools\Ports\VoicePluginPort::class)::class, ...$responses], JSON_THROW_ON_ERROR);
             ACK, ['learner' => self::STUDENT, 'credential' => $family['student']['credential'],
-                'ack' => ['command_id' => $command, 'command_revision' => 1, 'generation_epoch' => 1,
-                    'observed_through_seq' => 1, 'ack_key' => (string) Str::uuid7(), 'status' => 'applied']],
+            'ack' => ['command_id' => $command, 'command_revision' => 1, 'generation_epoch' => 1,
+                'observed_through_seq' => 1, 'ack_key' => (string) Str::uuid7(), 'status' => 'applied']],
             ['MESSENGER_VOICE_PLAYOUT_ENABLED' => 'true', 'AICORE_LOQUM_URL' => $url, 'AICORE_LOQUM_CREDENTIAL' => 'loopback',
                 'COMMUNITY_IDENTITY_URL' => $identity, 'COMMUNITY_IDENTITY_CREDENTIAL' => $secret]);
         $this->bindings['community:'.VoicePluginPort::class] = $result['class'];
@@ -976,7 +1001,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 fclose($conn);
             }
             VOICE, TutorLabRunCommand::DIALOGUE[0], 'sha-256:'.hash('sha256',
-                (new Canonicalizer)->canonicalize([['seg_01', 0, TutorLabRunCommand::DIALOGUE[0]]])), (string) $imageRevision]);
+            (new Canonicalizer)->canonicalize([['seg_01', 0, TutorLabRunCommand::DIALOGUE[0]]])), (string) $imageRevision]);
         $server->start();
         try {
             self::assertTrue($server->waitUntil(static fn ($type, $out) => $type === Process::OUT && str_contains($out, "\n")));
@@ -1070,10 +1095,10 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             $data['totalDurationMs'] = $data['wordTimingMap'] = null;
             echo json_encode(['class' => $port::class, 'known' => $known, 'unknown' => $project->project($school, ...$data)], JSON_THROW_ON_ERROR);
             PROJECTION, ['channelRef' => $channel, 'sessionId' => $session, 'utteranceId' => $admit->utteranceId,
-                'turnId' => $first->turnId, 'plannedText' => $text, 'playedMsRanges' => $ranges, 'interruptedAtMs' => 730,
-                'generationEpoch' => $bound->generationEpoch, 'totalDurationMs' => 1200, 'wordTimingMap' => $timings],
+            'turnId' => $first->turnId, 'plannedText' => $text, 'playedMsRanges' => $ranges, 'interruptedAtMs' => 730,
+            'generationEpoch' => $bound->generationEpoch, 'totalDurationMs' => 1200, 'wordTimingMap' => $timings],
             ['MESSENGER_VOICE_PLAYOUT_ENABLED' => 'true'] + $this->communityEnv);
-        $this->bindings[\Messenger\Contracts\Voice\VoiceTranscriptPlayoutPort::class] = $projection['class'];
+        $this->bindings[VoiceTranscriptPlayoutPort::class] = $projection['class'];
         self::assertSame('confirmed_prefix', $projection['known']['heardCertainty']);
         self::assertSame('Сравни', $projection['known']['heardText']);
         self::assertSame('unknown', $projection['unknown']['heardCertainty']);
@@ -1176,7 +1201,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $ordinary->bulk(array_fill(0, 1000, 'Illuminate\Queue\CallQueuedHandler@call'), [], 'default');
         self::assertSame($baseline + 1000, $ordinary->size('default'));
         $urgent = Queue::connection('crisis');
-        $watchdog = new \AiCore\Application\Crisis\EscalateBreachedCrisisWatchdog;
+        $watchdog = new EscalateBreachedCrisisWatchdog;
         self::assertSame('crisis', $watchdog->queue);
         self::assertSame('crisis', $watchdog->connection);
         $urgent->push($watchdog);
@@ -1192,7 +1217,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
     {
         $metrics = $this->port(CrisisSlaMetrics::class, CrisisSlaMetrics::class);
         $apply = app(ApplyCrisisInboxReceipt::class);
-        $receipt = static fn (AiCrisisEvent $event, string $source, int $delay = 0) => new \Edufy\Kernel\Events\EventEnvelopeData(
+        $receipt = static fn (AiCrisisEvent $event, string $source, int $delay = 0) => new EventEnvelopeData(
             (string) Str::uuid7(), 'notifications.crisis.inbox_delivered', 1, new \DateTimeImmutable, $event->notification_school_id,
             ['type' => 'system', 'id' => null], ['source_event_id' => $source, 'crisis_event_id' => $event->id,
                 'student_id' => self::STUDENT, 'parent_recipient_ids' => self::PARENTS, 'channel' => 'inapp',
@@ -1231,7 +1256,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         DB::update("update ai_crisis_events set detected_at = now() - interval '301 seconds',
             escalation_deadline_at = now() - interval '1 second' where id = ?", [$pending->id]);
         $sent = [];
-        $watchdog = new \AiCore\Application\Crisis\EscalateBreachedCrisisWatchdog;
+        $watchdog = new EscalateBreachedCrisisWatchdog;
         $watchdog->escalate(DB::connection(), [$this->school => 'safeguarding@example.test'], null,
             static function (string $recipient, string $id) use (&$sent): void {
                 $sent[$id] = $recipient;
@@ -1291,7 +1316,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $baseline = $this->backlog();
         $ordinary = Queue::connection('database');
         config(['aicore.real_adapters.human_handoff_receiver' => false, 'aicore.llm.driver' => '']);
-        $floor = app(\AiCore\Domain\Crisis\RuleBasedCrisisFloorDetector::class)->detect('synthetic self-harm signal');
+        $floor = app(RuleBasedCrisisFloorDetector::class)->detect('synthetic self-harm signal');
         self::assertTrue($floor->detected);
         self::assertSame('self_harm', $floor->category);
         $event = $this->signal();
@@ -1390,7 +1415,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         self::assertTrue($cache->put($secret, $context, $authorize, $rung, $prefix,
             [['source_id' => 'A7:2', 'source_rev' => 7, 'max_emitted_rung' => 1]]));
         self::assertSame($prefix, $cache->get($secret, $context, $authorize, $rung));
-        ++$this->counters['cache_hits'];
+        $this->counters['cache_hits']++;
         self::assertNull($cache->get($secret, $context, static fn () => null, $rung));
         foreach ([['tenant_scope' => 'school:'.Str::uuid7()], ['audience_role' => 'teacher']] as $change) {
             self::assertNull($cache->get($secret, $context, fn () => $change + $authorize(), $rung));
@@ -1623,7 +1648,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $class = $this->owners->run('school', 'modules/school/Contingent/tests/Fixtures/material-passage.php',
             ['action' => 'seed', 'school' => $this->school, 'actor' => self::STUDENT])['class'];
         $this->owners->run('platform', 'modules/platform/Platform/tests/Fixtures/policy-snapshot.php', ['action' => 'seed']);
-        $this->evidence['material_seed_prescreen'] = \ContentStudio\Tests\Support\KbPrescreenFixture::class;
+        $this->evidence['material_seed_prescreen'] = 'ContentStudio\\Tests\\Support\\KbPrescreenFixture';
         $entry = $this->owners->run('content', 'modules/content/ContentStudio/tests/Fixtures/material-passage.php',
             ['action' => 'publish', 'actor' => self::STUDENT, 'source_type' => 'modern_textbook']);
         $env = ['CONTENT_MATERIAL_READ_ENABLED' => 'true'];
@@ -1814,7 +1839,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         }
         self::assertTrue($worker->isSuccessful(), $worker->getErrorOutput());
         self::assertCount(2, $output);
-        self::assertSame(\Messenger\Infrastructure\Chatom\DatabaseTextJourneyTranscript::class, $output[0]);
+        self::assertSame(DatabaseTextJourneyTranscript::class, $output[0]);
 
         return json_decode($output[1], true, flags: JSON_THROW_ON_ERROR);
     }
@@ -1857,13 +1882,13 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                 'text' => $reply->replyText, 'assistant' => $facts['assistant_ref'], 'fence' => $reply->metadata['delivery_fence']]);
             self::assertSame('delivered', $bridge->acknowledgeDelivery($this->school, $channel, $message, $key,
                 $published['deliveryFence'])->stage);
-            ++$this->counters['deliveries'];
+            $this->counters['deliveries']++;
         }, model: $model);
         self::assertSame(2, $this->counters['provider_calls']);
         self::assertSame($model, $this->evidence['requests'][1][1]);
     }
 
-    private function concurrentIntake(array $args, callable $accept): \AiCore\Contracts\ChatTranscript\TranscriptBridgeReceipt
+    private function concurrentIntake(array $args, callable $accept): TranscriptBridgeReceipt
     {
         $worker = new Process([PHP_BINARY, '-r', <<<'INTAKE'
             require 'vendor/autoload.php';
@@ -1895,7 +1920,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         try {
             self::assertTrue($worker->waitUntil(static fn ($type, $out) => $type === Process::OUT && str_contains($out, "ready\n")),
                 $worker->getErrorOutput());
-            ++$this->counters['deliveries'];
+            $this->counters['deliveries']++;
             try {
                 $receipt = $accept();
             } catch (UniqueConstraintViolationException|DomainException $race) {
@@ -1966,7 +1991,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
         $count = in_array($id, ['S01', 'S11', 'S13'], true) ? 2 : 1;
         $this->provider(function () use ($id, $count, $school, $actor, $channel, $facts): void {
             $bridge = app(BridgeAssistantTranscript::class);
-            for ($n = 1; $n <= $count; ++$n) {
+            for ($n = 1; $n <= $count; $n++) {
                 $message = (string) Str::uuid7();
                 $key = (string) Str::uuid7();
                 $text = TutorLabRunCommand::DIALOGUE[2 * ($n - 1)];
@@ -1975,7 +2000,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
                     $text = $this->evidence['voice_input']['text'];
                 }
                 $accept = function (string $prompt) use ($bridge, $school, $channel, &$message, $actor, $facts, $n, $key) {
-                    ++$this->counters['deliveries'];
+                    $this->counters['deliveries']++;
 
                     return $bridge->acceptReceipt($school, $channel, $message, $actor, $facts['assistant_ref'],
                         $n, $key, hash('sha256', $prompt), $prompt);
@@ -2175,7 +2200,7 @@ final class FullS01ToS18QualificationTest extends ServiceTestCase
             }
         }
         if ($id === 'S17') {
-            app(\AiCore\Application\Interactive\CloseSession::class)->execute($channel, $actor);
+            app(CloseSession::class)->execute($channel, $actor);
             self::assertSame('ended', AiSession::query()->findOrFail($channel)->status->value);
             self::assertSame($session, $authority->current($channel, $actor, 'chatom.display', null)['session_ref']);
             self::assertTrue($start()->replayed);

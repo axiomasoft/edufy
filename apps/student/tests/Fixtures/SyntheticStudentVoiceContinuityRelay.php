@@ -7,7 +7,7 @@ namespace Tests\Fixtures;
 use App\Workspace\StudentActorProof;
 use App\Workspace\StudentVoiceContinuityRelayPort;
 
-require_once dirname(__DIR__, 2).'/app/Workspace/bootstrap.php';
+require_once dirname(__DIR__, 2).'/src/Workspace/Core/bootstrap.php';
 
 /**
  * SYNTHETIC test witness for Student BFF live voice continuity and playout revoke (P12 / I42 / H11).

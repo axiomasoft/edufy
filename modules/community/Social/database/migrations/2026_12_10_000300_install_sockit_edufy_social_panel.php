@@ -251,6 +251,7 @@ JSON;
      * Row contents and volatile statistics are deliberately absent. New columns/indexes/triggers,
      * policies/rules/constraints or altered defaults make this initial rollback refuse.
      * Incoming FKs/views are protected by PostgreSQL DROP RESTRICT, within this same transaction.
+     *
      * @return array{oid:mixed, signature:mixed, receipt:mixed}
      */
     private function catalog(PDO $pdo, string $table): array

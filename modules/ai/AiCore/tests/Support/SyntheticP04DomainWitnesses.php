@@ -28,23 +28,7 @@ use DomainException;
  * SYNTHETIC test witnesses for external azguard, agentools, chatom, knowkit, and billium
  * integration boundaries across P04 (I09, I11, I12, I15, I23).
  */
-final class SyntheticP04DomainWitnesses implements
-    CompleteSolutionPolicyPort,
-    ConsentCascadeAuthorityPort,
-    ContentTopicTombstonePort,
-    GuardianProgressAuthorityPort,
-    HumanHandoffReceiverPort,
-    LearningExpiryProducerPort,
-    LessonAssignmentSourcePort,
-    LessonPackProducerPort,
-    LessonProcessingAdmissionPort,
-    LessonSubjectAudiencePort,
-    LessonTimetableSlotPort,
-    ObservationDecisionAuthorityPort,
-    ObservationSourceCustodyPort,
-    PedagogicalEvaluationGatePort,
-    PedagogicalReleaseAuthorityPort,
-    PedagogicalRuntimePinPort
+final class SyntheticP04DomainWitnesses implements CompleteSolutionPolicyPort, ConsentCascadeAuthorityPort, ContentTopicTombstonePort, GuardianProgressAuthorityPort, HumanHandoffReceiverPort, LearningExpiryProducerPort, LessonAssignmentSourcePort, LessonPackProducerPort, LessonProcessingAdmissionPort, LessonSubjectAudiencePort, LessonTimetableSlotPort, ObservationDecisionAuthorityPort, ObservationSourceCustodyPort, PedagogicalEvaluationGatePort, PedagogicalReleaseAuthorityPort, PedagogicalRuntimePinPort
 {
     public const string WITNESS_KIND = 'SYNTHETIC_AZGUARD_AGENTOOLS_CHATOM_KNOWKIT_BILLIUM_P04_STUB';
 

@@ -27,18 +27,18 @@ final class FinancialSessionAuthorityClient
         }
         $config = config('edufy-billing-host.financial_session_authority');
         $directory = $config['directory'];
-        if ($config['claims_source'] !== 'file_secrets' || !is_file($directory.'/financial-session.json')) {
+        if ($config['claims_source'] !== 'file_secrets' || ! is_file($directory.'/financial-session.json')) {
             return null;
         }
         $keyName = $config['signing_key_secret'];
-        if (!preg_match('/\A[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\z/', $keyName)) {
+        if (! preg_match('/\A[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\z/', $keyName)) {
             throw new LogicException('Invalid financial admission secret name');
         }
         $key = is_readable($directory.'/'.$keyName) ? rtrim(file_get_contents($directory.'/'.$keyName), "\r\n") : '';
         $envelope = json_decode(file_get_contents($directory.'/financial-session.json'), true, flags: JSON_THROW_ON_ERROR);
         $payload = $envelope['payload'] ?? null;
-        if (strlen($key) < 32 || !is_string($payload) || !is_string($envelope['signature'] ?? null)
-            || !hash_equals(hash_hmac('sha256', $payload, $key), $envelope['signature'])) {
+        if (strlen($key) < 32 || ! is_string($payload) || ! is_string($envelope['signature'] ?? null)
+            || ! hash_equals(hash_hmac('sha256', $payload, $key), $envelope['signature'])) {
             throw new LogicException('Invalid financial admission signature');
         }
         $decoded = base64_decode($payload, true);
@@ -54,15 +54,15 @@ final class FinancialSessionAuthorityClient
             || $claims['attachmentGeneration'] !== $config['attachment_generation']
             || $claims['authorityEpoch'] !== $config['authority_epoch']
             || $claims['ownerSessionRef'] !== $config['owner_session_ref'] || $claims['processRef'] !== $config['process_ref']
-            || !is_int($claims['issuedAt']) || !is_int($claims['expiresAt'])
+            || ! is_int($claims['issuedAt']) || ! is_int($claims['expiresAt'])
             || $claims['issuedAt'] > $now || $claims['expiresAt'] <= $now
-            || $claims['expiresAt'] - $claims['issuedAt'] > min(300, $config['token_ttl_seconds'])
+            || min(300, $config['token_ttl_seconds']) < $claims['expiresAt'] - $claims['issuedAt']
             || in_array($claims['nonce'], $claims['revokedNonces'], true)) {
             throw new LogicException('Financial process lease is stale, revoked or outside scope');
         }
         $modes = array_map(FinancialMode::from(...), $claims['permittedModes']);
         foreach ($modes as $mode) {
-            if (!$mode->financial() || !in_array($mode->value, $config['permitted_modes'], true)) {
+            if (! $mode->financial() || ! in_array($mode->value, $config['permitted_modes'], true)) {
                 throw new LogicException('Unauthorized financial mode');
             }
         }

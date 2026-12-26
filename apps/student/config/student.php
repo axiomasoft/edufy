@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-require_once dirname(__DIR__).'/app/Workspace/bootstrap.php';
-require_once dirname(__DIR__).'/app/Workspace/AssistedProcessPayloadPolicy.php';
+require_once dirname(__DIR__).'/src/Workspace/Core/bootstrap.php';
+require_once dirname(__DIR__).'/src/Workspace/Core/AssistedProcessPayloadPolicy.php';
 
 return [
     // Explicit opt-in for isolated qualification. This is not deployment admission.

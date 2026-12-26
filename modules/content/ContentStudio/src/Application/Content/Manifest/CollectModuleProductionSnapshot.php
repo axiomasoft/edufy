@@ -13,10 +13,10 @@ use ContentStudio\Domain\Content\Models\CntScript;
 use ContentStudio\Domain\Content\Models\VidGenerationJob;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
 use ContentStudio\Domain\Content\ValueObjects\ProductionManifest;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
 use DateTimeImmutable;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Runtime\CapabilityUnavailable;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -28,7 +28,7 @@ final readonly class CollectModuleProductionSnapshot
 
     public function collect(string $moduleId, ?DateTimeImmutable $builtAt = null): ProductionManifest
     {
-        OwnerAdmission::require('content.application.content.manifest.collectmoduleproductionsnapshot.collect');
+        RuntimeOwnerAdmission::requireFor('content.application.content.manifest.collectmoduleproductionsnapshot.collect', 'content');
         if (DB::transactionLevel() !== 0) {
             throw new \LogicException('Production provenance IO requires no caller transaction.');
         }
@@ -106,7 +106,7 @@ final readonly class CollectModuleProductionSnapshot
      */
     private function promptHashesForTasks(array $taskIds): array
     {
-        OwnerAdmission::require('content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks');
+        RuntimeOwnerAdmission::requireFor('content.application.content.manifest.collectmoduleproductionsnapshot.promptHashesForTasks', 'content');
         if ($taskIds === []) {
             return [];
         }

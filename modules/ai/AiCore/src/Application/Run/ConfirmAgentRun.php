@@ -8,8 +8,8 @@ use AiCore\Application\Ports\Identity\ConsentService;
 use AiCore\Contracts\TaskConfirmation;
 use AiCore\Domain\Enums\AiTaskStatus;
 use AiCore\Domain\Models\AiTask;
-use AiCore\Infrastructure\Composition\OwnerAdmission;
 use Edufy\Kernel\StateMachine\StateMachinePort;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -23,7 +23,7 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
 
     public function confirm(string $taskId, string $actorId, ?ConfirmRunAdmission $admission = null): void
     {
-        OwnerAdmission::require('ai.application.run.confirmagentrun.confirm');
+        RuntimeOwnerAdmission::requireFor('ai.application.run.confirmagentrun.confirm', 'ai');
         DB::transaction(function () use ($taskId, $actorId, $admission): void {
             $task = AiTask::query()->whereKey($taskId)->lockForUpdate()->firstOrFail();
             if ($task->status !== AiTaskStatus::AwaitingConfirmation) {
@@ -37,7 +37,7 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
             }
             app(RunPaymentGuard::class)->assertCaptured($task);
 
-            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+            RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
                 edge: 'task.confirm',
                 subjectType: 'ai_task',
                 subjectId: $taskId,
@@ -45,7 +45,7 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
                 payload: ['confirmed_by' => $actorId],
             );
 
-            OwnerAdmission::resolve($this->complete, CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $actorId);
+            RuntimeOwnerAdmission::resolveCollaborator($this->complete, CompleteAgentRun::class)->execute(taskId: $taskId, actorId: $actorId);
         });
     }
 
@@ -62,7 +62,7 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
 
     public function reject(string $taskId, string $actorId, string $reason): void
     {
-        OwnerAdmission::require('ai.application.run.confirmagentrun.reject');
+        RuntimeOwnerAdmission::requireFor('ai.application.run.confirmagentrun.reject', 'ai');
         if ($reason === '') {
             throw new LogicException('rejected_reason is required.');
         }
@@ -77,7 +77,7 @@ final readonly class ConfirmAgentRun implements TaskConfirmation
                 throw ValidationException::withMessages(['task_id' => ['Отклонение доступно только из awaiting_confirmation.']]);
             }
 
-            OwnerAdmission::resolve($this->machines, StateMachinePort::class)->fire(
+            RuntimeOwnerAdmission::resolveCollaborator($this->machines, StateMachinePort::class)->fire(
                 edge: 'task.reject',
                 subjectType: 'ai_task',
                 subjectId: $taskId,

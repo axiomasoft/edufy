@@ -10,6 +10,7 @@ use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\RustOverageUsageRelay;
 use Billing\Infrastructure\Tariffler\EdufyQualifiedBillingRoute;
 use Billium\Contracts\Contracts\Codec;
+use Billium\Contracts\Data\Envelopes\UsageFactV2;
 use Billium\Usage\Contracts\Usage;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -35,6 +36,7 @@ final readonly class BillableRelay
                 if ($rust !== null) {
                     $this->store->record($line, $rust->ingest($window, $line));
                     $cursor = $line->outSeq;
+
                     continue;
                 }
                 $fact = $this->prepare($window, $line);
@@ -48,14 +50,14 @@ final readonly class BillableRelay
         }
     }
 
-    public function prepare(BillableWindow $window, BillableLine $line): \Billium\Contracts\Data\Envelopes\UsageFactV2
+    public function prepare(BillableWindow $window, BillableLine $line): UsageFactV2
     {
         $data = json_decode($line->payload, true, flags: JSON_THROW_ON_ERROR);
         $mapping = $data['commercial_mapping'];
         $ref = static fn (array $r): Ref => new Ref($r['namespace'], $r['type'], $r['external_id']);
         $proof = $this->routes->qualify($ref($data['commercial_basis']), $data['meter'], $data['unit'], $ref($mapping['priceRef']));
         if ($proof === null || $proof->version !== $mapping['routeVersion'] || $proof->validUntil <= new DateTimeImmutable
-            || !hash_equals($line->digest, hash('sha256', $line->payload)) || $window->seller?->externalId !== $mapping['sellerRef']
+            || ! hash_equals($line->digest, hash('sha256', $line->payload)) || $window->seller?->externalId !== $mapping['sellerRef']
             || $window->environment !== $mapping['environment'] || $window->id !== $line->windowId) {
             throw new DomainException('billable_route_unavailable');
         }
@@ -90,7 +92,7 @@ final readonly class BillableRelay
         }
         $body['digest'] = $codec->digest($body);
         $fact = $codec->decode($codec->canonicalize($body));
-        if (!$fact instanceof \Billium\Contracts\Data\Envelopes\UsageFactV2) {
+        if (! $fact instanceof UsageFactV2) {
             throw new DomainException('invalid_usage_fact');
         }
 

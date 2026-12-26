@@ -61,7 +61,7 @@ check "N10b empty discovery not declared in suites_absent = failed" 1 "$rc" "$(g
 php -r '$f=$argv[1]; $j=json_decode(file_get_contents($f),true); $j["suites_absent"][]="Clubs:unit"; file_put_contents($f, json_encode($j));' $w/apps/school/service.json
 rc=$(TEST_RUN_ID=${base}_n10c php $w/tools/bin/test module Clubs --suite unit >/tmp/out.$$ 2>&1; echo $?)
 check "N10c the same suite declared in suites_absent = no-tests" 3 "$rc" "$(grep -q ': no-tests' /tmp/out.$$ && echo 0 || echo 1)"
-check "P1 skeleton + --allow-empty = skeleton" 0 "$(t ${base}_p1 module Library --suite unit --allow-empty)" "$(grep -q ': skeleton' /tmp/out.$$ && echo 0 || echo 1)"
+check "P1 skeleton + --allow-empty = skeleton" 0 "$(t ${base}_p1 module Tutoring --suite unit --allow-empty)" "$(grep -q ': skeleton' /tmp/out.$$ && echo 0 || echo 1)"
 # N11: a module requiring another service's module is refused (temporary probe module, removed on exit).
 probe=modules/school/ZzForeignProbe; trap 'rm -rf $probe $w' EXIT; mkdir -p $probe
 printf '{"name":"edufy/zz-foreign-probe","require":{"edufy/identity":"dev-main"}}\n' > $probe/composer.json

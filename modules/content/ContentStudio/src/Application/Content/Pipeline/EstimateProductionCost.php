@@ -8,7 +8,7 @@ use ContentStudio\Application\Ports\Ai\AgentCode;
 use ContentStudio\Application\Ports\Ai\ProductionProvenance;
 use ContentStudio\Domain\Content\Models\VidScene;
 use ContentStudio\Domain\Content\Models\VidStoryboard;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class EstimateProductionCost
 {
@@ -17,7 +17,7 @@ final readonly class EstimateProductionCost
     /** @return array{total: string, per_agent: array<string, string>} */
     public function forModule(string $moduleId): array
     {
-        OwnerAdmission::require('content.application.content.pipeline.estimateproductioncost.forModule');
+        RuntimeOwnerAdmission::requireFor('content.application.content.pipeline.estimateproductioncost.forModule', 'content');
         $sceneCount = VidScene::query()
             ->whereIn('storyboard_id', VidStoryboard::query()->where('module_id', $moduleId)->pluck('id'))
             ->count();
@@ -32,7 +32,7 @@ final readonly class EstimateProductionCost
         $perAgent = [];
         $total = '0.0000';
         foreach ($counts as $code => $runs) {
-            $creditPrice = OwnerAdmission::resolve($this->provenance, ProductionProvenance::class)->agentCreditPrice($code);
+            $creditPrice = RuntimeOwnerAdmission::resolveCollaborator($this->provenance, ProductionProvenance::class)->agentCreditPrice($code);
             $price = $creditPrice !== null ? number_format((float) $creditPrice, 4, '.', '') : '0.0000';
             $line = bcmul($price, (string) $runs, 4);
             $perAgent[$code] = $line;

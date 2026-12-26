@@ -48,7 +48,7 @@ final class TarifflerConcurrencyBarrierS14Test extends ServiceTestCase
         $children = [];
         $pipes = [];
         try {
-            for ($i = 0; $i < 20; ++$i) {
+            for ($i = 0; $i < 20; $i++) {
                 [$parent, $worker] = stream_socket_pair(STREAM_PF_UNIX, STREAM_SOCK_STREAM, 0);
                 $pid = pcntl_fork();
                 self::assertNotSame(-1, $pid);

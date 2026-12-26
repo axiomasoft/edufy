@@ -19,7 +19,9 @@ use Tenant\Data\Context\ProfileRef;
 final class CanonicalRefMappingTest extends TestCase
 {
     private const ID = '01920000-0000-7000-8000-000000000001';
+
     private const PARENT = '01920000-0000-7000-8000-000000000002';
+
     private const INSTALL = '00000000-0000-7000-8000-000000000001';
 
     private Container $previous;

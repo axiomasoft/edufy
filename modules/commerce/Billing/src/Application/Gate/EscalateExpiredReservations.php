@@ -8,7 +8,6 @@ use Billing\Application\Ports\Platform\SettingsPort;
 use Billing\Contracts\SlotReservation;
 use Billing\Domain\Events\ReservationExpired;
 use Billing\Domain\LegacyMorphTypes;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Gate\GateMetrics;
 use Billing\Infrastructure\Gate\SlotReservationRepository;
 use Edufy\Kernel\Events\EventBus;
@@ -16,6 +15,7 @@ use Edufy\Kernel\Events\EventRegistry;
 use Edufy\Kernel\Support\ModelSnapshot;
 use Edufy\Kernel\Tenancy\TenantContext;
 use Edufy\Kernel\Tenancy\TenantKey;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class EscalateExpiredReservations
@@ -34,22 +34,22 @@ final readonly class EscalateExpiredReservations
 
     public function execute(): int
     {
-        OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.execute');
+        RuntimeOwnerAdmission::requireFor('commerce.application.gate.escalateexpiredreservations.execute', 'commerce');
 
-        return OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function (): int {
-            $ttlMinutes = ModelSnapshot::intFromScalar(OwnerAdmission::resolve($this->settings, SettingsPort::class)->resolve(key: 'billing.reservation_ttl_minutes'));
+        return RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(TenantKey::platform(), function (): int {
+            $ttlMinutes = ModelSnapshot::intFromScalar(RuntimeOwnerAdmission::resolveCollaborator($this->settings, SettingsPort::class)->resolve(key: 'billing.reservation_ttl_minutes'));
             $escalated = 0;
 
-            foreach (OwnerAdmission::resolve($this->slots, SlotReservationRepository::class)->expiredWithoutEscalation(ttlMinutes: $ttlMinutes) as $slot) {
+            foreach (RuntimeOwnerAdmission::resolveCollaborator($this->slots, SlotReservationRepository::class)->expiredWithoutEscalation(ttlMinutes: $ttlMinutes) as $slot) {
                 $schoolId = $this->schoolIdForSlot(slot: $slot);
                 if ($schoolId === null) {
                     continue;
                 }
 
-                OwnerAdmission::resolve($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($slot): void {
-                    OwnerAdmission::resolve($this->events, EventBus::class)->publish(new ReservationExpired(
-                        tenant: OwnerAdmission::resolve($this->tenant, TenantContext::class),
-                        registry: OwnerAdmission::resolve($this->registry, EventRegistry::class),
+                RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class)->runFor(new TenantKey('school', $schoolId), function () use ($slot): void {
+                    RuntimeOwnerAdmission::resolveCollaborator($this->events, EventBus::class)->publish(new ReservationExpired(
+                        tenant: RuntimeOwnerAdmission::resolveCollaborator($this->tenant, TenantContext::class),
+                        registry: RuntimeOwnerAdmission::resolveCollaborator($this->registry, EventRegistry::class),
                         payload: [
                             'task_id' => $slot->taskId,
                             'agent_code' => $slot->agentCode,
@@ -59,8 +59,8 @@ final readonly class EscalateExpiredReservations
                     ));
                 });
 
-                OwnerAdmission::resolve($this->slots, SlotReservationRepository::class)->markEscalated(taskId: $slot->taskId);
-                OwnerAdmission::resolve($this->metrics, GateMetrics::class)->recordExpiredReservation();
+                RuntimeOwnerAdmission::resolveCollaborator($this->slots, SlotReservationRepository::class)->markEscalated(taskId: $slot->taskId);
+                RuntimeOwnerAdmission::resolveCollaborator($this->metrics, GateMetrics::class)->recordExpiredReservation();
                 $escalated++;
             }
 
@@ -75,7 +75,7 @@ final readonly class EscalateExpiredReservations
             return null;
         }
 
-        OwnerAdmission::require('commerce.application.gate.escalateexpiredreservations.schoolIdForSlot');
+        RuntimeOwnerAdmission::requireFor('commerce.application.gate.escalateexpiredreservations.schoolIdForSlot', 'commerce');
         $schoolId = DB::table('bil_credit_accounts')
             ->where('id', $accountId)
             ->whereIn('holder_type', self::SCHOOL_HOLDER_TYPES)

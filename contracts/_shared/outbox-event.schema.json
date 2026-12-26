@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.edufy.internal/_shared/outbox-event.schema.json",
+  "title": "Transactional Outbox Event Envelope (Edufy)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_name",
+    "schema_version",
+    "producer_service",
+    "aggregate_type",
+    "aggregate_id",
+    "occurred_at",
+    "payload",
+    "payload_jcs_sha256"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "minLength": 1 },
+    "event_name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$" },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "producer_service": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" },
+    "aggregate_type": { "type": "string", "minLength": 1 },
+    "aggregate_id": { "type": "string", "minLength": 1 },
+    "sequence": { "type": "integer", "minimum": 0 },
+    "correlation_id": { "type": ["string", "null"] },
+    "causation_id": { "type": ["string", "null"] },
+    "scope_key": { "type": ["string", "null"] },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "payload": { "type": "object" },
+    "payload_jcs_sha256": { "type": "string", "pattern": "^jcs-sha256-v1:[0-9a-f]{64}$" }
+  }
+}

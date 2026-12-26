@@ -7,10 +7,10 @@ namespace Billing\Application\Entitlements;
 use Billing\Contracts\AgentDefaultStateReader;
 use Billing\Contracts\EntitlementPort;
 use Billing\Domain\Enums\EntitlementFeature;
-use Billing\Infrastructure\Composition\OwnerAdmission;
 use Billing\Infrastructure\Entitlements\EntitlementRepository;
 use Edufy\Kernel\Audit\AuditPort;
 use Edufy\Kernel\Audit\AuditRecord;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 
 final readonly class ResolveEntitlement implements EntitlementPort
 {
@@ -22,10 +22,10 @@ final readonly class ResolveEntitlement implements EntitlementPort
 
     public function isAgentEnabled(string $schoolId, string $agentCode): bool
     {
-        OwnerAdmission::require('commerce.application.entitlements.resolveentitlement.isAgentEnabled');
-        $accountId = OwnerAdmission::resolve($this->entitlements, EntitlementRepository::class)->accountIdForSchool(schoolId: $schoolId);
+        RuntimeOwnerAdmission::requireFor('commerce.application.entitlements.resolveentitlement.isAgentEnabled', 'commerce');
+        $accountId = RuntimeOwnerAdmission::resolveCollaborator($this->entitlements, EntitlementRepository::class)->accountIdForSchool(schoolId: $schoolId);
         if ($accountId !== null) {
-            $row = OwnerAdmission::resolve($this->entitlements, EntitlementRepository::class)->findForAccount(
+            $row = RuntimeOwnerAdmission::resolveCollaborator($this->entitlements, EntitlementRepository::class)->findForAccount(
                 accountId: $accountId,
                 featureCode: 'agent:'.$agentCode,
             );
@@ -35,10 +35,10 @@ final readonly class ResolveEntitlement implements EntitlementPort
             }
         }
 
-        $agent = OwnerAdmission::resolve($this->agentDefaults, AgentDefaultStateReader::class)->find(agentCode: $agentCode);
+        $agent = RuntimeOwnerAdmission::resolveCollaborator($this->agentDefaults, AgentDefaultStateReader::class)->find(agentCode: $agentCode);
         $enabled = $agent !== null && $agent->enabled;
 
-        OwnerAdmission::resolve($this->audit, AuditPort::class)->write(new AuditRecord(
+        RuntimeOwnerAdmission::resolveCollaborator($this->audit, AuditPort::class)->write(new AuditRecord(
             action: 'billing.entitlement.agent_unchecked',
             schoolId: $schoolId,
             objectType: 'ai_agent',
@@ -55,12 +55,12 @@ final readonly class ResolveEntitlement implements EntitlementPort
 
     public function creditGrant(string $schoolId): ?string
     {
-        $accountId = OwnerAdmission::resolve($this->entitlements, EntitlementRepository::class)->accountIdForSchool(schoolId: $schoolId);
+        $accountId = RuntimeOwnerAdmission::resolveCollaborator($this->entitlements, EntitlementRepository::class)->accountIdForSchool(schoolId: $schoolId);
         if ($accountId === null) {
             return null;
         }
 
-        $row = OwnerAdmission::resolve($this->entitlements, EntitlementRepository::class)->findForAccount(
+        $row = RuntimeOwnerAdmission::resolveCollaborator($this->entitlements, EntitlementRepository::class)->findForAccount(
             accountId: $accountId,
             featureCode: EntitlementFeature::AiCredits->value,
         );

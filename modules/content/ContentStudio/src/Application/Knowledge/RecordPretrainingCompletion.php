@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace ContentStudio\Application\Knowledge;
 
 use ContentStudio\Domain\Knowledge\Models\KbPretrainingCompletion;
-use ContentStudio\Infrastructure\Composition\OwnerAdmission;
+use Edufy\Runtime\Composition\RuntimeOwnerAdmission;
 use Illuminate\Support\Facades\DB;
 
 final readonly class RecordPretrainingCompletion
 {
     public function execute(string $studentId, string $topicId, ?string $videoRef = null): KbPretrainingCompletion
     {
-        OwnerAdmission::require('content.application.knowledge.recordpretrainingcompletion.execute');
+        RuntimeOwnerAdmission::requireFor('content.application.knowledge.recordpretrainingcompletion.execute', 'content');
 
         return DB::transaction(function () use ($studentId, $topicId, $videoRef): KbPretrainingCompletion {
             /** @var KbPretrainingCompletion|null $existing */

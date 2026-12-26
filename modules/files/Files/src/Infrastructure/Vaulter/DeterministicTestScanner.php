@@ -41,6 +41,7 @@ final class DeterministicTestScanner implements ContentScanner
         if ($bytes === false || strlen($bytes) !== $input->size) {
             return new ScanResult(ScanVerdict::Failed, 'scanner_unavailable', true);
         }
+
         return new ScanResult(str_contains($bytes, 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE') ? ScanVerdict::Infected : ScanVerdict::Clean);
     }
 }
