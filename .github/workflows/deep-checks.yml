@@ -1,0 +1,139 @@
+name: Deep checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      check:
+        description: Choose a deep check or single-module run
+        type: choice
+        options: [all, flaky, mutation, test-file, full-gate]
+        default: flaky
+      service:
+        description: Service name (for test-file or mutation)
+        type: string
+        default: school
+      module:
+        description: Module name (for test-file or mutation)
+        type: string
+        default: Journal
+      test-filter:
+        description: Pest filter regex (for test-file)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deep-checks-${{ github.ref }}-${{ inputs.check }}
+  cancel-in-progress: true
+
+jobs:
+  flaky:
+    name: Flaky test report
+    if: inputs.check == 'all' || inputs.check == 'flaky'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Analyze JUnit artifacts if present
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/junit"
+          python3 -B tools/ci/flaky-report.py "$RUNNER_TEMP/junit" \
+            --summary "$GITHUB_STEP_SUMMARY" --json "$RUNNER_TEMP/flaky-report.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: flaky-report-${{ github.sha }}
+          path: ${{ runner.temp }}/flaky-report.json
+          retention-days: 30
+
+  mutation:
+    name: Mutation (${{ inputs.service }}/${{ inputs.module }})
+    if: inputs.check == 'all' || inputs.check == 'mutation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-php
+      - uses: ./.github/actions/fetch-private
+        with:
+          services: ${{ inputs.service }}
+      - name: Run Pest mutate on module unit suite
+        env:
+          COMPOSER_MIRROR_PATH_REPOS: '1'
+          SERVICE: ${{ inputs.service }}
+          MODULE: ${{ inputs.module }}
+        run: |
+          composer -d "apps/$SERVICE" install --prefer-dist --no-interaction --no-progress
+          TEST_RUN_ID=deep_mut php tools/bin/test module "$MODULE" --suite unit --no-tia
+
+  test-file:
+    name: Single module suite (${{ inputs.service }}/${{ inputs.module }})
+    if: inputs.check == 'test-file'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      pgsql:
+        image: pgvector/pgvector:pg19@sha256:89879f41d564f67b0c1462a491d16fcbc6de39ac10db17e7a4bba2138a5e0ba5
+        env:
+          POSTGRES_USER: edufy_baseline
+          POSTGRES_PASSWORD: disposable-baseline-only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U edufy_baseline -d postgres"
+          --health-interval 2s --health-timeout 5s --health-retries 30
+          --mount type=tmpfs,destination=/var/lib/postgresql
+    env:
+      DB_HOST: pgsql
+      DB_PORT: '5432'
+      DB_USERNAME: edufy_baseline
+      DB_PASSWORD: disposable-baseline-only
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-php
+      - uses: ./.github/actions/fetch-private
+        with:
+          services: ${{ inputs.service }}
+      - name: Map pgsql to service container IP
+        run: |
+          pgsql_id=$(docker ps -q --filter 'publish=5432' | head -n1)
+          pgsql_ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}' "$pgsql_id" | awk '{print $1}')
+          test -n "$pgsql_ip"
+          printf '%s pgsql\n' "$pgsql_ip" | sudo tee -a /etc/hosts
+      - name: Run module suite
+        env:
+          COMPOSER_MIRROR_PATH_REPOS: '1'
+          SERVICE: ${{ inputs.service }}
+          MODULE: ${{ inputs.module }}
+          FILTER: ${{ inputs.test-filter }}
+        run: |
+          composer -d "apps/$SERVICE" install --prefer-dist --no-interaction --no-progress
+          args=(module "$MODULE" --suite integration)
+          [ -z "$FILTER" ] || args+=(--filter "$FILTER")
+          TEST_RUN_ID=deep_file php tools/bin/test "${args[@]}"
+
+  full-gate:
+    name: Full local gate
+    if: inputs.check == 'full-gate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-php
+      - uses: ./.github/actions/fetch-private
+      - run: bash tools/bin/gate HEAD --full

@@ -10,6 +10,9 @@ parameters:
     paths:
         - ../../packages/sdk/src
         - ../../packages/kernel/src/Contracts
+        - ../../packages/kernel/src/Events/EventActorType.php
+        - ../../packages/kernel/src/Lifecycle/ErasureAction.php
+        - ../../packages/kernel/src/Lifecycle/ErasureReport.php
         - ../../packages/kernel/src/Problem
         - ../../packages/kernel/src/Money
         - ../../packages/kernel/src/Json
@@ -19,6 +22,8 @@ parameters:
         - ../../packages/kernel/src/Scope
         - ../../packages/wire/src/Security
         - ../../packages/wire/src/Context
+        - ../../packages/wire/src/Server/HandlerStatus.php
+        - ../../packages/wire/src/Server/HandlerResult.php
         - ../../packages/wire/src/Replay
         - ../../packages/wire/src/Fence
         - ../../packages/wire/src/WireDeadlineBudget.php
@@ -38,6 +43,8 @@ parameters:
         - ../../packages/testing/src/TestRunJournal.php
         - ../../packages/testing/src/ModuleComplianceSuite.php
         - ../../packages/testing/src/LaravelDestructiveGuard.php
+        - ../../packages/testing/src/Postgres/TestDatabaseBaseline.php
+        - ../../packages/testing/src/Postgres/TokenDatabase.php
         - ../src
 
 services:

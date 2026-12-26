@@ -22,16 +22,20 @@ use RuntimeException;
  */
 final class TestResourceGuard
 {
-    public const DEFAULT_DISKS = ['testing', 'local', 'public'];
+    /** @var list<string> */
+    public const array DEFAULT_DISKS = ['testing', 'local', 'public'];
 
     /** DB_HOST of runs without a database: never resolves, so every connection attempt fails. */
     // No-database runs point at a closed local port: the attempt fails at once (an unresolvable name can be answered by
     // a resolving proxy and hang until the connect timeout) and can never reach a real PostgreSQL.
-    public const DISABLED_DB_HOST = '127.0.0.1';
+    public const string DISABLED_DB_HOST = '127.0.0.1';
 
-    public const DISABLED_DB_PORT = '1';
+    public const string DISABLED_DB_PORT = '1';
 
-    private const BOOTSTRAP_CACHES = ['APP_SERVICES_CACHE' => 'services.php', 'APP_PACKAGES_CACHE' => 'packages.php',
+    public const string STORAGE_MARKER_FILE = '.edufy-test-run';
+
+    /** @var array<string, string> */
+    private const array BOOTSTRAP_CACHES = ['APP_SERVICES_CACHE' => 'services.php', 'APP_PACKAGES_CACHE' => 'packages.php',
         'APP_CONFIG_CACHE' => 'config.php', 'APP_ROUTES_CACHE' => 'routes-v7.php', 'APP_EVENTS_CACHE' => 'events.php'];
 
     private static ?string $basePath = null;
@@ -63,12 +67,19 @@ final class TestResourceGuard
 
     public static function databaseName(): string
     {
-        return 'edufy_'.self::runId().'_test';
+        $token = Postgres\TokenDatabase::token();
+
+        return $token === null
+            ? 'edufy_'.self::runId().'_test'
+            : 'edufy_'.self::runId().'_w'.$token.'_test';
     }
 
     public static function storageRoot(): string
     {
-        return self::basePath().'/storage/framework/testing/runs/'.self::runId();
+        $token = Postgres\TokenDatabase::token();
+        $base = self::basePath().'/storage/framework/testing/runs/'.self::runId();
+
+        return $token === null ? $base : $base.'/w'.$token;
     }
 
     /**
@@ -257,10 +268,15 @@ final class TestResourceGuard
             || $app->storagePath() !== $root) {
             throw new RuntimeException("Тестовое storage должно быть отдельным каталогом {$root}; создайте среду через make test-env-create.");
         }
-        $marker = $root.'/.edufy-test-run';
+        $marker = $root.'/'.self::STORAGE_MARKER_FILE;
         if (! is_file($marker) || is_link($marker) || trim((string) file_get_contents($marker)) !== $id) {
             throw new RuntimeException('Storage ownership marker не совпадает с TEST_RUN_ID. DDL остановлен.');
         }
+    }
+
+    public static function runMarker(): string
+    {
+        return 'edufy-test-run:'.self::runId();
     }
 
     /**
@@ -276,7 +292,7 @@ final class TestResourceGuard
             || ! in_array($actual->can_login ?? null, [true, 1, '1', 't'], true)
             || ($actual->database_owner ?? null) !== $owner
             || ($serviceRole && ($expectedLogin === $owner || ! in_array($actual->superuser ?? null, [false, 0, '0', 'f'], true)))
-            || ($actual->ownership_marker ?? null) !== 'edufy-test-run:'.self::runId()) {
+            || ($actual->ownership_marker ?? null) !== self::runMarker()) {
             throw new RuntimeException('PostgreSQL LOGIN/current_user/session_user, owner или ownership marker не совпадают с test run. DDL остановлен.');
         }
     }

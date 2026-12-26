@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SchoolOrg\Infrastructure\Providers;
 
 use Edufy\Kernel\Events\DomainEvent;

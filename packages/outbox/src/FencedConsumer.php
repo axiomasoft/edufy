@@ -17,12 +17,12 @@ use Throwable;
  */
 final readonly class FencedConsumer
 {
-    public const MAX_ATTEMPTS = 12;
+    public const int MAX_ATTEMPTS = 12;
 
-    public const BACKOFF_CAP_SECONDS = 3600;
+    public const int BACKOFF_CAP_SECONDS = 3600;
 
     /** Inbox retention must cover every retry, not only the common ones. */
-    public const RETENTION_SECONDS = 14 * 24 * 3600;
+    public const int RETENTION_SECONDS = 14 * 24 * 3600;
 
     /**
      * @param  Query  $query

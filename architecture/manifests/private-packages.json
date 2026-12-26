@@ -86,7 +86,7 @@
                     "branch_alias": null
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "default_branch",
             "api_changes": "Packman 0.1.2 extensions, configured forum space, private message hides and managed core and companion schema."
         },
@@ -114,7 +114,7 @@
                     "branch_alias": null
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision"
         },
         {
@@ -148,7 +148,7 @@
                     "branch_alias": "2.0.x-dev"
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 0b065ea0981b5e3812f0b7894b443702ad816ecb"
         },
@@ -183,7 +183,7 @@
                     "branch_alias": "2.0.x-dev"
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin ca5e41a467ab1820c532ecf8d54544ab37110ad1"
         },
@@ -203,7 +203,7 @@
                     "branch_alias": "2.0.x-dev"
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin c84f8289033532b18d6d1d4146744971db5a702c"
         },
@@ -228,7 +228,7 @@
                     "branch_alias": "2.0.x-dev"
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin dc273c0b23ede736409737c3ba6f5a32d3daa0b4"
         },
@@ -248,7 +248,7 @@
                     "branch_alias": "2.0.x-dev"
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin c10adbd4898f211d2510da62d5d83deb4ac3e34a"
         },
@@ -365,7 +365,7 @@
                 }
             ],
             "track": "qualified_revision",
-            "public": false
+            "public": true
         },
         {
             "id": "tenant",
@@ -418,7 +418,7 @@
                     }
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_date": "2026-12-16T07:33:42+04:00",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 42e887e6226514e9867e9e9a7663f5bd3b8d8060"
@@ -447,7 +447,7 @@
                     }
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision"
         },
         {
@@ -486,7 +486,7 @@
                     ]
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 763765ce69d436b7316ad846bbf2dfef12ce0b04"
         },
@@ -519,7 +519,7 @@
                     "branch_alias": null
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 6c8d421f37fd32128a657a9072f7691e84c278b5"
         },
@@ -593,7 +593,7 @@
                     "branch_alias": "0.1.x-dev"
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_date": "2026-12-26T16:16:05+04:00",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin d8bd9409f29ae8834b01b40c7345c638744b43f9"
@@ -636,7 +636,7 @@
                     }
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision",
             "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 8b68b8eddd56043fd61c8f13bf691b02aedae62e"
         },
@@ -667,7 +667,7 @@
                     ]
                 }
             ],
-            "public": false,
+            "public": true,
             "track": "qualified_revision"
         }
     ],

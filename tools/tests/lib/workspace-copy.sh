@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared disposable workspace metadata snapshot. Callers supply immutable ROOT and a per-script TMP.
 # The seed lives only under that invocation's TMP; case files never share mutable inodes with it or ROOT.
 workspace_snapshot() (

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Platform\Infrastructure\Providers;
 
 use Edufy\Kernel\Audit\AuditPort;

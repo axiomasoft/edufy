@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Government\Contracts;
 
-enum MinistrySeeLevel
+enum MinistrySeeLevel: string
 {
-    case None;
-    case Directory;
-    case Dashboard;
+    case None = 'none';
+    case Directory = 'directory';
+    case Dashboard = 'dashboard';
 }

@@ -5,8 +5,8 @@
     "type": "project",
     "license": "proprietary",
     "require": {
-        "php": "^8.4",
-        "deptrac/deptrac": "^3.0",
+        "php": "^8.6",
+        "deptrac/deptrac": "^4.0",
         "larastan/larastan": "^3.12",
         "laravel/pint": "^1.27",
         "opis/json-schema": "^2.4.1",
@@ -14,6 +14,10 @@
         "phpstan/phpstan": "^2.1",
         "rector/rector": "^2.1",
         "shipmonk/composer-dependency-analyser": "^1.8"
+    },
+    "require-dev": {
+        "pestphp/pest": "^5.5",
+        "pestphp/pest-plugin-laravel": "^5.0"
     },
     "autoload": {
         "psr-4": {
@@ -35,7 +39,9 @@
         "sort-packages": true,
         "optimize-autoloader": true,
         "preferred-install": "dist",
-        "allow-plugins": {}
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
     },
     "minimum-stability": "stable",
     "prefer-stable": true

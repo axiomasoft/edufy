@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Billing\Infrastructure\Tariffler\Evaluators;
 
+use Billing\Domain\Enums\OverageMode;
 use InvalidArgumentException;
 use Tariffler\Core\Catalog\BuiltinFeatureEvaluator;
 use Tariffler\Core\Contracts\FeatureEvaluator;
@@ -13,7 +14,13 @@ use Tariffler\Core\Enums\RuleState;
 
 final class EdufyAiCreditsPolicyEvaluator implements FeatureEvaluator
 {
-    public const array OVERAGE_MODES = ['hard_stop', 'prompt_topup', 'postpaid', 'request_ministry_quota'];
+    /** @var list<string> */
+    public const array OVERAGE_MODES = [
+        OverageMode::HardStop->value,
+        OverageMode::PromptTopup->value,
+        OverageMode::Postpaid->value,
+        OverageMode::RequestMinistryQuota->value,
+    ];
 
     public function id(): string
     {

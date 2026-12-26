@@ -13,11 +13,11 @@
         "ext-mbstring": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
-        "php": "^8.4",
+        "php": "^8.6",
         "symfony/http-foundation": "^8.1"
     },
     "require-dev": {
-        "pestphp/pest": "^5.0"
+        "pestphp/pest": "^5.5"
     },
     "autoload": {
         "psr-4": {

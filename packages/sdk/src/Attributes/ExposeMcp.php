@@ -15,10 +15,12 @@ final readonly class ExposeMcp
     /** @var list<string> */
     public const array ALLOWED_RISK_MODES = ['read_only', 'idempotent_write', 'destructive_write', 'external_effect'];
 
+    public McpRiskMode $riskMode;
+
     public function __construct(
         public string $name,
         public string $description,
-        public string $riskMode = 'read_only',
+        McpRiskMode|string $riskMode = McpRiskMode::ReadOnly,
     ) {
         if (preg_match(self::TOOL_NAME_PATTERN, $name) !== 1) {
             throw new InvalidArgumentException(sprintf('ExposeMcp name "%s" must be lowercase dotted snake_case.', $name));
@@ -26,8 +28,10 @@ final readonly class ExposeMcp
         if (trim($description) === '') {
             throw new InvalidArgumentException(sprintf('ExposeMcp tool "%s" requires a non-empty description.', $name));
         }
-        if (! in_array($riskMode, self::ALLOWED_RISK_MODES, true)) {
+        $resolved = $riskMode instanceof McpRiskMode ? $riskMode : McpRiskMode::tryFrom($riskMode);
+        if ($resolved === null) {
             throw new InvalidArgumentException(sprintf('ExposeMcp riskMode "%s" is invalid.', $riskMode));
         }
+        $this->riskMode = $resolved;
     }
 }

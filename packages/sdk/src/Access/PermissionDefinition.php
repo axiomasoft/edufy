@@ -6,6 +6,8 @@ namespace Edufy\Sdk\Access;
 
 final readonly class PermissionDefinition
 {
+    public PermissionRiskClass $riskClass;
+
     /**
      * @param  list<string>  $supportedScopes
      * @param  list<string>  $flsFields
@@ -17,10 +19,14 @@ final readonly class PermissionDefinition
         public string $ownerModule,
         public string $title,
         public string $description = '',
-        public string $riskClass = 'standard',
+        PermissionRiskClass|string $riskClass = PermissionRiskClass::Standard,
         public bool $sensitive = false,
         public array $supportedScopes = ['scope'],
         public array $flsFields = [],
         public array $legacyAliases = [],
-    ) {}
+    ) {
+        $this->riskClass = $riskClass instanceof PermissionRiskClass
+            ? $riskClass
+            : PermissionRiskClass::from($riskClass);
+    }
 }

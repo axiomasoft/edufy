@@ -13,7 +13,7 @@ State the observable result first. For a teacher accepting an AI homework sugges
 
 ### Give a test command to a delegated reviewer
 
-The checked-in Claude agent pack includes a slice builder, test writer, verifier and reviewer under `.claude/agents/`. Supply the service, module, suite and filter in the assignment. The project override in `.claude/rules/edufy-reviewer-overrides.md` specifies the service harness.
+Supply the service, module, suite and filter in the assignment, and follow the rules in root `AGENTS.md` and `.ai/guidelines/guidelines.md`. Always run tests through the service harness.
 
 ## Select verification
 
@@ -35,9 +35,8 @@ Record the command, selected cases and result. Distinguish evidence from an owne
 
 ## Maintain agent instructions
 
-Edit shared agent guidance in `.ai/guidelines/agent-entrypoint.md`. The generator updates the shared sections of the root agent entry points and preserves their native sections. Run the generation and drift checks from the root.
+Keep root `AGENTS.md` concise (under 3,584 bytes) and put detailed engineering guidelines in `.ai/guidelines/guidelines.md`. Verify links, drift rules, and the L0 byte budget from the root.
 
 ```sh
-bash scripts/build-agent-docs.sh
-bash scripts/build-agent-docs.sh --check
+php tools/bin/docs-check
 ```

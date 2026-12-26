@@ -22,7 +22,8 @@ use InvalidArgumentException;
  */
 final class WireClient
 {
-    public const BUDGETS = ['connect' => 0.5, 'default' => 2.0, 'sensitive' => 8.0];
+    /** @var array<string, float> */
+    public const array BUDGETS = ['connect' => 0.5, 'default' => 2.0, 'sensitive' => 8.0];
 
     private ClientInterface $http;
 

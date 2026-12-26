@@ -72,10 +72,10 @@ arch-check:
 	@$(PHP_BIN) tools/tests/target-architecture.php
 
 test-tools:
-	@$(PHP_BIN) -r 'require "tools/vendor/autoload.php"; exit((new PHPUnit\TextUI\Application())->run(["phpunit", "--no-configuration", "--fail-on-skipped", "--fail-on-warning", "--fail-on-risky", "tools/tests/Unit/ToolingAlignmentTest.php"]));'
+	@tools/vendor/bin/pest -c tools/phpunit.xml --testsuite Unit,Arch --no-tia --compact --fail-on-empty-test-suite --fail-on-skipped
 
 test-docker:
-	@$(PHP_BIN) -r 'require "tools/vendor/autoload.php"; exit((new PHPUnit\TextUI\Application())->run(["phpunit", "--no-configuration", "--fail-on-skipped", "--fail-on-warning", "--fail-on-risky", "tools/tests/Docker/ComposeModuleCompositionTest.php"]));'
+	@tools/vendor/bin/pest -c tools/phpunit.xml --testsuite Docker --no-tia --compact --fail-on-empty-test-suite --fail-on-skipped
 
 prod-check:
 	@$(PHP_BIN) tools/bin/compose-prod --check

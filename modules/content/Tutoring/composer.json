@@ -7,11 +7,11 @@
         "edufy/runtime": "dev-main",
         "edufy/sdk": "dev-main",
         "laravel/framework": "^13.8",
-        "php": "^8.4"
+        "php": "^8.6"
     },
     "require-dev": {
         "edufy/kernel": "dev-main",
-        "pestphp/pest": "^5.0"
+        "pestphp/pest": "^5.5"
     },
     "autoload": {
         "psr-4": {

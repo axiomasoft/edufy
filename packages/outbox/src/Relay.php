@@ -29,14 +29,14 @@ use Throwable;
  */
 class Relay
 {
-    public const CLAIM_TIMEOUT_SECONDS = 300;
+    public const int CLAIM_TIMEOUT_SECONDS = 300;
 
-    private const APPEND_ARGS = '?::text, ?::uuid, ?::text, ?::int, ?::text[], ?::jsonb, ?::text, ?::bigint, ?::timestamptz, ?::text, ?::uuid, ?::uuid, ?::boolean';
+    private const string APPEND_ARGS = '?::text, ?::uuid, ?::text, ?::int, ?::text[], ?::jsonb, ?::text, ?::bigint, ?::timestamptz, ?::text, ?::uuid, ?::uuid, ?::boolean';
 
     /** Legacy callers still bind the 13 arguments ending with explicit platform evidence. */
-    public const APPEND_SQL = 'SELECT integration.appendevt('.self::APPEND_ARGS.') AS created';
+    public const string APPEND_SQL = 'SELECT integration.appendevt('.self::APPEND_ARGS.') AS created';
 
-    private const APPEND_WITH_TRACE_SQL = 'SELECT integration.appendevt('.self::APPEND_ARGS.', ?::text) AS created';
+    private const string APPEND_WITH_TRACE_SQL = 'SELECT integration.appendevt('.self::APPEND_ARGS.', ?::text) AS created';
 
     public function __construct(
         private readonly TenantContext $tenant,

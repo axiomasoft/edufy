@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Notifications\Infrastructure\Providers;
 
 use Edufy\Kernel\Audit\AuditPort;

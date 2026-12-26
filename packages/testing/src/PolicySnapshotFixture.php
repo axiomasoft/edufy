@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class PolicySnapshotFixture
 {
-    public const FRESH_SECONDS = 10 * 366 * 86_400;
+    public const int FRESH_SECONDS = 10 * 366 * 86_400;
 
     /** @param array<string, mixed> $values */
     public static function platform(array $values): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Edufy\Wire\Client;
 
+use Edufy\Wire\Context\WireScope;
 use Edufy\Wire\Deadline;
 use InvalidArgumentException;
 use SensitiveParameter;
@@ -14,11 +15,16 @@ use SensitiveParameter;
  */
 final readonly class CallContext
 {
-    /** @param array{type: string, owner: string, id: ?string, purpose: string} $scope */
+    /** @var array{type: string, owner: string, id: ?string, purpose: string} */
+    public array $scope;
+
+    public WireScope $scopeDto;
+
+    /** @param WireScope|array{type: string, owner: string, id: ?string, purpose: string} $scope */
     public function __construct(
         public string $operationId,
         public string $correlationId,
-        public array $scope,
+        WireScope|array $scope,
         #[SensitiveParameter] public ?string $actorCredential = null,
         public ?string $causationId = null,
         public ?int $expectedRevision = null,
@@ -26,6 +32,8 @@ final readonly class CallContext
         public ?Deadline $deadline = null,
         public ?string $traceparent = null,
     ) {
+        $this->scopeDto = $scope instanceof WireScope ? $scope : WireScope::fromArray($scope);
+        $this->scope = $this->scopeDto->toArray();
         foreach ([$operationId, $correlationId, $causationId] as $id) {
             if ($id !== null && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $id) !== 1) {
                 throw new InvalidArgumentException('operation/correlation/causation ids must be UUIDs');

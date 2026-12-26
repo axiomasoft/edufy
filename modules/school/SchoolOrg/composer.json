@@ -14,12 +14,12 @@
         "ext-mbstring": "*",
         "laravel/framework": "^13.8",
         "nesbot/carbon": "^3.13",
-        "php": "^8.4",
+        "php": "^8.6",
         "ramsey/uuid": "^4.10"
     },
     "require-dev": {
         "edufy/contingent": "dev-main",
-        "pestphp/pest": "^5.0",
+        "pestphp/pest": "^5.5",
         "symfony/process": "^8.1"
     },
     "autoload": {

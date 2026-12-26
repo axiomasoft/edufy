@@ -40,13 +40,8 @@ Thumbs.db
 /.agents/plugins/
 /.agents/.swissknifeman-codex-links.json
 
-# Provider-generated skills and runtime state
-/.claude/skills/
-/.claude/.maind-feature-log.last
-.grok/config.toml
-.grok/state/
-.claude/settings.local.json
-.claude/agent-pack.lock.json
+# Provider-generated runtime state and stale local dumps
+/.artifacts/
 
 # Hybrid generated build/scan subjects stay local; keep only curated tracked inputs.
 /storage/hybrid*/
@@ -85,10 +80,8 @@ __pycache__/
 /.phpstan-errors.json
 /.phpstan-report.txt
 *.pyc
-.claude/maind-*.sh
 /.grok/hooks/lifecycle.py
 /.grok/hooks/swissknifeman.json
-.claude/settings.json
 
 # Local documentation dependencies and generated site
 /docs/node_modules/

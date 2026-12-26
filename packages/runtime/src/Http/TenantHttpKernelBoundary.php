@@ -16,7 +16,7 @@ use Tenant\Laravel\Http\ContextRequestBoundary;
 final readonly class TenantHttpKernelBoundary
 {
     /** Optional host binding for a trusted callable(Request): Selection. */
-    public const REQUEST_SELECTION_RESOLVER = 'runtime.tenancy.request_selection_resolver';
+    public const string REQUEST_SELECTION_RESOLVER = 'runtime.tenancy.request_selection_resolver';
 
     private ContextRequestBoundary $boundary;
 

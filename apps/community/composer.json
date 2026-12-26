@@ -40,7 +40,8 @@
         "edufy/testing": "dev-main",
         "fakerphp/faker": "^1.24",
         "mockery/mockery": "^1.6",
-        "pestphp/pest": "^5.0",
+        "pestphp/pest": "^5.5",
+        "pestphp/pest-plugin-laravel": "^5.0",
         "phpunit/phpunit": "^13.2.6"
     },
     "autoload-dev": {

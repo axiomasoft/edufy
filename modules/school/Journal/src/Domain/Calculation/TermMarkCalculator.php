@@ -7,6 +7,7 @@ namespace Journal\Domain\Calculation;
 use InvalidArgumentException;
 use Journal\Contracts\TermMarkCalculation;
 use Journal\Domain\Enums\GradeScaleType;
+use Journal\Domain\Enums\TermWeightingMode;
 use Journal\Domain\Models\GradeScale;
 
 /** Stateless calculator: callers supply only effective mark leaves. */
@@ -15,6 +16,7 @@ final class TermMarkCalculator
     /**
      * @param  list<array{value: string, numeric_value: string|null, weight: string|int|float, category_weight: string|int|float|null}>  $marks
      */
+    #[\NoDiscard]
     public function term(GradeScale $scale, array $marks, string $weighting, string $rounding, string $passFailRule): TermMarkCalculation
     {
         if ($marks === []) {
@@ -39,11 +41,11 @@ final class TermMarkCalculator
             if ($numeric === null) {
                 return TermMarkCalculation::blocked('В расчёте есть оценка без числового эквивалента: требуется ручной ввод.');
             }
-            $weight = match ($weighting) {
-                'mark_and_category_weight' => (float) $mark['weight'] * (float) ($mark['category_weight'] ?? 1),
-                'category_weight_only' => (float) ($mark['category_weight'] ?? 1),
-                'simple_average' => 1.0,
-                default => throw new InvalidArgumentException('Неизвестный режим взвешивания.'),
+            $weight = match (TermWeightingMode::tryFrom($weighting)) {
+                TermWeightingMode::MarkAndCategoryWeight => (float) $mark['weight'] * (float) ($mark['category_weight'] ?? 1),
+                TermWeightingMode::CategoryWeightOnly => (float) ($mark['category_weight'] ?? 1),
+                TermWeightingMode::SimpleAverage => 1.0,
+                null => throw new InvalidArgumentException('Неизвестный режим взвешивания.'),
             };
             $total += $numeric * $weight;
             $weights += $weight;
@@ -56,6 +58,7 @@ final class TermMarkCalculator
     }
 
     /** @param list<string|int|float> $numerics */
+    #[\NoDiscard]
     public function year(GradeScale $scale, array $numerics, string $rounding, string $method, ?string $examNumericValue, string $examWeight): TermMarkCalculation
     {
         if ($numerics === []) {

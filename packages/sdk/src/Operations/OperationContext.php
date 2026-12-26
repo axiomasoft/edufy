@@ -15,9 +15,6 @@ use InvalidArgumentException;
  */
 final readonly class OperationContext
 {
-    /** @var list<string> */
-    public const array CHANNELS = ['rest', 'wire', 'mcp', 'in_process'];
-
     private const string IDEMPOTENCY_KEY_PATTERN = '/^[A-Za-z0-9._:\-]{1,255}$/D';
 
     private const string TRACEPARENT_PATTERN = '/^00-(?!0{32})[0-9a-f]{32}-(?!0{16})[0-9a-f]{16}-[0-9a-f]{2}$/D';
@@ -27,6 +24,8 @@ final readonly class OperationContext
 
     /** @var list<string> */
     public array $permissions;
+
+    public OperationChannel $channel;
 
     /**
      * @param  list<string>  $licensedSlots
@@ -44,7 +43,7 @@ final readonly class OperationContext
         public ?string $idempotencyKey,
         public string $traceparent,
         public int $deadlineMonotonicNs,
-        public string $channel,
+        OperationChannel|string $channel,
         public ?string $callerService = null,
     ) {
         if ($scopeType === '' || preg_match('/^[a-z][a-z0-9_]{0,31}$/D', $scopeType) !== 1) {
@@ -65,13 +64,17 @@ final readonly class OperationContext
         if ($deadlineMonotonicNs <= 0) {
             throw new InvalidArgumentException('OperationContext deadlineMonotonicNs must be positive.');
         }
-        if (! in_array($channel, self::CHANNELS, true)) {
+        $resolvedChannel = $channel instanceof OperationChannel
+            ? $channel
+            : OperationChannel::tryFrom($channel);
+        if ($resolvedChannel === null) {
             throw new InvalidArgumentException('OperationContext channel must be rest|wire|mcp|in_process.');
         }
+        $this->channel = $resolvedChannel;
         if ($callerService !== null && preg_match('/^[a-z][a-z0-9-]{1,31}$/D', $callerService) !== 1) {
             throw new InvalidArgumentException(sprintf('Invalid callerService "%s".', $callerService));
         }
-        if ($channel === 'wire' && $callerService === null) {
+        if ($this->channel === OperationChannel::Wire && $callerService === null) {
             throw new InvalidArgumentException('OperationContext on wire channel requires callerService.');
         }
 

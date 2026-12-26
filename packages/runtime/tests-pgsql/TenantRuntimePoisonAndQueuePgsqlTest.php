@@ -26,6 +26,7 @@ use Tenant\Data\Context\IsolationIdentity;
 use Tenant\Data\Context\ProfileRef;
 use Tenant\Data\Context\Purpose;
 use Tenant\Data\Context\Selection;
+use Tenant\Enums\ContextKind;
 use Tenant\Exceptions\Context\ContextRestoreFailed;
 use Tenant\Exceptions\Runtime\RuntimePoisoned;
 use Tenant\Laravel\Queue\ContextDispatcher;
@@ -178,7 +179,7 @@ final class TenantRuntimePoisonAndQueuePgsqlTest extends TestCase
                 $job = $this->app['queue']->connection('database')->pop('default');
                 self::assertNotNull($job);
                 $this->app['queue.worker']->process('database', $job, new WorkerOptions(maxTries: 1));
-                self::assertSame('central', $this->runtime->current()->kind);
+                self::assertSame(ContextKind::Central, $this->runtime->current()->kind);
                 self::assertEmpty($this->db->scalar("select current_setting('edufy.frame_marker', true)"));
                 self::assertSame(0, (int) $this->db->scalar("select count(*) from pg_locks where pid = pg_backend_pid() and locktype = 'advisory'"));
             }

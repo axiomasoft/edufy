@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "000a9d2ba8d96335965e8d1b1953f23b",
+    "content-hash": "56def9ab1924c054dc681bf144319d19",
     "packages": [
         {
             "name": "agentools/chatom",
@@ -2105,14 +2105,16 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/kernel",
-                "reference": "2c9a4f1308be28736d4d64bb1a8f62f96447c1fc"
+                "reference": "6d5b9a704243d390ac5640552990670af565080b"
             },
             "require": {
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.8",
-                "php": "^8.4"
+                "php": "^8.6"
             },
             "require-dev": {
+                "pestphp/pest": "^5.5",
+                "pestphp/pest-plugin-laravel": "^5.0",
                 "phpunit/phpunit": "^13.2"
             },
             "type": "library",
@@ -2147,7 +2149,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Messenger",
-                "reference": "9416f276017aefc03affb509a1091b67c3c8c956"
+                "reference": "371294150548cea13cddca1df66af32d325c7520"
             },
             "require": {
                 "agentools/chatom": "dev-main",
@@ -2169,12 +2171,12 @@
                 "laravel/framework": "^13.8",
                 "laravel/reverb": "^1.14",
                 "nesbot/carbon": "^3.13",
-                "php": "^8.4",
+                "php": "^8.6",
                 "symfony/http-foundation": "^8.1"
             },
             "require-dev": {
                 "edufy/social": "dev-main",
-                "pestphp/pest": "^5.0"
+                "pestphp/pest": "^5.5"
             },
             "suggest": {
                 "edufy/messenger-transcript": "Optional transcript integration; install its Composer package and explicitly register its providers in a qualified owner composition."
@@ -2241,7 +2243,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/outbox",
-                "reference": "a3d88d0af9df93a12261c8f9e5ea7d7ce562018d"
+                "reference": "2571e05b2344c80426349923fb73791f8e75c5be"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -2249,9 +2251,11 @@
                 "edufy/wire": "dev-main",
                 "ext-pdo": "*",
                 "laravel/framework": "^13.8",
-                "php": "^8.4"
+                "php": "^8.6"
             },
             "require-dev": {
+                "pestphp/pest": "^5.5",
+                "pestphp/pest-plugin-laravel": "^5.0",
                 "phpunit/phpunit": "^13.2"
             },
             "type": "library",
@@ -2274,7 +2278,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/runtime",
-                "reference": "dccd273b8c1a2b26d32145ad9982cfaf28b61af1"
+                "reference": "e346aaa4c4d6044faddb7a05ea60b3b1da586dee"
             },
             "require": {
                 "axiomasoft/packman": "^0.1.2",
@@ -2284,10 +2288,12 @@
                 "ext-pdo": "*",
                 "laravel/framework": "^13.8",
                 "monolog/monolog": "^3.0",
-                "php": "^8.4",
+                "php": "^8.6",
                 "symfony/http-foundation": "^8.0"
             },
             "require-dev": {
+                "pestphp/pest": "^5.5",
+                "pestphp/pest-plugin-laravel": "^5.0",
                 "phpunit/phpunit": "^13.2",
                 "symfony/console": "^8.0"
             },
@@ -2317,14 +2323,15 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/sdk",
-                "reference": "a76164ea82a031317d8677147e9b83bd24268a48"
+                "reference": "66d186dce19e98d13c81d6809cb81523b689dc99"
             },
             "require": {
                 "edufy/kernel": "dev-main",
                 "ext-json": "*",
-                "php": "^8.4 || ^8.5 || ^8.6"
+                "php": "^8.6"
             },
             "require-dev": {
+                "pestphp/pest": "^5.5",
                 "phpunit/phpunit": "^13.2"
             },
             "type": "library",
@@ -2352,7 +2359,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../modules/community/Social",
-                "reference": "2943f4681418ccd83a60eeeb7e02623b72143c00"
+                "reference": "418e32d89184d513bef4d336410ac1c38372575a"
             },
             "require": {
                 "axiomasoft/chatom": "^1.0",
@@ -2369,10 +2376,10 @@
                 "ext-filter": "*",
                 "laravel/framework": "^13.8",
                 "nesbot/carbon": "^3.13",
-                "php": "^8.4"
+                "php": "^8.6"
             },
             "require-dev": {
-                "pestphp/pest": "^5.0"
+                "pestphp/pest": "^5.5"
             },
             "type": "library",
             "extra": {
@@ -2424,15 +2431,16 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/wire",
-                "reference": "bc8730a9f85d9d50659b04bd7e91742dc8c78548"
+                "reference": "b9c34af339562a57079831c9e1d4639f5d5811be"
             },
             "require": {
                 "ext-ctype": "*",
                 "guzzlehttp/guzzle": "^7.9 || ^8.0",
                 "opis/json-schema": "^2.4",
-                "php": "^8.4"
+                "php": "^8.6"
             },
             "require-dev": {
+                "pestphp/pest": "^5.5",
                 "phpunit/phpunit": "^13.2"
             },
             "type": "library",
@@ -2707,22 +2715,22 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "8.8.1",
+            "version": "8.9.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4"
+                "reference": "108aa4e7104661942e09edac90fa4de1127880e8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
-                "reference": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/108aa4e7104661942e09edac90fa4de1127880e8",
+                "reference": "108aa4e7104661942e09edac90fa4de1127880e8",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "guzzlehttp/promises": "^3.2",
-                "guzzlehttp/psr7": "^3.6.2",
+                "guzzlehttp/promises": "^3.3",
+                "guzzlehttp/psr7": "^3.8",
                 "php": "^7.4 || ^8.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
@@ -2814,7 +2822,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/8.8.1"
+                "source": "https://github.com/guzzle/guzzle/tree/8.9.0"
             },
             "funding": [
                 {
@@ -2830,21 +2838,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-17T00:46:46+00:00",
-            "published-time": "2026-12-17T00:48:01+00:00"
+            "time": "2026-12-26T16:20:09+00:00",
+            "published-time": "2026-12-26T16:20:34+00:00"
         },
         {
             "name": "guzzlehttp/promises",
-            "version": "3.2.1",
+            "version": "3.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/promises.git",
-                "reference": "fbbdca5f4c31a35fa8e065b39fcffb08cbb583af"
+                "reference": "04fb16461c6bc5222e5285fd226bf723d8df09fe"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/promises/zipball/fbbdca5f4c31a35fa8e065b39fcffb08cbb583af",
-                "reference": "fbbdca5f4c31a35fa8e065b39fcffb08cbb583af",
+                "url": "https://api.github.com/repos/guzzle/promises/zipball/04fb16461c6bc5222e5285fd226bf723d8df09fe",
+                "reference": "04fb16461c6bc5222e5285fd226bf723d8df09fe",
                 "shasum": ""
             },
             "require": {
@@ -2899,7 +2907,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/promises/issues",
-                "source": "https://github.com/guzzle/promises/tree/3.2.1"
+                "source": "https://github.com/guzzle/promises/tree/3.3.0"
             },
             "funding": [
                 {
@@ -2915,8 +2923,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-25T19:48:26+00:00",
-            "published-time": "2026-12-25T19:49:37+00:00"
+            "time": "2026-12-26T16:16:33+00:00",
+            "published-time": "2026-12-26T16:17:14+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
@@ -9413,7 +9421,7 @@
             "dist": {
                 "type": "path",
                 "url": "../../packages/testing",
-                "reference": "580a186385d5baef863e4977ca8085fdaf8947a5"
+                "reference": "c29580aeef48d60ac478bec83bd012c473487285"
             },
             "require": {
                 "edufy/kernel": "dev-main",
@@ -9422,10 +9430,12 @@
                 "ext-pdo": "*",
                 "laravel/framework": "^13.8",
                 "orchestra/testbench-core": "^11.0",
-                "php": "^8.4"
+                "php": "^8.6"
             },
             "require-dev": {
                 "edufy/wire": "dev-main",
+                "pestphp/pest": "^5.5",
+                "pestphp/pest-plugin-laravel": "^5.0",
                 "phpunit/phpunit": "^13.2"
             },
             "type": "library",
@@ -10484,6 +10494,84 @@
             ],
             "time": "2026-07-21T07:48:55+00:00",
             "published-time": "2026-07-28T14:33:47+00:00"
+        },
+        {
+            "name": "pestphp/pest-plugin-laravel",
+            "version": "v5.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/pestphp/pest-plugin-laravel.git",
+                "reference": "d1564646e3198f1b607e64a36501d6edff7d104e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/pestphp/pest-plugin-laravel/zipball/d1564646e3198f1b607e64a36501d6edff7d104e",
+                "reference": "d1564646e3198f1b607e64a36501d6edff7d104e",
+                "shasum": ""
+            },
+            "require": {
+                "laravel/framework": "^13.23.0",
+                "pestphp/pest": "^5.0.1",
+                "php": "^8.4"
+            },
+            "conflict": {
+                "pestphp/pest": "<5.0.0"
+            },
+            "require-dev": {
+                "laravel/dusk": "^8.6.0",
+                "orchestra/testbench": "^11.1",
+                "pestphp/pest-dev-tools": "^5.0.0"
+            },
+            "type": "library",
+            "extra": {
+                "pest": {
+                    "plugins": [
+                        "Pest\\Laravel\\Plugin"
+                    ]
+                },
+                "laravel": {
+                    "providers": [
+                        "Pest\\Laravel\\PestServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/Autoload.php"
+                ],
+                "psr-4": {
+                    "Pest\\Laravel\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "The Pest Laravel Plugin",
+            "keywords": [
+                "framework",
+                "laravel",
+                "pest",
+                "php",
+                "test",
+                "testing",
+                "unit"
+            ],
+            "support": {
+                "source": "https://github.com/pestphp/pest-plugin-laravel/tree/v5.0.1"
+            },
+            "funding": [
+                {
+                    "url": "https://www.paypal.com/paypalme/enunomaduro",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/nunomaduro",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-07-29T18:19:36+00:00",
+            "published-time": "2026-07-29T18:21:59+00:00"
         },
         {
             "name": "pestphp/pest-plugin-mutate",

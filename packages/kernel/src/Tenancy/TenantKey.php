@@ -9,7 +9,8 @@ use LogicException;
 /** Typed installation scope. A null id is never the platform key. */
 final readonly class TenantKey implements ScopeDescriptor
 {
-    public const TYPES = ['school', 'ministry', 'club', 'person', 'platform'];
+    /** @var list<string> */
+    public const array TYPES = ['school', 'ministry', 'club', 'person', 'platform'];
 
     public function __construct(public string $type, public ?string $id)
     {

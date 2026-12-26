@@ -10,7 +10,17 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/tools/bin" "$tmp/architecture/manifests"
 cp "$root/tools/bin/fetch-private" "$tmp/tools/bin/"
 manifest="$tmp/architecture/manifests/private-packages.json"
-cp "$root/architecture/manifests/private-packages.json" "$manifest"
+copy_manifest() {
+  python3 - "$root/architecture/manifests/private-packages.json" "$manifest" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+for r in d["repositories"]:
+    if r["id"] == "chatom":
+        r["public"] = False
+json.dump(d, open(sys.argv[2], "w"))
+PY
+}
+copy_manifest
 php_bin="${FETCH_PRIVATE_PHP:-php}"
 pass=0; fail=0
 expect() { # name expected_exit expected_text command...
@@ -34,7 +44,7 @@ import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['repositories'][0]['comm
 PY
 expect short-commit 64 "full 40-hex SHA" fp --check
 if [[ -d "$root/.private/azguard-private/.git" ]]; then
-  cp "$root/architecture/manifests/private-packages.json" "$manifest"
+  copy_manifest
   cp -r "$root/.private/azguard-private" "$tmp/.private/"
   python3 - "$manifest" <<'PY'
 import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['repositories'][0]['commit']='0'*40; json.dump(d,open(p,'w'))
@@ -42,13 +52,13 @@ PY
   expect wrong-commit-check 1 "!= pinned" fp --check --only=azguard-private
 fi
 if [[ "${FETCH_PRIVATE_ONLINE:-}" == 1 ]]; then
-  rm -rf "$tmp/.private"; cp "$root/architecture/manifests/private-packages.json" "$manifest"
+  rm -rf "$tmp/.private"; copy_manifest
   python3 - "$manifest" <<'PY'
 import json,sys; p=sys.argv[1]; d=json.load(open(p)); d['repositories'][0]['commit']='0123456789abcdef0123456789abcdef01234567'; json.dump(d,open(p,'w'))
 PY
   expect wrong-commit-fetch 1 "failed (exit 128)" env -u AZGUARD_TOKEN "${php_bin}" "$tmp/tools/bin/fetch-private" --only=azguard-private
   [[ ! -d "$tmp/.private/azguard-private" ]] && { pass=$((pass+1)); echo "PASS wrong-commit-no-checkout"; } || { fail=$((fail+1)); echo "FAIL wrong-commit left checkout"; }
-  cp "$root/architecture/manifests/private-packages.json" "$manifest"
+  copy_manifest
   expect bad-token 1 "failed (exit 128)" env CHATOM_TOKEN=invalid-token "${php_bin}" "$tmp/tools/bin/fetch-private" --only=chatom
   expect anonymous-public 0 "FETCHED azguard-private" env -u AZGUARD_TOKEN "${php_bin}" "$tmp/tools/bin/fetch-private" --only=azguard-private
 else

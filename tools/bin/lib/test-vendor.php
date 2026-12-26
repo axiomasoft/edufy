@@ -26,134 +26,147 @@ function testVendorSync(string $root, string $service, ?callable $dumpAutoload =
                 throw new \RuntimeException('missing or linked directory: '.$directory);
             }
         }
-        $lock = testVendorJson($app.'/composer.lock');
-        $installed = testVendorJson($vendor.'/composer/installed.json')['packages'] ?? null;
-        if (! is_array($installed)) {
-            throw new \RuntimeException('invalid installed.json packages');
-        }
-        $locked = [];
-        if (! is_array($lock['packages'] ?? null) || ! is_array($lock['packages-dev'] ?? [])) {
-            throw new \RuntimeException('invalid composer.lock packages');
-        }
-        foreach (array_merge($lock['packages'] ?? [], $lock['packages-dev'] ?? []) as $package) {
-            if (! is_array($package) || ! is_string($package['name'] ?? null)) {
-                throw new \RuntimeException('invalid composer.lock package');
+        $lockFile = sys_get_temp_dir().'/edufy-vendor-preflight-'.hash('sha256', $app).'.lock';
+        $lockHandle = @fopen($lockFile, 'c');
+        if (! is_resource($lockHandle) || ! flock($lockHandle, LOCK_EX)) {
+            if (is_resource($lockHandle)) {
+                fclose($lockHandle);
             }
-            $locked[$package['name']] = $package;
+            throw new \RuntimeException('cannot acquire vendor preflight lock for '.$service);
         }
-        $plans = [];
-        foreach ($installed as $package) {
-            $name = $package['name'] ?? '';
-            if (! is_string($name) || preg_match('~^[a-z0-9_.-]+/[a-z0-9_.-]+$~D', $name) !== 1
-                || in_array('.', explode('/', $name), true) || in_array('..', explode('/', $name), true)) {
-                throw new \RuntimeException('invalid installed package name');
+        try {
+            $lock = testVendorJson($app.'/composer.lock');
+            $installed = testVendorJson($vendor.'/composer/installed.json')['packages'] ?? null;
+            if (! is_array($installed)) {
+                throw new \RuntimeException('invalid installed.json packages');
             }
-            foreach (['version', 'dist', 'autoload'] as $key) {
-                if (! isset($locked[$name]) || ($package[$key] ?? null) != ($locked[$name][$key] ?? null)) {
-                    throw new \RuntimeException('installed metadata differs from composer.lock: '.$name.'; set up dependencies explicitly');
+            $locked = [];
+            if (! is_array($lock['packages'] ?? null) || ! is_array($lock['packages-dev'] ?? [])) {
+                throw new \RuntimeException('invalid composer.lock packages');
+            }
+            foreach (array_merge($lock['packages'] ?? [], $lock['packages-dev'] ?? []) as $package) {
+                if (! is_array($package) || ! is_string($package['name'] ?? null)) {
+                    throw new \RuntimeException('invalid composer.lock package');
                 }
+                $locked[$package['name']] = $package;
             }
-            unset($locked[$name]);
-            if (($package['dist']['type'] ?? null) !== 'path') {
-                continue;
-            }
-            $url = $package['dist']['url'] ?? '';
-            $source = is_string($url) && $url !== '' ? realpath($app.'/'.$url) : false;
-            if ($source === false || ! (str_starts_with($source, $root.'/modules/'.$service.'/')
-                || str_starts_with($source, $root.'/packages/') || str_starts_with($source, $root.'/.private/'))) {
-                throw new \RuntimeException('path source is missing or outside this checkout/service: '.$name);
-            }
-            $target = $vendor.'/'.$name;
-            if (realpath(dirname($target)) !== dirname($target)) {
-                throw new \RuntimeException('missing or linked vendor namespace: '.$name);
-            }
-            $manifest = testVendorJson($source.'/composer.json');
-            if (($manifest['name'] ?? null) !== $name) {
-                throw new \RuntimeException('source package name differs: '.$name);
-            }
-            if (is_link($target) && realpath($target) !== $source) {
-                throw new \RuntimeException('vendor link does not point to this checkout source: '.$name);
-            }
-            // A changed package manifest needs an explicit dependency setup, never an automatic install.
-            if (testVendorJson($target.'/composer.json') != $manifest) {
-                throw new VendorSetupRequired('package composer.json changed: '.$name.'; set up dependencies explicitly');
-            }
-            foreach (['require', 'conflict', 'replace', 'provide', 'autoload', 'extra'] as $key) {
-                if (($manifest[$key] ?? []) != ($package[$key] ?? [])) {
-                    throw new \RuntimeException('package metadata changed: '.$name.' ('.$key.'); set up dependencies explicitly');
+            $plans = [];
+            foreach ($installed as $package) {
+                $name = $package['name'] ?? '';
+                if (! is_string($name) || preg_match('~^[a-z0-9_.-]+/[a-z0-9_.-]+$~D', $name) !== 1
+                    || in_array('.', explode('/', $name), true) || in_array('..', explode('/', $name), true)) {
+                    throw new \RuntimeException('invalid installed package name');
                 }
-            }
-            if (is_link($target)) {
-                continue; // Correct Composer symlinks already execute this checkout's source.
-            }
-            if (realpath($target) !== $target) {
-                throw new \RuntimeException('missing or linked vendor package: '.$name);
-            }
-            testVendorRegular($source.'/.gitattributes', true);
-            $excludes = array_merge(['/vendor/', '/node_modules/', '/.git/'], \vendorMirrorExcludes($source));
-            $from = testVendorTree($source, $excludes);
-            $prepared[$name] = ['source' => $source, 'target' => $target, 'entries' => $from];
-            $to = testVendorTree($target, $excludes);
-            $copy = array_keys(array_diff_assoc($from, $to));
-            $remove = array_keys(array_diff_key($to, $from));
-            if ($copy !== [] || $remove !== []) {
-                $plans[] = compact('name', 'source', 'target', 'from', 'to', 'copy', 'remove');
-            }
-        }
-        if ($locked !== []) {
-            throw new \RuntimeException('vendor is missing locked packages; set up dependencies with dev requirements explicitly');
-        }
-        $pending = $vendor.'/.edufy-test-autoload-pending';
-        testVendorRegular($pending, true);
-        $rebuild = is_file($pending);
-        foreach ($plans as $plan) {
-            $rebuild = $rebuild || $plan['remove'] !== [] || array_diff_key($plan['from'], $plan['to']) !== [];
-        }
-        if ($rebuild) {
-            // Composer writes generated files in place: reject links/hardlinks before invoking it.
-            testVendorTree($vendor.'/composer', []);
-            testVendorRegular($vendor.'/autoload.php');
-            testVendorWrite($pending, "offline autoload rebuild required\n");
-        }
-        foreach ($plans as $plan) {
-            // Remove deepest paths first, including file/directory replacements.
-            $remove = array_unique(array_merge($plan['remove'], array_keys(array_filter($plan['to'],
-                static fn (string $value, string $path): bool => isset($plan['from'][$path])
-                    && ($value === 'dir') !== ($plan['from'][$path] === 'dir'), ARRAY_FILTER_USE_BOTH))));
-            usort($remove, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
-            foreach ($remove as $path) {
-                $file = $plan['target'].'/'.$path;
-                if (! ($plan['to'][$path] === 'dir' ? @rmdir($file) : @unlink($file))) {
-                    throw new \RuntimeException('cannot remove '.$file);
-                }
-            }
-            foreach ($plan['copy'] as $path) {
-                $file = $plan['target'].'/'.$path;
-                if ($plan['from'][$path] === 'dir') {
-                    if (! is_dir($file) && ! @mkdir($file, 0775)) {
-                        throw new \RuntimeException('cannot create '.$file);
+                foreach (['version', 'dist', 'autoload'] as $key) {
+                    if (! isset($locked[$name]) || ($package[$key] ?? null) != ($locked[$name][$key] ?? null)) {
+                        throw new \RuntimeException('installed metadata differs from composer.lock: '.$name.'; set up dependencies explicitly');
                     }
-                } else {
-                    $contents = file_get_contents($plan['source'].'/'.$path);
-                    if ($contents === false || hash('sha256', $contents) !== $plan['from'][$path]) {
-                        throw new \RuntimeException('source changed during preflight; retry: '.$path);
+                }
+                unset($locked[$name]);
+                if (($package['dist']['type'] ?? null) !== 'path') {
+                    continue;
+                }
+                $url = $package['dist']['url'] ?? '';
+                $source = is_string($url) && $url !== '' ? realpath($app.'/'.$url) : false;
+                if ($source === false || ! (str_starts_with($source, $root.'/modules/'.$service.'/')
+                    || str_starts_with($source, $root.'/packages/') || str_starts_with($source, $root.'/.private/'))) {
+                    throw new \RuntimeException('path source is missing or outside this checkout/service: '.$name);
+                }
+                $target = $vendor.'/'.$name;
+                if (realpath(dirname($target)) !== dirname($target)) {
+                    throw new \RuntimeException('missing or linked vendor namespace: '.$name);
+                }
+                $manifest = testVendorJson($source.'/composer.json');
+                if (($manifest['name'] ?? null) !== $name) {
+                    throw new \RuntimeException('source package name differs: '.$name);
+                }
+                if (is_link($target) && realpath($target) !== $source) {
+                    throw new \RuntimeException('vendor link does not point to this checkout source: '.$name);
+                }
+                // A changed package manifest needs an explicit dependency setup, never an automatic install.
+                if (testVendorJson($target.'/composer.json') != $manifest) {
+                    throw new VendorSetupRequired('package composer.json changed: '.$name.'; set up dependencies explicitly');
+                }
+                foreach (['require', 'conflict', 'replace', 'provide', 'autoload', 'extra'] as $key) {
+                    if (($manifest[$key] ?? []) != ($package[$key] ?? [])) {
+                        throw new \RuntimeException('package metadata changed: '.$name.' ('.$key.'); set up dependencies explicitly');
                     }
-                    testVendorWrite($file, $contents, fileperms($plan['source'].'/'.$path) & 0777);
+                }
+                if (is_link($target)) {
+                    continue; // Correct Composer symlinks already execute this checkout's source.
+                }
+                if (realpath($target) !== $target) {
+                    throw new \RuntimeException('missing or linked vendor package: '.$name);
+                }
+                testVendorRegular($source.'/.gitattributes', true);
+                $excludes = array_merge(['/vendor/', '/node_modules/', '/.git/'], \vendorMirrorExcludes($source));
+                $from = testVendorTree($source, $excludes);
+                $prepared[$name] = ['source' => $source, 'target' => $target, 'entries' => $from];
+                $to = testVendorTree($target, $excludes);
+                $copy = array_keys(array_diff_assoc($from, $to));
+                $remove = array_keys(array_diff_key($to, $from));
+                if ($copy !== [] || $remove !== []) {
+                    $plans[] = compact('name', 'source', 'target', 'from', 'to', 'copy', 'remove');
                 }
             }
-            echo "test: {$service}: synced {$plan['name']}\n";
-        }
-        if ($rebuild) {
-            $dumpAutoload ??= static function () use ($app): int {
-                $process = proc_open(['composer', '--no-plugins', '--no-scripts', '--no-interaction',
-                    'dump-autoload', '--optimize', '--quiet'], [STDIN, STDOUT, STDERR], $pipes, $app,
-                    array_merge(getenv(), ['COMPOSER_DISABLE_NETWORK' => '1']));
+            if ($locked !== []) {
+                throw new \RuntimeException('vendor is missing locked packages; set up dependencies with dev requirements explicitly');
+            }
+            $pending = $vendor.'/.edufy-test-autoload-pending';
+            testVendorRegular($pending, true);
+            $rebuild = is_file($pending);
+            foreach ($plans as $plan) {
+                $rebuild = $rebuild || $plan['remove'] !== [] || array_diff_key($plan['from'], $plan['to']) !== [];
+            }
+            if ($rebuild) {
+                // Composer writes generated files in place: reject links/hardlinks before invoking it.
+                testVendorTree($vendor.'/composer', []);
+                testVendorRegular($vendor.'/autoload.php');
+                testVendorWrite($pending, "offline autoload rebuild required\n");
+            }
+            foreach ($plans as $plan) {
+                // Remove deepest paths first, including file/directory replacements.
+                $remove = array_unique(array_merge($plan['remove'], array_keys(array_filter($plan['to'],
+                    static fn (string $value, string $path): bool => isset($plan['from'][$path])
+                        && ($value === 'dir') !== ($plan['from'][$path] === 'dir'), ARRAY_FILTER_USE_BOTH))));
+                usort($remove, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
+                foreach ($remove as $path) {
+                    $file = $plan['target'].'/'.$path;
+                    if (! ($plan['to'][$path] === 'dir' ? @rmdir($file) : @unlink($file))) {
+                        throw new \RuntimeException('cannot remove '.$file);
+                    }
+                }
+                foreach ($plan['copy'] as $path) {
+                    $file = $plan['target'].'/'.$path;
+                    if ($plan['from'][$path] === 'dir') {
+                        if (! is_dir($file) && ! @mkdir($file, 0775)) {
+                            throw new \RuntimeException('cannot create '.$file);
+                        }
+                    } else {
+                        $contents = file_get_contents($plan['source'].'/'.$path);
+                        if ($contents === false || hash('sha256', $contents) !== $plan['from'][$path]) {
+                            throw new \RuntimeException('source changed during preflight; retry: '.$path);
+                        }
+                        testVendorWrite($file, $contents, fileperms($plan['source'].'/'.$path) & 0777);
+                    }
+                }
+                echo "test: {$service}: synced {$plan['name']}\n";
+            }
+            if ($rebuild) {
+                $dumpAutoload ??= static function () use ($app): int {
+                    $process = proc_open(['composer', '--no-plugins', '--no-scripts', '--no-interaction',
+                        'dump-autoload', '--optimize', '--quiet'], [STDIN, STDOUT, STDERR], $pipes, $app,
+                        array_merge(getenv(), ['COMPOSER_DISABLE_NETWORK' => '1']));
 
-                return is_resource($process) ? proc_close($process) : 1;
-            };
-            if (timingSpan('vendor.autoload', $dumpAutoload, true) !== 0 || ! @unlink($pending)) {
-                throw new \RuntimeException('offline composer dump-autoload failed; retry after fixing the tools environment');
+                    return is_resource($process) ? proc_close($process) : 1;
+                };
+                if (timingSpan('vendor.autoload', $dumpAutoload, true) !== 0 || ! @unlink($pending)) {
+                    throw new \RuntimeException('offline composer dump-autoload failed; retry after fixing the tools environment');
+                }
             }
+        } finally {
+            flock($lockHandle, LOCK_UN);
+            fclose($lockHandle);
         }
     } catch (\RuntimeException $error) {
         $type = $error instanceof VendorSetupRequired ? VendorSetupRequired::class : \RuntimeException::class;

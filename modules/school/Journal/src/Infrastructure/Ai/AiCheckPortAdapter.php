@@ -13,6 +13,7 @@ use Journal\Application\Ports\Ai\AgentRunRequest;
 use Journal\Application\Ports\Ai\AgentTaskReader;
 use Journal\Contracts\AiCheckPort;
 use Journal\Contracts\JournalException;
+use Journal\Domain\Enums\SubmissionStatus;
 use Journal\Domain\Models\Assignment;
 use Journal\Domain\Models\Submission;
 use LogicException;
@@ -39,7 +40,7 @@ final readonly class AiCheckPortAdapter implements AiCheckPort
             if ($actorId !== $submission->student_id) {
                 $this->policy->write(actorId: $actorId, subjectId: $assignment->classSubjectId());
             }
-            if (! in_array($submission->status->value, ['submitted', 'ai_checked'], true)) {
+            if (! in_array($submission->status, [SubmissionStatus::Submitted, SubmissionStatus::AiChecked], true)) {
                 throw new JournalException('AI-проверка доступна только для сданной работы.');
             }
 
@@ -104,7 +105,7 @@ final readonly class AiCheckPortAdapter implements AiCheckPort
             if (in_array($intent['state'], ['applied', 'superseded'], true)) {
                 return;
             }
-            if (! in_array($submission->status->value, ['submitted', 'ai_checked'], true)
+            if (! in_array($submission->status, [SubmissionStatus::Submitted, SubmissionStatus::AiChecked], true)
                 || ($submission->ai_task_id !== null && $submission->ai_task_id !== $taskId)) {
                 $intent['state'] = 'superseded';
                 $submission->forceFill(['ai_check_intent' => $intent])->save();
@@ -120,7 +121,7 @@ final readonly class AiCheckPortAdapter implements AiCheckPort
                 'ai_check_intent' => $intent,
             ])->save();
 
-            if ($submission->status->value === 'submitted') {
+            if ($submission->status === SubmissionStatus::Submitted) {
                 $this->machine->fire(
                     edge: 'submission.ai_checked',
                     subjectType: 'submission',

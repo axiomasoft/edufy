@@ -11,7 +11,7 @@ use Opis\JsonSchema\Validator;
 /** JSON Schema 2020-12 validation against the owner contracts tree; reports JSON pointers + keywords only (never values). */
 final class SchemaValidator
 {
-    public const BASE = 'https://contracts.edufy.internal/';
+    public const string BASE = 'https://contracts.edufy.internal/';
 
     private Validator $validator;
 

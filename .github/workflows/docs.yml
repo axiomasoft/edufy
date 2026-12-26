@@ -10,7 +10,6 @@ on:
       - 'plans/**'
       - '**/*.md'
       - '.ai/guidelines/**'
-      - 'scripts/build-agent-docs.sh'
       - 'scripts/build-private-documentation.mjs'
       - 'modules/identity/Identity/resources/documentation-mime.json'
       - 'tools/bin/lib/private-documentation.php'
@@ -41,7 +40,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: '8.6'
           coverage: none
@@ -61,6 +60,7 @@ jobs:
       - name: Validate the private documentation build
         run: |
           node scripts/build-private-documentation.mjs "$RUNNER_TEMP/private-documentation"
+          # shellcheck disable=SC2016
           php -r 'require "tools/bin/lib/private-documentation.php"; EdufyTools\privateDocumentationManifest($argv[1], "modules/identity/Identity/resources/documentation-mime.json");' "$RUNNER_TEMP/private-documentation"
           grep -q 'src="/documentation/assets/' "$RUNNER_TEMP/private-documentation/index.html"
           grep -q 'href="/documentation/logout"' "$RUNNER_TEMP/private-documentation/index.html"

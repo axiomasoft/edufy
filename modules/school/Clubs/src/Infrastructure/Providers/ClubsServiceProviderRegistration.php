@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Clubs\Infrastructure\Providers;
 
 use Clubs\Application\Membership\ClubMembershipWriteGuard;

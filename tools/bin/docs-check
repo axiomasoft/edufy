@@ -22,7 +22,7 @@ const AGENT_DRIFT_PATTERNS = [
     'hardcoded_host_path' => '#/(?:home|Users)/[A-Za-z0-9_.-]+/#',
     'legacy_modules_path' => '/(?<![a-z])Modules\/[A-Z][A-Za-z0-9]*\//',
 ];
-const AGENT_DRIFT_ALLOWLIST = ['.claude/rules/edufy-reviewer-overrides.md' => true];
+const AGENT_DRIFT_ALLOWLIST = [];
 const AGENT_DRIFT_FORBID_MARKER = '/\b(?:Никогда|NEVER|запрещено|forbidden|removed|legacy-forbidden)\b/iu';
 const AGENTS_MAX_BYTES = 3584;
 
@@ -142,9 +142,11 @@ function trackedFiles(string $root, array $pathspecs): array
 function agentDriftErrors(string $root): array
 {
     $errors = [];
-    $files = trackedFiles($root, ['.claude', '.ai/guidelines', 'AGENTS.md', 'CLAUDE.md', 'docs/ai']);
+    $files = trackedFiles($root, ['.ai/guidelines', 'AGENTS.md', 'docs/ai']);
     $agents = $root.'/AGENTS.md';
-    if (file_exists($agents) || is_link($agents)) {
+    if (! file_exists($agents) && ! is_link($agents)) {
+        $errors[] = 'AGENTS.md is missing';
+    } else {
         if (is_link($agents) || ! is_file($agents) || ($bytes = filesize($agents)) === false) {
             throw new RuntimeException('cannot measure AGENTS.md');
         }
@@ -287,7 +289,7 @@ function linkErrors(string $root): array
 
     $errors = [];
     $trackedPlans = array_fill_keys(trackedFiles($root, ['plans']), true);
-    $sources = [':(glob)docs/**/*.md', ':(glob)contracts/*.md', ':(glob)plans/**/*.md', 'AGENTS.md', 'README.md', 'CLAUDE.md'];
+    $sources = [':(glob)docs/**/*.md', ':(glob)contracts/*.md', ':(glob)plans/**/*.md', ':(glob).ai/guidelines/**/*.md', 'AGENTS.md', 'README.md'];
     foreach (trackedFiles($root, $sources) as $source) {
         $path = $root.'/'.$source;
         // A tracked document can be removed in the working tree before staging.
@@ -327,10 +329,6 @@ if ($argc === 2) {
 
 try {
     $errors = [];
-    $process = proc_open(['bash', $root.'/scripts/build-agent-docs.sh', '--check'], [STDIN, STDOUT, STDERR], $pipes, $root);
-    if (! is_resource($process) || proc_close($process) !== 0) {
-        $errors[] = 'generated agent docs check failed';
-    }
     $modules = readJson($root.'/architecture/manifests/modules.json')['modules'] ?? null;
     if (! is_array($modules) || ! array_is_list($modules) || $modules === []) {
         throw new RuntimeException('architecture/manifests/modules.json: expected a non-empty modules list');

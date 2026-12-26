@@ -107,7 +107,8 @@ final class RuntimeServiceProvider extends ServiceProvider
      * Service-prefixed defaults: config key => [env override, default with {id}].
      * The env variable, when set, wins; otherwise the service default is applied.
      */
-    public const DEFAULTS = [
+    /** @var array<string, mixed> */
+    public const array DEFAULTS = [
         'app.name' => ['APP_NAME', '{id}'],
         'cache.prefix' => ['CACHE_PREFIX', '{id}_cache_'],
         'database.redis.options.prefix' => ['REDIS_PREFIX', '{id}_redis_'],
