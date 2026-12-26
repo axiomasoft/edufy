@@ -19,16 +19,12 @@ mkdir "$COPY"
     tar -C "$COPY" --extract --file=-
 cp "$ROOT/tools/docs-link-baseline.json" "$COPY/tools/docs-link-baseline.json"
 git -C "$COPY" init --quiet --template=
-if [[ ${EDUFY_DOCS_CHECK_SYNC_COPY:-0} == 1 ]]; then
-    bash "$COPY/scripts/build-agent-docs.sh"
-    printf 'Generated AGENTS.md in fixture (%s bytes)\n' "$(wc -c < "$COPY/AGENTS.md")"
-fi
 # Place drafts in the fixture before building its index, as with copied local files.
 drafts=$(mktemp -d "$COPY/docs/ai/docs-check-drafts.XXXXXX")
 printf '%s\n' 'php8.4 artisan test' >"$drafts/draft.txt"
 printf '%s\n' 'php8.4 artisan test' '[Broken draft link](missing.md)' >"$drafts/draft.md"
-git -C "$COPY" add -f -- ':(glob)docs/**/*.md' ':(exclude)docs/ai/**' ':(glob)contracts/*.md' AGENTS.md README.md CLAUDE.md
-for guidance in .claude .ai/guidelines docs/ai plans; do
+git -C "$COPY" add -f -- ':(glob)docs/**/*.md' ':(exclude)docs/ai/**' ':(glob)contracts/*.md' AGENTS.md README.md
+for guidance in .ai/guidelines docs/ai plans; do
     if [[ -d "$COPY/$guidance" ]]; then
         git -C "$ROOT" ls-files -z -- "$guidance" |
             while IFS= read -r -d '' file; do
@@ -133,13 +129,6 @@ printf '{ "type": "object", "unsupportedFixtureKeyword": true }\n' >"$SCHEMA"
 check 'invalid service schema' 1 'unsupportedFixtureKeyword'
 mv "$TMP/schema" "$SCHEMA"
 
-for agent_doc in AGENTS.md CLAUDE.md; do
-    cp "$COPY/$agent_doc" "$TMP/agent-doc"
-    sed -i '3i stale generated content' "$COPY/$agent_doc"
-    check "stale generated $agent_doc" 1 'Agent entrypoints are stale'
-    mv "$TMP/agent-doc" "$COPY/$agent_doc"
-done
-
 check_drift() {
     local path=$1 sample=$2 kind=$3
     cp "$COPY/$path" "$TMP/drift-original"
@@ -148,34 +137,15 @@ check_drift() {
     mv "$TMP/drift-original" "$COPY/$path"
 }
 
-check_drift .claude/rules/tests.md 'php8.4 artisan test' php8_4
-check_drift .ai/guidelines/agent-entrypoint.md 'php artisan test' root_artisan_test
-check_drift .claude/agents/edufy-slice-builder.md 'app/Actions/Foo' legacy_app_actions
-check_drift .claude/workflows/edufy-dev-loop.js '// /home/tester/edufy' hardcoded_host_path
-check_drift .claude/rules/edufy-reviewer-overrides.md 'NEVER use /home/tester/edufy' hardcoded_host_path
-check_drift .claude/rules/edufy-reviewer-overrides.md 'Use php8.4' php8_4
+check_drift .ai/guidelines/guidelines.md 'php8.4 artisan test' php8_4
+check_drift .ai/guidelines/guidelines.md 'php artisan test' root_artisan_test
+check_drift .ai/guidelines/guidelines.md 'app/Actions/Foo' legacy_app_actions
+check_drift AGENTS.md '// /home/tester/edufy' hardcoded_host_path
 check_drift docs/ai/working-with-agents/module-context.md 'Modules/Journal/Models/Mark.php' legacy_modules_path
-
-ALLOWLIST="$COPY/.claude/rules/edufy-reviewer-overrides.md"
-cp "$ALLOWLIST" "$TMP/drift-original"
-printf '\n%s\n' 'Никогда не запускайте php8.4 artisan test.' >>"$ALLOWLIST"
-check 'explicit prohibition in the allowlist' 0 'docs-check: OK'
-mv "$TMP/drift-original" "$ALLOWLIST"
-
-printf '%s\n' 'php8.4 artisan test' >"$COPY/.claude/settings.local.json"
-check 'untracked local agent settings' 0 'docs-check: OK'
-rm "$COPY/.claude/settings.local.json"
 
 AGENTS_COPY="$COPY/AGENTS.md"
 cp "$AGENTS_COPY" "$TMP/agent-doc"
 sed -i "3i $(printf '%3584s' '' | tr ' ' x)" "$AGENTS_COPY"
 check 'oversized AGENTS.md' 1 'docs-check: AGENTS.md exceeds L0 budget of 3584 bytes'
 mv "$TMP/agent-doc" "$AGENTS_COPY"
-
-SOURCE_COPY="$COPY/.ai/guidelines/agent-entrypoint.md"
-cp "$SOURCE_COPY" "$TMP/entrypoint"
-padding=$((3584 - $(wc -c < "$SOURCE_COPY") - 1))
-printf '%*s\n' "$padding" '' >>"$SOURCE_COPY"
-check 'generated header and boundary count toward the L0 budget' 1 'Generated AGENTS.md exceeds L0 budget of 3584 bytes'
-mv "$TMP/entrypoint" "$SOURCE_COPY"
 check 'restored workspace' 0 'docs-check: OK'

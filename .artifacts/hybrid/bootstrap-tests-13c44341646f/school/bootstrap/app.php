@@ -1,1 +1,0 @@
-<?php throw new RuntimeException("Application bootstrap sentinel");

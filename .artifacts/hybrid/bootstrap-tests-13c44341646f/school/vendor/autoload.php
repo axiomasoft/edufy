@@ -1,1 +1,0 @@
-<?php file_put_contents(__DIR__."/autoload-ran", "yes");
