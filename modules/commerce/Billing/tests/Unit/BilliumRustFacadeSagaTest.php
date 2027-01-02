@@ -182,6 +182,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
         $admit = $capturedInputs['dispatchPayment'];
         self::assertSame('yookassa', $admit['provider']);
         self::assertSame('charge', $admit['operation_kind']);
+        self::assertSame('150000', $admit['amount_minor']);
         self::assertFalse($admit['shadow_only']);
 
         // Verify persisted saga row.
@@ -678,10 +679,10 @@ final class BilliumRustFacadeSagaTest extends TestCase
         self::assertSame('requires_action', $requiresAction->status);
         self::assertSame('https://yookassa.ru/checkout/payments/yk_live_1', $requiresAction->confirmationUrl);
 
-        // Insert projection with cursor BELOW min_required_seq (49 < 50) -> MUST NOT prematurely report captured!
+        // Event coverage alone cannot satisfy the command barrier.
         $db->table('bil_projection_cursors')->insert([
             'seller_ref' => 'seller:school:A',
-            'applied_seq' => 49,
+            'applied_seq' => 4, 'complete_through_journal_seq' => 49,
             'halted_gap' => 0,
             'updated_at' => '2026-12-14 10:01:00+00',
         ]);
@@ -697,13 +698,13 @@ final class BilliumRustFacadeSagaTest extends TestCase
             'observed_state' => 'succeeded',
             'execution_state' => 'succeeded',
             'has_open_discrepancy' => 0,
-            'source_seq' => 50,
+            'source_seq' => 4,
             'updated_at' => '2026-12-14 10:01:00+00',
         ]);
         self::assertSame('requires_action', $facade->findPaymentByReference('pay-live')?->status);
 
-        // Advance cursor to 50 >= min_required_seq -> captured!
-        $db->table('bil_projection_cursors')->where('seller_ref', 'seller:school:A')->update(['applied_seq' => 50]);
+        // A signed empty page may advance only the command barrier.
+        $db->table('bil_projection_cursors')->where('seller_ref', 'seller:school:A')->update(['complete_through_journal_seq' => 50]);
         $captured = $facade->findPaymentByReference('pay-live');
         self::assertNotNull($captured);
         self::assertSame('captured', $captured->status);
@@ -730,6 +731,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
         self::assertSame('pending', $refundStatus->status);
         self::assertIsArray($admittedRefundPayload);
         self::assertSame('refund', $admittedRefundPayload['operation_kind']);
+        self::assertSame('50000', $admittedRefundPayload['amount_minor']);
         self::assertArrayNotHasKey('freeze_token', $admittedRefundPayload);
         self::assertArrayNotHasKey('tariffler_space_id', $admittedRefundPayload);
 
@@ -752,9 +754,9 @@ final class BilliumRustFacadeSagaTest extends TestCase
         $db->table('bil_acquisitions')->where('payment_ref', 'ref-1')->update([
             'replay_payload' => json_encode($refundReplay, JSON_THROW_ON_ERROR),
         ]);
-        $db->table('bil_projection_cursors')->where('seller_ref', 'seller:school:A')->update(['applied_seq' => 60]);
+        $db->table('bil_projection_cursors')->where('seller_ref', 'seller:school:A')->update(['complete_through_journal_seq' => 60]);
         self::assertSame('pending', $facade->findRefundByReference('ref-1')?->status);
-        $db->table('bil_projection_cursors')->where('seller_ref', 'seller:school:A')->update(['applied_seq' => 80]);
+        $db->table('bil_projection_cursors')->where('seller_ref', 'seller:school:A')->update(['complete_through_journal_seq' => 80]);
         self::assertSame('succeeded', $facade->findRefundByReference('ref-1')?->status);
     }
 
@@ -1331,7 +1333,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
         self::assertNull($res1?->capturedMinor);
 
         // Case 2: Unhalted cursor with sufficient seq, but has_open_discrepancy=1 -> MUST NOT return captured!
-        $db->table('bil_projection_cursors')->where('seller_ref', $seller)->update(['applied_seq' => 60, 'halted_gap' => 0]);
+        $db->table('bil_projection_cursors')->where('seller_ref', $seller)->update(['applied_seq' => 60, 'complete_through_journal_seq' => 60, 'halted_gap' => 0]);
         $res2 = $facade->findPaymentByReference('pay-barrier-1');
         self::assertSame('pending', $res2?->status);
         self::assertNull($res2?->capturedMinor);
@@ -1935,7 +1937,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
         ]);
         $db->table('bil_projection_cursors')->insert([
             'seller_ref' => $seller,
-            'applied_seq' => 60,
+            'applied_seq' => 60, 'complete_through_journal_seq' => 60,
             'halted_gap' => 0,
             'updated_at' => '2026-12-14 10:00:00+00',
         ]);
@@ -2461,6 +2463,7 @@ final class BilliumRustFacadeSagaTest extends TestCase
             CREATE TABLE bil_projection_cursors (
                 seller_ref TEXT PRIMARY KEY,
                 applied_seq INTEGER NOT NULL DEFAULT 0,
+                complete_through_journal_seq INTEGER NOT NULL DEFAULT 0,
                 halted_gap INTEGER NOT NULL DEFAULT 0,
                 updated_at TEXT NOT NULL
             );

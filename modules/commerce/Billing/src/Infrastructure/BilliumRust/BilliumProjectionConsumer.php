@@ -23,6 +23,7 @@ final readonly class BilliumProjectionConsumer
         'credit_note.issued' => 'billing.credit_note.issued',
         'payment.outcome' => 'billing.payment.outcome',
         'allocation.applied' => 'billing.allocation.applied',
+        'allocation.reversed' => 'billing.allocation.reversed',
         'discrepancy.recorded' => 'billing.discrepancy.recorded',
     ];
 
@@ -54,15 +55,19 @@ final readonly class BilliumProjectionConsumer
             if (! is_array($events) || ! array_is_list($events) || count($events) > 100) {
                 throw new DomainException('invalid_event_page');
             }
-            [$after, $gap] = $this->db->transaction(function () use ($key, $seller, $events, $tenant): array {
+            $coverage = $this->coverage($page, $after, $seller);
+            [$after, $gap] = $this->db->transaction(function () use ($key, $seller, $events, $tenant, $after, $coverage): array {
                 $cursor = $this->db->table('commerce.bil_projection_cursors')->where($key);
                 $row = $cursor->lockForUpdate()->sole();
                 $applied = (int) $row->applied_seq;
                 $gap = (bool) $row->halted_gap;
+                if ($applied !== $after) {
+                    // Another poll committed while this signed page was in flight.
+                    return [$applied, $gap];
+                }
                 foreach ($events as $event) {
-                    $position = $event['journal_seq'] ?? null;
-                    $seq = is_string($position) || is_int($position) ? filter_var($position, FILTER_VALIDATE_INT) : false;
-                    if (! $seq || $seq < 1 || ($event['seller_ref'] ?? null) !== $seller
+                    $seq = (int) $event['journal_seq'];
+                    if (($event['seller_ref'] ?? null) !== $seller
                         || ($event['environment'] ?? null) !== $this->config->environment
                         || ($event['tenant_id'] ?? null) !== $this->config->tenant
                         || ($event['installation_ref'] ?? null) !== $this->config->installationRef) {
@@ -79,7 +84,11 @@ final readonly class BilliumProjectionConsumer
                     $applied = $seq;
                     $gap = false;
                 }
-                $cursor->update(['applied_seq' => $applied, 'halted_gap' => $gap, 'updated_at' => new DateTimeImmutable]);
+                $fields = ['applied_seq' => $applied, 'halted_gap' => $gap, 'updated_at' => new DateTimeImmutable];
+                if (! $gap && $coverage !== null && $coverage > $row->complete_through_journal_seq) {
+                    $fields['complete_through_journal_seq'] = $coverage;
+                }
+                $cursor->update($fields);
 
                 return [$applied, $gap];
             });
@@ -89,6 +98,37 @@ final readonly class BilliumProjectionConsumer
         }
 
         return $after;
+    }
+
+    /** A dense event offset is independent of the sparse command journal. */
+    private function coverage(array $page, int $after, string $seller): ?int
+    {
+        $head = $page['journal_seq'] ?? null;
+        if (! is_string($head) || (int) $head < $after || (string) (int) $head !== $head
+            || ($page['seller_ref'] ?? null) !== $seller
+            || ($page['environment'] ?? null) !== $this->config->environment
+            || ($page['tenant_id'] ?? null) !== $this->config->tenant
+            || ($page['installation_ref'] ?? null) !== $this->config->installationRef
+            || ($page['after_seq'] ?? null) !== (string) $after) {
+            throw new DomainException('invalid_journal_coverage');
+        }
+        $complete = array_key_exists('completeThroughJournalSeq', $page);
+        foreach ($page['events'] as $event) {
+            $position = $event['journal_seq'] ?? null;
+            if (! is_string($position) || (int) $position < 1 || (string) (int) $position !== $position
+                || (int) $position > (int) $head || ($complete && $position !== (string) ++$after)) {
+                throw new DomainException('invalid_journal_coverage');
+            }
+        }
+        if (! $complete) {
+            return null;
+        }
+        $seq = $page['completeThroughJournalSeq'];
+        if (! is_string($seq) || (int) $seq < 0 || (string) (int) $seq !== $seq || $head !== (string) $after) {
+            throw new DomainException('invalid_journal_coverage');
+        }
+
+        return (int) $seq;
     }
 
     public static function eventId(string $seller, int $seq): string
@@ -126,10 +166,13 @@ final readonly class BilliumProjectionConsumer
             self::upsert($this->db, 'bil_document_projections', $id, $fields + [
                 'source_seq' => $seq, 'updated_at' => $issuedAt,
             ]);
-        } else {
+        } elseif (! self::unboundPayment($event)) {
             $operation = $data['operation_ref'] ?? $data['payment_ref'] ?? throw new DomainException('missing_payment_ref');
+            if ($type === 'allocation.applied' || $type === 'allocation.reversed') {
+                $data['allocated_minor'] = self::minor($data['allocated_minor'] ?? null);
+            }
             if (! isset($data['invoice_ref'], $data['billing_account_ref'], $data['currency'])) {
-                $data += $this->replay($seller, 'payment_ref', $operation);
+                $data = $this->paymentScope($seller, $operation, $data);
             }
             $id = ['seller_ref' => $seller, 'operation_ref' => $operation, 'invoice_ref' => $data['invoice_ref']];
             $fields = array_intersect_key($data, array_flip(['billing_account_ref', 'currency', 'captured_minor',
@@ -158,6 +201,33 @@ final readonly class BilliumProjectionConsumer
                 throw new DomainException('billium_event_conflict');
             }
         }
+    }
+
+    /** Retain the signed evidence in the outbox. Only a later bound event may update an order. */
+    private static function unboundPayment(array $event): bool
+    {
+        $payload = $event['payload'];
+        if ($event['type'] !== 'payment.outcome' || (is_string($payload['operationRef'] ?? null) && trim($payload['operationRef']) !== '')
+            || ! array_key_exists('externalPaymentRef', $payload)) {
+            return false;
+        }
+        $seq = $event['source_seq'] ?? null;
+        $keys = ['sourceAuthority', 'externalPaymentRef', 'payment_journal_seq', 'corroborated', 'fiscal_task_id'];
+        if (array_diff(array_keys($payload), $keys) !== []
+            || ! is_string($seq) || (int) $seq <= 0 || (string) (int) $seq !== $seq
+            || ($payload['payment_journal_seq'] ?? null) !== $seq || ($payload['corroborated'] ?? null) !== false) {
+            throw new DomainException('invalid_unbound_payment');
+        }
+        foreach (['sourceAuthority', 'externalPaymentRef', 'fiscal_task_id'] as $field) {
+            if ($field === 'fiscal_task_id' && ! array_key_exists($field, $payload)) {
+                continue;
+            }
+            if (! is_string($payload[$field] ?? null) || trim($payload[$field]) === '') {
+                throw new DomainException('invalid_unbound_payment');
+            }
+        }
+
+        return true;
     }
 
     private static function invoiceEvent(string $seller, string $id, int $seq, DateTimeImmutable $issued, array $data): array
@@ -233,6 +303,29 @@ final readonly class BilliumProjectionConsumer
         }
 
         return $minor;
+    }
+
+    private function paymentScope(string $seller, string $operation, array $data): array
+    {
+        $saga = $this->db->table('commerce.bil_acquisitions')
+            ->where(['seller_ref' => $seller, 'payment_ref' => $operation, 'shadow_only' => false,
+                'authority_epoch' => $this->config->authorityEpochFor($seller)])->sole();
+        $replay = json_decode($saga->replay_payload, true, flags: JSON_THROW_ON_ERROR);
+        if ($saga->acquisition_kind === 'refund') {
+            $replay = $this->replay($seller, 'payment_ref', $replay['original_payment_ref']);
+            if ($saga->invoice_ref !== ($replay['invoice_ref'] ?? null)) {
+                throw new DomainException('refund_invoice_mismatch');
+            }
+        }
+        foreach (['invoice_ref', 'billing_account_ref', 'currency'] as $field) {
+            $expected = $replay[$field] ?? null;
+            if (! is_string($expected) || $expected === '' || ($data[$field] ?? $expected) !== $expected) {
+                throw new DomainException('payment_scope_mismatch');
+            }
+            $data[$field] = $expected;
+        }
+
+        return $data;
     }
 
     private function replay(string $seller, string $column, string $ref): array

@@ -39,7 +39,7 @@ final readonly class RustPaymentReconcileAdapter
             || ! $this->negativeCandidate($candidate[0])) {
             return;
         }
-        [$payment, $saga] = $candidate;
+        [$payment, $saga, $coverage] = $candidate;
         try {
             $live = ($this->paymentStatusLive)($seller, $payment->operation_ref);
         } catch (ConnectionException|ProblemException|UnexpectedValueException) {
@@ -47,17 +47,17 @@ final readonly class RustPaymentReconcileAdapter
             return;
         }
         $result = $live['result'] ?? $live;
-        $asOf = $result['as_of_seq'] ?? $live['as_of_seq'] ?? null;
+        $asOf = $result['journal_seq'] ?? null;
         $seq = is_string($asOf) || is_int($asOf) ? filter_var($asOf, FILTER_VALIDATE_INT) : false;
         $status = $result['status'] ?? null;
-        if (! $seq || $seq < max($saga->min_required_seq, $payment->source_seq)
+        if (! $seq || $seq < $coverage
             || ! in_array($status, ['failed', 'canceled'], true)
-            || ($result['seller_ref'] ?? $seller) !== $seller
-            || ($result['payment_ref'] ?? $payment->operation_ref) !== $payment->operation_ref
+            || ($result['seller_ref'] ?? null) !== $seller
+            || ($result['paymentRef'] ?? null) !== $payment->operation_ref
             || ($result['has_open_discrepancy'] ?? false) !== false) {
             return;
         }
-        $this->observations[$request] = [$saga->acquisition_id, $saga->version, $seq, $status];
+        $this->observations[$request] = [$saga->acquisition_id, $saga->version, $seq, $payment->source_seq];
     }
 
     /** @return array{string,string|null} Internal decision and matched operation. */
@@ -70,7 +70,7 @@ final readonly class RustPaymentReconcileAdapter
         if ($candidate === null) {
             return ['pending_projection', null];
         }
-        [$payment, $saga] = $candidate;
+        [$payment, $saga, $coverage] = $candidate;
         $operation = $payment->operation_ref;
         if ($payment->has_open_discrepancy) {
             // The consumer has already routed billing.discrepancy.recorded for manual reconciliation.
@@ -86,22 +86,14 @@ final readonly class RustPaymentReconcileAdapter
         if (! $this->negativeCandidate($payment) || ! isset($this->observations[$request]) || $saga->state === 'succeeded') {
             return ['pending_projection', $operation];
         }
-        [$id, $version, $seq, $status] = $this->observations[$request];
+        [$id, $version, $seq, $source] = $this->observations[$request];
         // Preserve the request-scoped observation across atomic retries after a rollback.
         // min_required_seq is raised at admission and monotonically on later saga transitions.
         if ($saga->acquisition_id !== $id || $saga->version !== $version
-            || $seq < max($saga->min_required_seq, $payment->source_seq)) {
+            || $payment->source_seq !== $source || $seq < $coverage) {
             return ['pending_projection', $operation];
         }
-        $this->db->statement(<<<'SQL'
-            INSERT INTO commerce.bil_payment_reconcile_projections AS current
-                (seller_ref, operation_ref, invoice_ref, billing_account_ref, currency, observed_state, execution_state, source_seq)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT (seller_ref, operation_ref, invoice_ref) DO UPDATE SET
-                observed_state = EXCLUDED.observed_state, execution_state = EXCLUDED.execution_state,
-                source_seq = EXCLUDED.source_seq, updated_at = CURRENT_TIMESTAMP
-            WHERE EXCLUDED.source_seq > current.source_seq
-            SQL, [$seller, $operation, $payment->invoice_ref, $payment->billing_account_ref, $payment->currency, $status, $status, $seq]);
+        // Only the event consumer owns projection.source_seq. A live result fences the saga by command.
         if ($saga->state !== 'failed') {
             $this->db->table('commerce.bil_acquisitions')->where('acquisition_id', $id)->update([
                 'state' => 'failed', 'version' => $version + 1, 'min_required_seq' => $seq, 'updated_at' => new DateTimeImmutable,
@@ -117,7 +109,7 @@ final readonly class RustPaymentReconcileAdapter
             || in_array($payment->execution_state, ['failed', 'canceled'], true);
     }
 
-    /** @return array{object,object}|null */
+    /** @return array{object,object,int}|null */
     private function candidate(string $seller, object $profile, array $payload, bool $lock): ?array
     {
         if ($profile->inn !== $payload['payer_inn']) {
@@ -149,10 +141,10 @@ final readonly class RustPaymentReconcileAdapter
             'shadow_only' => false, 'authority_epoch' => $this->config->authorityEpochFor($seller),
         ])->where('acquisition_kind', '<>', 'refund')->whereNotIn('state', ['requested', 'compensated']);
         $saga = ($lock ? $sagas->lockForUpdate() : $sagas)->first();
-        if ($saga === null || $cursor->applied_seq < $saga->min_required_seq) {
+        if ($saga === null || $cursor->complete_through_journal_seq < $saga->min_required_seq) {
             return null;
         }
 
-        return [$payment, $saga];
+        return [$payment, $saga, (int) $cursor->complete_through_journal_seq];
     }
 }

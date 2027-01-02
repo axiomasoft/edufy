@@ -85,7 +85,8 @@ final readonly class PaymentWebhookController
         $metadata = is_array($object['metadata'] ?? null) ? $object['metadata'] : [];
         if (($notification['type'] ?? null) !== 'notification'
             || ! is_string($object['id'] ?? null)
-            || ! is_string($metadata['operation'] ?? null)) {
+            || ! is_string($metadata['operation'] ?? null) || trim($metadata['operation']) === ''
+            || ! in_array($metadata['kind'] ?? null, ['charge', 'refund'], true)) {
             return response()->json(['message' => 'Missing payment identity'], 400);
         }
         $digest = hash('sha256', $raw);
@@ -95,27 +96,45 @@ final readonly class PaymentWebhookController
         }
         $auth = app(HostAuthorityCredentials::class)->claims('callback-auth', [$seller, $metadata['operation']]);
         $verified = app(YooKassaClient::class)->lookup(
-            ($metadata['kind'] ?? 'charge') === 'refund' ? 'refund' : 'payment',
+            $metadata['kind'] === 'refund' ? 'refund' : 'payment',
             $object['id'],
             ['shopId' => $auth['shopId'], 'secretKey' => $auth['secretKey']],
         );
         if ($verified === null) {
             return response()->json(['message' => 'Awaiting authenticated provider evidence'], 503);
         }
+        $binding = $verified['metadata'] ?? [];
+        if (($binding['operation'] ?? null) !== $metadata['operation']
+            || ($binding['kind'] ?? null) !== $metadata['kind']
+            || ($binding['seller_ref'] ?? null) !== $seller) {
+            return response()->json(['message' => 'Payment identity mismatch'], 409);
+        }
+        $outcome = match ($verified['status'] ?? null) {
+            'succeeded' => 'confirmed',
+            'canceled' => 'declined',
+            default => null,
+        };
+        if ($outcome === null) {
+            return response()->json(['pending' => true]);
+        }
         $money = YooKassaClient::parseMoney($verified['amount'] ?? null);
+        if (! $money['ok'] || ! is_int($money['amount_minor']) || $money['amount_minor'] <= 0) {
+            return response()->json(['message' => 'Missing verified payment amount'], 503);
+        }
         $observationRef = 'obs:yookassa:'.$digest;
         $commandKey = 'obs-yookassa-'.$digest;
         $epoch = $config->authorityEpochFor($seller);
         $payload = [
             'commandKey' => $commandKey,
             'provider' => 'yookassa',
+            'operation_ref' => $binding['operation'],
             'external_payment_ref' => (string) $verified['id'],
             'observation_ref' => $observationRef,
-            'action' => ($metadata['kind'] ?? 'charge') === 'refund' ? 'refund' : 'execute',
-            'outcome' => ($verified['status'] ?? null) === 'succeeded' ? 'confirmed' : (($verified['status'] ?? null) === 'canceled' ? 'declined' : 'pending'),
+            'action' => $binding['kind'] === 'refund' ? 'refund' : 'execute',
+            'outcome' => $outcome,
             'money' => ['currency' => $money['currency'], 'minor' => (string) $money['amount_minor']],
         ];
-        $response = app(SignedTransport::class)->request('observations', $seller, $epoch, $payload, $commandKey, $metadata['operation']);
+        $response = app(SignedTransport::class)->request('observations', $seller, $epoch, $payload, $commandKey, $binding['operation']);
 
         return response()->json([
             'duplicate' => (bool) ($response['corroborated'] ?? false),

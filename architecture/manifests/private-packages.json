@@ -429,9 +429,9 @@
             "aliases": [
                 "https://github.com/axiomasoft/billium-rust.git"
             ],
-            "commit": "5b7b02c461099016814c4436a328242fd5d83e7f",
-            "commit_date": "2026-12-22T15:17:47+03:00",
-            "commit_note": "default-branch HEAD (main) pinned by fetch-private --bump on 2026-12-26; previous pin 75d5c8a7ef3d736875b5da4fb81c5b9f0b7676f1",
+            "commit": "a87caceb2fa66fa92e7259d12b0835f15c72ec0f",
+            "commit_date": "2027-01-01T20:46:35+02:00",
+            "commit_note": "Use the Laravel bridge at php/laravel with native allocation reversals.",
             "token_env": "BILLIUM_TOKEN",
             "consumers": [
                 "commerce"
@@ -439,7 +439,7 @@
             "packages": [
                 {
                     "name": "billium/laravel",
-                    "subdir": "bridges/billium-laravel",
+                    "subdir": "php/laravel",
                     "version": "2.0.0",
                     "branch_alias": null,
                     "providers_deferred": {

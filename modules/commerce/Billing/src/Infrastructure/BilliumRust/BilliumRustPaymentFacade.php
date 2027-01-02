@@ -331,7 +331,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
                 'refund_ref' => self::requireNonEmptyString($replay, 'payment_ref'),
                 'original_payment_ref' => self::requireNonEmptyString($replay, 'original_payment_ref'),
                 'order_ref' => (string) ($replay['order_ref'] ?? ''),
-                'amount_minor' => self::requirePositiveInt($replay, 'amount_minor'),
+                'amount_minor' => (string) self::requirePositiveInt($replay, 'amount_minor'),
                 'currency' => self::requireNonEmptyString($replay, 'currency'),
                 'reason' => (string) ($replay['reason'] ?? ''),
                 'requested_at' => (string) ($replay['requested_at'] ?? ''),
@@ -350,7 +350,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
             'intent_ref' => self::requireNonEmptyString($replay, 'intent_ref'),
             'billing_account_ref' => self::requireNonEmptyString($replay, 'billing_account_ref'),
             'customer_ref' => self::requireNonEmptyString($replay, 'customer_ref'),
-            'amount_minor' => self::requirePositiveInt($replay, 'amount_minor'),
+            'amount_minor' => (string) self::requirePositiveInt($replay, 'amount_minor'),
             'currency' => self::requireNonEmptyString($replay, 'currency'),
             'shadow_only' => (bool) ($replay['shadow_only'] ?? false),
         ];
@@ -410,22 +410,11 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     }
 
     /**
-     * Exact `ReverseAllocation` payload:
-     * - For migrated legacy 39cf0ef4 receipts: `{legacy_digest, originalEntryRef}` (`receipt_lookup.rs:227–239`).
-     * - For native Rust allocations: `ReverseAllocation` (`settlements.rs:98–109`).
-     *
      * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
-    public static function buildReverseAllocationInput(array $replay, string $allocationRef, ?string $legacyDigest = null): array
+    public static function buildReverseAllocationInput(array $replay, string $allocationRef): array
     {
-        if ($legacyDigest !== null && $legacyDigest !== '') {
-            return [
-                'legacy_digest' => $legacyDigest,
-                'originalEntryRef' => $allocationRef,
-            ];
-        }
-
         $acquisitionId = self::requireNonEmptyString($replay, 'acquisition_id');
 
         return [
@@ -654,12 +643,12 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
             ? (string) $saga['acquisition_id']
             : self::acquisitionIdFor($sellerRef, $reference);
 
-        $projection = $this->loadPaymentProjection($sellerRef, $reference);
         $cursor = $this->loadProjectionCursor($sellerRef);
+        $projection = $this->loadPaymentProjection($sellerRef, $reference);
         $minRequiredSeq = (int) ($saga['min_required_seq'] ?? 0);
         $replay = $saga !== null ? self::decodeReplayPayload($saga['replay_payload'] ?? []) : [];
 
-        // M7: Centralized barrier evaluation (unhalted cursor, applied_seq >= min_required_seq, no discrepancy, matching epoch & mode).
+        // M7: Centralized barrier evaluation (unhalted cursor, command coverage >= min_required_seq, no discrepancy, matching epoch & mode).
         $barrier = $this->evaluatePositiveConfirmationBarrier($saga, $projection, $cursor, $minRequiredSeq, $authorityEpoch);
         $currency = $barrier['projection_usable'] && is_string($projection['currency'] ?? null) && $projection['currency'] !== ''
             ? (string) $projection['currency']
@@ -955,8 +944,8 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
             ? (string) $saga['acquisition_id']
             : self::acquisitionIdFor($sellerRef, $reference);
 
-        $projection = $this->loadPaymentProjection($sellerRef, $reference);
         $cursor = $this->loadProjectionCursor($sellerRef);
+        $projection = $this->loadPaymentProjection($sellerRef, $reference);
         $minRequiredSeq = (int) ($saga['min_required_seq'] ?? 0);
         $replay = $saga !== null ? self::decodeReplayPayload($saga['replay_payload'] ?? []) : [];
 
@@ -1951,7 +1940,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
      *
      * @param  array<string, mixed>|null  $saga
      * @param  array<string, mixed>|null  $projection
-     * @param  array{applied_seq: int, halted_gap: bool, exists: bool}  $cursor
+     * @param  array{applied_seq: int, complete_through_journal_seq: int, halted_gap: bool}  $cursor
      * @return array{projection_usable: bool, positive_allowed: bool, epoch_matches: bool}
      */
     private function evaluatePositiveConfirmationBarrier(
@@ -1964,12 +1953,11 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         $epochMatches = $saga === null || (int) ($saga['authority_epoch'] ?? 0) === $currentAuthorityEpoch;
         $hasDiscrepancy = $projection !== null && (bool) ($projection['has_open_discrepancy'] ?? false);
         $halted = $cursor['halted_gap'];
-        $requiredSeq = $projection !== null
-            ? max($minRequiredSeq, (int) ($projection['source_seq'] ?? 0))
-            : $minRequiredSeq;
-        $cursorBehind = ($cursor['exists'] || $projection !== null) && $cursor['applied_seq'] < $requiredSeq;
+        $cursorBehind = $cursor['complete_through_journal_seq'] < $minRequiredSeq
+            || $cursor['applied_seq'] < (int) ($projection['source_seq'] ?? 0);
 
         $positiveAllowed = $epochMatches
+            && ! in_array($saga['state'] ?? null, ['failed', 'compensated'], true)
             && ! $halted
             && ! $hasDiscrepancy
             && ! $cursorBehind;
@@ -2296,28 +2284,28 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
         return $arr;
     }
 
-    /** @return array{applied_seq: int, halted_gap: bool, exists: bool} */
+    /** @return array{applied_seq: int, complete_through_journal_seq: int, halted_gap: bool} */
     private function loadProjectionCursor(string $sellerRef): array
     {
         if ($this->findSaga !== null && $this->db === null) {
-            return ['applied_seq' => 0, 'halted_gap' => false, 'exists' => false];
+            return ['applied_seq' => 0, 'complete_through_journal_seq' => 0, 'halted_gap' => false];
         }
 
         $db = $this->connection();
         $table = $this->cursorTable($db);
         if (! $this->tableExists($db, $table)) {
-            return ['applied_seq' => 0, 'halted_gap' => false, 'exists' => false];
+            return ['applied_seq' => 0, 'complete_through_journal_seq' => 0, 'halted_gap' => false];
         }
 
         $row = $db->table($table)->where('seller_ref', $sellerRef)->first();
         if ($row === null) {
-            return ['applied_seq' => 0, 'halted_gap' => false, 'exists' => false];
+            return ['applied_seq' => 0, 'complete_through_journal_seq' => 0, 'halted_gap' => false];
         }
 
         return [
             'applied_seq' => (int) ($row->applied_seq ?? 0),
             'halted_gap' => (bool) ($row->halted_gap ?? false),
-            'exists' => true,
+            'complete_through_journal_seq' => (int) ($row->complete_through_journal_seq ?? 0),
         ];
     }
 
@@ -2530,6 +2518,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     {
         $ref = $response['invoice_ref']
             ?? $response['receipt']['invoice_ref']
+            ?? $response['result']['receipt']['invoiceRef']
             ?? $response['receipt']['invoiceRef']
             ?? $response['receipt']['legal_document_ref']
             ?? $response['receipt']['legalDocumentRef']

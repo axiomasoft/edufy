@@ -10,6 +10,7 @@ use Billing\Infrastructure\BilliumRust\CanonicalDigest;
 use Billing\Infrastructure\BilliumRust\EdufyBilliumRustConfig;
 use Billing\Infrastructure\BilliumRust\RustDocumentListQuery;
 use Billing\Infrastructure\BilliumRust\RustPaymentReconcileAdapter;
+use Billing\Tests\Support\BilliumProjectionFixture;
 use Billium\Laravel\ExecutionTaskClient;
 use Billium\Laravel\Wire\SignatureKeys;
 use Billium\Laravel\Wire\SignedTransport;
@@ -21,7 +22,6 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Opis\JsonSchema\Validator;
-use PDO;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
@@ -42,33 +42,11 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
 
     protected function setUp(): void
     {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->exec(<<<'SQL'
-            PRAGMA foreign_keys = ON;
-            ATTACH DATABASE ':memory:' AS commerce;
-            CREATE TABLE commerce.bil_projection_cursors (seller_ref TEXT PRIMARY KEY, applied_seq INTEGER DEFAULT 0,
-                halted_gap INTEGER DEFAULT 0, updated_at TEXT);
-            CREATE TABLE commerce.bil_acquisitions (acquisition_id TEXT, payment_ref TEXT, invoice_ref TEXT,
-                seller_ref TEXT, version INTEGER, min_required_seq INTEGER, state TEXT, authority_epoch INTEGER,
-                shadow_only INTEGER, acquisition_kind TEXT, replay_payload TEXT, updated_at TEXT);
-            CREATE TABLE commerce.bil_payment_reconcile_projections (seller_ref TEXT, operation_ref TEXT,
-                invoice_ref TEXT, billing_account_ref TEXT, currency TEXT, observed_state TEXT, execution_state TEXT,
-                captured_minor INTEGER DEFAULT 0, refunded_minor INTEGER DEFAULT 0, allocated_minor INTEGER DEFAULT 0,
-                evidence_ref TEXT, value_date_utc TEXT, has_open_discrepancy INTEGER DEFAULT 0, source_seq INTEGER,
-                updated_at TEXT, PRIMARY KEY(seller_ref, operation_ref, invoice_ref));
-            CREATE TABLE commerce.bil_document_projections (seller_ref TEXT, legal_document_ref TEXT,
-                billing_account_ref TEXT, economic_ref TEXT, document_type TEXT, status TEXT, currency TEXT,
-                total_minor INTEGER, vaulter_file_ref TEXT, pdf_sha256 TEXT, source_seq INTEGER, updated_at TEXT,
-                PRIMARY KEY(seller_ref, legal_document_ref));
-            CREATE TABLE commerce.bil_document_render_bindings (seller_ref TEXT, legal_document_ref TEXT,
-                billing_account_ref TEXT, environment TEXT, document_number TEXT);
-            CREATE TABLE carrier_outbox (id TEXT PRIMARY KEY, origin_scope_type TEXT, origin_scope_id TEXT, name TEXT,
-                schema_version INTEGER, owner_module TEXT, actor_type TEXT, payload TEXT, occurred_at TEXT,
-                created_at TEXT, updated_at TEXT, next_attempt_at TEXT);
-            INSERT INTO commerce.bil_projection_cursors VALUES ('seller:edufy_platform', 3, 0, NULL);
+        $this->db = BilliumProjectionFixture::database();
+        $this->db->getPdo()->exec(<<<'SQL'
+            INSERT INTO commerce.bil_projection_cursors VALUES ('seller:edufy_platform', 3, 0, NULL, 0);
             INSERT INTO commerce.bil_acquisitions VALUES ('saga','pay','inv','seller:edufy_platform',1,4,'admitted',1,0,'acquiring','{}',NULL);
             SQL);
-        $this->db = new SQLiteConnection($pdo);
         $this->config = new EdufyBilliumRustConfig(engine: 'rust');
         $this->profile = (object) ['inn' => '123', 'billium_account_ref' => 'account'];
     }
@@ -88,7 +66,148 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
 
     private function apply(array ...$events): int
     {
-        return (new BilliumProjectionConsumer($this->db, $this->config, static fn () => ['events' => $events]))->consume(self::SELLER);
+        return (new BilliumProjectionConsumer($this->db, $this->config, function ($seller, $after) use ($events) {
+            $head = $after + count($events);
+            if (($events[0]['journal_seq'] ?? null) !== (string) ($after + 1)) {
+                return $this->partialPage($after, $events);
+            }
+
+            return $this->page($after, (string) $head, $events);
+        }))->consume(self::SELLER);
+    }
+
+    private function page(int $after, string $coverage, array $events = []): array
+    {
+        return [
+            'tenant_id' => 'edufy', 'installation_ref' => 'edufy-prod', 'environment' => 'test',
+            'seller_ref' => self::SELLER, 'after_seq' => (string) $after, 'events' => $events,
+            'journal_seq' => (string) ($after + count($events)), 'completeThroughJournalSeq' => $coverage,
+        ];
+    }
+
+    private function partialPage(int $after, array $events): array
+    {
+        $page = $this->page($after, '0', $events);
+        unset($page['completeThroughJournalSeq']);
+        $page['journal_seq'] = '100';
+
+        return $page;
+    }
+
+    public function test_partial_page_must_match_the_requested_scope_offset_and_event_head(): void
+    {
+        $page = $this->partialPage(3, [$this->event(4)]);
+        foreach ([
+            ['tenant_id' => 'foreign'], ['installation_ref' => 'old'], ['seller_ref' => 'other'],
+            ['environment' => 'live'], ['after_seq' => '2'], ['after_seq' => 3],
+            ['journal_seq' => '3'], ['journal_seq' => '9223372036854775808'], ['journal_seq' => '04'],
+        ] as $invalid) {
+            try {
+                (new BilliumProjectionConsumer($this->db, $this->config, static fn () => $invalid + $page))->consume(self::SELLER);
+                self::fail('Invalid partial page advanced projection');
+            } catch (DomainException $error) {
+                self::assertSame('invalid_journal_coverage', $error->getMessage());
+            }
+        }
+        $cursor = $this->db->table('commerce.bil_projection_cursors')->sole();
+        self::assertSame([3, 0], [$cursor->applied_seq, $cursor->complete_through_journal_seq]);
+        self::assertSame(0, $this->db->table('carrier_outbox')->count());
+        self::assertSame(0, $this->db->table('commerce.bil_payment_reconcile_projections')->count());
+    }
+
+    public function test_only_complete_scoped_pages_advance_the_command_barrier_even_when_no_event_is_new(): void
+    {
+        $page = $this->page(3, '90', [$this->event(4)]);
+        unset($page['completeThroughJournalSeq']);
+        $consume = fn (array $page) => (new BilliumProjectionConsumer($this->db, $this->config,
+            static fn () => $page))->consume(self::SELLER);
+        self::assertSame(4, $consume($page));
+        self::assertSame('pending_projection', $this->reconcile());
+        $this->db->table('commerce.bil_acquisitions')->update(['min_required_seq' => 90]);
+        $cursor = $this->db->table('commerce.bil_projection_cursors');
+        foreach ([
+            ['seller_ref' => 'elsewhere'], ['tenant_id' => 'foreign'], ['installation_ref' => 'old'],
+            ['environment' => 'prod'], ['after_seq' => '3'], ['journal_seq' => '5'],
+            ['completeThroughJournalSeq' => 90], ['completeThroughJournalSeq' => '090'],
+            ['completeThroughJournalSeq' => '9223372036854775808'], ['completeThroughJournalSeq' => '-1'],
+            ['events' => [$this->event(6)], 'journal_seq' => '5'],
+        ] as $invalid) {
+            try {
+                $consume($invalid + $this->page(4, '90'));
+                self::fail('Unproven command coverage');
+            } catch (DomainException $error) {
+                self::assertSame('invalid_journal_coverage', $error->getMessage());
+            }
+        }
+        self::assertSame(0, $cursor->value('complete_through_journal_seq'));
+        self::assertSame(4, $consume($this->page(4, '90')));
+        self::assertSame('succeeded', $this->reconcile());
+        self::assertSame(4, $consume($this->page(4, '23')));
+        self::assertSame(90, $cursor->value('complete_through_journal_seq'));
+        $stale = new BilliumProjectionConsumer($this->db, $this->config, function () use ($consume) {
+            $consume($this->page(4, '93', [$this->event(5)]));
+
+            return $this->page(4, '99');
+        });
+        self::assertSame(5, $stale->consume(self::SELLER));
+        self::assertSame(93, $cursor->value('complete_through_journal_seq'));
+    }
+
+    public function test_external_evidence_is_relayed_without_guessing_an_order_or_blocking_the_bound_outcome(): void
+    {
+        $event = $this->event(4) + ['source_seq' => '15'];
+        $event['payload'] = [
+            'sourceAuthority' => 'bank', 'externalPaymentRef' => 'bank-id', 'payment_journal_seq' => '15', 'corroborated' => false,
+        ];
+        $payments = $this->db->table('commerce.bil_payment_reconcile_projections');
+        $outbox = $this->db->table('carrier_outbox');
+        $apply = fn (array $row) => (new BilliumProjectionConsumer($this->db, $this->config,
+            fn ($seller, $after) => $this->page($after, '18', [$row])))->consume(self::SELLER);
+        foreach ([
+            ['sourceAuthority' => ''], ['externalPaymentRef' => null], ['payment_journal_seq' => '14'],
+            ['payment_journal_seq' => 15], ['corroborated' => true], ['fiscal_task_id' => null],
+            ['operationRef' => null], ['payment_ref' => 'pay'], ['executionState' => 'captured'],
+            ['money' => ['currency' => 'RUB', 'minor' => '100']], ['capturedMinor' => '100'], ['unknown' => true],
+        ] as $invalid) {
+            try {
+                $apply(['payload' => $invalid + $event['payload']] + $event);
+                self::fail('Unexpected raw payment shape');
+            } catch (DomainException $error) {
+                self::assertSame('invalid_unbound_payment', $error->getMessage());
+                self::assertSame(3, $this->db->table('commerce.bil_projection_cursors')->soleValue('applied_seq'));
+            }
+        }
+        self::assertSame(0, $outbox->count());
+        $event['payload']['fiscal_task_id'] = 'task';
+        self::assertSame(4, $apply($event));
+        self::assertSame(0, $payments->count());
+        self::assertSame($event, json_decode($outbox->soleValue('payload'), true, flags: JSON_THROW_ON_ERROR));
+        self::assertSame('pending_projection', $this->reconcile());
+        $bound = $this->event(5);
+        unset($bound['payload']['operation_ref']);
+        $bound['payload'] += ['operationRef' => 'pay', 'externalPaymentRef' => 'bank-id'];
+        self::assertSame(5, $apply($bound));
+        self::assertSame('pay', $payments->soleValue('operation_ref'));
+        self::assertSame('succeeded', $this->reconcile());
+        self::assertSame(2, $outbox->count());
+    }
+
+    public function test_unbound_refund_uses_its_own_operation_and_the_original_invoice_scope(): void
+    {
+        $sagas = $this->db->table('commerce.bil_acquisitions');
+        $sagas->update(['replay_payload' => json_encode([
+            'invoice_ref' => 'inv', 'billing_account_ref' => 'account', 'currency' => 'RUB',
+        ], JSON_THROW_ON_ERROR)]);
+        $sagas->insert([
+            'seller_ref' => self::SELLER, 'authority_epoch' => 1, 'shadow_only' => false, 'payment_ref' => 'refund',
+            'acquisition_kind' => 'refund', 'invoice_ref' => 'inv', 'replay_payload' => '{"original_payment_ref":"pay"}',
+        ]);
+        $event = $this->event(4);
+        $event['payload'] = ['operationRef' => 'refund', 'executionState' => 'succeeded', 'currency' => 'RUB'];
+        $this->apply($event);
+        $row = $this->db->table('commerce.bil_payment_reconcile_projections')->sole();
+        self::assertSame(['refund', 'inv', 'account', 'succeeded'],
+            [$row->operation_ref, $row->invoice_ref, $row->billing_account_ref, $row->execution_state]);
     }
 
     private function creditNote(): array
@@ -137,7 +256,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
             self::assertSame([self::SELLER, 100, 0], [$seller, $limit, $this->db->transactionLevel()]);
             $offsets[] = $after;
 
-            return ['events' => [$this->event(5)]];
+            return $this->partialPage($after, [$this->event(5)]);
         });
         self::assertSame(3, $consumer->consume(self::SELLER));
         self::assertSame([3, 3], $offsets);
@@ -150,6 +269,27 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         self::assertSame(2, $this->db->table('carrier_outbox')->count());
     }
 
+    public function test_allocation_receipts_update_one_payment_and_replay_without_duplicate_events(): void
+    {
+        $scope = ['operationRef' => 'pay', 'invoiceRef' => 'inv', 'billingAccountRef' => 'account', 'currency' => 'RUB'];
+        $applied = $this->event(5, 'allocation.applied', ['receipt' => $scope + [
+            'allocationRef' => 'entry', 'source' => ['operationRef' => 'provider-id'], 'allocatedMinor' => '100',
+        ]]);
+        $reversed = $this->event(6, 'allocation.reversed', ['receipt' => $scope + [
+            'originalEntryRef' => 'entry', 'remainder' => null, 'allocatedMinor' => '0',
+        ]]);
+        $this->apply($this->event(4, fields: ['allocated_minor' => 0]), $applied);
+        $payments = $this->db->table('commerce.bil_payment_reconcile_projections');
+        self::assertSame(100, $payments->soleValue('allocated_minor'));
+        self::assertSame(6, $this->apply($reversed));
+        self::assertSame(6, $this->apply($applied, $reversed));
+        self::assertSame(0, $payments->soleValue('allocated_minor'));
+        self::assertSame(100, $payments->soleValue('captured_minor'));
+        self::assertSame('pay', $payments->soleValue('operation_ref'));
+        self::assertSame(['billing.payment.outcome', 'billing.allocation.applied', 'billing.allocation.reversed'],
+            $this->db->table('carrier_outbox')->pluck('name')->all());
+    }
+
     public function test_gap_repair_and_replay_keep_all_five_carrier_routes_unique(): void
     {
         $invoice = ['legal_document_ref' => 'doc', 'economic_ref' => 'inv', 'total_minor' => 100];
@@ -159,8 +299,8 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
             $this->event(6), $this->event(7, 'allocation.applied'), $this->event(8, 'discrepancy.recorded'),
         ];
         $pages = [[$events[1]], $events];
-        $consumer = new BilliumProjectionConsumer($this->db, $this->config, static function () use (&$pages) {
-            return ['events' => array_shift($pages)];
+        $consumer = new BilliumProjectionConsumer($this->db, $this->config, function ($seller, $after) use (&$pages) {
+            return $this->partialPage($after, array_shift($pages));
         });
         self::assertSame(8, $consumer->consume(self::SELLER));
         $this->db->table('commerce.bil_projection_cursors')->update(['applied_seq' => 3]);
@@ -170,7 +310,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         self::assertSame(8, $this->db->table('commerce.bil_payment_reconcile_projections')->soleValue('source_seq'));
     }
 
-    public function test_live_negative_only_at_tx_zero_and_newer_result_survives_old_journal_event(): void
+    public function test_live_negative_only_at_tx_zero_fences_saga_without_writing_a_command_as_event_position(): void
     {
         $this->apply($this->event(4, fields: ['observed_state' => 'failed']));
         $previous = DB::getFacadeRoot();
@@ -183,7 +323,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
             $http->fake(static function ($request) use ($keys) {
                 self::assertSame(0, DB::transactionLevel());
                 self::assertSame('pay', $request->data()['selector']['paymentRef']);
-                $bytes = '{"as_of_seq":"6","seller_ref":"seller:edufy_platform","status":"canceled"}';
+                $bytes = '{"journal_seq":"64","paymentRef":"pay","seller_ref":"seller:edufy_platform","status":"canceled"}';
 
                 return Factory::response($bytes, 200, ['Content-Type' => 'application/json', SignatureKeys::HEADER => $keys->sign($bytes)]);
             });
@@ -199,19 +339,23 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         self::assertSame('failed', $this->db->table('commerce.bil_acquisitions')->value('state'));
         $this->apply($this->event(5));
         $row = $this->db->table('commerce.bil_payment_reconcile_projections')->sole();
-        self::assertSame(['canceled', 6], [$row->observed_state, $row->source_seq]);
+        self::assertSame(5, $row->source_seq);
+        self::assertSame(64, $this->db->table('commerce.bil_acquisitions')->value('min_required_seq'));
+        self::assertSame('pending_projection', $this->reconcile());
     }
 
     public function test_stale_live_status_nonterminal_and_concurrent_discrepancy_stay_pending(): void
     {
         $this->apply($this->event(4, fields: ['observed_state' => 'failed']));
+        $identity = ['seller_ref' => self::SELLER, 'paymentRef' => 'pay'];
+        self::assertSame('pending_projection', $this->reconcile(static fn () => $identity + ['journal_seq' => '54', 'corroborated' => true]));
         foreach ([['failed', 3], ['pending', 5], ['succeeded', 5], ['failed', null]] as [$status, $seq]) {
-            self::assertSame('pending_projection', $this->reconcile(static fn () => ['status' => $status, 'as_of_seq' => $seq]));
+            self::assertSame('pending_projection', $this->reconcile(static fn () => $identity + ['status' => $status, 'journal_seq' => $seq]));
         }
         self::assertSame('pending_projection', $this->reconcile(static fn () => throw new ConnectionException));
-        self::assertSame('pending_projection', $this->reconcile(static fn () => ['status' => 'failed', 'as_of_seq' => 5],
+        self::assertSame('pending_projection', $this->reconcile(static fn () => $identity + ['status' => 'failed', 'journal_seq' => 5],
             fn () => $this->db->table('commerce.bil_acquisitions')->increment('version')));
-        self::assertSame('manual_review', $this->reconcile(static fn () => ['status' => 'failed', 'as_of_seq' => 5],
+        self::assertSame('manual_review', $this->reconcile(static fn () => $identity + ['status' => 'failed', 'journal_seq' => 5],
             fn () => $this->apply($this->event(5, 'discrepancy.recorded'))));
         self::assertSame('admitted', $this->db->table('commerce.bil_acquisitions')->value('state'));
     }
@@ -226,6 +370,23 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         }
         self::assertSame(3, $this->db->table('commerce.bil_projection_cursors')->value('applied_seq'));
         self::assertSame(0, $this->db->table('commerce.bil_payment_reconcile_projections')->count());
+        self::assertSame(0, $this->db->table('carrier_outbox')->count());
+        self::assertSame(0, $this->db->table('commerce.bil_projection_cursors')->value('complete_through_journal_seq'));
+    }
+
+    public function test_bad_allocation_balance_cannot_advance_either_cursor(): void
+    {
+        foreach (['allocation.applied', 'allocation.reversed'] as $type) {
+            foreach ([null, '-1', '1.23'] as $amount) {
+                try {
+                    $this->apply($this->event(4), $this->event(5, $type, ['allocated_minor' => $amount]));
+                    self::fail('Invalid allocation amount was accepted');
+                } catch (DomainException) {
+                    $cursor = $this->db->table('commerce.bil_projection_cursors')->sole();
+                    self::assertSame([3, 0], [$cursor->applied_seq, $cursor->complete_through_journal_seq]);
+                }
+            }
+        }
         self::assertSame(0, $this->db->table('carrier_outbox')->count());
     }
 
