@@ -66,9 +66,8 @@ final readonly class BilliumProjectionConsumer
                     return [$applied, $gap];
                 }
                 foreach ($events as $event) {
-                    $position = $event['journal_seq'] ?? null;
-                    $seq = is_string($position) || is_int($position) ? filter_var($position, FILTER_VALIDATE_INT) : false;
-                    if (! $seq || $seq < 1 || ($event['seller_ref'] ?? null) !== $seller
+                    $seq = (int) $event['journal_seq'];
+                    if (($event['seller_ref'] ?? null) !== $seller
                         || ($event['environment'] ?? null) !== $this->config->environment
                         || ($event['tenant_id'] ?? null) !== $this->config->tenant
                         || ($event['installation_ref'] ?? null) !== $this->config->installationRef) {
@@ -104,23 +103,29 @@ final readonly class BilliumProjectionConsumer
     /** A dense event offset is independent of the sparse command journal. */
     private function coverage(array $page, int $after, string $seller): ?int
     {
-        if (! array_key_exists('completeThroughJournalSeq', $page)) {
-            return null;
-        }
-        $seq = $page['completeThroughJournalSeq'];
-        if (! is_string($seq) || (int) $seq < 0 || (string) (int) $seq !== $seq
+        $head = $page['journal_seq'] ?? null;
+        if (! is_string($head) || (int) $head < $after || (string) (int) $head !== $head
             || ($page['seller_ref'] ?? null) !== $seller
             || ($page['environment'] ?? null) !== $this->config->environment
             || ($page['tenant_id'] ?? null) !== $this->config->tenant
             || ($page['installation_ref'] ?? null) !== $this->config->installationRef
-            || ($page['after_seq'] ?? null) !== (string) $after
-            || ($page['journal_seq'] ?? null) !== (string) ($after + count($page['events']))) {
+            || ($page['after_seq'] ?? null) !== (string) $after) {
             throw new DomainException('invalid_journal_coverage');
         }
+        $complete = array_key_exists('completeThroughJournalSeq', $page);
         foreach ($page['events'] as $event) {
-            if (($event['journal_seq'] ?? null) !== (string) ++$after) {
+            $position = $event['journal_seq'] ?? null;
+            if (! is_string($position) || (int) $position < 1 || (string) (int) $position !== $position
+                || (int) $position > (int) $head || ($complete && $position !== (string) ++$after)) {
                 throw new DomainException('invalid_journal_coverage');
             }
+        }
+        if (! $complete) {
+            return null;
+        }
+        $seq = $page['completeThroughJournalSeq'];
+        if (! is_string($seq) || (int) $seq < 0 || (string) (int) $seq !== $seq || $head !== (string) $after) {
+            throw new DomainException('invalid_journal_coverage');
         }
 
         return (int) $seq;

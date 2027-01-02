@@ -69,7 +69,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         return (new BilliumProjectionConsumer($this->db, $this->config, function ($seller, $after) use ($events) {
             $head = $after + count($events);
             if (($events[0]['journal_seq'] ?? null) !== (string) ($after + 1)) {
-                return ['events' => $events];
+                return $this->partialPage($after, $events);
             }
 
             return $this->page($after, (string) $head, $events);
@@ -83,6 +83,36 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
             'seller_ref' => self::SELLER, 'after_seq' => (string) $after, 'events' => $events,
             'journal_seq' => (string) ($after + count($events)), 'completeThroughJournalSeq' => $coverage,
         ];
+    }
+
+    private function partialPage(int $after, array $events): array
+    {
+        $page = $this->page($after, '0', $events);
+        unset($page['completeThroughJournalSeq']);
+        $page['journal_seq'] = '100';
+
+        return $page;
+    }
+
+    public function test_partial_page_must_match_the_requested_scope_offset_and_event_head(): void
+    {
+        $page = $this->partialPage(3, [$this->event(4)]);
+        foreach ([
+            ['tenant_id' => 'foreign'], ['installation_ref' => 'old'], ['seller_ref' => 'other'],
+            ['environment' => 'live'], ['after_seq' => '2'], ['after_seq' => 3],
+            ['journal_seq' => '3'], ['journal_seq' => '9223372036854775808'], ['journal_seq' => '04'],
+        ] as $invalid) {
+            try {
+                (new BilliumProjectionConsumer($this->db, $this->config, static fn () => $invalid + $page))->consume(self::SELLER);
+                self::fail('Invalid partial page advanced projection');
+            } catch (DomainException $error) {
+                self::assertSame('invalid_journal_coverage', $error->getMessage());
+            }
+        }
+        $cursor = $this->db->table('commerce.bil_projection_cursors')->sole();
+        self::assertSame([3, 0], [$cursor->applied_seq, $cursor->complete_through_journal_seq]);
+        self::assertSame(0, $this->db->table('carrier_outbox')->count());
+        self::assertSame(0, $this->db->table('commerce.bil_payment_reconcile_projections')->count());
     }
 
     public function test_only_complete_scoped_pages_advance_the_command_barrier_even_when_no_event_is_new(): void
@@ -226,7 +256,7 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
             self::assertSame([self::SELLER, 100, 0], [$seller, $limit, $this->db->transactionLevel()]);
             $offsets[] = $after;
 
-            return ['events' => [$this->event(5)]];
+            return $this->partialPage($after, [$this->event(5)]);
         });
         self::assertSame(3, $consumer->consume(self::SELLER));
         self::assertSame([3, 3], $offsets);
@@ -269,8 +299,8 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
             $this->event(6), $this->event(7, 'allocation.applied'), $this->event(8, 'discrepancy.recorded'),
         ];
         $pages = [[$events[1]], $events];
-        $consumer = new BilliumProjectionConsumer($this->db, $this->config, static function () use (&$pages) {
-            return ['events' => array_shift($pages)];
+        $consumer = new BilliumProjectionConsumer($this->db, $this->config, function ($seller, $after) use (&$pages) {
+            return $this->partialPage($after, array_shift($pages));
         });
         self::assertSame(8, $consumer->consume(self::SELLER));
         $this->db->table('commerce.bil_projection_cursors')->update(['applied_seq' => 3]);
