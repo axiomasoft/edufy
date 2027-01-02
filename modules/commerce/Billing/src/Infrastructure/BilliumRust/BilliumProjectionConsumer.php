@@ -161,7 +161,7 @@ final readonly class BilliumProjectionConsumer
             self::upsert($this->db, 'bil_document_projections', $id, $fields + [
                 'source_seq' => $seq, 'updated_at' => $issuedAt,
             ]);
-        } else {
+        } elseif (! self::unboundPayment($event)) {
             $operation = $data['operation_ref'] ?? $data['payment_ref'] ?? throw new DomainException('missing_payment_ref');
             if ($type === 'allocation.applied' || $type === 'allocation.reversed') {
                 $data['allocated_minor'] = self::minor($data['allocated_minor'] ?? null);
@@ -196,6 +196,33 @@ final readonly class BilliumProjectionConsumer
                 throw new DomainException('billium_event_conflict');
             }
         }
+    }
+
+    /** Retain the signed evidence in the outbox. Only a later bound event may update an order. */
+    private static function unboundPayment(array $event): bool
+    {
+        $payload = $event['payload'];
+        if ($event['type'] !== 'payment.outcome' || (is_string($payload['operationRef'] ?? null) && trim($payload['operationRef']) !== '')
+            || ! array_key_exists('externalPaymentRef', $payload)) {
+            return false;
+        }
+        $seq = $event['source_seq'] ?? null;
+        $keys = ['sourceAuthority', 'externalPaymentRef', 'payment_journal_seq', 'corroborated', 'fiscal_task_id'];
+        if (array_diff(array_keys($payload), $keys) !== []
+            || ! is_string($seq) || (int) $seq <= 0 || (string) (int) $seq !== $seq
+            || ($payload['payment_journal_seq'] ?? null) !== $seq || ($payload['corroborated'] ?? null) !== false) {
+            throw new DomainException('invalid_unbound_payment');
+        }
+        foreach (['sourceAuthority', 'externalPaymentRef', 'fiscal_task_id'] as $field) {
+            if ($field === 'fiscal_task_id' && ! array_key_exists($field, $payload)) {
+                continue;
+            }
+            if (! is_string($payload[$field] ?? null) || trim($payload[$field]) === '') {
+                throw new DomainException('invalid_unbound_payment');
+            }
+        }
+
+        return true;
     }
 
     private static function invoiceEvent(string $seller, string $id, int $seq, DateTimeImmutable $issued, array $data): array

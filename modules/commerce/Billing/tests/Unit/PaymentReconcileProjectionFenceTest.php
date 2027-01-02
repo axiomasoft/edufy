@@ -123,6 +123,45 @@ final class PaymentReconcileProjectionFenceTest extends TestCase
         self::assertSame(93, $cursor->value('complete_through_journal_seq'));
     }
 
+    public function test_external_evidence_is_relayed_without_guessing_an_order_or_blocking_the_bound_outcome(): void
+    {
+        $event = $this->event(4) + ['source_seq' => '15'];
+        $event['payload'] = [
+            'sourceAuthority' => 'bank', 'externalPaymentRef' => 'bank-id', 'payment_journal_seq' => '15', 'corroborated' => false,
+        ];
+        $payments = $this->db->table('commerce.bil_payment_reconcile_projections');
+        $outbox = $this->db->table('carrier_outbox');
+        $apply = fn (array $row) => (new BilliumProjectionConsumer($this->db, $this->config,
+            fn ($seller, $after) => $this->page($after, '18', [$row])))->consume(self::SELLER);
+        foreach ([
+            ['sourceAuthority' => ''], ['externalPaymentRef' => null], ['payment_journal_seq' => '14'],
+            ['payment_journal_seq' => 15], ['corroborated' => true], ['fiscal_task_id' => null],
+            ['operationRef' => null], ['payment_ref' => 'pay'], ['executionState' => 'captured'],
+            ['money' => ['currency' => 'RUB', 'minor' => '100']], ['capturedMinor' => '100'], ['unknown' => true],
+        ] as $invalid) {
+            try {
+                $apply(['payload' => $invalid + $event['payload']] + $event);
+                self::fail('Unexpected raw payment shape');
+            } catch (DomainException $error) {
+                self::assertSame('invalid_unbound_payment', $error->getMessage());
+                self::assertSame(3, $this->db->table('commerce.bil_projection_cursors')->soleValue('applied_seq'));
+            }
+        }
+        self::assertSame(0, $outbox->count());
+        $event['payload']['fiscal_task_id'] = 'task';
+        self::assertSame(4, $apply($event));
+        self::assertSame(0, $payments->count());
+        self::assertSame($event, json_decode($outbox->soleValue('payload'), true, flags: JSON_THROW_ON_ERROR));
+        self::assertSame('pending_projection', $this->reconcile());
+        $bound = $this->event(5);
+        unset($bound['payload']['operation_ref']);
+        $bound['payload'] += ['operationRef' => 'pay', 'externalPaymentRef' => 'bank-id'];
+        self::assertSame(5, $apply($bound));
+        self::assertSame('pay', $payments->soleValue('operation_ref'));
+        self::assertSame('succeeded', $this->reconcile());
+        self::assertSame(2, $outbox->count());
+    }
+
     public function test_unbound_refund_uses_its_own_operation_and_the_original_invoice_scope(): void
     {
         $sagas = $this->db->table('commerce.bil_acquisitions');

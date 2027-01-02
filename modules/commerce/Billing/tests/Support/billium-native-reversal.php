@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 // Run with a fresh local Billium dynamic seller and synthetic signing keys only.
-// php billium-native-reversal.php ORIGIN SELLER SERVER_PUBLIC_HEX CLIENT_SEED_HEX TENANT INSTALLATION test [confirmed|pending|early]
+// php billium-native-reversal.php ORIGIN SELLER SERVER_PUBLIC_HEX CLIENT_SEED_HEX TENANT INSTALLATION test [confirmed|pending|early|external]
 use Billing\Infrastructure\BilliumRust\AcquisitionSagaReconciler;
 use Billing\Infrastructure\BilliumRust\BilliumProjectionConsumer;
 use Billing\Infrastructure\BilliumRust\BilliumRustPaymentFacade as Facade;
@@ -32,7 +32,7 @@ function checkStep(bool $ok, string $step): void
 checkStep(PHP_SAPI === 'cli' && in_array($argc, [8, 9], true), 'arguments');
 [, $origin, $seller, $publicKey, $clientSeed, $tenant, $installation, $environment] = $argv;
 $flow = $argv[8] ?? 'confirmed';
-checkStep(in_array($flow, ['confirmed', 'pending', 'early'], true), 'payment flow');
+checkStep(in_array($flow, ['confirmed', 'pending', 'early', 'external'], true), 'payment flow');
 checkStep(preg_match('~\Ahttp://127\.0\.0\.1:[1-9][0-9]{0,4}\z~', $origin) === 1 && $environment === 'test', 'local test listener');
 
 $reverseRequests = 0;
@@ -80,16 +80,42 @@ $dispatch = $tasks->admitPaymentExecution($seller, 1, Facade::commandKey($id, Fa
     Facade::buildAdmitPaymentExecutionInput($replay));
 $task = $tasks->leaseHostTasks($seller, ['dispatch_payment'], 1, 30, 1)['tasks'][0];
 checkStep($task['task_id'] === $dispatch['task_id'] && $task['causation_ref'] === $id, 'lease');
-$confirm = static function () use ($transport, $seller, $payment, $replay): void {
+[$db, $reader] = BilliumProjectionFixture::connections();
+$db->table('commerce.bil_acquisitions')->insert([
+    'acquisition_id' => $id, 'seller_ref' => $seller, 'payment_ref' => $payment, 'state' => 'dispatched',
+    'invoice_ref' => $replay['invoice_ref'], 'acquisition_kind' => Facade::KIND_ACQUIRING,
+    'shadow_only' => false, 'authority_epoch' => 1, 'replay_payload' => json_encode($replay, JSON_THROW_ON_ERROR),
+    'min_required_seq' => $dispatch['journal_seq'],
+]);
+$config = new EdufyBilliumRustConfig(tenant: $tenant, installationRef: $installation, environment: $environment,
+    sellerEpochs: [$seller => 1]);
+$feed = new EventFeedClient($transport);
+$projection = new BilliumProjectionConsumer($db, $config,
+    static fn (string $seller, int $after, int $limit) => $feed->pullDomainEvents($seller, $after, 1, $limit));
+$facade = new Facade($ledger, $tasks, $journal, $config, db: $reader,
+    sellerResolver: static fn () => ['seller_ref' => $seller, 'authority_epoch' => 1]);
+$confirm = static function () use ($transport, $seller, $payment, $replay, $flow): void {
     $key = 'obs-synthetic-confirmed';
-    $transport->request('observations', $seller, 1, [
-        'commandKey' => $key, 'provider' => $replay['provider'], 'operation_ref' => $payment,
+    $evidence = [
+        'commandKey' => $key, 'provider' => $replay['provider'],
         'external_payment_ref' => 'synthetic-charge', 'observation_ref' => 'obs:synthetic:confirmed',
         'action' => 'execute', 'outcome' => 'confirmed', 'money' => ['currency' => 'RUB', 'minor' => '1200'],
-    ], $key, $payment);
+    ];
+    if ($flow !== 'external') {
+        $evidence['operation_ref'] = $payment;
+    }
+    $transport->request('observations', $seller, 1, $evidence, $key, $flow === 'external' ? 'bank-import' : $payment);
 };
-if ($flow === 'early') {
+if ($flow === 'early' || $flow === 'external') {
     $confirm();
+}
+if ($flow === 'external') {
+    $projection->consume($seller);
+    $raw = $db->table('carrier_outbox')->where('name', 'billing.payment.outcome')->soleValue('payload');
+    $unbound = json_decode($raw, true, flags: JSON_THROW_ON_ERROR)['payload'];
+    checkStep($unbound['externalPaymentRef'] === 'synthetic-charge' && ! array_key_exists('operationRef', $unbound)
+        && $db->table('commerce.bil_payment_reconcile_projections')->count() === 0, 'unbound external evidence');
+    checkStep($facade->findPaymentByReference($payment)?->status === 'pending', 'await verified order binding');
 }
 $completed = $tasks->completeHostTask($seller, $task['task_id'], $task['lease_token'], [
     'provider' => $replay['provider'], 'execution_id' => $replay['execution_id'],
@@ -100,20 +126,7 @@ $completed = $tasks->completeHostTask($seller, $task['task_id'], $task['lease_to
 if ($flow === 'confirmed') {
     checkStep($completed['corroborated'] === false && $completed['payment_journal_seq'] === $completed['journal_seq'], 'payment proof');
 }
-[$db, $reader] = BilliumProjectionFixture::connections();
-$db->table('commerce.bil_acquisitions')->insert([
-    'acquisition_id' => $id, 'seller_ref' => $seller, 'payment_ref' => $payment, 'state' => 'dispatched',
-    'invoice_ref' => $replay['invoice_ref'], 'acquisition_kind' => Facade::KIND_ACQUIRING,
-    'shadow_only' => false, 'authority_epoch' => 1, 'replay_payload' => json_encode($replay, JSON_THROW_ON_ERROR),
-    'min_required_seq' => $completed['journal_seq'],
-]);
-$config = new EdufyBilliumRustConfig(tenant: $tenant, installationRef: $installation, environment: $environment,
-    sellerEpochs: [$seller => 1]);
-$feed = new EventFeedClient($transport);
-$projection = new BilliumProjectionConsumer($db, $config,
-    static fn (string $seller, int $after, int $limit) => $feed->pullDomainEvents($seller, $after, 1, $limit));
-$facade = new Facade($ledger, $tasks, $journal, $config, db: $reader,
-    sellerResolver: static fn () => ['seller_ref' => $seller, 'authority_epoch' => 1]);
+$db->table('commerce.bil_acquisitions')->update(['min_required_seq' => $completed['journal_seq']]);
 if ($flow === 'pending') {
     $projection->consume($seller);
     checkStep($facade->findPaymentByReference($payment)?->status === 'pending', 'await final observation');
