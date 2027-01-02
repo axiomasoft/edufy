@@ -80,10 +80,16 @@ final class BilliumWiringAndOutboxTest extends TestCase
                 'total_minor' => 1000,
             ],
         ];
-        $fake = new SignedBilliumHttpFake(handler: static fn () => [
-            'seller_ref' => $seller,
-            'events' => [$event],
-        ]);
+        $fake = new SignedBilliumHttpFake(handler: static function ($request) use ($event, $seller) {
+            $after = $request->data()['after_seq'];
+
+            return [
+                'tenant_id' => 'edufy', 'installation_ref' => 'edufy-test', 'environment' => 'test',
+                'seller_ref' => $seller, 'after_seq' => $after, 'journal_seq' => '1',
+                'events' => $after === '0' ? [$event] : [],
+                'completeThroughJournalSeq' => $after === '0' ? '6' : '9',
+            ];
+        });
         $cfg = $fake->config();
         $transport = new SignedTransport($fake->http, $cfg->origin, $cfg->clientKid, $cfg->clientSeed, $cfg->serverKid, $cfg->serverPublicKey, $cfg->transportOptions());
         $feed = new EventFeedClient($transport);
@@ -96,6 +102,8 @@ final class BilliumWiringAndOutboxTest extends TestCase
         );
         self::assertSame(1, $consumer->consume($seller));
         self::assertSame(1, $consumer->consume($seller));
+        $cursor = $db->table('commerce.bil_projection_cursors')->where('seller_ref', $seller)->sole();
+        self::assertSame([1, 9], [$cursor->applied_seq, $cursor->complete_through_journal_seq]);
         self::assertSame(1, DB::connection('commerce_maintenance')->table('carrier_outbox')
             ->where('name', 'billing.invoice.issued')
             ->where('payload->aggregateRef', $ref)

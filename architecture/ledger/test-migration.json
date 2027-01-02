@@ -47353,6 +47353,21 @@
                 "note": "Removed obsolete PHP Billium test during cutover to Rust Billium (axiomasoft/billium@5b7b02c4, billium/laravel 2.0.0); CommercePgFixture extracted for shared PG19 fixtures."
             },
             {
+                "file": "modules/commerce/Billing/tests/Unit/AllocationCompensationTest.php",
+                "status": "moved",
+                "runner_results": [
+                    {
+                        "suite": "unit",
+                        "passed": 4,
+                        "failed": 0,
+                        "errors": 0,
+                        "skipped": 0
+                    }
+                ],
+                "dependency_scan_exempt": false,
+                "original_sha256": null
+            },
+            {
                 "file": "modules/commerce/Billing/tests/Unit/BilliumRustFacadeSagaTest.php",
                 "status": "moved",
                 "runner_results": [

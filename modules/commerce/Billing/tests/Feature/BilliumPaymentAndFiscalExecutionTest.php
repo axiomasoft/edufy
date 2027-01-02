@@ -202,16 +202,29 @@ final class BilliumPaymentAndFiscalExecutionTest extends TestCase
 
         $payload = json_decode($raw, true, flags: JSON_THROW_ON_ERROR);
         $this->dossier('callback-auth', [$this->seller, $payload['object']['metadata']['operation']], ['shopId' => 'shop', 'secretKey' => 'secret']);
+        $metadata = $payload['object']['metadata'] + ['seller_ref' => $this->seller];
+        $verified = ['id' => 'yk-123', 'status' => 'succeeded', 'amount' => ['value' => '122.00', 'currency' => 'RUB'], 'metadata' => $metadata];
         Http::fake([
-            'https://api.yookassa.ru/v3/payments/yk-123' => Http::response([
-                'id' => 'yk-123', 'status' => 'succeeded', 'amount' => ['value' => '122.00', 'currency' => 'RUB'],
-            ]),
+            'https://api.yookassa.ru/v3/payments/yk-123' => Http::sequence()
+                ->push(['status' => 'pending'] + $verified)
+                ->push(['metadata' => ['operation' => 'another'] + $metadata] + $verified)
+                ->push(['metadata' => ['seller_ref' => 'foreign'] + $metadata] + $verified)
+                ->push(['amount' => null] + $verified)
+                ->push($verified),
         ]);
         $trusted = Request::create('/billing/webhooks/yookassa', 'POST', server: ['REMOTE_ADDR' => '185.71.76.1', 'CONTENT_TYPE' => 'application/json'], content: $raw);
+        self::assertTrue(app(PaymentWebhookController::class)($trusted, 'yookassa')->getData(true)['pending']);
+        self::assertSame(409, app(PaymentWebhookController::class)($trusted, 'yookassa')->getStatusCode());
+        self::assertSame(409, app(PaymentWebhookController::class)($trusted, 'yookassa')->getStatusCode());
+        self::assertSame(503, app(PaymentWebhookController::class)($trusted, 'yookassa')->getStatusCode());
+        self::assertSame([], $fake->requests);
         $response = app(PaymentWebhookController::class)($trusted, 'yookassa');
         self::assertSame(200, $response->getStatusCode(), $response->getContent());
         self::assertTrue($response->getData(true)['duplicate']);
         self::assertCount(1, $fake->requests);
         self::assertStringEndsWith('/observations', $fake->requests[0]->url());
+        self::assertSame($metadata['operation'], $fake->requests[0]->data()['operation_ref']);
+        self::assertSame('confirmed', $fake->requests[0]->data()['outcome']);
+        self::assertSame('12200', $fake->requests[0]->data()['money']['minor']);
     }
 }
