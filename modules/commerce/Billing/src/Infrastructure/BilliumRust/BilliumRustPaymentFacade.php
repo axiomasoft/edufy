@@ -410,22 +410,11 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     }
 
     /**
-     * Exact `ReverseAllocation` payload:
-     * - For migrated legacy 39cf0ef4 receipts: `{legacy_digest, originalEntryRef}` (`receipt_lookup.rs:227–239`).
-     * - For native Rust allocations: `ReverseAllocation` (`settlements.rs:98–109`).
-     *
      * @param  array<string, mixed>  $replay
      * @return array<string, mixed>
      */
-    public static function buildReverseAllocationInput(array $replay, string $allocationRef, ?string $legacyDigest = null): array
+    public static function buildReverseAllocationInput(array $replay, string $allocationRef): array
     {
-        if ($legacyDigest !== null && $legacyDigest !== '') {
-            return [
-                'legacy_digest' => $legacyDigest,
-                'originalEntryRef' => $allocationRef,
-            ];
-        }
-
         $acquisitionId = self::requireNonEmptyString($replay, 'acquisition_id');
 
         return [
@@ -2530,6 +2519,7 @@ final readonly class BilliumRustPaymentFacade implements BillingPaymentPort
     {
         $ref = $response['invoice_ref']
             ?? $response['receipt']['invoice_ref']
+            ?? $response['result']['receipt']['invoiceRef']
             ?? $response['receipt']['invoiceRef']
             ?? $response['receipt']['legal_document_ref']
             ?? $response['receipt']['legalDocumentRef']

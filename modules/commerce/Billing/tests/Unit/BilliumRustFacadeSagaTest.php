@@ -758,6 +758,84 @@ final class BilliumRustFacadeSagaTest extends TestCase
         self::assertSame('succeeded', $facade->findRefundByReference('ref-1')?->status);
     }
 
+    public function test_native_reversal_recovers_by_command_key_after_a_lost_reply(): void
+    {
+        $seller = 'seller:school:A';
+        $id = BilliumRustPaymentFacade::acquisitionIdFor($seller, 'pay-reverse');
+        $key = BilliumRustPaymentFacade::commandKey($id, BilliumRustPaymentFacade::STEP_COMPENSATE_REVERSE_ALLOCATION);
+        $saga = [
+            'acquisition_id' => $id,
+            'seller_ref' => $seller,
+            'authority_epoch' => 2,
+            'payment_ref' => 'pay-reverse',
+            'state' => 'unknown',
+            'version' => 1,
+            'replay_payload' => ['acquisition_id' => $id, 'billing_account_ref' => 'acc:reverse'],
+        ];
+        $allocation = [
+            'commandClass' => 'allocate',
+            'causationRef' => $id,
+            'opaqueDigest' => 'sha256:'.str_repeat('a', 64),
+            'journal_seq' => '40',
+            'result' => ['receipt' => ['allocationRef' => 'alc:entry']],
+        ];
+        $committed = null;
+        $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x31", 32));
+        $http = new Factory;
+        $http->fake(function ($request) use ($serverPair, $seller, $id, $key, $allocation, &$committed) {
+            $body = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+            $reply = ['seller_ref' => $seller];
+            if (($body['query'] ?? null) === 'findCommandReceipt') {
+                $reply['receipt'] = $body['commandKey'] === $key ? $committed : null;
+
+                return $this->signedJson($serverPair, $reply);
+            }
+            if (($body['query'] ?? null) === 'listByCausation') {
+                self::assertSame($id, $body['causationRef']);
+                $reply['receipts'] = $committed === null ? [$allocation] : [$allocation, $committed];
+
+                return $this->signedJson($serverPair, $reply);
+            }
+            self::assertNull($committed, 'A committed reversal must not be sent twice');
+            self::assertSame($key, $body['commandKey']);
+            self::assertSame('reverseAllocation', $body['command']['operation']);
+            self::assertSame([
+                'billingAccountRef' => 'acc:reverse',
+                'cause' => 'acquisition_saga_compensation',
+                'originalEntryRef' => 'alc:entry',
+                'remainder' => null,
+                'reversalRef' => 'rev:'.$id,
+            ], $body['command']['input']);
+            $committed = [
+                'commandClass' => 'reverseAllocation',
+                'commandKey' => $key,
+                'journal_seq' => '41',
+                'result' => ['receipt' => $body['command']['input']],
+            ];
+            throw new ConnectionException('Lost reversal response');
+        })->preventStrayRequests();
+
+        $transport = $this->makeTransport($http, $serverPair);
+        $reconciler = new AcquisitionSagaReconciler(
+            receivables: new ReceivablesClient($transport),
+            execution: new ExecutionTaskClient($transport),
+            recovery: new ReceiptRecoveryClient($transport),
+            config: new EdufyBilliumRustConfig(sellerEpochs: [$seller => 2]),
+            updateSaga: static function (string $id, string $seller, int $version, array $fields) use (&$saga): array {
+                $saga = $fields + ['version' => $version + 1] + $saga;
+
+                return $saga;
+            },
+        );
+
+        self::assertSame('unknown', $reconciler->reconcileOne($saga, compensate: true)['outcome']);
+        self::assertNotNull($committed);
+        $recovered = $reconciler->reconcileOne($saga);
+        self::assertSame('compensated', $recovered['outcome']);
+        self::assertSame(['reverseAllocation:recovered'], $recovered['actions']);
+        self::assertSame(41, $recovered['min_required_seq']);
+    }
+
     public function test_reconciler_compensates_with_exact_rust_credit_note_schema(): void
     {
         $serverPair = sodium_crypto_sign_seed_keypair(str_repeat("\x34", 32));

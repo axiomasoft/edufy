@@ -302,7 +302,7 @@
         },
         {
             "type": "path",
-            "url": "../../.private/billium/bridges/billium-laravel",
+            "url": "../../.private/billium/php/laravel",
             "options": {
                 "reference": "config",
                 "versions": {

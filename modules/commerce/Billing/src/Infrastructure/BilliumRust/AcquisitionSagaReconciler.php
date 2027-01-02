@@ -488,7 +488,6 @@ final readonly class AcquisitionSagaReconciler
         array $causationCompensation = ['any' => false, 'credit_note' => false, 'reverse_allocation' => false, 'adjust_obligation' => false],
     ): array {
         $allocationRef = null;
-        $legacyDigest = null;
         $obligationRef = is_string($replay['obligation_ref'] ?? null) ? $replay['obligation_ref'] : null;
 
         foreach ($causationReceipts as $receipt) {
@@ -496,7 +495,6 @@ final readonly class AcquisitionSagaReconciler
                 continue;
             }
             $allocationRef ??= self::stringField($receipt, ['allocation_ref', 'allocationRef', 'originalEntryRef']);
-            $legacyDigest ??= self::stringField($receipt, ['legacy_digest', 'opaque_digest', 'opaqueDigest']);
             $obligationRef ??= self::stringField($receipt, ['obligation_ref', 'obligationRef']);
             $invoiceRef ??= BilliumRustPaymentFacade::extractInvoiceRef($receipt);
         }
@@ -579,7 +577,7 @@ final readonly class AcquisitionSagaReconciler
                         $authorityEpoch,
                         $reverseAllocKey,
                         $acquisitionId,
-                        BilliumRustPaymentFacade::buildReverseAllocationInput($replay, $allocationRef, $legacyDigest),
+                        BilliumRustPaymentFacade::buildReverseAllocationInput($replay, $allocationRef),
                     );
                     $minSeq = max($minSeq, BilliumRustPaymentFacade::extractJournalSeq($resp));
                     $actions[] = 'reverseAllocation';
@@ -1410,7 +1408,7 @@ final readonly class AcquisitionSagaReconciler
     private static function stringField(array $source, array $keys): ?string
     {
         foreach ($keys as $key) {
-            $value = $source[$key] ?? $source['receipt'][$key] ?? null;
+            $value = $source[$key] ?? $source['receipt'][$key] ?? $source['result']['receipt'][$key] ?? null;
             if (is_string($value) && $value !== '') {
                 return $value;
             }
